@@ -115,7 +115,9 @@ class LocalPSMPAudioFocus {
                     Log.d(TAG, "Gained audio focus");
                     audioFocusCanceller.removeCallbacksAndMessages(null);
                     if (pausedBecauseOfTransientAudiofocusLoss) { // we paused => play now
-                        player.mediaPlayer.start();
+                        if (player.status() == PlayerStatus.PLAYING) {
+                            player.mediaPlayer.start();
+                        }
                     } else { // we ducked => raise audio level back
                         player.setVolumeSync(1.0f, 1.0f);
                     }

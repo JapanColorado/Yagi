@@ -301,6 +301,9 @@ public class PlaybackService extends MediaBrowserServiceCompat {
         receivers.unregister();
         // before the player shuts down: the "cancelled" event restores the volume through it
         boundarySleepTimer.cancel();
+        if (taskManager != null) {
+            taskManager.disableSleepTimer();
+        }
         if (mediaPlayer != null) {
             mediaPlayer.shutdown();
         }
@@ -887,13 +890,11 @@ public class PlaybackService extends MediaBrowserServiceCompat {
     public void skipIntroEndingPresetChanged(SkipIntroEndingChangedEvent event) {
         if (getPlayable() instanceof FeedMedia) {
             if (((FeedMedia) getPlayable()).getItem().getFeed().getId() == event.getFeedId()) {
-                if (event.getSkipEnding() != 0) {
-                   FeedPreferences feedPreferences
-                           = ((FeedMedia) getPlayable()).getItem().getFeed().getPreferences();
-                   feedPreferences.setFeedSkipIntro(event.getSkipIntro());
-                   feedPreferences.setFeedSkipEnding(event.getSkipEnding());
-
-                }
+                // 0 switches a skip off, and that has to reach the playing episode as well
+                FeedPreferences feedPreferences
+                        = ((FeedMedia) getPlayable()).getItem().getFeed().getPreferences();
+                feedPreferences.setFeedSkipIntro(event.getSkipIntro());
+                feedPreferences.setFeedSkipEnding(event.getSkipEnding());
             }
         }
     }

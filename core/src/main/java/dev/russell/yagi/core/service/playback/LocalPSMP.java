@@ -293,9 +293,11 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
                 mediaPlayer.pause();
                 setPlayerStatus(PlayerStatus.PAUSED, media, getPosition());
 
+                // Whoever pauses, playback must not restart by itself when a transient loss of
+                // audio focus ends (say, the assistant that was just told "pause" stops talking).
+                audioFocus.clearTransientLossFlag();
                 if (abandonFocus) {
                     audioFocus.abandon();
-                    audioFocus.clearTransientLossFlag();
                 }
                 if (stream && reinit) {
                     reinit();

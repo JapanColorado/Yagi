@@ -147,7 +147,7 @@ public class PlaybackServiceTaskManager {
 
         Log.d(TAG, "sleep timer -> " + waitingTime + " milliseconds");
         if (isSleepTimerActive()) {
-            sleepTimerFuture.cancel(true);
+            sleepTimer.stop();
         }
         sleepTimer = new SleepTimer(waitingTime);
         sleepTimerFuture = schedExecutor.schedule(sleepTimer, 0, TimeUnit.MILLISECONDS);
@@ -279,7 +279,8 @@ public class PlaybackServiceTaskManager {
         private boolean hasVibrated = false;
         private final long waitingTime;
         private long timeLeft;
-        private ShakeListener shakeListener;
+        /** Created on the timer thread in the last seconds, released from whichever thread ends the timer. */
+        private volatile ShakeListener shakeListener;
 
         public SleepTimer(long waitingTime) {
             super();
@@ -323,13 +324,32 @@ public class PlaybackServiceTaskManager {
                 }
                 if (timeLeft <= 0) {
                     Log.d(TAG, "sleep timer expired");
-                    if (shakeListener != null) {
-                        shakeListener.pause();
-                        shakeListener = null;
-                    }
+                    releaseShakeListener();
                     hasVibrated = false;
                 }
             }
+            if (Thread.currentThread().isInterrupted()) {
+                // Stopped or replaced while this thread was registering the listener.
+                releaseShakeListener();
+            }
+        }
+
+        private void releaseShakeListener() {
+            ShakeListener listener = shakeListener;
+            if (listener != null) {
+                listener.pause();
+                shakeListener = null;
+            }
+        }
+
+        /**
+         * Ends this timer without announcing it, because another one takes its place. Without
+         * this, a timer extended in its last seconds left its shake listener registered: the
+         * accelerometer stayed on and the next shake put the old duration back.
+         */
+        void stop() {
+            sleepTimerFuture.cancel(true);
+            releaseShakeListener();
         }
 
         public long getWaitingTime() {
@@ -339,17 +359,12 @@ public class PlaybackServiceTaskManager {
         public void restart() {
             EventBus.getDefault().post(SleepTimerUpdatedEvent.cancelled());
             setSleepTimer(waitingTime);
-            if (shakeListener != null) {
-                shakeListener.pause();
-                shakeListener = null;
-            }
+            releaseShakeListener();
         }
 
         public void cancel() {
             sleepTimerFuture.cancel(true);
-            if (shakeListener != null) {
-                shakeListener.pause();
-            }
+            releaseShakeListener();
             EventBus.getDefault().post(SleepTimerUpdatedEvent.cancelled());
         }
     }
