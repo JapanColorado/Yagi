@@ -276,9 +276,11 @@ class LocalSearchFragment constructor() : Fragment(), EpisodeSearchFilterSheet.H
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEventMainThread(event: PlaybackPositionEvent) {
-        for (i in 0 until adapter.getItemCount()) {
-            val holder: EpisodeItemViewHolder? =
-                recyclerView.findViewHolderForAdapterPosition(i) as EpisodeItemViewHolder?
+        // only the rows on screen can show the position; walking every adapter position each
+        // second searched the whole list
+        for (i in 0 until recyclerView.childCount) {
+            val holder =
+                recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as? EpisodeItemViewHolder
             if (holder != null && holder.isCurrentlyPlayingItem) {
                 holder.notifyPlaybackPositionUpdated(event)
                 break

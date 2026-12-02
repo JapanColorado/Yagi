@@ -187,6 +187,10 @@ open class SubFeedsAdapter(mainActivity: MainActivity) :
     }
 
     override fun setSelected(pos: Int, selected: Boolean) {
+        if (!isValidPosition(pos)) {
+            // NO_POSITION: a tap on a row whose list is being replaced
+            return
+        }
         val drawerItem = listItems[pos]
         if (drawerItem.type == DrawerItem.Type.FEED) {
             super.setSelected(pos, selected)

@@ -158,6 +158,10 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
     private Disposable getFeedsListDisposable;
 
     private void getSubedFeedsList() {
+        if (getFeedsListDisposable != null) {
+            // an older, slower load must not overwrite the newer list of subscriptions
+            getFeedsListDisposable.dispose();
+        }
         getFeedsListDisposable = Observable.fromCallable(DBReader::getFeedList)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

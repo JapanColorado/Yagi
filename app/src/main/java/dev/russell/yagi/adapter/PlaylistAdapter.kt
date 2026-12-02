@@ -53,6 +53,9 @@ open class PlaylistAdapter(
             }
         }
         holder.isInQueue.visibility = View.GONE
+        // The queue does not show sizes: stop the size lookup bind() may have started, which
+        // would make the size reappear when it answers.
+        holder.cancelPendingWork()
         holder.size.visibility = View.GONE
         holder.separatorSize.visibility = View.GONE
     }

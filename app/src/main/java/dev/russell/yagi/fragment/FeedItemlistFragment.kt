@@ -234,6 +234,9 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
         EventBus.getDefault().unregister(this)
         loader.dispose()
         header.release()
+        // a new one is made with the next view; this one must not stay attached to the old list
+        swipeActions?.onFragmentDestroyed()
+        swipeActions = null
         adapter?.endSelectMode()
         // displayList() only attaches the adapter when it is null; a surviving fragment instance
         // with a new RecyclerView would otherwise show an empty list forever
@@ -336,10 +339,12 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEventMainThread(event: PlaybackPositionEvent) {
-        val adapter = this.adapter ?: return
-        for (i in 0 until adapter.itemCount) {
+        this.adapter ?: return
+        // only the rows on screen can show the position; walking every adapter position each
+        // second searched the whole list
+        for (i in 0 until recyclerView.childCount) {
             val holder =
-                recyclerView.findViewHolderForAdapterPosition(i) as? EpisodeItemViewHolder
+                recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as? EpisodeItemViewHolder
             if (holder != null && holder.isCurrentlyPlayingItem) {
                 holder.notifyPlaybackPositionUpdated(event)
                 break

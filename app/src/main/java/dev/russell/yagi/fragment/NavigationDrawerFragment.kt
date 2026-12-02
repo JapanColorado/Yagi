@@ -144,6 +144,8 @@ class NavigationDrawerFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun loadData() {
+        // events come in bursts; an older load must not finish last and show stale counters
+        disposable?.dispose()
         disposable = Observable.fromCallable { DBReader.getNavDrawerData(false, FeedKind.PODCASTS) }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())

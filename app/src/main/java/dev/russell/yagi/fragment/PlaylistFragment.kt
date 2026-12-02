@@ -132,6 +132,11 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         }
         when (event.action) {
             QueueEvent.Action.ADDED -> {
+                if (event.position !in 0..queue.size) {
+                    // this copy of the queue has fallen behind the database: start over from it
+                    loadItems(false)
+                    return
+                }
                 queue.add(event.position, event.item)
                 adapter.notifyItemInserted(event.position)
             }
@@ -199,10 +204,12 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEventMainThread(event: PlaybackPositionEvent) {
-        val adapter = recyclerAdapter ?: return
-        for (i in 0 until adapter.itemCount) {
+        recyclerAdapter ?: return
+        // only the rows on screen can show the position; walking every adapter position each
+        // second searched the whole list
+        for (i in 0 until recyclerView.childCount) {
             val holder =
-                recyclerView.findViewHolderForAdapterPosition(i) as EpisodeItemViewHolder?
+                recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as? EpisodeItemViewHolder
             if (holder != null && holder.isCurrentlyPlayingItem) {
                 holder.notifyPlaybackPositionUpdated(event)
                 break
@@ -246,6 +253,10 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         uiHandler.removeCallbacksAndMessages(null)
         recyclerAdapter?.endSelectMode()
         recyclerAdapter = null
+        // retained fragment: the view goes, the fragment stays, so release the swipe handler here
+        if (::swipeActions.isInitialized) {
+            swipeActions.onFragmentDestroyed()
+        }
         toolbar.setOnMenuItemClickListener(null)
         toolbar.setOnLongClickListener(null)
     }

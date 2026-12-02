@@ -345,6 +345,11 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
         listAdapter.updateItems(episodes)
         recyclerView.adapter = listAdapter
         emptyViewHandler.updateAdapter(listAdapter)
+        // This runs again for every load that comes back empty; the handler it replaces must let
+        // go of the list first, or the handlers pile up and all keep answering swipes.
+        if (::swipeActions.isInitialized) {
+            swipeActions.onFragmentDestroyed()
+        }
         swipeActions = SwipeActions(this, swipeTag).attachTo(recyclerView)
         swipeActions.setFilter(FeedItemFilter.unfiltered())
     }
@@ -354,6 +359,11 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
         uiHandler.removeCallbacksAndMessages(null)
         listAdapter?.endSelectMode()
         listAdapter = null
+        // The fragment is retained, so it is not destroyed with its view: release the handler
+        // here, or it stays attached to the old list (and through it the old activity).
+        if (::swipeActions.isInitialized) {
+            swipeActions.onFragmentDestroyed()
+        }
     }
 
     override fun onStartSelectMode() {
@@ -385,10 +395,12 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEventMainThread(event: PlaybackPositionEvent) {
-        val adapter = listAdapter ?: return
-        for (i in 0 until adapter.itemCount) {
+        listAdapter ?: return
+        // only the rows on screen can show the position; walking every adapter position each
+        // second searched the whole list
+        for (i in 0 until recyclerView.childCount) {
             val holder =
-                recyclerView.findViewHolderForAdapterPosition(i) as EpisodeItemViewHolder?
+                recyclerView.getChildViewHolder(recyclerView.getChildAt(i)) as? EpisodeItemViewHolder
             if (holder != null && holder.isCurrentlyPlayingItem) {
                 holder.notifyPlaybackPositionUpdated(event)
                 break

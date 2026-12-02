@@ -233,10 +233,12 @@ public class CompletedDownloadsFragment extends Fragment implements DoubleClickB
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEventMainThread(PlaybackPositionEvent event) {
         if (adapter != null) {
-            for (int i = 0; i < adapter.getItemCount(); i++) {
-                EpisodeItemViewHolder holder = (EpisodeItemViewHolder) recyclerView.findViewHolderForAdapterPosition(i);
-                if (holder != null && holder.isCurrentlyPlayingItem()) {
-                    holder.notifyPlaybackPositionUpdated(event);
+            // only the rows on screen can show the position
+            for (int i = 0; i < recyclerView.getChildCount(); i++) {
+                RecyclerView.ViewHolder holder = recyclerView.getChildViewHolder(recyclerView.getChildAt(i));
+                if (holder instanceof EpisodeItemViewHolder
+                        && ((EpisodeItemViewHolder) holder).isCurrentlyPlayingItem()) {
+                    ((EpisodeItemViewHolder) holder).notifyPlaybackPositionUpdated(event);
                     break;
                 }
             }

@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 /**
  * Like 'EpisodesFragment' except that it only shows favorite episodes and
@@ -27,7 +28,8 @@ class FavoriteEpisodesFragment constructor() : EpisodesListFragment() {
     override val swipeTag: String
         get() = TAG
 
-    @Subscribe
+    // posted from the database thread; the reload and its Disposable belong to the main thread
+    @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(event: FavoritesEvent?) {
         loadItems()
     }
