@@ -183,4 +183,12 @@ public class NetworkUtilsTest {
                 type, 0, true,
                 connected ? NetworkInfo.State.CONNECTED : NetworkInfo.State.DISCONNECTED));
     }
+
+    @Test
+    public void contentLengthBeyondTwoGibibytesIsRead() {
+        org.junit.Assert.assertEquals(24_000_000_000L, NetworkUtils.parseContentLength("24000000000"));
+        org.junit.Assert.assertEquals(1234L, NetworkUtils.parseContentLength(" 1234 "));
+        assertTrue(NetworkUtils.parseContentLength(null) < 0);
+        assertTrue(NetworkUtils.parseContentLength("chunked") < 0);
+    }
 }

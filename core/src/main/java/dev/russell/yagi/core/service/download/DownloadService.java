@@ -338,8 +338,7 @@ public class DownloadService extends Service {
 
         boolean showAutoDownloadReport = Prefs.showAutoDownloadReport();
         if (Prefs.showDownloadReport() || showAutoDownloadReport) {
-            notifier.updateReport(completionHandler.getReportQueue(), showAutoDownloadReport);
-            completionHandler.getReportQueue().clear();
+            notifier.updateReport(completionHandler.takeReportQueue(), showAutoDownloadReport);
         }
 
         unregisterReceiver(cancelDownloadReceiver);

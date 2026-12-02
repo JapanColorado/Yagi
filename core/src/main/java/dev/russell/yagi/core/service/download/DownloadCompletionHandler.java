@@ -11,6 +11,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import dev.russell.yagi.core.service.download.handler.FailedDownloadHandler;
@@ -47,7 +48,8 @@ class DownloadCompletionHandler {
     private final Context context;
     private final NewEpisodesNotification newEpisodesNotification;
     private final DownloadNotifier notifier;
-    private final List<DownloadStatus> reportQueue = new ArrayList<>();
+    /** Added to from every download thread, read on the main thread when the service ends. */
+    private final List<DownloadStatus> reportQueue = Collections.synchronizedList(new ArrayList<>());
 
     DownloadCompletionHandler(@NonNull Context context,
                               @NonNull NewEpisodesNotification newEpisodesNotification,
@@ -57,9 +59,16 @@ class DownloadCompletionHandler {
         this.notifier = notifier;
     }
 
-    /** The statuses accumulated since the service started, for the end-of-run report. */
-    List<DownloadStatus> getReportQueue() {
-        return reportQueue;
+    /**
+     * The statuses accumulated since the service started, for the end-of-run report; the
+     * accumulated ones are then forgotten.
+     */
+    List<DownloadStatus> takeReportQueue() {
+        synchronized (reportQueue) {
+            List<DownloadStatus> report = new ArrayList<>(reportQueue);
+            reportQueue.clear();
+            return report;
+        }
     }
 
     /**

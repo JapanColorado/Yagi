@@ -10,6 +10,8 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 
+import androidx.annotation.Nullable;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.regex.Matcher;
@@ -155,6 +157,22 @@ public class NetworkUtils {
         return false;
     }
 
+    /**
+     * The value of a Content-Length header, or a negative number when it is missing or not a
+     * number. A long: video episodes are often larger than 2 GiB.
+     */
+    static long parseContentLength(@Nullable String contentLength) {
+        if (contentLength == null) {
+            return Integer.MIN_VALUE;
+        }
+        try {
+            return Long.parseLong(contentLength.trim());
+        } catch (NumberFormatException e) {
+            Log.e(TAG, "Unreadable Content-Length: " + contentLength);
+            return Integer.MIN_VALUE;
+        }
+    }
+
     public static Single<Long> getFeedMediaSizeObservable(FeedMedia media) {
         return Single.create((SingleOnSubscribe<Long>) emitter -> {
             if (!NetworkUtils.isEpisodeHeadDownloadAllowed()) {
@@ -181,15 +199,9 @@ public class NetworkUtils {
                         .url(url)
                         .header("Accept-Encoding", "identity")
                         .head();
-                try {
-                    Response response = client.newCall(httpReq.build()).execute();
+                try (Response response = client.newCall(httpReq.build()).execute()) {
                     if (response.isSuccessful()) {
-                        String contentLength = response.header("Content-Length");
-                        try {
-                            size = Integer.parseInt(contentLength);
-                        } catch (NumberFormatException e) {
-                            Log.e(TAG, Log.getStackTraceString(e));
-                        }
+                        size = parseContentLength(response.header("Content-Length"));
                     }
                 } catch (IOException e) {
                     emitter.onSuccess(0L);

@@ -39,6 +39,7 @@ public class BasicAuthorizationInterceptor implements Interceptor {
             if (!authorizationHeaders.isEmpty() && !TextUtils.isEmpty(authorizationHeaders.get(0))) {
                 // Call already had authorization headers. Try again with the same credentials.
                 newRequest.header(HEADER_AUTHORIZATION, authorizationHeaders.get(0));
+                response.close();
                 return chain.proceed(newRequest.build());
             }
         }
@@ -70,6 +71,9 @@ public class BasicAuthorizationInterceptor implements Interceptor {
 
         Log.i(TAG, "use ISO-8859-1");
         newRequest.header(HEADER_AUTHORIZATION, HttpCredentialEncoder.encode(username, password, "ISO-8859-1"));
+        // OkHttp refuses a second request on the call while the 401's body (the server's error
+        // page) is still open, so close it before trying again with credentials.
+        response.close();
         response = chain.proceed(newRequest.build());
 
         if (response.code() != HttpURLConnection.HTTP_UNAUTHORIZED) {
@@ -78,6 +82,7 @@ public class BasicAuthorizationInterceptor implements Interceptor {
 
         Log.w(TAG, "auth failed, use UTF-8");
         newRequest.header(HEADER_AUTHORIZATION, HttpCredentialEncoder.encode(username, password, "UTF-8"));
+        response.close();
         return chain.proceed(newRequest.build());
     }
 }
