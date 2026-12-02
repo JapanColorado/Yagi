@@ -1,5 +1,6 @@
 package dev.russell.yagi.fragment.pref;
 
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -63,7 +64,9 @@ public class AboutSupportPrefFragment extends AbsSettingsFragment {
         }
         final String authority = getString(R.string.provider_authority);
         final String subject = getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME + " log";
-        logDisposable = Observable.<Uri>create(emitter -> LogUtils.logToSd(emitter, requireContext(), authority))
+        // resolved here, not on the io thread, where the fragment may be detached by then
+        final Context appContext = requireContext().getApplicationContext();
+        logDisposable = Observable.<Uri>create(emitter -> LogUtils.logToSd(emitter, appContext, authority))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(uri -> shareLogLauncher.launch(LogUtils.shareLogIntent(requireContext(), uri, subject)),

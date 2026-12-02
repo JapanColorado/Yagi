@@ -11,7 +11,6 @@ import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.service.download.DownloadRequest
 import dev.russell.yagi.core.service.download.DownloadRequestCreator
 import dev.russell.yagi.core.service.download.DownloadService
-import dev.russell.yagi.core.storage.DBReader
 import dev.russell.yagi.databinding.OpmlSelectionBinding
 import dev.russell.yagi.model.feed.Feed
 import android.Manifest
@@ -216,8 +215,6 @@ class ImportOPMLActivity : SimpleToolbarActivity() {
                         .show()
                 }
             })
-    private var subCount = 0
-
     /**
      * Starts the import process.
      */
@@ -235,14 +232,8 @@ class ImportOPMLActivity : SimpleToolbarActivity() {
             val bom = bomInputStream.bom
             val charsetName = if (bom == null) "UTF-8" else bom.charsetName
             val reader: Reader = InputStreamReader(bomInputStream, charsetName)
-            val opmlReader = OpmlReader()
-            val result = opmlReader.readDocument(reader)
-            reader.close()
-            val subList: List<*> = DBReader.getFeedList()
-            if (subList != null && subList.size > 0) {
-                subCount = subList.size
-            }
-            result
+            // closed also when the file is not valid OPML and reading it throws
+            reader.use { OpmlReader().readDocument(it) }
         }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
