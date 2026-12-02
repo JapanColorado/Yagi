@@ -70,9 +70,11 @@ public class EpisodeActionFilter {
 
     private static boolean secondActionOverridesFirstAction(EpisodeAction firstAction,
                                                             EpisodeAction secondAction) {
+        // A remote action may come without a (readable) timestamp; any dated action beats it.
         return secondAction != null
                 && secondAction.getTimestamp() != null
-                && secondAction.getTimestamp().after(firstAction.getTimestamp());
+                && (firstAction.getTimestamp() == null
+                || secondAction.getTimestamp().after(firstAction.getTimestamp()));
     }
 
 }

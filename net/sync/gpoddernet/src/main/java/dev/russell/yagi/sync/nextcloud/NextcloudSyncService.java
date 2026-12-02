@@ -139,11 +139,12 @@ public class NextcloudSyncService implements ISyncService {
                 .header("Accept", "application/json")
                 .method(method, body)
                 .build();
-        Response response = httpClient.newCall(request).execute();
-        if (response.code() != 200) {
-            throw new IOException("Response code: " + response.code());
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (response.code() != 200) {
+                throw new IOException("Response code: " + response.code());
+            }
+            return response.body().string();
         }
-        return response.body().string();
     }
 
     private HttpUrl.Builder makeUrl(String path) {

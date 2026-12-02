@@ -450,9 +450,10 @@ public class GpodnetService implements ISyncService {
         try {
             String credential = Credentials.basic(username, password, Charset.forName("UTF-8"));
             Request authRequest = request.newBuilder().header("Authorization", credential).build();
-            Response response = httpClient.newCall(authRequest).execute();
-            checkStatusCode(response);
-            response.body().close();
+            // closed also when the status check throws
+            try (Response response = httpClient.newCall(authRequest).execute()) {
+                checkStatusCode(response);
+            }
             this.loggedIn = true;
         } catch (Exception e) {
             Log.e(TAG, "Failed to log in to gpodder.net as user " + username, e);
@@ -468,8 +469,9 @@ public class GpodnetService implements ISyncService {
         try {
 
             response = httpClient.newCall(request).execute();
-            checkStatusCode(response);
+            // before the status check, so that an error response is closed as well
             body = response.body();
+            checkStatusCode(response);
             responseString = getStringFromResponseBody(body);
         } catch (IOException e) {
             Log.e(TAG, "Request failed: " + request.url(), e);
