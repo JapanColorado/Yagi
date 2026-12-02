@@ -233,6 +233,13 @@ public class FeedItemMenuProcess {
     }
 
     /**
+     * How long the auto-delete after "mark as played" waits, so that Undo can still cancel it:
+     * a little longer than a LENGTH_LONG snackbar stays up (2750 ms). Snackbar.LENGTH_LONG itself
+     * is the constant 0, not a time.
+     */
+    private static final long UNDO_DELETE_DELAY_MS = 2900;
+
+    /**
      * Remove new flag with additional UI logic to allow undo with Snackbar.
      *
      * Undo is useful for Remove new flag, given there is no UI to undo it otherwise
@@ -255,7 +262,9 @@ public class FeedItemMenuProcess {
         final Handler h = new Handler(Looper.getMainLooper());
         final Runnable r = () -> {
             FeedMedia media = item.getMedia();
-            if (media != null && FeedItemUtil.hasAlmostEnded(media) && Prefs.isAutoDelete()) {
+            // only for "played": swiping a finished episode back to unplayed must keep its file
+            if (playState == FeedItem.PLAYED && media != null && FeedItemUtil.hasAlmostEnded(media)
+                    && Prefs.isAutoDelete()) {
                 DBWriter.deleteFeedMediaOfItem(appContext, media.getId());
             }
         };
@@ -283,7 +292,7 @@ public class FeedItemMenuProcess {
                     });
         }
 
-        h.postDelayed(r, (int) Math.ceil(duration * 1.05f));
+        h.postDelayed(r, UNDO_DELETE_DELAY_MS);
     }
 
     public static void removeNewFlagWithUndo(@NonNull Fragment fragment, FeedItem item) {
