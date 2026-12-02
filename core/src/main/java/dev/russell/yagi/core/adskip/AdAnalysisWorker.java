@@ -197,9 +197,14 @@ public class AdAnalysisWorker extends Worker {
         return store(item, merged, TRANSCRIPT_SOURCES, media);
     }
 
-    /** Replaces the episode's segments of each of {@code sources} with those in {@code segments}. */
+    /**
+     * Replaces the episode's segments of each of {@code sources} with those in {@code segments}.
+     * A segment the listener switched off stays off when the same range comes back, so analysing
+     * an episode again (after its download, or with a newly added API key) does not undo that.
+     */
     private static boolean store(@NonNull FeedItem item, @NonNull List<AdSegment> segments,
                                  @NonNull AdSegment.Source[] sources, @NonNull FeedMedia media) {
+        keepSwitchedOff(DBReader.loadAdSegmentsOfFeedItem(item.getId()), segments);
         try {
             for (AdSegment.Source source : sources) {
                 DBWriter.replaceAdSegments(item.getId(), source, segmentsOf(segments, source)).get();
@@ -331,15 +336,24 @@ public class AdAnalysisWorker extends Worker {
         if (sameRanges(current, wanted)) {
             return;
         }
-        for (AdSegment segment : wanted) {
-            for (AdSegment old : current) {
-                if (!old.isEnabled() && old.getStartMs() == segment.getStartMs()
+        keepSwitchedOff(current, wanted);
+        DBWriter.replaceAdSegments(feedItemId, AdSegment.Source.CHAPTER, wanted);
+    }
+
+    /**
+     * Switches off every segment of {@code fresh} that replaces a switched-off segment of
+     * {@code stored}: one of the same source that covers the same range.
+     */
+    static void keepSwitchedOff(@NonNull List<AdSegment> stored, @NonNull List<AdSegment> fresh) {
+        for (AdSegment segment : fresh) {
+            for (AdSegment old : stored) {
+                if (!old.isEnabled() && old.getSource() == segment.getSource()
+                        && old.getStartMs() == segment.getStartMs()
                         && old.getEndMs() == segment.getEndMs()) {
                     segment.setEnabled(false);
                 }
             }
         }
-        DBWriter.replaceAdSegments(feedItemId, AdSegment.Source.CHAPTER, wanted);
     }
 
     /** True when both lists cover the same ranges, in any order. */

@@ -82,11 +82,15 @@ internal object AdSkipPrefs {
      * set of segments, and "none found" is indistinguishable from "never run" in that table, so
      * completion is remembered here. It only gates the analysis that playback of a downloaded
      * episode triggers; a fresh download and the "analyse this episode" action always run.
+     *
+     * The two writers of these string sets read, copy and store; they are synchronized because
+     * several analysis workers can finish at the same time and one would drop the other's entry.
      */
     fun isAdAnalyzed(mediaId: Long): Boolean =
         prefs.getStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, emptySet())
             ?.contains(mediaId.toString()) == true
 
+    @Synchronized
     fun markAdAnalyzed(mediaId: Long) {
         val current = prefs.getStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, emptySet())
             ?: emptySet()
@@ -150,6 +154,7 @@ internal object AdSkipPrefs {
     }
 
     /** Records how the transcript of a media id was analysed, replacing any earlier entry. */
+    @Synchronized
     fun setTranscriptAdMethod(mediaId: Long, method: String) {
         val prefix = "$mediaId:"
         val entry = prefix + method
