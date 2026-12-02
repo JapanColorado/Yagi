@@ -92,7 +92,8 @@ public class Rss20 extends Namespace {
         } else if (state.getTagstack().size() >= 2 && state.getContentBuf() != null) {
             String contentRaw = state.getContentBuf().toString();
             String content = SyndStringUtils.trimAllWhitespace(contentRaw);
-            String contentFromHtml = HtmlCompat.fromHtml(content, HtmlCompat.FROM_HTML_MODE_COMPACT).toString();
+            // HTML is only parsed (plainText) for the few elements that need it, not for every
+            // guid, link, date and description of every episode
             SyndElement topElement = state.getTagstack().peek();
             String top = topElement.getName();
             SyndElement secondElement = state.getSecondTag();
@@ -109,9 +110,9 @@ public class Rss20 extends Namespace {
                 }
             } else if (TITLE.equals(top)) {
                 if (ITEM.equals(second) && state.getCurrentItem() != null) {
-                    state.getCurrentItem().setTitle(contentFromHtml);
+                    state.getCurrentItem().setTitle(plainText(content));
                 } else if (CHANNEL.equals(second) && state.getFeed() != null) {
-                    state.getFeed().setTitle(contentFromHtml);
+                    state.getFeed().setTitle(plainText(content));
                 }
             } else if (LINK.equals(top)) {
                 if (CHANNEL.equals(second) && state.getFeed() != null) {
@@ -128,7 +129,7 @@ public class Rss20 extends Namespace {
                 }
             } else if (DESCR.equals(localName)) {
                 if (CHANNEL.equals(second) && state.getFeed() != null) {
-                    state.getFeed().setDescription(contentFromHtml);
+                    state.getFeed().setDescription(plainText(content));
                 } else if (ITEM.equals(second) && state.getCurrentItem() != null) {
                     state.getCurrentItem().setDescriptionIfLonger(content); // fromHtml here breaks \n when not html
                 }
@@ -138,4 +139,7 @@ public class Rss20 extends Namespace {
         }
     }
 
+    private static String plainText(String html) {
+        return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT).toString();
+    }
 }

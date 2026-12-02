@@ -68,6 +68,7 @@ class FeedItemFragment : Fragment() {
     private var itemsLoaded = false
     private var itemId: Long = 0
     private var item: FeedItem? = null
+    @Volatile
     private var webviewData: String? = null
     private var downloaderList: List<Downloader>? = null
     private var actionButton1: ItemActionButton? = null
@@ -510,8 +511,13 @@ class FeedItemFragment : Fragment() {
             val duration = feedItem.media?.duration ?: Int.MAX_VALUE
             DBReader.loadDescriptionOfFeedItem(feedItem)
             DBReader.loadPodcastingExtrasOfFeedItem(feedItem)
-            val t = Timeline(context, feedItem.description, duration)
-            webviewData = t.processShownotes()
+            if (webviewData == null) {
+                // Only the first load shows the notes (see onFragmentLoaded). Every played-state
+                // change anywhere reloads this page, and re-rendering the HTML each time was
+                // work thrown away.
+                val t = Timeline(context, feedItem.description, duration)
+                webviewData = t.processShownotes()
+            }
         }
         return feedItem
     }

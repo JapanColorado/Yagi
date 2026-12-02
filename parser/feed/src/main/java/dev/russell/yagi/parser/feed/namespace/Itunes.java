@@ -51,13 +51,13 @@ public class Itunes extends Namespace {
         }
 
         String content = state.getContentBuf().toString();
-        String contentFromHtml = HtmlCompat.fromHtml(content, HtmlCompat.FROM_HTML_MODE_COMPACT).toString();
         if (TextUtils.isEmpty(content)) {
             return;
         }
 
         if (AUTHOR.equals(localName) && state.getFeed() != null && state.getTagstack().size() <= 3) {
-            state.getFeed().setAuthor(contentFromHtml);
+            // parsed as HTML here only: doing it up front ran it over every summary of every episode
+            state.getFeed().setAuthor(HtmlCompat.fromHtml(content, HtmlCompat.FROM_HTML_MODE_COMPACT).toString());
         } else if (DURATION.equals(localName)) {
             try {
                 long durationMs = DurationParser.inMillis(content);
