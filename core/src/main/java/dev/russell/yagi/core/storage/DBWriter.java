@@ -473,9 +473,8 @@ public class DBWriter {
      *
      * @param context             A context that is used for opening a database connection.
      * @param itemId              ID of the FeedItem that should be added to the queue.
-     * @param index               Destination index. Must be in range 0..queue.size()
+     * @param index               Destination index; brought into the range 0..queue.size()
      * @param performAutoDownload True if an auto-download process should be started after the operation
-     * @throws IndexOutOfBoundsException if index < 0 || index >= queue.size()
      */
     public static Future<?> addQueueItemAt(final Context context, final long itemId,
                                            final int index, final boolean performAutoDownload) {
@@ -489,10 +488,13 @@ public class DBWriter {
                 if (!itemListContains(queue, itemId)) {
                     item = DBReader.getFeedItem(itemId);
                     if (item != null) {
-                        queue.add(index, item);
+                        // The caller's index may be stale (an "undo" after the queue shrank, or
+                        // -1 for "not found"); out of range, the item would silently stay out.
+                        final int position = Math.max(0, Math.min(index, queue.size()));
+                        queue.add(position, item);
                         adapter.setQueue(queue);
                         item.addTag(FeedItem.TAG_QUEUE);
-                        EventBus.getDefault().post(QueueEvent.added(item, index));
+                        EventBus.getDefault().post(QueueEvent.added(item, position));
                         EventBus.getDefault().post(FeedItemEvent.updated(item));
                         if (item.isNew()) {
                             DBWriter.markItemPlayed(FeedItem.UNPLAYED, item.getId());
@@ -793,13 +795,9 @@ public class DBWriter {
             for (long itemId : itemIds) {
                 int position = indexInItemList(queue, itemId);
                 if (position >= 0) {
-                    final FeedItem item = DBReader.getFeedItem(itemId);
-                    if (item == null) {
-                        Log.e(TAG, "removeQueueItem - item in queue but somehow cannot be loaded." +
-                                " Item ignored. It should never happen. id:" + itemId);
-                        continue;
-                    }
-                    queue.remove(position);
+                    // the queue's own copy, fully loaded; reading the item again cost several
+                    // whole-table queries for each removed episode
+                    final FeedItem item = queue.remove(position);
                     item.removeTag(FeedItem.TAG_QUEUE);
                     events.add(QueueEvent.removed(item));
                     updatedItems.add(item);

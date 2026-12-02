@@ -530,6 +530,46 @@ public class DBReaderWriterTest {
         assertEquals("the playback position is kept", 1234, afterClear.getPosition());
     }
 
+    @Test
+    public void playbackHistoryLongerThanOneItemQueryLoadsCompletely() throws Exception {
+        Feed feed = subscribedFeed("Long", "https://l.example/feed.xml");
+        List<FeedItem> items = new ArrayList<>();
+        for (int i = 0; i < 850; i++) {
+            FeedItem item = item(feed, "Episode " + i);
+            FeedMedia media = new FeedMedia(item, "https://l.example/" + i + ".mp3", 10L, "audio/mpeg");
+            media.setPlaybackCompletionDate(new Date(1_700_000_000_000L + i * 1000L));
+            item.setMedia(media);
+            items.add(item);
+        }
+        feed.setItems(items);
+        await(DBWriter.addNewFeed(context, feed));
+
+        // more ids than one IN (...) query takes: used to throw IllegalArgumentException
+        List<FeedItem> history = DBReader.getPlaybackHistory(0, 900);
+
+        assertEquals(850, history.size());
+        assertEquals("most recently completed first", "Episode 849", history.get(0).getTitle());
+        assertEquals("Episode 0", history.get(849).getTitle());
+        assertEquals(100, DBReader.getPlaybackHistory(0, 100).size());
+    }
+
+    @Test
+    public void addQueueItemAtAStaleIndexStillAddsTheItem() throws Exception {
+        Feed feed = subscribedFeed("Queue", "https://q.example/feed.xml");
+        FeedItem one = item(feed, "One");
+        FeedItem two = item(feed, "Two");
+        FeedItem three = item(feed, "Three");
+        feed.setItems(new ArrayList<>(Arrays.asList(one, two, three)));
+        await(DBWriter.addNewFeed(context, feed));
+        await(DBWriter.addQueueItem(context, one));
+
+        // an index from before the queue shrank, and the "not found" index
+        await(DBWriter.addQueueItemAt(context, two.getId(), 5, false));
+        await(DBWriter.addQueueItemAt(context, three.getId(), -1, false));
+
+        assertEquals(Arrays.asList("Three", "One", "Two"), titles(DBReader.getQueue()));
+    }
+
     // --------------------------------------------------------------- helpers
 
     private static void await(Future<?> future) throws InterruptedException, ExecutionException {

@@ -62,8 +62,8 @@ public final class DBReader {
      */
     private static final int DOWNLOAD_LOG_SIZE = 200;
 
-    /** Episodes looked up per query by {@link #getAllBookmarksWithItems()}, under SQLite's IN limit. */
-    private static final int BOOKMARK_ITEM_CHUNK = 500;
+    /** Episodes looked up per query where a list of ids can grow long, under the IN operator's limit. */
+    private static final int ITEM_ID_CHUNK = 500;
 
 
     private DBReader() {
@@ -525,27 +525,27 @@ public final class DBReader {
         Db adapter = Db.getInstance();
         adapter.open();
 
-        Cursor mediaCursor = null;
-        Cursor itemCursor = null;
         try {
-            mediaCursor = adapter.getCompletedMediaCursor(offset, limit);
-            String[] itemIds = new String[mediaCursor.getCount()];
-            for (int i = 0; i < itemIds.length && mediaCursor.moveToPosition(i); i++) {
+            List<String> itemIds = new ArrayList<>();
+            try (Cursor mediaCursor = adapter.getCompletedMediaCursor(offset, limit)) {
                 int index = mediaCursor.getColumnIndex(Db.KEY_FEEDITEM);
-                itemIds[i] = Long.toString(mediaCursor.getLong(index));
+                while (mediaCursor.moveToNext()) {
+                    itemIds.add(Long.toString(mediaCursor.getLong(index)));
+                }
             }
-            itemCursor = adapter.getFeedItemCursor(itemIds);
-            List<FeedItem> items = extractItemlistFromCursor(adapter, itemCursor);
+            // In chunks: the item query refuses more ids than the IN operator's maximum, which a
+            // long history scrolled far down exceeds (the list then stopped refreshing).
+            List<FeedItem> items = new ArrayList<>(itemIds.size());
+            for (int from = 0; from < itemIds.size(); from += ITEM_ID_CHUNK) {
+                List<String> chunk = itemIds.subList(from, Math.min(itemIds.size(), from + ITEM_ID_CHUNK));
+                try (Cursor itemCursor = adapter.getFeedItemCursor(chunk.toArray(new String[0]))) {
+                    items.addAll(extractItemlistFromCursor(adapter, itemCursor));
+                }
+            }
             loadAdditionalFeedItemListData(items);
             Collections.sort(items, new PlaybackCompletionDateComparator());
             return items;
         } finally {
-            if (mediaCursor != null) {
-                mediaCursor.close();
-            }
-            if (itemCursor != null) {
-                itemCursor.close();
-            }
             adapter.close();
         }
     }
@@ -1077,8 +1077,8 @@ public final class DBReader {
                 }
             }
             List<FeedItem> items = new ArrayList<>(itemIds.size());
-            for (int from = 0; from < itemIds.size(); from += BOOKMARK_ITEM_CHUNK) {
-                List<String> chunk = itemIds.subList(from, Math.min(itemIds.size(), from + BOOKMARK_ITEM_CHUNK));
+            for (int from = 0; from < itemIds.size(); from += ITEM_ID_CHUNK) {
+                List<String> chunk = itemIds.subList(from, Math.min(itemIds.size(), from + ITEM_ID_CHUNK));
                 try (Cursor cursor = adapter.getFeedItemCursor(chunk.toArray(new String[0]))) {
                     items.addAll(extractItemlistFromCursor(adapter, cursor));
                 }

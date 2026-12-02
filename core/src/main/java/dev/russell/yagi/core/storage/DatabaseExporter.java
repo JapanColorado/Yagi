@@ -62,7 +62,7 @@ public class DatabaseExporter {
                 throw new IOException("Can not access current database");
             }
             SQLiteDatabase.deleteDatabase(exportDB);
-            FileUtils.copyFile(currentDB, exportDB);
+            copyWhileNothingIsWritten(currentDB, exportDB);
             SQLiteDatabase db = SQLiteDatabase.openDatabase(exportDB.getAbsolutePath(),
                     null, SQLiteDatabase.OPEN_READWRITE);
             try {
@@ -93,6 +93,27 @@ public class DatabaseExporter {
             IOUtils.closeQuietly(src);
             IOUtils.closeQuietly(dst);
             SQLiteDatabase.deleteDatabase(exportDB);
+        }
+    }
+
+    /**
+     * Copies the live database file while holding a write transaction on the app's own
+     * connection, so that no other thread commits half-way through the copy (a playback position
+     * being saved, a download finishing) and leaves the export torn.
+     */
+    private static void copyWhileNothingIsWritten(File currentDB, File exportDB) throws IOException {
+        SQLiteDatabase live = Db.getInstance().getDb();
+        boolean locked = false;
+        if (live != null && live.isOpen() && !live.isReadOnly()) {
+            live.beginTransactionNonExclusive();
+            locked = true;
+        }
+        try {
+            FileUtils.copyFile(currentDB, exportDB);
+        } finally {
+            if (locked) {
+                live.endTransaction();
+            }
         }
     }
 
