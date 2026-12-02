@@ -83,6 +83,13 @@ public class FeedParserTask implements Callable<FeedHandlerResult> {
             successful = false;
             reason = DownloadError.ERROR_PARSER_EXCEPTION;
             reasonDetailed = e.getMessage();
+        } catch (RuntimeException e) {
+            // A handler tripping over an odd feed must be reported like any other parse failure;
+            // uncaught, the refresh ended without a log entry and the feed silently went stale.
+            Log.e(TAG, "Unexpected failure parsing feed " + request.getSource(), e);
+            successful = false;
+            reason = DownloadError.ERROR_PARSER_EXCEPTION;
+            reasonDetailed = String.valueOf(e);
         } finally {
             File feedFile = new File(request.getDestination());
             if (feedFile.exists()) {

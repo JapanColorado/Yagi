@@ -20,11 +20,12 @@ public class PodcastIndexChapterParser {
             JSONArray objChapters = obj.getJSONArray("chapters");
             for (int i = 0; i < objChapters.length(); i++) {
                 JSONObject jsonObject = objChapters.getJSONObject(i);
-                int startTime = jsonObject.optInt("startTime", 0);
+                // seconds, and the specification allows fractions ("startTime": 94.5)
+                double startTime = jsonObject.optDouble("startTime", 0);
                 String title = jsonObject.optString("title");
                 String link = jsonObject.optString("url");
                 String img = jsonObject.optString("img");
-                chapters.add(new Chapter(startTime * 1000L, title, link, img));
+                chapters.add(new Chapter(Math.round(startTime * 1000), title, link, img));
             }
             return chapters;
         } catch (JSONException e) {

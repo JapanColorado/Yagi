@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+    <channel>
+        <title>title</title>
+        <podcast:liveItem status="live">
+            <title>Live now</title>
+            <podcast:chapters url="https://example.com/live.json" type="application/json+chapters" />
+        </podcast:liveItem>
+        <item>
+            <title>With chapters</title>
+            <guid>chapters</guid>
+            <podcast:chapters url="https://example.com/chapters.json" type="application/json+chapters" />
+        </item>
+        <item>
+            <title>Without chapters</title>
+            <guid>none</guid>
+        </item>
+    </channel>
+</rss>

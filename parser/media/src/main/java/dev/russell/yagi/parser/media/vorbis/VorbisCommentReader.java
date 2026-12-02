@@ -69,7 +69,12 @@ public abstract class VorbisCommentReader {
                 throw new VorbisCommentReaderException("User comment unrealistically long. "
                         + "key=" + keyPart + ", length=" + vectorLength);
             }
-            String key = readContentVectorKey(vectorLength).toLowerCase(Locale.US);
+            String rawKey = readContentVectorKey(vectorLength);
+            if (rawKey == null) {
+                // malformed comment without "=": it has been read to its end, go on with the next
+                return;
+            }
+            String key = rawKey.toLowerCase(Locale.US);
             boolean shouldReadValue = handles(key);
             Log.d(TAG, "key=" + key + ", length=" + vectorLength + ", handles=" + shouldReadValue);
             if (shouldReadValue) {

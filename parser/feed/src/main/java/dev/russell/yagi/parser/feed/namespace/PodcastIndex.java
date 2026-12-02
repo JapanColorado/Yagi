@@ -42,7 +42,8 @@ public class PodcastIndex extends Namespace {
             state.getFeed().addPayment(state.getCurrentFunding());
         } else if (CHAPTERS.equals(localName)) {
             String href = attributes.getValue(URL);
-            if (!TextUtils.isEmpty(href)) {
+            // also allowed outside an item (in a podcast:liveItem), where there is nothing to set
+            if (!TextUtils.isEmpty(href) && state.getCurrentItem() != null) {
                 state.getCurrentItem().setPodcastIndexChapterUrl(href);
             }
         } else if (TRANSCRIPT.equals(localName)) {

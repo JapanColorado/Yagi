@@ -80,9 +80,9 @@ public class VorbisCommentChapterReader extends VorbisCommentReader {
                 if (parts[2].contains("-->")) {
                     parts[2] = parts[2].substring(0, parts[2].indexOf("-->"));
                 }
-                long seconds = TimeUnit.MILLISECONDS.convert(
-                        ((long) Float.parseFloat(parts[2])), TimeUnit.SECONDS);
-                return hours + minutes + seconds;
+                // "SS.mmm": keep the fraction
+                long millis = Math.round(Double.parseDouble(parts[2]) * 1000);
+                return hours + minutes + millis;
             } catch (NumberFormatException e) {
                 throw new VorbisCommentReaderException(e);
             }
@@ -100,7 +100,9 @@ public class VorbisCommentChapterReader extends VorbisCommentReader {
     private static int getIdFromKey(String key) throws VorbisCommentReaderException {
         if (key.length() >= CHAPTERXXX_LENGTH) { // >= CHAPTERxxx
             try {
-                String strId = key.substring(8, 10);
+                // all three digits of "chapterXXX": with only the last two, chapter 101 was
+                // taken for a duplicate of chapter 1 and the file lost every chapter
+                String strId = key.substring(CHAPTERXXX_LENGTH - 3, CHAPTERXXX_LENGTH);
                 return Integer.parseInt(strId);
             } catch (NumberFormatException e) {
                 throw new VorbisCommentReaderException(e);

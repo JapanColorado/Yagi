@@ -174,7 +174,9 @@ public class ChapterUtils {
                 Log.i(TAG, "chapters loaded");
                 return chapters;
             }
-        } catch (IOException | ID3ReaderException e) {
+        } catch (IOException | ID3ReaderException | RuntimeException e) {
+            // RuntimeException: a damaged file must cost its chapters, not the caller (which is
+            // the handler that marks a finished download as downloaded)
             Log.e(TAG, "failed to load ID3 chapters: " + e.getMessage());
         }
 
@@ -184,7 +186,7 @@ public class ChapterUtils {
                 Log.i(TAG, "chapters loaded");
                 return chapters;
             }
-        } catch (IOException | VorbisCommentReaderException e) {
+        } catch (IOException | VorbisCommentReaderException | RuntimeException e) {
             Log.e(TAG, "failed to load vorbis chapters: " + e.getMessage());
         }
 
@@ -304,19 +306,22 @@ public class ChapterUtils {
     public static List<Chapter> loadChaptersFromUrl(String url) {
         try {
             Request request = new Request.Builder().url(url).cacheControl(CacheControl.FORCE_CACHE).build();
-            Response response = PodcastHttpClient.getHttpClient().newCall(request).execute();
-            if (response.isSuccessful() && response.body() != null) {
-                List<Chapter> chapters = PodcastIndexChapterParser.parse(response.body().string());
-                if (chapters != null && !chapters.isEmpty()) {
-                    return chapters;
+            try (Response response = PodcastHttpClient.getHttpClient().newCall(request).execute()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    List<Chapter> chapters = PodcastIndexChapterParser.parse(response.body().string());
+                    if (chapters != null && !chapters.isEmpty()) {
+                        return chapters;
+                    }
                 }
             }
             request = new Request.Builder().url(url).build();
-            response = PodcastHttpClient.getHttpClient().newCall(request).execute();
-            if (response.isSuccessful() && response.body() != null) {
-                return PodcastIndexChapterParser.parse(response.body().string());
+            // closed here even when the server answers with an error, which has a body too
+            try (Response response = PodcastHttpClient.getHttpClient().newCall(request).execute()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    return PodcastIndexChapterParser.parse(response.body().string());
+                }
             }
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
             // Returns the documented null: chapters are optional metadata and the caller
             // (PlaybackServiceTaskManager) simply keeps the media without them.
             Log.e(TAG, "Failed to load chapters from " + url, e);
