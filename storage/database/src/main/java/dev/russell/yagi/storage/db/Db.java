@@ -1030,6 +1030,9 @@ public class Db {
             db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_FEED);
             db.execSQL(DbSchema.CREATE_INDEX_AD_SEGMENTS_FEEDITEM);
             db.execSQL(DbSchema.CREATE_INDEX_BOOKMARKS_FEEDITEM);
+            db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_IDENTIFIER);
+            db.execSQL(DbSchema.CREATE_INDEX_FEEDMEDIA_DOWNLOAD_URL);
+            db.execSQL(DbSchema.CREATE_INDEX_FAVORITES_FEEDITEM);
         }
 
         @Override

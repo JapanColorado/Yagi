@@ -66,7 +66,7 @@ Dependency direction (top depends on bottom):
 - **app** — Activities/fragments/adapters, `MyApp` Application. Depends on core and nearly everything else.
 - **core** — the workhorse: `DBReader`/`DBWriter`/`DBTasks`, `PlaybackService` + `LocalPSMP` + `ExoPlayerWrapper`, `DownloadService`, `FeedUpdateWorker`, `SyncService`, `Prefs`, widgets, Glide setup, backup/OPML.
 - **playback/base** — abstract `PlaybackServiceMediaPlayer`, `PlayerStatus`.
-- **storage/database** — raw SQLite `Db.java` (package `dev.russell.yagi.storage.db`, `yagi.db`, `VERSION = 13`, renumbered from AntennaPod; v8 clear voice, v9 transcripts, v10 bookmarks, v11 Podcasting 2.0 persons/soundbites, v12 per-feed video mode, v13 per-feed volume leveling), `DBUpgrade.java` hand-written ALTER ladder, `mapper/*CursorMapper`. No Room.
+- **storage/database** — raw SQLite `Db.java` (package `dev.russell.yagi.storage.db`, `yagi.db`, `VERSION = 14`, renumbered from AntennaPod; v8 clear voice, v9 transcripts, v10 bookmarks, v11 Podcasting 2.0 persons/soundbites, v12 per-feed video mode, v13 per-feed volume leveling, v14 indices on episode guid / media URL / favourite episode), `DBUpgrade.java` hand-written ALTER ladder, `mapper/*CursorMapper`. No Room.
 - **parser/feed** (RSS/Atom), **parser/media** (ID3/Vorbis chapters), **net/ssl**, **net/sync/model** + **net/sync/gpoddernet**
 - **event** — EventBus payload classes only. **model** — POJOs (`Feed`, `FeedItem`, `FeedMedia`, ...).
 - **ui/common** (shared views), **ui/app-start-intent** (typed Intent builders so lower modules can launch app Activities without depending on `app`), **ui/i18n** and **ui/png-icons** (resources only).

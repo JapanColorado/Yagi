@@ -12,7 +12,7 @@ import static dev.russell.yagi.model.feed.FeedPreferences.SPEED_USE_GLOBAL;
 final class DbSchema {
 
     public static final String DATABASE_NAME = "yagi.db";
-    public static final int VERSION = 13;
+    public static final int VERSION = 14;
 
     /**
      * Maximum number of arguments for IN-operator.
@@ -332,6 +332,21 @@ final class DbSchema {
 
     static final String CREATE_INDEX_BOOKMARKS_FEEDITEM = "CREATE INDEX IF NOT EXISTS "
             + TABLE_NAME_BOOKMARKS + "_" + KEY_FEEDITEM + " ON " + TABLE_NAME_BOOKMARKS + " ("
+            + KEY_FEEDITEM + ")";
+
+    // Version 14: lookups that scanned their whole table. Episodes are found by guid and media by
+    // download URL for every sync action, every "is this already there" check of a refresh and
+    // every play-from-URL; favourites are joined by episode in the episode lists.
+    static final String CREATE_INDEX_FEEDITEMS_IDENTIFIER = "CREATE INDEX IF NOT EXISTS "
+            + TABLE_NAME_FEED_ITEMS + "_" + KEY_ITEM_IDENTIFIER + " ON " + TABLE_NAME_FEED_ITEMS + " ("
+            + KEY_ITEM_IDENTIFIER + ")";
+
+    static final String CREATE_INDEX_FEEDMEDIA_DOWNLOAD_URL = "CREATE INDEX IF NOT EXISTS "
+            + TABLE_NAME_FEED_MEDIA + "_" + KEY_DOWNLOAD_URL + " ON " + TABLE_NAME_FEED_MEDIA + " ("
+            + KEY_DOWNLOAD_URL + ")";
+
+    static final String CREATE_INDEX_FAVORITES_FEEDITEM = "CREATE INDEX IF NOT EXISTS "
+            + TABLE_NAME_FAVORITES + "_" + KEY_FEEDITEM + " ON " + TABLE_NAME_FAVORITES + " ("
             + KEY_FEEDITEM + ")";
 
     static final String CREATE_TABLE_FAVORITES = "CREATE TABLE "

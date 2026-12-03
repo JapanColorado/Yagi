@@ -72,8 +72,8 @@ public class DbTest {
     // ---------------------------------------------------------------- schema
 
     @Test
-    public void freshDatabaseIsAtSchemaVersion13() {
-        assertEquals(13, Db.VERSION);
+    public void freshDatabaseIsAtSchemaVersion14() {
+        assertEquals(14, Db.VERSION);
         assertEquals(Db.VERSION, Db.getInstance().getDb().getVersion());
     }
 
@@ -117,6 +117,58 @@ public class DbTest {
     }
 
     // --------------------------------------------------------------- upgrade
+
+    private static final String[] VERSION_14_INDICES = {
+        Db.TABLE_NAME_FEED_ITEMS + "_" + Db.KEY_ITEM_IDENTIFIER,
+        Db.TABLE_NAME_FEED_MEDIA + "_" + Db.KEY_DOWNLOAD_URL,
+        Db.TABLE_NAME_FAVORITES + "_" + Db.KEY_FEEDITEM,
+    };
+
+    private static List<String> indexNames(SQLiteDatabase db) {
+        List<String> names = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery("SELECT name FROM sqlite_master WHERE type='index'", null)) {
+            while (cursor.moveToNext()) {
+                names.add(cursor.getString(0));
+            }
+        }
+        return names;
+    }
+
+    @Test
+    public void freshDatabaseHasTheVersion14Indices() {
+        List<String> names = indexNames(Db.getInstance().getDb());
+        for (String index : VERSION_14_INDICES) {
+            assertTrue(index, names.contains(index));
+        }
+    }
+
+    /** The real 13 -&gt; 14 step, as a version-13 database (installed or imported) goes through it. */
+    @Test
+    public void upgradeFromVersion13AddsTheIndicesAndKeepsRows() {
+        Db.getInstance().getDb().execSQL("INSERT INTO " + Db.TABLE_NAME_FEEDS + " (title) VALUES ('kept')");
+        for (String index : VERSION_14_INDICES) {
+            Db.getInstance().getDb().execSQL("DROP INDEX " + index);
+        }
+        Db.tearDownTests();
+        SQLiteDatabase raw = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(Db.DATABASE_NAME).getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
+        raw.setVersion(13);
+        raw.close();
+
+        SQLiteDatabase db = Db.getInstance().getDb();
+        assertEquals(14, db.getVersion());
+        List<String> names = indexNames(db);
+        for (String index : VERSION_14_INDICES) {
+            assertTrue(index, names.contains(index));
+        }
+        try (Cursor cursor = db.rawQuery("SELECT title FROM " + Db.TABLE_NAME_FEEDS, null)) {
+            assertEquals(1, cursor.getCount());
+            assertTrue(cursor.moveToFirst());
+            assertEquals("kept", cursor.getString(0));
+        }
+        // running the step again on what it just created must not fail
+        DBUpgrade.upgrade(db, 13, Db.VERSION);
+    }
 
     @Test
     public void upgradeFromVersion1ReachesTheCurrentVersionAndKeepsRows() {

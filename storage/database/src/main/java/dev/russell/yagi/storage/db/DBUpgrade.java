@@ -98,6 +98,12 @@ class DBUpgrade {
                         + DbSchema.KEY_VOLUME_LEVELING + " INTEGER DEFAULT 0");
             }
         }
+        if (oldVersion < 14) {
+            // Indices only, no data changes: episode guid, media download URL, favourite's episode.
+            db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_IDENTIFIER);
+            db.execSQL(DbSchema.CREATE_INDEX_FEEDMEDIA_DOWNLOAD_URL);
+            db.execSQL(DbSchema.CREATE_INDEX_FAVORITES_FEEDITEM);
+        }
     }
 
     private static void addTextColumn(final SQLiteDatabase db, final String table, final String column) {
