@@ -82,6 +82,17 @@ class DownloadCompletionHandler {
     }
 
     /**
+     * Whether a download that failed for a transient reason may be started again on the network
+     * the device is on now. One the user asked for always may (they may have confirmed mobile
+     * data for it). An automatic one only where automatic downloads are allowed: a common
+     * transient failure is Wi-Fi dropping, and the retry would otherwise run over mobile data.
+     * The episode stays a candidate for the next automatic download.
+     */
+    static boolean mayRetryOnCurrentNetwork(boolean initiatedByUser, boolean autoDownloadAllowed) {
+        return initiatedByUser || autoDownloadAllowed;
+    }
+
+    /**
      * @return false if the media handler rejected the downloaded file, in which case the
      *         downloader's result has been switched to the failure and the caller must run
      *         the failure path.
@@ -213,7 +224,9 @@ class DownloadCompletionHandler {
         } else if (type == FeedMedia.FEEDFILETYPE_FEEDMEDIA
                 && (isTransientError(status.getReason()) || status.getReason() == DownloadError.ERROR_IO_WRONG_SIZE)
                 && retryBudgetLeft
-                && NetworkUtils.networkAvailable()) {
+                && NetworkUtils.networkAvailable()
+                && mayRetryOnCurrentNetwork(request.isInitiatedByUser(),
+                        NetworkUtils.isAutoDownloadAllowed())) {
             Log.w(TAG, "transient error " + status.getReason() + ", will retry: " + request.getSource());
             return true;
         }

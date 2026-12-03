@@ -154,6 +154,16 @@ public class DownloadServiceLogicTest {
         assertFalse(DownloadService.isTransientError(null));
     }
 
+    @Test
+    public void anAutomaticDownloadIsNotRetriedWhereAutoDownloadIsNotAllowed() {
+        // e.g. Wi-Fi dropped mid-download and only mobile data is left
+        assertFalse(DownloadCompletionHandler.mayRetryOnCurrentNetwork(false, false));
+        assertTrue(DownloadCompletionHandler.mayRetryOnCurrentNetwork(false, true));
+        // what the user started keeps its retry on any network
+        assertTrue(DownloadCompletionHandler.mayRetryOnCurrentNetwork(true, false));
+        assertTrue(DownloadCompletionHandler.mayRetryOnCurrentNetwork(true, true));
+    }
+
     // ------------------------------------------------------- DownloadRequest
 
     @Test
