@@ -24,6 +24,8 @@ import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
 import io.reactivex.Completable
+import io.reactivex.Maybe
+import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
 import android.view.LayoutInflater
 import android.view.View
@@ -70,6 +72,7 @@ class DownloadLogAdapter(private val context: Activity) :
         val title: TextView = itemView as TextView
     }
 
+    @SuppressLint("CheckResult") // fire-and-forget lookups with their own onError; nothing to dispose
     private fun bind(holder: DownloadLogViewHolder, status: DownloadStatus, logIndex: Int) {
         // The row body opens the details; the round button keeps its own action (retry).
         holder.itemView.setOnClickListener { DownloadStatusDetailsDialog.show(context, status) }
@@ -137,40 +140,47 @@ class DownloadLogAdapter(private val context: Activity) :
                 if (status.feedfileType == Feed.FEEDFILETYPE_FEED) {
                     holder.secondaryActionButton.setOnClickListener { v: View? ->
                         holder.secondaryActionButton.visibility = View.INVISIBLE
-                        val feed = DBReader.getFeed(status.feedfileId)
-                        if (feed == null) {
-                            Log.e(TAG, "Could not find feed for feed id: " + status.feedfileId)
-                            return@setOnClickListener
-                        }
-                        DBTasks.forceRefreshFeed(context, feed, true)
+                        // the lookups run off the main thread; the row may be long gone
+                        Maybe.fromCallable<Feed> { DBReader.getFeed(status.feedfileId) }
+                            .subscribeOn(Schedulers.io())
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .subscribe(
+                                { feed -> DBTasks.forceRefreshFeed(context, feed, true) },
+                                { Log.e(TAG, Log.getStackTraceString(it)) },
+                                { Log.e(TAG, "Could not find feed for feed id: " + status.feedfileId) }
+                            )
                     }
                 } else if (status.feedfileType == FeedMedia.FEEDFILETYPE_FEEDMEDIA) {
                     holder.secondaryActionButton.setOnClickListener { v: View? ->
                         holder.secondaryActionButton.visibility = View.INVISIBLE
-                        val media = DBReader.getFeedMedia(status.feedfileId)
-                        if (media == null) {
-                            Log.e(
-                                TAG,
-                                "Could not find feed media for feed id: " + status.feedfileId
+                        Maybe.fromCallable<FeedMedia> { DBReader.getFeedMedia(status.feedfileId) }
+                            .subscribeOn(Schedulers.io())
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .subscribe(
+                                { media -> retryMediaDownload(holder, status, media) },
+                                { Log.e(TAG, Log.getStackTraceString(it)) },
+                                {
+                                    Log.e(TAG, "Could not find feed media for feed id: " + status.feedfileId)
+                                }
                             )
-                            return@setOnClickListener
-                        }
-                        if (status.reason == DownloadError.ERROR_AUDIO_ONLY_UNSUPPORTED) {
-                            // Retrying audio only would fail the same way: offer the whole video.
-                            holder.secondaryActionButton.visibility = View.VISIBLE
-                            FullVideoDownloadDialog(context, media, media.size).show()
-                            return@setOnClickListener
-                        }
-                        DownloadService.download(
-                            context,
-                            true,
-                            DownloadRequestCreator.create(media).build()
-                        )
-                        showSnack(context, R.string.status_downloading_label, Toast.LENGTH_SHORT)
                     }
                 }
             }
         }
+    }
+
+    private fun retryMediaDownload(holder: DownloadLogViewHolder, status: DownloadStatus, media: FeedMedia) {
+        if (context.isFinishing || context.isDestroyed) {
+            return
+        }
+        if (status.reason == DownloadError.ERROR_AUDIO_ONLY_UNSUPPORTED) {
+            // Retrying audio only would fail the same way: offer the whole video.
+            holder.secondaryActionButton.visibility = View.VISIBLE
+            FullVideoDownloadDialog(context, media, media.size).show()
+            return
+        }
+        DownloadService.download(context, true, DownloadRequestCreator.create(media).build())
+        showSnack(context, R.string.status_downloading_label, Toast.LENGTH_SHORT)
     }
 
     @SuppressLint("CheckResult") // fire-and-forget: app-scoped DB work with its own onError; nothing to dispose
