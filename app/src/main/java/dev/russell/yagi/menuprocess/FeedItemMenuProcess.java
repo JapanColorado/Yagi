@@ -14,7 +14,9 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import dev.russell.yagi.common.util.TopSnackbarUtil;
 import dev.russell.yagi.R;
@@ -239,6 +241,10 @@ public class FeedItemMenuProcess {
      */
     private static final long UNDO_DELETE_DELAY_MS = 2900;
 
+    private static final Handler UNDO_HANDLER = new Handler(Looper.getMainLooper());
+    /** The delayed delete waiting for each episode id; only touched on the main thread. */
+    private static final Map<Long, Runnable> PENDING_DELETES = new HashMap<>();
+
     /**
      * Remove new flag with additional UI logic to allow undo with Snackbar.
      *
@@ -259,8 +265,16 @@ public class FeedItemMenuProcess {
         // The application context, not the fragment's: the delayed delete must neither keep the
         // fragment alive nor throw when the user has navigated away before it fires.
         final Context appContext = fragment.requireContext().getApplicationContext();
-        final Handler h = new Handler(Looper.getMainLooper());
+        final Handler h = UNDO_HANDLER;
+        final long itemId = item.getId();
+        // A newer swipe on the same episode replaces the pending delete: marked played and
+        // swiped straight back to unplayed, the first swipe must not delete the file anyway.
+        final Runnable replaced = PENDING_DELETES.remove(itemId);
+        if (replaced != null) {
+            h.removeCallbacks(replaced);
+        }
         final Runnable r = () -> {
+            PENDING_DELETES.remove(itemId);
             FeedMedia media = item.getMedia();
             // only for "played": swiping a finished episode back to unplayed must keep its file
             if (playState == FeedItem.PLAYED && media != null && FeedItemUtil.hasAlmostEnded(media)
@@ -289,9 +303,11 @@ public class FeedItemMenuProcess {
                         DBWriter.markItemPlayed(item.getPlayState(), item.getId());
                         // don't forget to cancel the thing that's going to remove the media
                         h.removeCallbacks(r);
+                        PENDING_DELETES.remove(itemId, r);
                     });
         }
 
+        PENDING_DELETES.put(itemId, r);
         h.postDelayed(r, UNDO_DELETE_DELAY_MS);
     }
 
