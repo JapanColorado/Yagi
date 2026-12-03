@@ -32,6 +32,8 @@ public class AboutSupportPrefFragment extends AbsSettingsFragment {
     private final ActivityResultLauncher<Intent> shareLogLauncher =
             registerForActivityResult(new StartActivityForResult(), result -> openBugReportForm());
     private Disposable logDisposable;
+    /** From the tap on "Report bug" until its form is opened; further taps are ignored meanwhile. */
+    private boolean reportingBug = false;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -59,6 +61,11 @@ public class AboutSupportPrefFragment extends AbsSettingsFragment {
      * can be attached from), then opens the bug report form on GitHub.
      */
     private void reportBug() {
+        if (reportingBug) {
+            // writing the log takes a moment; each further tap used to add a share sheet and a tab
+            return;
+        }
+        reportingBug = true;
         if (logDisposable != null) {
             logDisposable.dispose();
         }
@@ -77,6 +84,7 @@ public class AboutSupportPrefFragment extends AbsSettingsFragment {
     }
 
     private void openBugReportForm() {
+        reportingBug = false;
         if (getContext() != null) {
             BrowserLauncher.openUrl(getContext(), ProjectLinks.newBugReport(BuildConfig.VERSION_NAME));
         }
