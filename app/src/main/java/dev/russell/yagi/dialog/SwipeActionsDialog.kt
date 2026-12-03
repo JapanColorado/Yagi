@@ -4,7 +4,9 @@ import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.R
 import dev.russell.yagi.databinding.*
 import dev.russell.yagi.fragment.EpisodesFragment
+import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
+import dev.russell.yagi.fragment.PlaybackHistoryFragment
 import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.swipeactions.SwipeAction
 import dev.russell.yagi.fragment.swipeactions.SwipeActions
@@ -39,6 +41,10 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
         when (tag) {
             EpisodesFragment.TAG -> forFragment = context.getString(R.string.episodes_label)
             FeedItemlistFragment.TAG -> forFragment = context.getString(R.string.feeds_label)
+            FavoriteEpisodesFragment.TAG ->
+                forFragment = context.getString(R.string.favorite_episodes_label)
+            PlaybackHistoryFragment.TAG ->
+                forFragment = context.getString(R.string.playback_history_label)
             PlaylistFragment.TAG -> {
                 forFragment = context.getString(R.string.playlist_label)
                 keys = Stream.of<SwipeAction>(keys)
@@ -52,7 +58,8 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
                 .filter { a: SwipeAction -> a.id != SwipeAction.REMOVE_FROM_QUEUE }
                 .toList()
         }
-        builder.setTitle(context.getString(R.string.swipeactions_label) + " - " + forFragment)
+        val label = context.getString(R.string.swipeactions_label)
+        builder.setTitle(if (forFragment.isEmpty()) label else "$label - $forFragment")
         val viewBinding = SwipeactionsDialogBinding.inflate(
             LayoutInflater.from(
                 context
