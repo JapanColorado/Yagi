@@ -103,6 +103,30 @@ internal object AdSkipPrefs {
         prefs.edit().putStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, updated).apply()
     }
 
+    /**
+     * Drops what is remembered about the analysis of media that no longer exist (their episodes
+     * were removed), so that the two sets do not grow for as long as the app is installed.
+     */
+    @Synchronized
+    fun forgetAdAnalysis(mediaIds: Collection<Long>) {
+        if (mediaIds.isEmpty()) {
+            return
+        }
+        val ids = mediaIds.mapTo(HashSet()) { it.toString() }
+        val analyzed = prefs.getStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, emptySet()) ?: emptySet()
+        val transcripts = prefs.getStringSet(Prefs.PREF_AD_SKIP_TRANSCRIPT_ANALYZED, emptySet())
+            ?: emptySet()
+        val keptAnalyzed = analyzed.filterTo(HashSet()) { it !in ids }
+        val keptTranscripts = transcripts.filterTo(HashSet()) { it.substringBefore(':') !in ids }
+        if (keptAnalyzed.size == analyzed.size && keptTranscripts.size == transcripts.size) {
+            return
+        }
+        prefs.edit()
+            .putStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, keptAnalyzed)
+            .putStringSet(Prefs.PREF_AD_SKIP_TRANSCRIPT_ANALYZED, keptTranscripts)
+            .apply()
+    }
+
     /** Whether transcripts (when a podcast publishes one) are searched for sponsor reads. */
     var isAdSkipUseTranscripts: Boolean
         get() = prefs.getBoolean(Prefs.PREF_AD_SKIP_USE_TRANSCRIPTS, true)

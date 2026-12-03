@@ -294,11 +294,13 @@ public class DBWriter {
     private static void deleteFeedItemsSynchronous(@NonNull Context context, @NonNull List<FeedItem> items) {
         List<FeedItem> queue = DBReader.getQueue();
         List<FeedItem> removedFromQueue = new ArrayList<>();
+        List<Long> removedMediaIds = new ArrayList<>();
         for (FeedItem item : items) {
             if (queue.remove(item)) {
                 removedFromQueue.add(item);
             }
             if (item.getMedia() != null) {
+                removedMediaIds.add(item.getMedia().getId());
                 if (item.getMedia().getId() == PlaybackPreferences.getCurrentlyPlayingFeedMediaId()) {
                     // Applies to both downloaded and streamed media
                     PlaybackPreferences.writeNoMediaPlaying();
@@ -318,6 +320,7 @@ public class DBWriter {
         }
         adapter.removeFeedItems(items);
         adapter.close();
+        Prefs.forgetAdAnalysis(removedMediaIds);
 
         for (FeedItem item : removedFromQueue) {
             EventBus.getDefault().post(QueueEvent.irreversibleRemoved(item));

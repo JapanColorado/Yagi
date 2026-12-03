@@ -274,6 +274,21 @@ public class PrefsTest {
     }
 
     @Test
+    public void removedMediaAreForgottenByTheAdAnalysisBookkeeping() {
+        Prefs.markAdAnalyzed(7);
+        Prefs.markAdAnalyzed(77);
+        Prefs.setTranscriptAdMethod(7, "phrases");
+        Prefs.setTranscriptAdMethod(77, "claude");
+
+        Prefs.forgetAdAnalysis(java.util.Arrays.asList(7L, 8L));
+
+        assertFalse(Prefs.isAdAnalyzed(7));
+        assertNull(Prefs.getTranscriptAdMethod(7));
+        assertTrue("7 must not take 77 with it", Prefs.isAdAnalyzed(77));
+        assertEquals("claude", Prefs.getTranscriptAdMethod(77));
+    }
+
+    @Test
     public void enqueueLocationRoundTrips() {
         Prefs.setEnqueueLocation(Prefs.EnqueueLocation.FRONT);
         assertEquals(Prefs.EnqueueLocation.FRONT, Prefs.getEnqueueLocation());

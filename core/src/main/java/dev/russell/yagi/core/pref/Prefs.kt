@@ -698,6 +698,10 @@ object Prefs {
     @JvmStatic
     fun markAdAnalyzed(mediaId: Long) = AdSkipPrefs.markAdAnalyzed(mediaId)
 
+    /** Forgets the analysis bookkeeping of media that were removed; see [AdSkipPrefs]. */
+    @JvmStatic
+    fun forgetAdAnalysis(mediaIds: Collection<Long>) = AdSkipPrefs.forgetAdAnalysis(mediaIds)
+
     /** Whether transcripts are searched for sponsor reads (default on); see [AdSkipPrefs]. */
     @JvmStatic
     var isAdSkipUseTranscripts: Boolean
