@@ -136,6 +136,28 @@ public class AdSegmentStorageTest {
     }
 
     @Test
+    public void aDeletedGuessLeavesAMarkerThatIsNeverListed() throws Exception {
+        FeedItem item = storedItem("Guessed episode");
+        await(DBWriter.replaceAdSegments(item.getId(), AdSegment.Source.DETECTED,
+                Collections.singletonList(
+                        new AdSegment(item.getId(), 30_000, 90_000, AdSegment.Source.DETECTED, 0.9f))));
+
+        await(DBWriter.deleteAdSegment(onlySegment(item.getId()).getId(), item.getId()));
+
+        assertTrue("gone for players and lists", DBReader.loadAdSegmentsOfFeedItem(item.getId()).isEmpty());
+        List<AdSegment> dismissed = DBReader.loadDismissedAdSegmentsOfFeedItem(item.getId());
+        assertEquals(1, dismissed.size());
+        assertEquals(30_000, dismissed.get(0).getStartMs());
+        assertEquals(90_000, dismissed.get(0).getEndMs());
+        assertFalse(dismissed.get(0).isEnabled());
+
+        // the detector replacing its own rows leaves the marker alone
+        await(DBWriter.replaceAdSegments(item.getId(), AdSegment.Source.DETECTED,
+                Collections.<AdSegment>emptyList()));
+        assertEquals(1, DBReader.loadDismissedAdSegmentsOfFeedItem(item.getId()).size());
+    }
+
+    @Test
     public void episodesWithoutSegmentsReadBackAsAnEmptyList() throws Exception {
         FeedItem item = storedItem("Ad free");
         assertTrue(DBReader.loadAdSegmentsOfFeedItem(item.getId()).isEmpty());

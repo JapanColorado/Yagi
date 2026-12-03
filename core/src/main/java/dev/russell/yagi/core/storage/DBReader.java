@@ -1019,12 +1019,29 @@ public final class DBReader {
      */
     @NonNull
     public static List<AdSegment> loadAdSegmentsOfFeedItem(final long feedItemId) {
+        return loadAdSegments(feedItemId, false);
+    }
+
+    /**
+     * Loads the ranges of the guessed ad segments the listener deleted from one episode
+     * ({@link AdSegment.Source#DISMISSED}), which an analysis must not bring back.
+     */
+    @NonNull
+    public static List<AdSegment> loadDismissedAdSegmentsOfFeedItem(final long feedItemId) {
+        return loadAdSegments(feedItemId, true);
+    }
+
+    @NonNull
+    private static List<AdSegment> loadAdSegments(final long feedItemId, final boolean dismissed) {
         Db adapter = Db.getInstance();
         adapter.open();
         try (Cursor cursor = adapter.getAdSegmentsCursor(feedItemId)) {
             List<AdSegment> segments = new ArrayList<>(cursor.getCount());
             while (cursor.moveToNext()) {
-                segments.add(AdSegmentCursorMapper.convert(cursor));
+                AdSegment segment = AdSegmentCursorMapper.convert(cursor);
+                if ((segment.getSource() == AdSegment.Source.DISMISSED) == dismissed) {
+                    segments.add(segment);
+                }
             }
             return segments;
         } finally {

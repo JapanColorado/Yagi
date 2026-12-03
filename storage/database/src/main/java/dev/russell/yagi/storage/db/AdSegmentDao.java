@@ -75,8 +75,21 @@ class AdSegmentDao extends Dao {
         db.update(TABLE_NAME_AD_SEGMENTS, values, KEY_ID + "=?", new String[]{String.valueOf(id)});
     }
 
+    /**
+     * Deletes a segment the user removed. A manual one is simply gone. One that an analysis
+     * guessed stays as a switched-off {@link AdSegment.Source#DISMISSED} row over the same range,
+     * so that the next analysis of the episode does not put it back.
+     */
     void deleteAdSegment(final long id) {
-        db.delete(TABLE_NAME_AD_SEGMENTS, KEY_ID + "=?", new String[]{String.valueOf(id)});
+        String[] idArg = {String.valueOf(id)};
+        String manual = String.valueOf(AdSegment.Source.MANUAL.toInteger());
+        ContentValues dismissed = new ContentValues();
+        dismissed.put(KEY_AD_SOURCE, AdSegment.Source.DISMISSED.toInteger());
+        dismissed.put(KEY_AD_ENABLED, false);
+        inTransaction("deleteAdSegment", () -> {
+            db.delete(TABLE_NAME_AD_SEGMENTS, KEY_ID + "=? AND " + KEY_AD_SOURCE + "=" + manual, idArg);
+            db.update(TABLE_NAME_AD_SEGMENTS, dismissed, KEY_ID + "=?", idArg);
+        });
     }
 
     /**

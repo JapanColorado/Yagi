@@ -1354,7 +1354,8 @@ public class DBWriter {
     }
 
     /**
-     * Removes one ad segment for good.
+     * Removes one ad segment for good: a guessed one leaves a marker behind so that analysing
+     * the episode again does not bring it back.
      *
      * @param id         the segment to delete
      * @param feedItemId the episode it belonged to, needed for the change event

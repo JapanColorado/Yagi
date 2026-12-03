@@ -20,7 +20,13 @@ public class AdSegment {
          * Not an ad: the show asking for support for itself (its membership, merchandise,
          * newsletter), found in the transcript. Skipped only when the user asks for it.
          */
-        SELF_PROMO(4);
+        SELF_PROMO(4),
+        /**
+         * Not a segment to skip but the memory of one the listener deleted: a guessed (detected,
+         * chapter or transcript) segment that covered this range. Analysing the episode again
+         * must not bring it back. Never skipped and never shown.
+         */
+        DISMISSED(5);
 
         private final int code;
 

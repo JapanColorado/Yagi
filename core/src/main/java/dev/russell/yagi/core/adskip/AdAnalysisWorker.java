@@ -202,8 +202,10 @@ public class AdAnalysisWorker extends Worker {
      * A segment the listener switched off stays off when the same range comes back, so analysing
      * an episode again (after its download, or with a newly added API key) does not undo that.
      */
-    private static boolean store(@NonNull FeedItem item, @NonNull List<AdSegment> segments,
+    private static boolean store(@NonNull FeedItem item, @NonNull List<AdSegment> found,
                                  @NonNull AdSegment.Source[] sources, @NonNull FeedMedia media) {
+        List<AdSegment> segments = withoutDismissed(
+                DBReader.loadDismissedAdSegmentsOfFeedItem(item.getId()), found);
         keepSwitchedOff(DBReader.loadAdSegmentsOfFeedItem(item.getId()), segments);
         try {
             for (AdSegment.Source source : sources) {
@@ -326,7 +328,9 @@ public class AdAnalysisWorker extends Worker {
      * comes back. Reads the database on the caller's thread: call it off the main thread.
      */
     public static void replaceChapterSegmentsIfChanged(long feedItemId,
-                                                       @NonNull List<AdSegment> wanted) {
+                                                       @NonNull List<AdSegment> fromChapters) {
+        List<AdSegment> wanted = withoutDismissed(
+                DBReader.loadDismissedAdSegmentsOfFeedItem(feedItemId), fromChapters);
         List<AdSegment> current = new ArrayList<>();
         for (AdSegment segment : DBReader.loadAdSegmentsOfFeedItem(feedItemId)) {
             if (segment.getSource() == AdSegment.Source.CHAPTER) {
@@ -354,6 +358,35 @@ public class AdAnalysisWorker extends Worker {
                 }
             }
         }
+    }
+
+    /**
+     * {@code fresh} without the segments the listener already deleted: those that share more than
+     * half of their own length, or of the deleted range's, with a range in {@code dismissed}.
+     * (An analysis rarely lands on the very same millisecond twice.)
+     */
+    @NonNull
+    static List<AdSegment> withoutDismissed(@NonNull List<AdSegment> dismissed,
+                                            @NonNull List<AdSegment> fresh) {
+        if (dismissed.isEmpty()) {
+            return fresh;
+        }
+        List<AdSegment> kept = new ArrayList<>(fresh.size());
+        for (AdSegment segment : fresh) {
+            boolean deleted = false;
+            for (AdSegment old : dismissed) {
+                long overlap = Math.min(segment.getEndMs(), old.getEndMs())
+                        - Math.max(segment.getStartMs(), old.getStartMs());
+                if (overlap > 0 && overlap * 2 > Math.min(segment.getDurationMs(), old.getDurationMs())) {
+                    deleted = true;
+                    break;
+                }
+            }
+            if (!deleted) {
+                kept.add(segment);
+            }
+        }
+        return kept;
     }
 
     /** True when both lists cover the same ranges, in any order. */

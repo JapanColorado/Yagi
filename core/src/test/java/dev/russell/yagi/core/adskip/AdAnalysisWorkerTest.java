@@ -1,5 +1,6 @@
 package dev.russell.yagi.core.adskip;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -49,5 +50,20 @@ public class AdAnalysisWorkerTest {
 
         assertTrue(fresh.get(0).isEnabled());
         assertTrue(fresh.get(1).isEnabled());
+    }
+
+    @Test
+    public void aDeletedSegmentDoesNotComeBackEvenSlightlyMoved() {
+        List<AdSegment> dismissed = Collections.singletonList(
+                segment(10_000, 70_000, AdSegment.Source.DISMISSED, false));
+        AdSegment again = segment(11_500, 69_000, AdSegment.Source.DETECTED, true);
+        AdSegment fromTranscript = segment(10_000, 70_000, AdSegment.Source.TRANSCRIPT, true);
+        AdSegment elsewhere = segment(300_000, 360_000, AdSegment.Source.DETECTED, true);
+        AdSegment barelyTouching = segment(65_000, 130_000, AdSegment.Source.DETECTED, true);
+
+        List<AdSegment> kept = AdAnalysisWorker.withoutDismissed(dismissed,
+                Arrays.asList(again, fromTranscript, elsewhere, barelyTouching));
+
+        assertEquals(Arrays.asList(elsewhere, barelyTouching), kept);
     }
 }

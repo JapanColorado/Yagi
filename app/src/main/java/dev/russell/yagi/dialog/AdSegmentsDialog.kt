@@ -140,6 +140,8 @@ class AdSegmentsDialog : DialogFragment() {
         )
         AdSegment.Source.CHAPTER -> getString(R.string.ad_segment_source_chapter)
         AdSegment.Source.MANUAL -> getString(R.string.ad_segment_source_manual)
+        // never listed: DBReader leaves the markers of deleted segments out
+        AdSegment.Source.DISMISSED -> ""
     }
 
     private inner class SegmentsAdapter : RecyclerView.Adapter<SegmentsAdapter.ViewHolder>() {
