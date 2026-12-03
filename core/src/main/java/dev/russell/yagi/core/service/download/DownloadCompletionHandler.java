@@ -9,6 +9,8 @@ import androidx.annotation.Nullable;
 import org.apache.commons.io.FileUtils;
 import org.greenrobot.eventbus.EventBus;
 
+import dev.russell.yagi.core.event.DownloadAuthenticationRequiredEvent;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -209,6 +211,8 @@ class DownloadCompletionHandler {
         if (status.getReason() == DownloadError.ERROR_UNAUTHORIZED) {
             notifier.postAuthenticationNotification(request);
             FailedDownloadHandler.discardPartialMedia(request);
+            // for a screen that is waiting for this very download (a feed being previewed)
+            EventBus.getDefault().post(new DownloadAuthenticationRequiredEvent(request));
             return false;
         }
 

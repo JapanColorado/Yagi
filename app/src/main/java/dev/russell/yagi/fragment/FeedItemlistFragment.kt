@@ -8,6 +8,11 @@ import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.activity.MainActivity.Companion.onPanelCollapsed
 import dev.russell.yagi.adapter.EpisodeItemListAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter.OnSelectModeListener
+import androidx.appcompat.app.AlertDialog
+import androidx.core.app.NotificationManagerCompat
+import dev.russell.yagi.core.service.download.DownloadService
+import dev.russell.yagi.dialog.AuthenticationDialog
+import dev.russell.yagi.core.event.DownloadAuthenticationRequiredEvent
 import dev.russell.yagi.core.event.DownloadEvent
 import dev.russell.yagi.core.feed.FeedEvent
 import dev.russell.yagi.core.pref.Prefs
@@ -80,6 +85,7 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
     private lateinit var skeletonRecyclerDelay: SkeletonRecyclerDelay
 
     private lateinit var loader: FeedItemListLoader
+    private var authenticationDialog: AlertDialog? = null
     private lateinit var header: FeedItemListHeader
     private lateinit var menuController: FeedItemListMenu
     private lateinit var pager: FeedItemListPager
@@ -232,6 +238,8 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
         //restore when the screen is closed
         onPanelCollapsed(requireActivity() as AppCompatActivity)
         EventBus.getDefault().unregister(this)
+        authenticationDialog?.dismiss()
+        authenticationDialog = null
         loader.dispose()
         header.release()
         // a new one is made with the next view; this one must not stay attached to the old list
@@ -316,6 +324,41 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
             }
             i++
         }
+    }
+
+    /**
+     * The feed shown here answered "login required". When it is one being previewed, nothing else
+     * would ever end the loading state (the notification alone does not), so ask right here.
+     */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onAuthenticationRequired(event: DownloadAuthenticationRequiredEvent) {
+        val request = event.request
+        val currentFeed = feed ?: return
+        if (request.feedfileType != Feed.FEEDFILETYPE_FEED
+            || request.source != currentFeed.download_url
+            || !isResumed || authenticationDialog?.isShowing == true
+        ) {
+            return
+        }
+        val appContext = requireContext().applicationContext
+        // same id as DownloadServiceNotification.postAuthenticationNotification
+        NotificationManagerCompat.from(appContext).cancel(request.source.hashCode())
+        authenticationDialog = object : AuthenticationDialog(
+            requireContext(), R.string.authentication_label, true, "", ""
+        ) {
+            override fun onConfirmed(username: String?, password: String?) {
+                request.username = username
+                request.password = password
+                DownloadService.download(appContext, false, request)
+            }
+
+            override fun onCancelled() {
+                // the load then finds no download running and shows the feed as failed
+                if (view != null) {
+                    loadItems()
+                }
+            }
+        }.show()
     }
 
     @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)

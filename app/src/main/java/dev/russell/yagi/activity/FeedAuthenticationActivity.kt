@@ -10,11 +10,12 @@ import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.dialog.AuthenticationDialog
 import dev.russell.yagi.model.feed.FeedMedia
 import android.os.Bundle
+import android.util.Log
+import androidx.core.content.IntentCompat
 import android.text.TextUtils
 import io.reactivex.Completable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
-import org.apache.commons.lang3.Validate
 
 /**
  * Shows a username and a password text field.
@@ -23,10 +24,15 @@ import org.apache.commons.lang3.Validate
 class FeedAuthenticationActivity : DialogActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Validate.isTrue(intent.hasExtra(ARG_DOWNLOAD_REQUEST), "Download request missing")
-        val request = requireNotNull(
-            intent.getParcelableExtra<DownloadRequest>(ARG_DOWNLOAD_REQUEST)
-        ) { "missing extra $ARG_DOWNLOAD_REQUEST" }
+        val request = IntentCompat.getParcelableExtra(
+            intent, ARG_DOWNLOAD_REQUEST, DownloadRequest::class.java
+        )
+        if (request == null) {
+            // nothing to authenticate: close instead of crashing on a notification tap
+            Log.e(TAG, "started without a download request")
+            finish()
+            return
+        }
         object : AuthenticationDialog(this, R.string.authentication_label, true, "", "") {
             @SuppressLint("CheckResult") // fire-and-forget: app-scoped DB work with its own onError; nothing to dispose
             override fun onConfirmed(username: String?, password: String?) {
@@ -64,6 +70,8 @@ class FeedAuthenticationActivity : DialogActivity() {
     }
 
     companion object {
+        private const val TAG = "FeedAuthActivity"
+
         /**
          * The download request object that contains information about the resource that requires a username and a password.
          */

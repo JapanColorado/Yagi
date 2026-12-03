@@ -36,7 +36,10 @@ public class DownloadServiceCallbacksImpl implements DownloadServiceCallbacks {
         activityIntent.putExtra(FeedAuthenticationActivity.ARG_DOWNLOAD_REQUEST, request);
         return PendingIntent.getActivity(context.getApplicationContext(),
                 request.getSource().hashCode(), activityIntent,
-                PendingIntent.FLAG_ONE_SHOT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+                // UPDATE_CURRENT, not ONE_SHOT: the notification is posted again for every refused
+                // attempt and must carry that attempt's request, and stay tappable
+                PendingIntent.FLAG_UPDATE_CURRENT
+                        | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }
 
     @Override
