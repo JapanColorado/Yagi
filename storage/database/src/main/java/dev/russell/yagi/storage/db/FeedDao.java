@@ -145,6 +145,40 @@ class FeedDao extends Dao {
         return feed.getId();
     }
 
+    /**
+     * Saves what a refresh can change about a feed that is already stored: the columns that come
+     * from the feed document and the refresh bookkeeping. The user's own choices in the same row
+     * (subscription, episode filter, sort order, custom title and every preference) are not
+     * written, so a change made while the refresh was running is not undone by it.
+     */
+    void setFeedFromRefresh(Feed feed) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_TITLE, feed.getFeedTitle());
+        values.put(KEY_LINK, feed.getLink());
+        values.put(KEY_DESCRIPTION, feed.getDescription());
+        values.put(KEY_PAYMENT_LINK, FeedFunding.getPaymentLinksAsString(feed.getPaymentLinks()));
+        values.put(KEY_AUTHOR, feed.getAuthor());
+        values.put(KEY_LANGUAGE, feed.getLanguage());
+        values.put(KEY_IMAGE_URL, feed.getImageUrl());
+        values.put(KEY_LASTUPDATE, feed.getLastUpdate());
+        values.put(KEY_TYPE, feed.getType());
+        values.put(KEY_FEED_IDENTIFIER, feed.getFeedIdentifier());
+        values.put(KEY_IS_PAGED, feed.isPaged());
+        values.put(KEY_NEXT_PAGE_LINK, feed.getNextPageLink());
+        values.put(KEY_LAST_UPDATE_FAILED, feed.hasLastUpdateFailed());
+        if (feed.getPersons() != null) {
+            values.put(KEY_PERSONS, PodcastingJson.personsToJson(feed.getPersons()));
+        }
+        db.update(TABLE_NAME_FEEDS, values, KEY_ID + "=?", new String[]{String.valueOf(feed.getId())});
+    }
+
+    void setFeedCredentials(long feedId, String username, String password) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_USERNAME, username);
+        values.put(KEY_PASSWORD, password);
+        db.update(TABLE_NAME_FEEDS, values, KEY_ID + "=?", new String[]{String.valueOf(feedId)});
+    }
+
     void setFeedPreferences(FeedPreferences prefs) {
         if (prefs.getFeedID() == 0) {
             throw new IllegalArgumentException("Feed ID of preference must not be null");

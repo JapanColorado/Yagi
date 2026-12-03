@@ -298,6 +298,34 @@ public class Db {
     }
 
     /**
+     * Saves a stored feed after a refresh: its feed-derived columns and its items, plus the
+     * login when the refresh brought a new one. Unlike {@link #setCompleteFeed} it leaves the
+     * feed's preferences, filter and sort order alone; the feed object was read before the merge
+     * and may be older than what the user has set since.
+     */
+    public void setRefreshedFeed(Feed feed, boolean credentialsChanged) {
+        try {
+            db.beginTransactionNonExclusive();
+            feedDao.setFeedFromRefresh(feed);
+            if (feed.getItems() != null) {
+                for (FeedItem item : feed.getItems()) {
+                    itemDao.updateOrInsertFeedItem(item, false, true);
+                }
+            }
+            if (credentialsChanged && feed.getPreferences() != null) {
+                feedDao.setFeedCredentials(feed.getId(), feed.getPreferences().getUsername(),
+                        feed.getPreferences().getPassword());
+            }
+            db.setTransactionSuccessful();
+        } catch (SQLException e) {
+            // Log and continue: the finally below rolls back, the next refresh writes it again.
+            Log.e(TAG, "setRefreshedFeed failed, transaction rolled back", e);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /**
      * Remove a feed with all its FeedItems and Media entries. Better not to call this directly,
      * because the items of the feed may not have been queried at all. Spans several tables, so the
      * transaction is held here rather than in one of the per-table helpers.

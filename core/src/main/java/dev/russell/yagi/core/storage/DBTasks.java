@@ -467,6 +467,7 @@ public final class DBTasks {
     public static synchronized Feed updateFeed(Context context, Feed newFeed, boolean removeUnlistedItems) {
         Feed resultFeed;
         List<FeedItem> unlistedItems = new ArrayList<>();
+        boolean credentialsChanged = false;
 
         Db adapter = Db.getInstance();
         adapter.open();
@@ -503,6 +504,7 @@ public final class DBTasks {
             if (savedFeed.getPreferences().compareWithOther(newFeed.getPreferences())) {
                 Log.d(TAG, "Feed has updated preferences. Updating old feed's preferences");
                 savedFeed.getPreferences().updateFromOther(newFeed.getPreferences());
+                credentialsChanged = newFeed.getPreferences() != null;
             }
 
             // get the most recent date now, before we start changing the list
@@ -635,7 +637,7 @@ public final class DBTasks {
                 // Update with default values that are set in database
                 resultFeed = searchFeedByIdentifyingValueOrID(newFeed);
             } else {
-                DBWriter.setCompleteFeed(savedFeed).get();
+                DBWriter.setRefreshedFeed(savedFeed, credentialsChanged).get();
             }
             if (removeUnlistedItems) {
                 DBWriter.deleteFeedItems(context, unlistedItems).get();

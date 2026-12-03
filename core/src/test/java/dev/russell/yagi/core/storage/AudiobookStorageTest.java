@@ -169,6 +169,33 @@ public class AudiobookStorageTest {
         assertFalse(stored.get(0).isNew());
     }
 
+    @Test
+    public void aRefreshKeepsSettingsChangedWhileItRan() throws Exception {
+        Feed stored = store(feed("Show", "https://example.com/show.xml", false));
+        // the copy a refresh reads before it parses and merges
+        Feed readByRefresh = DBReader.getFeed(stored.getId());
+        assertNotNull(readByRefresh);
+
+        // the user changes settings while the refresh is still running
+        FeedPreferences prefs = DBReader.getFeed(stored.getId()).getPreferences();
+        prefs.setFeedPlaybackSpeed(1.75f);
+        prefs.setAdSkipOverride(Boolean.FALSE);
+        await(DBWriter.setFeedPreferences(prefs));
+        await(DBWriter.setFeedItemSortOrder(stored.getId(), SortOrder.DATE_OLD_NEW));
+
+        readByRefresh.setTitle("Show, renamed");
+        readByRefresh.setItems(new ArrayList<>());
+        await(DBWriter.setRefreshedFeed(readByRefresh, false));
+
+        Feed reloaded = DBReader.getFeed(stored.getId());
+        assertNotNull(reloaded);
+        assertEquals("the refresh's own change is saved", "Show, renamed", reloaded.getFeedTitle());
+        assertTrue(reloaded.isSubscribed());
+        assertEquals(1.75f, reloaded.getPreferences().getFeedPlaybackSpeed(), 0f);
+        assertEquals(Boolean.FALSE, reloaded.getPreferences().getAdSkipOverride());
+        assertEquals(SortOrder.DATE_OLD_NEW, reloaded.getSortOrder());
+    }
+
     private static List<Long> feedIds(NavDrawerData data) {
         List<Long> ids = new ArrayList<>();
         for (NavDrawerData.DrawerItem item : data.items) {

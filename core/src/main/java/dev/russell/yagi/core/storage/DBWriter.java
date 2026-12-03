@@ -1081,11 +1081,12 @@ public class DBWriter {
         });
     }
 
-    static Future<?> setCompleteFeed(final Feed... feeds) {
+    /** Saves an already stored feed after a refresh, see {@link Db#setRefreshedFeed}. */
+    static Future<?> setRefreshedFeed(final Feed feed, final boolean credentialsChanged) {
         return dbExec.submit(() -> {
             Db adapter = Db.getInstance();
             adapter.open();
-            adapter.setCompleteFeed(feeds);
+            adapter.setRefreshedFeed(feed, credentialsChanged);
             adapter.close();
         });
     }
