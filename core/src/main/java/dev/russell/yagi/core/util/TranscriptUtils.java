@@ -4,6 +4,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
 import java.io.IOException;
@@ -18,6 +19,7 @@ import dev.russell.yagi.parser.feed.transcript.TranscriptParser;
 import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
+import okio.BufferedSource;
 
 /**
  * Downloads, caches and reads episode transcripts ({@code <podcast:transcript>}). The download is
@@ -105,14 +107,26 @@ public final class TranscriptUtils {
             if (!response.isSuccessful() || body == null) {
                 throw new IOException("transcript download failed: HTTP " + response.code());
             }
-            if (body.contentLength() > MAX_TRANSCRIPT_BYTES) {
-                throw new IOException("transcript too large: " + body.contentLength() + " bytes");
-            }
-            String text = body.string();
-            if (text.length() > MAX_TRANSCRIPT_BYTES) {
-                throw new IOException("transcript too large: " + text.length() + " characters");
-            }
-            return text;
+            return readBounded(body, MAX_TRANSCRIPT_BYTES);
         }
+    }
+
+    /**
+     * The body as text, unless it is longer than {@code maxBytes}. Never holds more than about
+     * that much in memory: a server that announces no length (or a wrong one) and keeps sending
+     * is cut off instead of being read to the end first.
+     */
+    @VisibleForTesting
+    @NonNull
+    static String readBounded(@NonNull ResponseBody body, long maxBytes) throws IOException {
+        if (body.contentLength() > maxBytes) {
+            throw new IOException("transcript too large: " + body.contentLength() + " bytes");
+        }
+        BufferedSource source = body.source();
+        // buffers up to one byte more than allowed; false means the body ended before that
+        if (source.request(maxBytes + 1)) {
+            throw new IOException("transcript too large: more than " + maxBytes + " bytes");
+        }
+        return body.string();
     }
 }
