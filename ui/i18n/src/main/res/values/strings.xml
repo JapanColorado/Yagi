@@ -610,6 +610,7 @@
     <string name="disable_sleeptimer_label">Disable sleep timer</string>
     <string name="extend_sleep_timer_label">+%d min</string>
     <string name="sleep_timer_label">Sleep timer</string>
+    <string name="sleep_timer_needs_playback">Nothing is playing. Start an episode first, then set the sleep timer.</string>
     <string name="sleep_timer_end_of_episode">End of episode</string>
     <string name="sleep_timer_end_of_chapter">End of chapter</string>
     <string name="sleep_timer_stops_end_of_episode">Stops at end of episode</string>

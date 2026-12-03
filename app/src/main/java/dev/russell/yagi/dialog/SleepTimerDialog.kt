@@ -176,7 +176,10 @@ class SleepTimerDialog : DialogFragment() {
         }
         binding.setSleeptimerButton.setOnClickListener {
             if (!PlaybackService.isRunning) {
-                showSnack(activity, R.string.no_media_playing_label, Toast.LENGTH_LONG)
+                // a toast: the activity's snackbar would sit behind this dialog, unseen
+                Toast.makeText(
+                    requireContext(), R.string.sleep_timer_needs_playback, Toast.LENGTH_LONG
+                ).show()
                 return@setOnClickListener
             }
             val choice = selected
