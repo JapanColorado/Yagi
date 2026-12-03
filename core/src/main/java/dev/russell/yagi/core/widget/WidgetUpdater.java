@@ -17,7 +17,6 @@ import dev.russell.yagi.core.widget.appwidgets.AppWidgetClassic;
 import dev.russell.yagi.core.widget.appwidgets.AppWidgetMD;
 import dev.russell.yagi.core.widget.appwidgets.AppWidgetMD3;
 import dev.russell.yagi.core.widget.appwidgets.AppWidgetText;
-import dev.russell.yagi.core.widget.base.BaseAppWidget;
 import dev.russell.yagi.model.playback.Playable;
 import dev.russell.yagi.playback.base.PlayerStatus;
 
@@ -51,26 +50,24 @@ public abstract class WidgetUpdater {
      * Update the widgets with the given parameters. Must be called in a background thread.
      */
     public static void updateWidget(Context context, WidgetState widgetState) {
+        updateWidget(context, widgetState, true);
+    }
+
+    /**
+     * Update the widgets. With {@code force} unset (the once-a-second update during playback) a
+     * widget whose content is unchanged only gets its progress text replaced.
+     */
+    public static void updateWidget(Context context, WidgetState widgetState, boolean force) {
         if (widgetState == null) {
-            Log.e(TAG,"updateWidget widgetState is null");
+            Log.e(TAG, "updateWidget widgetState is null");
             return;
         }
-
-        BaseAppWidget appWidgetClassic = AppWidgetClassic.getInstance();
-        BaseAppWidget appWidgetMd = AppWidgetMD.getInstance();
-        BaseAppWidget appWidgetMd3 = AppWidgetMD3.getInstance();
-        BaseAppWidget appWidgetBig = AppWidgetBig.getInstance();
-        BaseAppWidget appWidgetCircle = AppWidgetCircle.getInstance();
-        BaseAppWidget appWidgetText = AppWidgetText.getInstance();
-
-
-        appWidgetClassic.start(context, widgetState);
-        appWidgetMd.start(context, widgetState);
-        appWidgetMd3.start(context, widgetState);
-        appWidgetBig.start(context, widgetState);
-        appWidgetCircle.start(context, widgetState);
-        appWidgetText.start(context, widgetState);
-
+        AppWidgetClassic.getInstance().start(context, widgetState, force);
+        AppWidgetMD.getInstance().start(context, widgetState, force);
+        AppWidgetMD3.getInstance().start(context, widgetState, force);
+        AppWidgetBig.getInstance().start(context, widgetState, force);
+        AppWidgetCircle.getInstance().start(context, widgetState, force);
+        AppWidgetText.getInstance().start(context, widgetState, force);
     }
 
     /**

@@ -127,7 +127,7 @@ public class PlaybackServiceTaskManager {
     public synchronized void requestWidgetUpdate() {
         WidgetUpdater.WidgetState state = callback.requestWidgetState();
         if (!schedExecutor.isShutdown()) {
-            schedExecutor.execute(() -> WidgetUpdater.updateWidget(context, state));
+            schedExecutor.execute(() -> WidgetUpdater.updateWidget(context, state, false));
         } else {
             Log.d(TAG, "request widget update ignored");
         }

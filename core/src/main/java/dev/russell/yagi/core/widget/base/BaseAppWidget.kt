@@ -23,6 +23,7 @@ import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
@@ -136,12 +137,52 @@ abstract class BaseAppWidget : AppWidgetProvider() {
         return null
     }
 
+    /** What the last full update drew, see [WidgetContent]. */
+    private var lastContent: WidgetContent? = null
+    private var lastFullUpdateAt = 0L
+    private var lastProgress: String? = null
+
     fun start(context: Context, widgetState: WidgetUpdater.WidgetState) {
+        start(context, widgetState, true)
+    }
+
+    /**
+     * Draws the widget. While something plays this is called once a second for the progress
+     * text; with [force] unset, the icons and the cover (bitmaps that are rebuilt, and the cover
+     * reloaded, on every full update) are only redrawn when what they show has changed, and the
+     * second-by-second calls only replace the progress text.
+     */
+    @Synchronized
+    fun start(context: Context, widgetState: WidgetUpdater.WidgetState, force: Boolean) {
         val appWidgetIds = getWidgetIds(context)
         if (appWidgetIds.isEmpty()) {
             Log.v(TAG, "${javaClass} appWidgetIds is null")
             return
         }
+
+        val media = widgetState.media
+        val progress = if (media == null) null else WidgetUpdater.getProgressString(
+            widgetState.position, widgetState.duration, widgetState.playbackSpeed
+        )
+        val content = WidgetContent(
+            media?.identifier, media?.episodeTitle, media?.imageLocation,
+            widgetState.status == PlayerStatus.PLAYING, progress != null,
+            VideoModeUtils.shouldShowVideo(media),
+            context.resources.configuration.uiMode, appWidgetIds.toList()
+        )
+        val now = SystemClock.elapsedRealtime()
+        if (!needsFullUpdate(force, lastContent, content, now - lastFullUpdateAt)) {
+            if (progress != null && progress != lastProgress) {
+                lastProgress = progress
+                val progressOnly = RemoteViews(context.packageName, getLayout())
+                progressOnly.setTextViewText(R.id.txtvProgress, progress)
+                AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(appWidgetIds, progressOnly)
+            }
+            return
+        }
+        lastContent = content
+        lastFullUpdateAt = now
+        lastProgress = progress
 
         val startMediaPlayer =
             if (VideoModeUtils.shouldShowVideo(widgetState.media)) {
@@ -237,6 +278,31 @@ abstract class BaseAppWidget : AppWidgetProvider() {
 
 
 
+    }
+
+    /** Everything a widget shows apart from the running progress text. */
+    data class WidgetContent(
+        val mediaIdentifier: Any?,
+        val title: String?,
+        val imageLocation: String?,
+        val playing: Boolean,
+        val hasProgress: Boolean,
+        val video: Boolean,
+        val uiMode: Int,
+        val widgetIds: List<Int>
+    )
+
+    companion object {
+        /** A full redraw at least this often, so a theme or colour change shows up by itself. */
+        const val FULL_UPDATE_INTERVAL_MS = 60_000L
+
+        @JvmStatic
+        fun needsFullUpdate(
+            force: Boolean, last: WidgetContent?, current: WidgetContent, sinceLastFullUpdateMs: Long
+        ): Boolean {
+            return force || last != current || sinceLastFullUpdateMs < 0
+                    || sinceLastFullUpdateMs >= FULL_UPDATE_INTERVAL_MS
+        }
     }
 
     /**
