@@ -70,9 +70,16 @@ public final class LocalLibraryStore {
         if (json == null) {
             return libraries;
         }
+        JSONArray array;
         try {
-            JSONArray array = new JSONArray(json);
-            for (int i = 0; i < array.length(); i++) {
+            array = new JSONArray(json);
+        } catch (JSONException e) {
+            Log.e(TAG, "The list of library folders is unreadable: " + e.getMessage());
+            return libraries;
+        }
+        for (int i = 0; i < array.length(); i++) {
+            // entry by entry: one unreadable folder must not take the ones after it with it
+            try {
                 JSONObject object = array.getJSONObject(i);
                 Set<String> known = new LinkedHashSet<>();
                 JSONArray knownArray = object.optJSONArray("known");
@@ -82,9 +89,9 @@ public final class LocalLibraryStore {
                 libraries.add(new Library(object.getString("uri"), object.optString("name", ""),
                         object.optBoolean("audiobooks", true), known,
                         object.isNull("fingerprint") ? null : object.getString("fingerprint")));
+            } catch (JSONException e) {
+                Log.e(TAG, "Library folder " + i + " is unreadable: " + e.getMessage());
             }
-        } catch (JSONException e) {
-            Log.e(TAG, "The list of library folders is unreadable: " + e.getMessage());
         }
         return libraries;
     }
