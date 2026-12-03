@@ -5,6 +5,7 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import androidx.annotation.VisibleForTesting;
 
 import androidx.media.AudioAttributesCompat;
 import androidx.media.AudioFocusRequestCompat;
@@ -29,6 +30,8 @@ class LocalPSMPAudioFocus {
     private final Handler audioFocusCanceller;
 
     private volatile boolean pausedBecauseOfTransientAudiofocusLoss;
+    /** Whether the transient loss that paused playback was a phone or VoIP call (ringing counts). */
+    private volatile boolean lostFocusToCall;
 
     LocalPSMPAudioFocus(LocalPSMP player, Context context) {
         this.player = player;
@@ -53,6 +56,23 @@ class LocalPSMPAudioFocus {
 
     void abandon() {
         AudioManagerCompat.abandonAudioFocusRequest(audioManager, audioFocusRequest);
+    }
+
+    /** True for the audio modes of a ringing or ongoing phone or VoIP call. */
+    @VisibleForTesting
+    static boolean isCallMode(int audioMode) {
+        return audioMode == AudioManager.MODE_RINGTONE
+                || audioMode == AudioManager.MODE_IN_CALL
+                || audioMode == AudioManager.MODE_IN_COMMUNICATION;
+    }
+
+    /**
+     * Whether playback paused by a transient loss of audio focus starts again when focus returns:
+     * always, except after a call when the user switched "Resume after Call" off.
+     */
+    @VisibleForTesting
+    static boolean shouldResume(boolean lostFocusToCall, boolean resumeAfterCall) {
+        return !lostFocusToCall || resumeAfterCall;
     }
 
     void clearTransientLossFlag() {
@@ -82,8 +102,7 @@ class LocalPSMPAudioFocus {
             }
 
             player.executor.submit(() -> {
-                player.playerLock.lock();
-                Log.i(TAG, "there is a call");
+                // locked once: a second lock() here was never unlocked, which left the lock held
                 player.playerLock.lock();
                 if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
                     Log.d(TAG, "Lost audio focus");
@@ -102,6 +121,7 @@ class LocalPSMPAudioFocus {
                         Log.d(TAG, "Lost audio focus temporarily. Pausing...");
                         player.mediaPlayer.pause(); // Pause without telling the PlaybackService
                         pausedBecauseOfTransientAudiofocusLoss = true;
+                        lostFocusToCall = isCallMode(audioManager.getMode());
 
                         audioFocusCanceller.removeCallbacksAndMessages(null);
                         audioFocusCanceller.postDelayed(() -> {
@@ -116,7 +136,13 @@ class LocalPSMPAudioFocus {
                     audioFocusCanceller.removeCallbacksAndMessages(null);
                     if (pausedBecauseOfTransientAudiofocusLoss) { // we paused => play now
                         if (player.status() == PlayerStatus.PLAYING) {
-                            player.mediaPlayer.start();
+                            if (shouldResume(lostFocusToCall, Prefs.shouldResumeAfterCall())) {
+                                player.mediaPlayer.start();
+                            } else {
+                                // "Resume after Call" is off: stay paused, and say so
+                                Log.d(TAG, "Call ended, not resuming");
+                                player.pause(true, false);
+                            }
                         }
                     } else { // we ducked => raise audio level back
                         player.setVolumeSync(1.0f, 1.0f);
