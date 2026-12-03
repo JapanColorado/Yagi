@@ -26,11 +26,10 @@ public class FeedHandler {
         factory.setNamespaceAware(true);
         SAXParser saxParser = factory.newSAXParser();
         File file = new File(feed.getFile_url());
-        Reader inputStreamReader = new XmlStreamReader(file);
-        InputSource inputSource = new InputSource(inputStreamReader);
-
-        saxParser.parse(inputSource, handler);
-        inputStreamReader.close();
+        // closed on a parse error too; a feed that is not XML used to leave its file open
+        try (Reader inputStreamReader = new XmlStreamReader(file)) {
+            saxParser.parse(new InputSource(inputStreamReader), handler);
+        }
         return new FeedHandlerResult(handler.state.feed, handler.state.alternateUrls, handler.state.redirectUrl);
     }
 }

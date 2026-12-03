@@ -35,25 +35,27 @@ open class ItunesPodcastSearcher : PodcastSearcher {
                     .url(formattedUrl)
                 val podcasts: MutableList<PodcastSearchResult?> = ArrayList()
                 try {
-                    val response = client.newCall(httpReq.build()).execute()
-                    if (response.isSuccessful) {
-                        val resultString = response.body.string()
-                        val result = JSONObject(resultString)
-                        val j = result.getJSONArray("results")
-                        var podcast: PodcastSearchResult
-                        for (i in 0 until j.length()) {
-                            val podcastJson = j.getJSONObject(i)
-                            podcast = if (this@ItunesPodcastSearcher is ItunesEpisodesSearcher) {
-                                PodcastSearchResult.Companion.fromItunesEpisodes(podcastJson)
-                            } else {
-                                PodcastSearchResult.Companion.fromItunes(podcastJson)
+                    // use: an error response has a body too, and it must be closed
+                    client.newCall(httpReq.build()).execute().use { response ->
+                        if (response.isSuccessful) {
+                            val resultString = response.body.string()
+                            val result = JSONObject(resultString)
+                            val j = result.getJSONArray("results")
+                            var podcast: PodcastSearchResult
+                            for (i in 0 until j.length()) {
+                                val podcastJson = j.getJSONObject(i)
+                                podcast = if (this@ItunesPodcastSearcher is ItunesEpisodesSearcher) {
+                                    PodcastSearchResult.Companion.fromItunesEpisodes(podcastJson)
+                                } else {
+                                    PodcastSearchResult.Companion.fromItunes(podcastJson)
+                                }
+                                if (podcast.feedUrl != null) {
+                                    podcasts.add(podcast)
+                                }
                             }
-                            if (podcast.feedUrl != null) {
-                                podcasts.add(podcast)
-                            }
+                        } else {
+                            subscriber.onError(IOException(response.toString()))
                         }
-                    } else {
-                        subscriber.onError(IOException(response.toString()))
                     }
                 } catch (e: IOException) {
                     subscriber.onError(e)
@@ -79,22 +81,22 @@ open class ItunesPodcastSearcher : PodcastSearcher {
             val client = PodcastHttpClient.getHttpClient()
             val httpReq = Request.Builder().url(lookupUrl)
             try {
-                val response = client.newCall(httpReq.build()).execute()
-                if (response.isSuccessful) {
-                    val resultString = response.body.string()
-                    val result = JSONObject(resultString)
-                    val results = result.getJSONArray("results").getJSONObject(0)
-                    val feedUrlName = "feedUrl"
-                    if (!results.has(feedUrlName)) {
-                        val artistName = results.getString("artistName")
-                        val trackName = results.getString("trackName")
-                        emitter.onError(FeedUrlNotFoundException(artistName, trackName))
-                        return@create
+                client.newCall(httpReq.build()).execute().use { response ->
+                    if (response.isSuccessful) {
+                        val resultString = response.body.string()
+                        val result = JSONObject(resultString)
+                        val results = result.getJSONArray("results").getJSONObject(0)
+                        val feedUrlName = "feedUrl"
+                        if (!results.has(feedUrlName)) {
+                            val artistName = results.getString("artistName")
+                            val trackName = results.getString("trackName")
+                            emitter.onError(FeedUrlNotFoundException(artistName, trackName))
+                        } else {
+                            emitter.onSuccess(results.getString(feedUrlName))
+                        }
+                    } else {
+                        emitter.onError(IOException(response.toString()))
                     }
-                    val feedUrl = results.getString(feedUrlName)
-                    emitter.onSuccess(feedUrl)
-                } else {
-                    emitter.onError(IOException(response.toString()))
                 }
             } catch (e: IOException) {
                 emitter.onError(e)
