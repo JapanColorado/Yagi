@@ -1,6 +1,7 @@
 package dev.russell.yagi.core.service.download;
 
 import android.app.Notification;
+import android.app.ActivityManager;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -209,12 +210,26 @@ public class DownloadServiceNotification {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
             }
+            if (isAppInForeground()) {
+                // The error channel is high-importance, so the report drops down as a banner
+                // over the toolbar of the very screen the user is using, and the next tap there
+                // (typically on Refresh again) opens the download log instead. With the app in
+                // front it is posted quietly; in the background it still announces itself.
+                builder.setSilent(true);
+            }
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             nm.notify(id, builder.build());
             Log.d(TAG, "push download report notification");
         } else {
             Log.d(TAG, "no report is created");
         }
+    }
+
+    /** True while one of the app's activities is the one the user is looking at. */
+    private static boolean isAppInForeground() {
+        ActivityManager.RunningAppProcessInfo state = new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(state);
+        return state.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
     }
 
     public void postAuthenticationNotification(final DownloadRequest downloadRequest) {
