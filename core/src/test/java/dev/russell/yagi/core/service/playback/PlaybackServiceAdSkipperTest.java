@@ -213,4 +213,29 @@ public class PlaybackServiceAdSkipperTest {
         assertFalse(PlaybackServiceAdSkipper.runsToEndOfEpisode(
                 detected(1, 60_000, 120_000, 0.9f), 0));
     }
+
+    // ------------------------------------------------------------ implausible segments
+
+    @Test
+    public void aGuessedSegmentOverMostOfTheEpisodeIsNotSkipped() {
+        long hour = 3_600_000;
+        assertTrue(PlaybackServiceAdSkipper.isImplausiblyLong(detected(1, 0, hour, 1f), hour));
+        assertTrue(PlaybackServiceAdSkipper.isImplausiblyLong(
+                segment(2, 60_000, hour - 60_000, AdSegment.Source.TRANSCRIPT, 1f), hour));
+        assertTrue(PlaybackServiceAdSkipper.isImplausiblyLong(
+                segment(3, 0, hour / 2 + 1, AdSegment.Source.SELF_PROMO, 1f), hour));
+    }
+
+    @Test
+    public void ordinaryAdBreaksAndTheUsersOwnSegmentsStaySkippable() {
+        long hour = 3_600_000;
+        assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(detected(1, 0, 120_000, 1f), hour));
+        assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(detected(2, 0, hour / 2, 1f), hour));
+        assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(
+                segment(3, 0, hour, AdSegment.Source.MANUAL, 1f), hour));
+        assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(
+                segment(4, 0, hour, AdSegment.Source.CHAPTER, 1f), hour));
+        // an unknown duration proves nothing
+        assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(detected(5, 0, hour, 1f), 0));
+    }
 }

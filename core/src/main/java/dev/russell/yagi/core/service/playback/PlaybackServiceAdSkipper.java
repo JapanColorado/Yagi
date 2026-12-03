@@ -251,6 +251,13 @@ class PlaybackServiceAdSkipper {
         }
         suppressed.add(segment.getId());
 
+        if (isImplausiblyLong(segment, duration)) {
+            // Not an ad break: the detection misread the episode itself. Skipping it would mark
+            // the episode played (and auto-delete it) without the listener hearing any of it.
+            Log.d(TAG, "Not skipping " + segment + ": it covers most of " + playable.getEpisodeTitle());
+            return;
+        }
+
         if (runsToEndOfEpisode(segment, duration)) {
             Log.d(TAG, "Ad segment runs to the end of " + playable.getEpisodeTitle()
                     + ", skipping the episode");
@@ -423,6 +430,21 @@ class PlaybackServiceAdSkipper {
 
     private static long clampToEpisode(long target, long durationMs) {
         return durationMs > 0 ? Math.min(target, durationMs - END_GUARD_MS) : target;
+    }
+
+    /**
+     * True for a guessed segment (detected in the audio or read from the transcript) that covers
+     * more than half of the episode. No ad break is that long, so such a segment is never skipped
+     * automatically; the "skip ad" button still works on it. Chapter and manual segments are the
+     * publisher's or the listener's own word and are exempt.
+     */
+    @VisibleForTesting
+    static boolean isImplausiblyLong(@NonNull AdSegment segment, long durationMs) {
+        if (segment.getSource() == AdSegment.Source.MANUAL
+                || segment.getSource() == AdSegment.Source.CHAPTER) {
+            return false;
+        }
+        return durationMs > 0 && segment.getDurationMs() * 2 > durationMs;
     }
 
     /** True when nothing but the tail of the episode is left after the segment. */
