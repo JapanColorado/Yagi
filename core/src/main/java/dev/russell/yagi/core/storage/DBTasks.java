@@ -18,6 +18,7 @@ import dev.russell.yagi.core.util.StorageUtils;
 
 import dev.russell.yagi.core.service.download.DownloadRequest;
 import dev.russell.yagi.core.service.download.DownloadRequestCreator;
+import dev.russell.yagi.core.service.download.AutoDownloadWorker;
 import dev.russell.yagi.core.service.download.DownloadService;
 import dev.russell.yagi.storage.db.Db;
 import org.greenrobot.eventbus.EventBus;
@@ -355,6 +356,20 @@ public final class DBTasks {
      */
     public static Future<?> autodownloadUndownloadedItems(final Context context) {
         Log.d(TAG, "autodownloadUndownloadedItems");
+        final Runnable download = downloadAlgorithm.autoDownloadUndownloadedItems(context);
+        return autodownloadExec.submit(() -> {
+            download.run();
+            // On mobile data or off the charger nothing was downloaded: try again by itself
+            // once the phone is on Wi-Fi / plugged in, instead of at some later refresh.
+            AutoDownloadWorker.scheduleIfWaiting(context.getApplicationContext());
+        });
+    }
+
+    /**
+     * Like {@link #autodownloadUndownloadedItems(Context)}, but without queueing a later attempt
+     * when the conditions are not met. For {@link AutoDownloadWorker}, which is that later attempt.
+     */
+    public static Future<?> autodownloadUndownloadedItemsNow(final Context context) {
         return autodownloadExec.submit(downloadAlgorithm.autoDownloadUndownloadedItems(context));
     }
 

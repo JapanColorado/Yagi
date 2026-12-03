@@ -461,22 +461,6 @@
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name="dev.russell.yagi.receiver.ConnectivityChangeReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name="dev.russell.yagi.receiver.PowerConnectionReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-            </intent-filter>
-        </receiver>
-
         <!-- TileService exists from API 24; older releases never bind it. -->
         <service
             android:name=".core.service.QuickSettingsTileService"
