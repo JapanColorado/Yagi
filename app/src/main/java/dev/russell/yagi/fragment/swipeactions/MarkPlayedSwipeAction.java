@@ -35,8 +35,10 @@ public class MarkPlayedSwipeAction implements SwipeAction {
     public void performAction(FeedItem item, Fragment fragment, FeedItemFilter filter) {
         int togglePlayState =
                 item.getPlayState() != FeedItem.PLAYED  ? FeedItem.PLAYED : FeedItem.UNPLAYED;
-        FeedItemMenuProcess.markReadWithUndo(fragment,
-                item, togglePlayState, willRemove(filter));
+        // Always with Undo, not only where the swipe removes the row from a filtered list: marking
+        // an almost finished episode as played can delete its file a moment later, and Undo is
+        // the only way to stop that. (Episodes, Favorites and History pass no filter at all.)
+        FeedItemMenuProcess.markReadWithUndo(fragment, item, togglePlayState, true);
     }
 
     @Override
