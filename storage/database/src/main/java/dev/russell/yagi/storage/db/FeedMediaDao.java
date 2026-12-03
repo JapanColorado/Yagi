@@ -86,7 +86,8 @@ class FeedMediaDao extends Dao {
             // list row) to change something unrelated. If the episode was played since, the row
             // holds a newer position; an older object must not put its own back.
             db.update(TABLE_NAME_FEED_MEDIA, playback,
-                    KEY_ID + "=? AND IFNULL(" + KEY_LAST_PLAYED_TIME + ",0)<=?",
+                    KEY_ID + "=? AND (" + KEY_LAST_PLAYED_TIME + " IS NULL OR "
+                            + KEY_LAST_PLAYED_TIME + "<=CAST(? AS INTEGER))",
                     new String[]{id, String.valueOf(media.getLastPlayedTime())});
         }
         return media.getId();
