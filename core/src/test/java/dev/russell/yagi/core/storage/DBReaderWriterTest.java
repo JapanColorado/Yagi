@@ -570,6 +570,42 @@ public class DBReaderWriterTest {
         assertEquals(Arrays.asList("Three", "One", "Two"), titles(DBReader.getQueue()));
     }
 
+    @Test
+    public void savingAnOlderCopyOfAMediaKeepsTheNewerPlaybackPosition() throws Exception {
+        Feed feed = subscribedFeed("Stale", "https://s.example/feed.xml");
+        FeedItem item = item(feed, "Episode");
+        FeedMedia media = new FeedMedia(item, "https://s.example/1.mp3", 10L, "audio/mpeg");
+        item.setMedia(media);
+        feed.setItems(new ArrayList<>(Arrays.asList(item)));
+        await(DBWriter.addNewFeed(context, feed));
+
+        FeedMedia olderCopy = DBReader.getFeedMedia(media.getId());
+        assertNotNull(olderCopy);
+
+        // the episode is played while that copy is held, e.g. by a download that just finished
+        media.setPosition(5000);
+        media.setLastPlayedTime(1_700_000_000_000L);
+        await(DBWriter.setFeedMediaPlaybackInformation(media));
+
+        olderCopy.setDownloaded(true);
+        olderCopy.setFile_url("/storage/episode.mp3");
+        await(DBWriter.setFeedMedia(olderCopy));
+
+        FeedMedia stored = DBReader.getFeedMedia(media.getId());
+        assertNotNull(stored);
+        assertTrue("the unrelated change is saved", stored.isDownloaded());
+        assertEquals("/storage/episode.mp3", stored.getFile_url());
+        assertEquals("the newer position survives", 5000, stored.getPosition());
+        assertEquals(1_700_000_000_000L, stored.getLastPlayedTime());
+
+        // a copy that is up to date may still change the position
+        stored.setPosition(0);
+        await(DBWriter.setFeedMedia(stored));
+        FeedMedia reset = DBReader.getFeedMedia(media.getId());
+        assertNotNull(reset);
+        assertEquals(0, reset.getPosition());
+    }
+
     // --------------------------------------------------------------- helpers
 
     private static void await(Future<?> future) throws InterruptedException, ExecutionException {

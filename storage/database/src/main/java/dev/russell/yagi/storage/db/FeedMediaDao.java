@@ -57,28 +57,37 @@ class FeedMediaDao extends Dao {
     long setMedia(FeedMedia media) {
         ContentValues values = new ContentValues();
         values.put(KEY_DURATION, media.getDuration());
-        values.put(KEY_POSITION, media.getPosition());
         values.put(KEY_SIZE, media.getSize());
         values.put(KEY_MIME_TYPE, media.getMime_type());
         values.put(KEY_DOWNLOAD_URL, media.getDownload_url());
         values.put(KEY_DOWNLOADED, media.isDownloaded());
         values.put(KEY_FILE_URL, media.getFile_url());
         values.put(KEY_HAS_EMBEDDED_PICTURE, media.hasEmbeddedPicture());
-        values.put(KEY_LAST_PLAYED_TIME, media.getLastPlayedTime());
-
-        if (media.getPlaybackCompletionDate() != null) {
-            values.put(KEY_PLAYBACK_COMPLETION_DATE, media.getPlaybackCompletionDate().getTime());
-        } else {
-            values.put(KEY_PLAYBACK_COMPLETION_DATE, 0);
-        }
         if (media.getItem() != null) {
             values.put(KEY_FEEDITEM, media.getItem().getId());
         }
+
+        ContentValues playback = new ContentValues();
+        playback.put(KEY_POSITION, media.getPosition());
+        playback.put(KEY_LAST_PLAYED_TIME, media.getLastPlayedTime());
+        if (media.getPlaybackCompletionDate() != null) {
+            playback.put(KEY_PLAYBACK_COMPLETION_DATE, media.getPlaybackCompletionDate().getTime());
+        } else {
+            playback.put(KEY_PLAYBACK_COMPLETION_DATE, 0);
+        }
+
         if (media.getId() == 0) {
+            values.putAll(playback);
             media.setId(db.insert(TABLE_NAME_FEED_MEDIA, null, values));
         } else {
-            db.update(TABLE_NAME_FEED_MEDIA, values, KEY_ID + "=?",
-                    new String[]{String.valueOf(media.getId())});
+            String id = String.valueOf(media.getId());
+            db.update(TABLE_NAME_FEED_MEDIA, values, KEY_ID + "=?", new String[]{id});
+            // Many callers save a whole object they loaded a while ago (a finished download, a
+            // list row) to change something unrelated. If the episode was played since, the row
+            // holds a newer position; an older object must not put its own back.
+            db.update(TABLE_NAME_FEED_MEDIA, playback,
+                    KEY_ID + "=? AND IFNULL(" + KEY_LAST_PLAYED_TIME + ",0)<=?",
+                    new String[]{id, String.valueOf(media.getLastPlayedTime())});
         }
         return media.getId();
     }
