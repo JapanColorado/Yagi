@@ -137,6 +137,40 @@ public class PreferencesBackupTest {
     }
 
     @Test
+    public void importedDatabaseReplacesTheCurrentOneOnlyAtTheNextStart() throws Exception {
+        Db.getInstance().getDb().execSQL("INSERT INTO " + Db.TABLE_NAME_FEEDS + " (title) VALUES ('exported')");
+        try (FileOutputStream out = new FileOutputStream(backup)) {
+            DatabaseExporter.exportToStream(out, context);
+        }
+        Db.getInstance().getDb().execSQL("INSERT INTO " + Db.TABLE_NAME_FEEDS + " (title) VALUES ('later')");
+
+        DatabaseExporter.importBackup(Uri.fromFile(backup), context);
+        assertEquals("the open database is left alone", 2, feedCount());
+        // the app keeps writing until the restart; that must not reach the imported file
+        Db.getInstance().getDb().execSQL("INSERT INTO " + Db.TABLE_NAME_FEEDS + " (title) VALUES ('last')");
+
+        Db.tearDownTests();
+        DatabaseExporter.applyPendingImport(context);
+        Db.init(context);
+        Db.getInstance().open();
+        assertEquals(1, feedCount());
+
+        Db.tearDownTests();
+        DatabaseExporter.applyPendingImport(context);
+        Db.init(context);
+        Db.getInstance().open();
+        assertEquals("applied once", 1, feedCount());
+    }
+
+    private static int feedCount() {
+        try (Cursor cursor = Db.getInstance().getDb().rawQuery(
+                "SELECT COUNT(*) FROM " + Db.TABLE_NAME_FEEDS, null)) {
+            cursor.moveToFirst();
+            return cursor.getInt(0);
+        }
+    }
+
+    @Test
     public void backupWithoutSettingsLeavesSettingsAlone() throws Exception {
         try (FileOutputStream out = new FileOutputStream(backup)) {
             DatabaseExporter.exportToStream(out, context);

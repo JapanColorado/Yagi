@@ -10,6 +10,7 @@ import dev.russell.yagi.config.DownloadServiceCallbacksImpl
 import dev.russell.yagi.config.PodcastSearchDefaultList
 import dev.russell.yagi.core.ApCoreEventBusIndex
 import dev.russell.yagi.core.ClientConfig
+import dev.russell.yagi.core.storage.DatabaseExporter
 import dev.russell.yagi.core.storage.PreferencesBackup
 import dev.russell.yagi.error.RxJavaErrorHandlerSetup
 import dev.russell.yagi.pref.AppLanguage
@@ -54,7 +55,9 @@ class MyApp : BaseApplication() {
     }
 
     override fun onCreate() {
-        // Settings from a database import; must land before anything reads or watches them
+        // A database import and its settings; must land before anything opens the database or
+        // reads or watches the settings
+        DatabaseExporter.applyPendingImport(this)
         PreferencesBackup.applyPendingRestore(this)
         super.onCreate()
         RxJavaErrorHandlerSetup.setupRxJavaErrorHandler()

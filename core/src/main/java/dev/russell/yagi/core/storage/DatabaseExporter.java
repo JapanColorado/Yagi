@@ -23,6 +23,8 @@ import java.util.List;
 public class DatabaseExporter {
     private static final String TAG = "DatabaseExporter";
     private static final String TEMP_DB_NAME = Db.DATABASE_NAME + "_tmp";
+    /** An imported database waiting for the next start, see {@link #applyPendingImport}. */
+    private static final String PENDING_IMPORT_DB_NAME = Db.DATABASE_NAME + "_import";
     private static final String EXPORT_DB_NAME = Db.DATABASE_NAME + "_export";
 
     public static void exportToDocument(Uri uri, Context context) throws IOException {
@@ -138,12 +140,13 @@ public class DatabaseExporter {
             }
             deleteJournalFiles(tempDB);
 
-            File currentDB = context.getDatabasePath(Db.DATABASE_NAME);
-            boolean success = currentDB.delete();
-            if (!success) {
-                throw new IOException("Unable to delete old database");
-            }
-            FileUtils.moveFile(tempDB, currentDB);
+            // Not swapped in here: the app still has the current database open, and replacing
+            // the file under that connection lets its next write (or its journal) damage the
+            // imported one. applyPendingImport() swaps it in when the app starts again, before
+            // anything opens the database.
+            File pendingDB = context.getDatabasePath(PENDING_IMPORT_DB_NAME);
+            FileUtils.deleteQuietly(pendingDB);
+            FileUtils.moveFile(tempDB, pendingDB);
             // Applied on the next start, which the import's success dialog forces
             if (settings != null) {
                 PreferencesBackup.savePendingRestore(context, settings);
@@ -153,6 +156,26 @@ public class DatabaseExporter {
             throw e;
         } finally {
             IOUtils.closeQuietly(inputStream);
+        }
+    }
+
+    /**
+     * Puts a database imported by {@link #importBackup} in place of the current one. Must run at
+     * process start, before the database is opened for the first time.
+     */
+    public static void applyPendingImport(Context context) {
+        File pendingDB = context.getDatabasePath(PENDING_IMPORT_DB_NAME);
+        if (!pendingDB.exists()) {
+            return;
+        }
+        File currentDB = context.getDatabasePath(Db.DATABASE_NAME);
+        try {
+            deleteJournalFiles(currentDB);
+            FileUtils.deleteQuietly(currentDB);
+            FileUtils.moveFile(pendingDB, currentDB);
+        } catch (IOException e) {
+            // Keep the pending file: the next start tries again.
+            Log.e(TAG, "Could not put the imported database in place", e);
         }
     }
 

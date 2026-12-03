@@ -233,8 +233,8 @@ public class ImportExportController {
         progressDialog.show();
         final Context appContext = fragment.requireContext().getApplicationContext();
         // Missing-file reconciliation for the imported database is deliberately NOT done here:
-        // importBackup() swaps the file under the open Db singleton and the success dialog asks
-        // for a restart; the once-per-process check in MainActivity runs after that restart.
+        // importBackup() only stages the file; it replaces the database at the restart the
+        // success dialog asks for, and the once-per-process check in MainActivity runs after it.
         disposable = Completable.fromAction(() -> DatabaseExporter.importBackup(uri, appContext))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
