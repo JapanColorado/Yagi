@@ -28,6 +28,7 @@ import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.playback.Playable;
 import dev.russell.yagi.playback.base.PlayerStatus;
+import io.reactivex.Maybe;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.schedulers.Schedulers;
@@ -324,10 +325,19 @@ class PlaybackServiceMediaSession {
         @Override
         public void onPlayFromMediaId(String mediaId, Bundle extras) {
             Log.d(TAG, "onPlayFromMediaId: mediaId: " + mediaId + " extras: " + extras.toString());
-            FeedMedia p = DBReader.getFeedMedia(Long.parseLong(mediaId));
-            if (p != null) {
-                service.startPlaying(p, false);
+            final long id;
+            try {
+                id = Long.parseLong(mediaId);
+            } catch (NumberFormatException e) {
+                Log.e(TAG, "onPlayFromMediaId: not a media id: " + mediaId);
+                return;
             }
+            // Session callbacks arrive on the main thread; the lookup does not belong there.
+            service.addServiceDisposable(Maybe.fromCallable(() -> DBReader.getFeedMedia(id))
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(media -> service.startPlaying(media, false),
+                            error -> Log.e(TAG, "Could not load media " + id, error)));
         }
 
         @Override
@@ -340,13 +350,19 @@ class PlaybackServiceMediaSession {
                 return;
             }
 
-            List<FeedItem> results = FeedSearcher.searchFeedItems(query, 0);
-            if (results.size() > 0 && results.get(0).getMedia() != null) {
-                FeedMedia media = results.get(0).getMedia();
-                service.startPlaying(media, false);
-                return;
-            }
-            onPlay();
+            // A text search over every episode: far too slow for the main thread this is called on.
+            service.addServiceDisposable(Maybe.<FeedMedia>fromCallable(() -> {
+                List<FeedItem> results = FeedSearcher.searchFeedItems(query, 0);
+                return results.isEmpty() ? null : results.get(0).getMedia();
+            })
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(media -> service.startPlaying(media, false),
+                            error -> {
+                                Log.e(TAG, "Search for \"" + query + "\" failed", error);
+                                onPlay();
+                            },
+                            this::onPlay));
         }
 
         @Override
