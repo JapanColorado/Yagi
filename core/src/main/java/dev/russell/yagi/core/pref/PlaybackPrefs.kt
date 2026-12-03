@@ -261,10 +261,6 @@ internal object PlaybackPrefs {
                 .apply()
         }
 
-    fun useExoplayer(): Boolean {
-        return true
-    }
-
     fun stereoToMono(): Boolean {
         return prefs.getBoolean(Prefs.PREF_STEREO_TO_MONO, false)
     }

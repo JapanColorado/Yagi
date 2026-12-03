@@ -528,9 +528,6 @@ object Prefs {
     fun setGpodnetNotificationsEnabled() = SyncPrefs.setGpodnetNotificationsEnabled()
 
     @JvmStatic
-    fun useExoplayer(): Boolean = PlaybackPrefs.useExoplayer()
-
-    @JvmStatic
     fun stereoToMono(): Boolean = PlaybackPrefs.stereoToMono()
 
     @JvmStatic

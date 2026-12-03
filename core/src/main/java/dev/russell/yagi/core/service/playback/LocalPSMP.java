@@ -26,11 +26,9 @@ import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
 import dev.russell.yagi.model.playback.MediaType;
 import dev.russell.yagi.core.feed.util.PlaybackSpeedUtils;
-import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.playback.base.RewindAfterPauseUtils;
 import dev.russell.yagi.core.util.playback.IPlayer;
 import dev.russell.yagi.model.playback.Playable;
-import dev.russell.yagi.core.util.playback.VideoPlayer;
 import org.greenrobot.eventbus.EventBus;
 
 /**
@@ -65,9 +63,9 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
     final PlayerExecutor executor;
 
     /**
-     * All ExoPlayer methods must be executed on the same thread, so for ExoPlayer everything runs
-     * on the calling thread and neither the lock nor the executor do anything. Shared with
-     * {@link PlayerLock} and {@link PlayerExecutor}, which read it on every call.
+     * All ExoPlayer methods must be executed on the same thread, so everything runs on the calling
+     * thread and neither the lock nor the executor do anything. Always true since ExoPlayer became
+     * the only player; {@link PlayerLock} and {@link PlayerExecutor} still read it on every call.
      */
     final AtomicBoolean useCallerThread = new AtomicBoolean(true);
     boolean isShutDown = false;
@@ -126,7 +124,6 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
     @Override
     public void playMediaObject(@NonNull final Playable playable, final boolean stream, final boolean startWhenPrepared, final boolean prepareImmediately) {
         Log.d(TAG, "playing");
-        useCallerThread.set(Prefs.useExoplayer());
         executor.submit(() -> {
             playerLock.lock();
             try {
@@ -353,9 +350,6 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
         if (mediaType == MediaType.VIDEO && mediaPlayer instanceof ExoPlayerWrapper) {
             ExoPlayerWrapper vp = (ExoPlayerWrapper) mediaPlayer;
             videoSize = new Pair<>(vp.getVideoWidth(), vp.getVideoHeight());
-        } else if (mediaType == MediaType.VIDEO && mediaPlayer instanceof VideoPlayer) {
-            VideoPlayer vp = (VideoPlayer) mediaPlayer;
-            videoSize = new Pair<>(vp.getVideoWidth(), vp.getVideoHeight());
         }
 
         // TODO this call has no effect!
@@ -382,7 +376,6 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
      */
     @Override
     public void reinit() {
-        useCallerThread.set(Prefs.useExoplayer());
         executor.submit(() -> {
             playerLock.lock();
             Log.d(TAG, "re init");
@@ -400,7 +393,6 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
 
     @Override
     public void switchSource(boolean stream) {
-        useCallerThread.set(Prefs.useExoplayer());
         executor.submit(() -> {
             playerLock.lock();
             try {
@@ -658,8 +650,6 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
             videoSize = new Pair<>(vp.getVideoWidth(), vp.getVideoHeight());
             res = videoSize;
         } else {
-            VideoPlayer vp = (VideoPlayer) mediaPlayer;
-            videoSize = new Pair<>(vp.getVideoWidth(), vp.getVideoHeight());
             res = videoSize;
         }
         playerLock.unlock();
@@ -710,7 +700,6 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
     @Override
     protected Future<?> endPlayback(final boolean hasEnded, final boolean wasSkipped,
                                     final boolean shouldContinue, final boolean toStoppedState) {
-        useCallerThread.set(Prefs.useExoplayer());
         return playbackEnder.endPlayback(hasEnded, wasSkipped, shouldContinue, toStoppedState);
     }
 
