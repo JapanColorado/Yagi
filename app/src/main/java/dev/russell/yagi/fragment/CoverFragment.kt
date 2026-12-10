@@ -2,6 +2,7 @@ package dev.russell.yagi.fragment
 
 import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
 import dev.russell.yagi.R
+import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.activity.MainActivity.Companion.getIntentToOpenFeedWithId
 import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
@@ -19,9 +20,6 @@ import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.model.playback.Playable
 import dev.russell.yagi.playback.VinylAlbumCoverView
 import dev.russell.yagi.util.MediaNotificationProcessor
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -198,35 +196,9 @@ class CoverFragment : Fragment {
         txtvPodcastTitle.setOnLongClickListener(OnLongClickListener({ v: View? -> copyText(media.getFeedTitle()) }))
         txtvEpisodeTitle.setText(media.getEpisodeTitle())
         txtvEpisodeTitle.setOnLongClickListener(OnLongClickListener({ v: View? -> copyText(media.getEpisodeTitle()) }))
-        txtvEpisodeTitle.setOnClickListener(View.OnClickListener({ v: View? ->
-            val lines: Int = txtvEpisodeTitle.getLineCount()
-            val animUnit: Int = 1000
-            if (lines > txtvEpisodeTitle.getMaxLines()) {
-                val verticalMarquee: ObjectAnimator = ObjectAnimator.ofInt(
-                    txtvEpisodeTitle,
-                    "scrollY",
-                    0,
-                    (lines - txtvEpisodeTitle.getMaxLines()) * (((txtvEpisodeTitle.getHeight() - txtvEpisodeTitle.getPaddingTop()
-                            - txtvEpisodeTitle.getPaddingBottom())) / txtvEpisodeTitle.getMaxLines())
-                )
-                    .setDuration((lines * animUnit).toLong())
-                val fadeOut: ObjectAnimator = ObjectAnimator.ofFloat(
-                    txtvEpisodeTitle, "alpha", 0f
-                )
-                fadeOut.setStartDelay(animUnit.toLong())
-                fadeOut.addListener(object : AnimatorListenerAdapter() {
-                    public override fun onAnimationEnd(animation: Animator) {
-                        txtvEpisodeTitle.scrollTo(0, 0)
-                    }
-                })
-                val fadeBackIn: ObjectAnimator = ObjectAnimator.ofFloat(
-                    txtvEpisodeTitle, "alpha", 1f
-                )
-                val set: AnimatorSet = AnimatorSet()
-                set.playSequentially(verticalMarquee, fadeOut, fadeBackIn)
-                set.start()
-            }
-        }))
+        // Long titles (LessWrong narrations carry the whole post title and every author) do not
+        // fit in the player, so a tap shows the full title.
+        txtvEpisodeTitle.setOnClickListener { showFullTitle(media) }
         displayedChapterIndex = -1
         refreshChapterData(
             ChapterUtils.getCurrentChapterIndex(
@@ -479,6 +451,16 @@ class CoverFragment : Fragment {
             )
         }
         return true
+    }
+
+    private fun showFullTitle(media: Playable) {
+        val dialog = AccentMaterialDialog(requireContext(), R.style.MaterialAlertDialogTheme)
+            .setTitle(media.getFeedTitle())
+            .setMessage(media.getEpisodeTitle())
+            .setPositiveButton(R.string.close_label, null)
+            .setNeutralButton(android.R.string.copy) { _, _ -> copyText(media.getEpisodeTitle()) }
+            .show()
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextIsSelectable(true)
     }
 
     private val layoutWithPlayerTheme: Int

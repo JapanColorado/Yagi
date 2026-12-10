@@ -33,7 +33,6 @@ import dev.russell.yagi.viewholder.EpisodeItemViewHolder
 import android.os.Build
 import android.os.Bundle
 import android.text.Layout
-import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -122,7 +121,6 @@ class FeedItemFragment : Fragment() {
                 }
             }
         }
-        binding.txtvTitle.setEllipsize(TextUtils.TruncateAt.END)
         binding.webvDescription.setTimecodeSelectedListener(Consumer { time: Int? ->
             val playbackController = controller
             val itemMedia = item?.media
