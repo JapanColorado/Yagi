@@ -237,12 +237,13 @@ class SyncPrefFragment : AbsSettingsFragment() {
         val context = requireContext()
         val settings = AppSyncSettings.of(context)
         val wasOn = settings.isConfigured
-        val binding = AppsyncServerDialogBinding.inflate(LayoutInflater.from(context))
+        val builder = AccentMaterialDialog(context, R.style.MaterialAlertDialogTheme)
+        // The explanation is in the layout, not setMessage, so it scrolls above the keyboard;
+        // the builder's themed context gives it the dialog's body text style.
+        val binding = AppsyncServerDialogBinding.inflate(LayoutInflater.from(builder.context))
         binding.appSyncUrl.setText(settings.serverUrl)
         settings.token?.let { binding.appSyncToken.setText(it) }
-        val builder = AccentMaterialDialog(context, R.style.MaterialAlertDialogTheme)
-            .setTitle(R.string.appsync_title)
-            .setMessage(R.string.appsync_dialog_message)
+        builder.setTitle(R.string.appsync_title)
             .setView(binding.root)
             .setPositiveButton(R.string.save_label, null)
             .setNegativeButton(R.string.cancel_label, null)

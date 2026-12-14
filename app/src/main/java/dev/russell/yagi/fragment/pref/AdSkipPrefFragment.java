@@ -114,16 +114,17 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
      */
     private void showClaudeKeyDialog() {
         final boolean hadKey = Prefs.hasClaudeApiKey();
+        AlertDialog.Builder builder = new AccentMaterialDialog(requireContext(), R.style.MaterialAlertDialogTheme);
+        // The explanation is in the layout, not setMessage, so it scrolls above the keyboard;
+        // the builder's themed context gives it the dialog's body text style.
         final ClaudeApiKeyDialogBinding binding =
-                ClaudeApiKeyDialogBinding.inflate(LayoutInflater.from(requireContext()));
+                ClaudeApiKeyDialogBinding.inflate(LayoutInflater.from(builder.getContext()));
         String current = Prefs.getClaudeApiKey();
         if (current != null) {
             binding.claudeKey.setText(current);
             binding.claudeKey.setSelection(current.length());
         }
-        AlertDialog.Builder builder = new AccentMaterialDialog(requireContext(), R.style.MaterialAlertDialogTheme)
-                .setTitle(R.string.pref_ad_skip_claude_key_title)
-                .setMessage(R.string.claude_api_key_dialog_message)
+        builder.setTitle(R.string.pref_ad_skip_claude_key_title)
                 .setView(binding.getRoot())
                 .setPositiveButton(R.string.save_label, null)
                 .setNegativeButton(R.string.cancel_label, null);
