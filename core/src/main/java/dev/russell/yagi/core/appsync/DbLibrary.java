@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
+import dev.russell.yagi.core.R;
 import dev.russell.yagi.core.service.download.DownloadRequest;
 import dev.russell.yagi.core.service.download.DownloadRequestCreator;
 import dev.russell.yagi.core.service.download.HttpDownloader;
@@ -24,6 +25,7 @@ import dev.russell.yagi.model.feed.Bookmark;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
+import dev.russell.yagi.model.feed.Playlist;
 
 /**
  * The {@link Library} of the real app: {@link DBReader} and {@link DBWriter}, waiting for each
@@ -160,8 +162,19 @@ public final class DbLibrary implements Library {
 
     @NonNull
     @Override
-    public List<Long> queue() {
-        LongList ids = DBReader.getQueueIDList();
+    public List<PlaylistInfo> playlists() {
+        String defaultName = context.getString(R.string.playlist_label);
+        List<PlaylistInfo> out = new ArrayList<>();
+        for (Playlist playlist : DBReader.getPlaylists()) {
+            out.add(new PlaylistInfo(playlist.getId(), playlist.getDisplayName(defaultName), playlist.isActive()));
+        }
+        return out;
+    }
+
+    @NonNull
+    @Override
+    public List<Long> queue(long playlistId) {
+        LongList ids = DBReader.getPlaylistItemIds(playlistId);
         List<Long> out = new ArrayList<>(ids.size());
         for (long id : ids.toArray()) {
             out.add(id);
@@ -170,25 +183,56 @@ public final class DbLibrary implements Library {
     }
 
     @Override
-    public void enqueue(long episodeId, boolean next) throws ChangeFailure {
-        await(next ? DBWriter.playNext(context, true, episodeId)
-                : DBWriter.playLast(context, true, episodeId), "adding to the queue");
+    public void enqueue(long playlistId, long episodeId, boolean next) throws ChangeFailure {
+        await(DBWriter.placeInPlaylist(context, playlistId, next, true, episodeId), "adding to the playlist");
     }
 
     @Override
-    public void dequeue(long episodeId) throws ChangeFailure {
-        await(DBWriter.removeQueueItem(context, false, episodeId), "removing from the queue");
+    public void dequeue(long playlistId, long episodeId) throws ChangeFailure {
+        await(DBWriter.removeFromPlaylist(context, playlistId, episodeId), "removing from the playlist");
     }
 
     @Override
-    public void moveInQueue(long episodeId, int index) throws ChangeFailure {
-        int from = DBReader.getQueueIDList().indexOf(episodeId);
+    public void moveInQueue(long playlistId, long episodeId, int index) throws ChangeFailure {
+        int from = DBReader.getPlaylistItemIds(playlistId).indexOf(episodeId);
         if (from < 0) {
-            throw new ChangeFailure("episode " + episodeId + " is not in the queue");
+            throw new ChangeFailure("episode " + episodeId + " is not in that playlist");
         }
         if (from != index) {
-            await(DBWriter.moveQueueItem(from, index, true), "moving in the queue");
+            await(DBWriter.movePlaylistItem(playlistId, from, index), "moving in the playlist");
         }
+    }
+
+    @Override
+    public long createPlaylist(@NonNull String name) throws ChangeFailure {
+        try {
+            Long id = DBWriter.createPlaylist(name).get();
+            if (id == null || id < 0) {
+                throw new ChangeFailure("the database refused the new playlist");
+            }
+            return id;
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            throw new ChangeFailure("failed while creating the playlist: " + cause, cause);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ChangeFailure("interrupted while creating the playlist", e);
+        }
+    }
+
+    @Override
+    public void renamePlaylist(long playlistId, @NonNull String name) throws ChangeFailure {
+        await(DBWriter.renamePlaylist(playlistId, name), "renaming the playlist");
+    }
+
+    @Override
+    public void deletePlaylist(long playlistId) throws ChangeFailure {
+        await(DBWriter.deletePlaylist(context, playlistId), "deleting the playlist");
+    }
+
+    @Override
+    public void activatePlaylist(long playlistId) throws ChangeFailure {
+        await(DBWriter.setActivePlaylist(playlistId), "switching the active playlist");
     }
 
     @Override

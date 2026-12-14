@@ -104,6 +104,18 @@ class DBUpgrade {
             db.execSQL(DbSchema.CREATE_INDEX_FEEDMEDIA_DOWNLOAD_URL);
             db.execSQL(DbSchema.CREATE_INDEX_FAVORITES_FEEDITEM);
         }
+        if (oldVersion < 15) {
+            // Several playlists: the existing queue becomes the default playlist (id 1, active),
+            // and its rows keep their order because the row id still orders them.
+            if (!hasColumn(db, DbSchema.TABLE_NAME_QUEUE, DbSchema.KEY_PLAYLIST_ID)) {
+                db.execSQL("ALTER TABLE " + DbSchema.TABLE_NAME_QUEUE + " ADD COLUMN "
+                        + DbSchema.KEY_PLAYLIST_ID + " INTEGER NOT NULL DEFAULT "
+                        + DbSchema.DEFAULT_PLAYLIST_ID);
+            }
+            db.execSQL(DbSchema.CREATE_TABLE_PLAYLISTS);
+            db.execSQL(DbSchema.INSERT_DEFAULT_PLAYLIST);
+            db.execSQL(DbSchema.CREATE_INDEX_QUEUE_PLAYLIST);
+        }
     }
 
     private static void addTextColumn(final SQLiteDatabase db, final String table, final String column) {

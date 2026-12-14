@@ -44,16 +44,45 @@ public interface Library {
     @Nullable
     String unsubscribe(@NonNull String url) throws ChangeFailure;
 
-    /** Episode ids in queue order. */
+    /** A playlist as {@link #playlists} lists it. */
+    final class PlaylistInfo {
+        public final long id;
+        /** The name shown in the app (the default playlist's is the app's word for playlist). */
+        @NonNull
+        public final String name;
+        public final boolean active;
+
+        public PlaylistInfo(long id, @NonNull String name, boolean active) {
+            this.id = id;
+            this.name = name;
+            this.active = active;
+        }
+    }
+
+    /** Every playlist, oldest first; exactly one is active. */
     @NonNull
-    List<Long> queue();
+    List<PlaylistInfo> playlists();
 
-    void enqueue(long episodeId, boolean next) throws ChangeFailure;
+    /** Episode ids of one playlist, in order. */
+    @NonNull
+    List<Long> queue(long playlistId);
 
-    void dequeue(long episodeId) throws ChangeFailure;
+    void enqueue(long playlistId, long episodeId, boolean next) throws ChangeFailure;
 
-    /** Moves a queued episode to {@code index}, which is within the queue. */
-    void moveInQueue(long episodeId, int index) throws ChangeFailure;
+    void dequeue(long playlistId, long episodeId) throws ChangeFailure;
+
+    /** Moves an episode of the playlist to {@code index}, which is within the playlist. */
+    void moveInQueue(long playlistId, long episodeId, int index) throws ChangeFailure;
+
+    /** Makes an empty playlist and returns its id. */
+    long createPlaylist(@NonNull String name) throws ChangeFailure;
+
+    void renamePlaylist(long playlistId, @NonNull String name) throws ChangeFailure;
+
+    /** Deletes the playlist (not its episodes); never called for the last one. */
+    void deletePlaylist(long playlistId) throws ChangeFailure;
+
+    void activatePlaylist(long playlistId) throws ChangeFailure;
 
     /** Played (position reset) or unplayed. */
     void setPlayed(long episodeId, boolean played) throws ChangeFailure;

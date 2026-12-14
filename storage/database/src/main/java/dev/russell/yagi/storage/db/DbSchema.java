@@ -12,7 +12,7 @@ import static dev.russell.yagi.model.feed.FeedPreferences.SPEED_USE_GLOBAL;
 final class DbSchema {
 
     public static final String DATABASE_NAME = "yagi.db";
-    public static final int VERSION = 14;
+    public static final int VERSION = 15;
 
     /**
      * Maximum number of arguments for IN-operator.
@@ -149,13 +149,25 @@ final class DbSchema {
     public static final String KEY_BOOKMARK_POSITION_MS = "position_ms";
     public static final String KEY_BOOKMARK_NOTE = "note";
     public static final String KEY_BOOKMARK_CREATED_AT = "created_at";
+    /**
+     * Playlists (version 15): every row of the {@code playlist} table belongs to one playlist, and
+     * exactly one playlist is the active one, the queue that playback follows.
+     */
+    public static final String KEY_PLAYLIST_ID = "playlist_id";
+    public static final String KEY_PLAYLIST_NAME = "name";
+    public static final String KEY_PLAYLIST_ACTIVE = "active";
+    /** The playlist every database had before version 15; it can be renamed but starts unnamed. */
+    public static final long DEFAULT_PLAYLIST_ID = 1;
 
     // Table names
     public static final String TABLE_NAME_FEEDS = "feeds";
     public static final String TABLE_NAME_FEED_ITEMS = "episodes";
     public static final String TABLE_NAME_FEED_MEDIA = "medias";
     public static final String TABLE_NAME_DOWNLOAD_LOG = "download_log";
+    /** The queue entries of every playlist, one row per episode and playlist. */
     public static final String TABLE_NAME_QUEUE = "playlist";
+    /** The playlists themselves; a null name is the untitled default playlist. */
+    public static final String TABLE_NAME_PLAYLISTS = "playlists";
     public static final String TABLE_NAME_SIMPLECHAPTERS = "chapters";
     public static final String TABLE_NAME_FAVORITES = "favorites";
     public static final String TABLE_NAME_AD_SEGMENTS = "ad_segments";
@@ -242,9 +254,24 @@ final class DbSchema {
             + KEY_REASON_DETAILED + " TEXT,"
             + KEY_WARNING_KEY + " TEXT)";
 
+    /**
+     * The row id orders the entries of one playlist: a playlist is rewritten as a whole, and the
+     * rows it gets are numbered after every row already in the table.
+     */
     static final String CREATE_TABLE_QUEUE = "CREATE TABLE "
             + TABLE_NAME_QUEUE + "(" + KEY_ID + " INTEGER PRIMARY KEY,"
-            + KEY_FEEDITEM + " INTEGER," + KEY_FEED + " INTEGER)";
+            + KEY_FEEDITEM + " INTEGER," + KEY_FEED + " INTEGER,"
+            + KEY_PLAYLIST_ID + " INTEGER NOT NULL DEFAULT " + DEFAULT_PLAYLIST_ID + ")";
+
+    static final String CREATE_TABLE_PLAYLISTS = "CREATE TABLE IF NOT EXISTS "
+            + TABLE_NAME_PLAYLISTS + " (" + TABLE_PRIMARY_KEY
+            + KEY_PLAYLIST_NAME + " TEXT,"
+            + KEY_PLAYLIST_ACTIVE + " INTEGER NOT NULL DEFAULT 0)";
+
+    /** The default playlist, active, which every database starts with. */
+    static final String INSERT_DEFAULT_PLAYLIST = "INSERT OR IGNORE INTO " + TABLE_NAME_PLAYLISTS
+            + " (" + KEY_ID + ", " + KEY_PLAYLIST_NAME + ", " + KEY_PLAYLIST_ACTIVE + ") VALUES ("
+            + DEFAULT_PLAYLIST_ID + ", NULL, 1)";
 
     static final String CREATE_TABLE_SIMPLECHAPTERS = "CREATE TABLE "
             + TABLE_NAME_SIMPLECHAPTERS + " (" + TABLE_PRIMARY_KEY + KEY_TITLE
@@ -317,6 +344,10 @@ final class DbSchema {
     static final String CREATE_INDEX_QUEUE_FEEDITEM = "CREATE INDEX "
             + TABLE_NAME_QUEUE + "_" + KEY_FEEDITEM + " ON " + TABLE_NAME_QUEUE + " ("
             + KEY_FEEDITEM + ")";
+
+    static final String CREATE_INDEX_QUEUE_PLAYLIST = "CREATE INDEX IF NOT EXISTS "
+            + TABLE_NAME_QUEUE + "_" + KEY_PLAYLIST_ID + " ON " + TABLE_NAME_QUEUE + " ("
+            + KEY_PLAYLIST_ID + ")";
 
     static final String CREATE_INDEX_FEEDMEDIA_FEEDITEM = "CREATE INDEX "
             + TABLE_NAME_FEED_MEDIA + "_" + KEY_FEEDITEM + " ON " + TABLE_NAME_FEED_MEDIA + " ("
@@ -412,6 +443,7 @@ final class DbSchema {
             TABLE_NAME_FEED_MEDIA,
             TABLE_NAME_DOWNLOAD_LOG,
             TABLE_NAME_QUEUE,
+            TABLE_NAME_PLAYLISTS,
             TABLE_NAME_SIMPLECHAPTERS,
             TABLE_NAME_FAVORITES,
             TABLE_NAME_AD_SEGMENTS,

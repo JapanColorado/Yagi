@@ -10,6 +10,7 @@ import java.util.List;
 
 import dev.russell.yagi.common.util.TopSnackbarUtil;
 import dev.russell.yagi.R;
+import dev.russell.yagi.dialog.PlaylistDialogs;
 import dev.russell.yagi.activity.MainActivity;
 import dev.russell.yagi.core.service.download.DownloadRequest;
 import dev.russell.yagi.core.service.download.DownloadRequestCreator;
@@ -36,6 +37,14 @@ public class EpisodeMultiSelectActionHandler {
             QueuePlacementUi.place(activity, selectedItems, true);
         } else if (id == R.id.play_last_batch) {
             QueuePlacementUi.place(activity, selectedItems, false);
+        } else if (id == R.id.add_to_playlist_batch) {
+            LongList withMedia = new LongList(selectedItems.size());
+            for (FeedItem item : selectedItems) {
+                if (item.hasMedia()) {
+                    withMedia.add(item.getId());
+                }
+            }
+            PlaylistDialogs.INSTANCE.addToPlaylist(activity, withMedia.toArray());
         } else if (id == R.id.remove_from_queue_batch) {
             removeFromQueueChecked();
         } else if (id == R.id.mark_read_batch) {

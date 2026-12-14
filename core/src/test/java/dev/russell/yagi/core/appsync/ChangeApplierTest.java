@@ -84,29 +84,83 @@ public class ChangeApplierTest {
             return null;
         }
 
+        /** Playlist id to name and episodes; 1 ("Playlist") is {@link #queue}. */
+        final Map<Long, String> playlistNames = new LinkedHashMap<>();
+        final Map<Long, List<Long>> playlistEntries = new LinkedHashMap<>();
+        long activeId = 1;
+        long nextPlaylistId = 2;
+
+        {
+            playlistNames.put(1L, "Playlist");
+            playlistEntries.put(1L, queue);
+        }
+
         @NonNull
         @Override
-        public List<Long> queue() {
-            return new ArrayList<>(queue);
+        public List<PlaylistInfo> playlists() {
+            List<PlaylistInfo> out = new ArrayList<>();
+            for (Map.Entry<Long, String> e : playlistNames.entrySet()) {
+                out.add(new PlaylistInfo(e.getKey(), e.getValue(), e.getKey() == activeId));
+            }
+            return out;
+        }
+
+        @NonNull
+        @Override
+        public List<Long> queue(long playlistId) {
+            return new ArrayList<>(playlistEntries.get(playlistId));
         }
 
         @Override
-        public void enqueue(long episodeId, boolean next) {
-            queue.add(next ? 0 : queue.size(), episodeId);
-            log.add((next ? "next " : "last ") + episodeId);
+        public void enqueue(long playlistId, long episodeId, boolean next) {
+            List<Long> list = playlistEntries.get(playlistId);
+            list.add(next ? 0 : list.size(), episodeId);
+            log.add((next ? "next " : "last ") + episodeId + (playlistId == 1 ? "" : " in " + playlistId));
         }
 
         @Override
-        public void dequeue(long episodeId) {
-            queue.remove(episodeId);
+        public void dequeue(long playlistId, long episodeId) {
+            playlistEntries.get(playlistId).remove(episodeId);
             log.add("dequeue " + episodeId);
         }
 
         @Override
-        public void moveInQueue(long episodeId, int index) {
-            queue.remove(episodeId);
-            queue.add(index, episodeId);
+        public void moveInQueue(long playlistId, long episodeId, int index) {
+            List<Long> list = playlistEntries.get(playlistId);
+            list.remove(episodeId);
+            list.add(index, episodeId);
             log.add("move " + episodeId + " " + index);
+        }
+
+        @Override
+        public long createPlaylist(@NonNull String name) {
+            long id = nextPlaylistId++;
+            playlistNames.put(id, name);
+            playlistEntries.put(id, new ArrayList<>());
+            log.add("create " + name);
+            return id;
+        }
+
+        @Override
+        public void renamePlaylist(long playlistId, @NonNull String name) {
+            playlistNames.put(playlistId, name);
+            log.add("rename " + playlistId + " " + name);
+        }
+
+        @Override
+        public void deletePlaylist(long playlistId) {
+            playlistNames.remove(playlistId);
+            playlistEntries.remove(playlistId);
+            if (activeId == playlistId) {
+                activeId = playlistNames.keySet().iterator().next();
+            }
+            log.add("delete " + playlistId);
+        }
+
+        @Override
+        public void activatePlaylist(long playlistId) {
+            activeId = playlistId;
+            log.add("activate " + playlistId);
         }
 
         @Override
@@ -212,14 +266,14 @@ public class ChangeApplierTest {
         assertTrue(clamped.getMessage(), clamped.getMessage().contains("moved to 1"));
 
         assertFailed(apply("queue_move", "{\"episode\": {\"guid\": \"dup\", \"feed_url\": \"https://b.example/feed\"}, \"index\": 0}"),
-                "not in the queue");
+                "not in the playlist");
         assertFailed(apply("queue_move", "{\"episode\": {\"guid\": \"g3\"}}"), "missing \"index\"");
 
         assertApplied(apply("queue_remove", "{\"episode\": {\"guid\": \"g1\"}}"));
         assertEquals(Arrays.asList(3L), library.queue);
         ChangeResult notQueued = apply("queue_remove", "{\"episode\": {\"guid\": \"g1\"}}");
         assertApplied(notQueued);
-        assertEquals("was not in the queue", notQueued.getMessage());
+        assertEquals("was not in the playlist \"Playlist\"", notQueued.getMessage());
     }
 
     @Test
@@ -250,6 +304,52 @@ public class ChangeApplierTest {
         assertFailed(apply("add_bookmark", "{\"episode\": {\"guid\": \"g1\"}, \"position_ms\": 4000000}"),
                 "past the end");
         assertFailed(apply("add_bookmark", "{\"episode\": {\"guid\": \"g1\"}}"), "missing \"position_ms\"");
+    }
+
+    @Test
+    public void playlistsCreateRenameActivateDelete() {
+        assertApplied(apply("playlist_create", "{\"name\": \"  Commute \"}"));
+        assertEquals("Commute", library.playlistNames.get(2L));
+        assertEquals(1, library.activeId);
+        assertFailed(apply("playlist_create", "{\"name\": \"commute\"}"), "already is a playlist");
+        assertFailed(apply("playlist_create", "{\"name\": \" \"}"), "missing \"name\"");
+
+        ChangeResult made = apply("playlist_create", "{\"name\": \"Bedtime\", \"activate\": true}");
+        assertApplied(made);
+        assertEquals(3, library.activeId);
+
+        assertApplied(apply("playlist_rename", "{\"playlist\": \"COMMUTE\", \"name\": \"Drive\"}"));
+        assertEquals("Drive", library.playlistNames.get(2L));
+        assertFailed(apply("playlist_rename", "{\"playlist\": \"Drive\", \"name\": \"bedtime\"}"),
+                "already is a playlist");
+        assertFailed(apply("playlist_rename", "{\"playlist\": \"Nope\", \"name\": \"x\"}"),
+                "no playlist is named \"Nope\"");
+
+        assertApplied(apply("playlist_activate", "{\"playlist\": \"drive\"}"));
+        assertEquals(2, library.activeId);
+        assertEquals("was already the active playlist",
+                apply("playlist_activate", "{\"playlist\": \"Drive\"}").getMessage());
+
+        ChangeResult deleted = apply("playlist_delete", "{\"playlist\": \"Drive\"}");
+        assertApplied(deleted);
+        assertTrue(deleted.getMessage(), deleted.getMessage().contains("is active now"));
+        assertApplied(apply("playlist_delete", "{\"playlist\": \"Bedtime\"}"));
+        assertFailed(apply("playlist_delete", "{\"playlist\": \"Playlist\"}"), "only playlist");
+    }
+
+    @Test
+    public void queueChangesTargetANamedPlaylist() {
+        assertApplied(apply("playlist_create", "{\"name\": \"Later\"}"));
+        assertApplied(apply("queue_add", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"later\"}"));
+        assertApplied(apply("queue_add", "{\"episode\": {\"guid\": \"g3\"}, \"playlist\": \"Later\", \"position\": \"next\"}"));
+        assertEquals(Arrays.asList(3L, 1L), library.playlistEntries.get(2L));
+        assertEquals(Arrays.asList(1L, 3L), library.queue); // the active playlist is untouched
+        assertApplied(apply("queue_move", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"Later\", \"index\": 0}"));
+        assertEquals(Arrays.asList(1L, 3L), library.playlistEntries.get(2L));
+        assertApplied(apply("queue_remove", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"Later\"}"));
+        assertEquals(Arrays.asList(3L), library.playlistEntries.get(2L));
+        assertFailed(apply("queue_add", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"Gone\"}"),
+                "no playlist is named");
     }
 
     @Test

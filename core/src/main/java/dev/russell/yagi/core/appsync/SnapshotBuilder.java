@@ -43,6 +43,23 @@ public final class SnapshotBuilder {
     public static final int FORMAT = 1;
     public static final int MAX_DESCRIPTION = 500;
 
+    /** One playlist in the snapshot. */
+    public static final class PlaylistEntry {
+        final long id;
+        @NonNull
+        final String name;
+        final boolean active;
+        @NonNull
+        final List<Long> episodes;
+
+        public PlaylistEntry(long id, @NonNull String name, boolean active, @NonNull List<Long> episodes) {
+            this.id = id;
+            this.name = name;
+            this.active = active;
+            this.episodes = episodes;
+        }
+    }
+
     /** What goes into one snapshot. */
     public static final class Data {
         @NonNull
@@ -58,10 +75,21 @@ public final class SnapshotBuilder {
         /** Episode id to the start of its (HTML) description. */
         @NonNull
         final Map<Long, String> descriptions;
+        /** Every playlist, the active one included; empty leaves {@code playlists} out. */
+        @NonNull
+        final List<PlaylistEntry> playlists;
 
         public Data(@NonNull List<Feed> feeds, @NonNull List<FeedItem> episodes,
                     @NonNull List<Long> queue, @NonNull Collection<Long> favorites,
                     @NonNull List<Bookmark> bookmarks, @NonNull Map<Long, String> descriptions) {
+            this(feeds, episodes, queue, favorites, bookmarks, descriptions, Collections.emptyList());
+        }
+
+        public Data(@NonNull List<Feed> feeds, @NonNull List<FeedItem> episodes,
+                    @NonNull List<Long> queue, @NonNull Collection<Long> favorites,
+                    @NonNull List<Bookmark> bookmarks, @NonNull Map<Long, String> descriptions,
+                    @NonNull List<PlaylistEntry> playlists) {
+            this.playlists = playlists;
             this.feeds = feeds;
             this.episodes = episodes;
             this.queue = queue;
@@ -76,7 +104,7 @@ public final class SnapshotBuilder {
 
     /**
      * The snapshot without {@code format}, {@code exported_at} and {@code app_version}: feeds,
-     * episodes (sorted by id), queue and bookmarks.
+     * episodes (sorted by id), queue (the active playlist), playlists and bookmarks.
      */
     @NonNull
     public static JsonObject content(@NonNull Data data) {
@@ -103,6 +131,23 @@ public final class SnapshotBuilder {
             queue.add(id);
         }
         out.add("queue", queue);
+
+        if (!data.playlists.isEmpty()) {
+            JsonArray playlists = new JsonArray();
+            for (PlaylistEntry entry : data.playlists) {
+                JsonObject p = new JsonObject();
+                p.addProperty("id", entry.id);
+                p.addProperty("name", entry.name);
+                p.addProperty("active", entry.active);
+                JsonArray ids = new JsonArray();
+                for (Long id : entry.episodes) {
+                    ids.add(id);
+                }
+                p.add("episodes", ids);
+                playlists.add(p);
+            }
+            out.add("playlists", playlists);
+        }
 
         JsonArray bookmarks = new JsonArray();
         List<Bookmark> sortedBookmarks = new ArrayList<>(data.bookmarks);

@@ -13,6 +13,16 @@
     <string name="add_feed_label">Add Podcast</string>
     <string name="episodes_label">Episodes</string>
     <string name="playlist_label">Playlist</string>
+    <string name="playlist_new">New playlist</string>
+    <string name="playlist_new_ellipsis">New playlist…</string>
+    <string name="playlist_rename">Rename playlist</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_name_hint">Name</string>
+    <string name="playlist_name_taken">There already is a playlist with that name</string>
+    <string name="playlist_delete_confirmation">Delete the playlist \"%1$s\"? Its episodes stay in your library.</string>
+    <string name="add_to_playlist_label">Add to playlist…</string>
+    <string name="added_to_playlist">Added to \"%1$s\"</string>
+    <string name="playlist_active_suffix">(active)</string>
     <string name="all_episodes_short_label">All</string>
     <string name="new_episodes_label">New</string>
     <string name="favorite_episodes_label">Favorites</string>

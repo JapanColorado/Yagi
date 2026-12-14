@@ -79,6 +79,8 @@ public class Db {
     public static final String KEY_LASTUPDATE = DbSchema.KEY_LASTUPDATE;
     public static final String KEY_COMPLETION_DATE = DbSchema.KEY_COMPLETION_DATE;
     public static final String KEY_FEEDITEM = DbSchema.KEY_FEEDITEM;
+    public static final String KEY_PLAYLIST_ID = DbSchema.KEY_PLAYLIST_ID;
+    public static final String KEY_PLAYLIST_ACTIVE = DbSchema.KEY_PLAYLIST_ACTIVE;
     public static final String KEY_PAYMENT_LINK = DbSchema.KEY_PAYMENT_LINK;
     public static final String KEY_FEEDFILETYPE = DbSchema.KEY_FEEDFILETYPE;
     public static final String KEY_LANGUAGE = DbSchema.KEY_LANGUAGE;
@@ -150,6 +152,7 @@ public class Db {
     public static final String TABLE_NAME_FEED_MEDIA = DbSchema.TABLE_NAME_FEED_MEDIA;
     public static final String TABLE_NAME_DOWNLOAD_LOG = DbSchema.TABLE_NAME_DOWNLOAD_LOG;
     public static final String TABLE_NAME_QUEUE = DbSchema.TABLE_NAME_QUEUE;
+    public static final String TABLE_NAME_PLAYLISTS = DbSchema.TABLE_NAME_PLAYLISTS;
     public static final String TABLE_NAME_SIMPLECHAPTERS = DbSchema.TABLE_NAME_SIMPLECHAPTERS;
     public static final String TABLE_NAME_FAVORITES = DbSchema.TABLE_NAME_FAVORITES;
     public static final String TABLE_NAME_AD_SEGMENTS = DbSchema.TABLE_NAME_AD_SEGMENTS;
@@ -169,6 +172,7 @@ public class Db {
     private final FeedMediaDao mediaDao;
     private final FeedItemDao itemDao;
     private final QueueDao queueDao;
+    private final PlaylistDao playlistDao;
     private final FavoritesDao favoritesDao;
     private final DownloadLogDao downloadLogDao;
     private final DismissedWarningDao dismissedWarningDao;
@@ -204,6 +208,7 @@ public class Db {
         bookmarkDao = new BookmarkDao(db);
         itemDao = new FeedItemDao(db, feedDao, mediaDao, adSegmentDao, transcriptDao, bookmarkDao);
         queueDao = new QueueDao(db);
+        playlistDao = new PlaylistDao(db);
         favoritesDao = new FavoritesDao(db);
         dismissedWarningDao = new DismissedWarningDao(db);
         downloadLogDao = new DownloadLogDao(db, dismissedWarningDao);
@@ -793,32 +798,97 @@ public class Db {
     // Queue
     // ---------------------------------------------------------------------------------------
 
+    // The methods without a playlist id work on the active playlist.
+
     public void setQueue(List<FeedItem> queue) {
-        queueDao.setQueue(queue);
+        setQueue(getActivePlaylistId(), queue);
+    }
+
+    public void setQueue(long playlistId, List<FeedItem> queue) {
+        queueDao.setQueue(playlistId, queue);
     }
 
     public void clearQueue() {
-        queueDao.clearQueue();
+        clearQueue(getActivePlaylistId());
+    }
+
+    public void clearQueue(long playlistId) {
+        queueDao.clearQueue(playlistId);
     }
 
     /**
-     * Returns a cursor which contains all feed items in the queue. The returned
+     * Returns a cursor which contains all feed items in the active playlist. The returned
      * cursor uses the FEEDITEM_SEL_FI_SMALL selection.
      */
     public final Cursor getQueueCursor() {
-        return queueDao.getQueueCursor();
+        return getQueueCursor(getActivePlaylistId());
+    }
+
+    public final Cursor getQueueCursor(long playlistId) {
+        return queueDao.getQueueCursor(playlistId);
     }
 
     public Cursor getQueueIDCursor() {
-        return queueDao.getQueueIDCursor();
+        return getQueueIDCursor(getActivePlaylistId());
+    }
+
+    public Cursor getQueueIDCursor(long playlistId) {
+        return queueDao.getQueueIDCursor(playlistId);
     }
 
     public Cursor getNextInQueue(final FeedItem item) {
-        return queueDao.getNextInQueue(item);
+        return getNextInQueue(getActivePlaylistId(), item);
+    }
+
+    public Cursor getNextInQueue(long playlistId, final FeedItem item) {
+        return queueDao.getNextInQueue(playlistId, item);
     }
 
     public int getQueueSize() {
-        return queueDao.getQueueSize();
+        return queueDao.getQueueSize(getActivePlaylistId());
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Playlists
+    // ---------------------------------------------------------------------------------------
+
+    /** Columns: id, name (null for the untitled default), active (0/1), number of episodes. */
+    public Cursor getPlaylistsCursor() {
+        return playlistDao.getPlaylistsCursor();
+    }
+
+    public long getActivePlaylistId() {
+        return playlistDao.getActivePlaylistId();
+    }
+
+    public boolean playlistExists(long playlistId) {
+        return playlistDao.exists(playlistId);
+    }
+
+    public void setActivePlaylist(long playlistId) {
+        playlistDao.setActivePlaylist(playlistId);
+    }
+
+    public long createPlaylist(@Nullable String name) {
+        return playlistDao.createPlaylist(name);
+    }
+
+    public void renamePlaylist(long playlistId, @Nullable String name) {
+        playlistDao.renamePlaylist(playlistId, name);
+    }
+
+    public void deletePlaylist(long playlistId) {
+        playlistDao.deletePlaylist(playlistId);
+    }
+
+    /** Column 0: the id of every episode that is in at least one playlist. */
+    public Cursor getItemIdsInAnyPlaylistCursor() {
+        return playlistDao.getItemIdsInAnyPlaylistCursor();
+    }
+
+    /** Column 0: the ids of the playlists that hold the episode. */
+    public Cursor getPlaylistIdsOfItemCursor(long feedItemId) {
+        return playlistDao.getPlaylistIdsOfItemCursor(feedItemId);
     }
 
     // ---------------------------------------------------------------------------------------
@@ -1035,6 +1105,8 @@ public class Db {
             db.execSQL(DbSchema.CREATE_TABLE_FEED_MEDIA);
             db.execSQL(DbSchema.CREATE_TABLE_DOWNLOAD_LOG);
             db.execSQL(DbSchema.CREATE_TABLE_QUEUE);
+            db.execSQL(DbSchema.CREATE_TABLE_PLAYLISTS);
+            db.execSQL(DbSchema.INSERT_DEFAULT_PLAYLIST);
             db.execSQL(DbSchema.CREATE_TABLE_SIMPLECHAPTERS);
             db.execSQL(DbSchema.CREATE_TABLE_FAVORITES);
             db.execSQL(DbSchema.CREATE_TABLE_AD_SEGMENTS);
@@ -1048,6 +1120,7 @@ public class Db {
             db.execSQL(DbSchema.CREATE_INDEX_FEEDMEDIA_FEEDITEM);
             db.execSQL(DbSchema.CREATE_INDEX_SIMPLECHAPTERS_FEEDITEM);
             db.execSQL(DbSchema.CREATE_INDEX_QUEUE_FEEDITEM);
+            db.execSQL(DbSchema.CREATE_INDEX_QUEUE_PLAYLIST);
             db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_FEED);
             db.execSQL(DbSchema.CREATE_INDEX_AD_SEGMENTS_FEEDITEM);
             db.execSQL(DbSchema.CREATE_INDEX_BOOKMARKS_FEEDITEM);

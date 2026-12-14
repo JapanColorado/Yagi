@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import okhttp3.Interceptor;
@@ -205,20 +206,46 @@ public class AppSyncEngineTest {
 
         @NonNull
         @Override
-        public List<Long> queue() {
+        public List<PlaylistInfo> playlists() {
+            return new ArrayList<>(Collections.singletonList(new PlaylistInfo(1, "Playlist", true)));
+        }
+
+        @NonNull
+        @Override
+        public List<Long> queue(long playlistId) {
             return new ArrayList<>();
         }
 
         @Override
-        public void enqueue(long episodeId, boolean next) {
+        public void enqueue(long playlistId, long episodeId, boolean next) {
         }
 
         @Override
-        public void dequeue(long episodeId) {
+        public void dequeue(long playlistId, long episodeId) {
         }
 
         @Override
-        public void moveInQueue(long episodeId, int index) {
+        public void moveInQueue(long playlistId, long episodeId, int index) {
+        }
+
+        @Override
+        public long createPlaylist(@NonNull String name) throws ChangeFailure {
+            throw new ChangeFailure("no");
+        }
+
+        @Override
+        public void renamePlaylist(long playlistId, @NonNull String name) throws ChangeFailure {
+            throw new ChangeFailure("no");
+        }
+
+        @Override
+        public void deletePlaylist(long playlistId) throws ChangeFailure {
+            throw new ChangeFailure("no");
+        }
+
+        @Override
+        public void activatePlaylist(long playlistId) throws ChangeFailure {
+            throw new ChangeFailure("no");
         }
 
         @Override

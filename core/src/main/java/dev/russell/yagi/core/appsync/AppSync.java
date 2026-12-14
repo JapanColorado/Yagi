@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import dev.russell.yagi.event.BookmarksChangedEvent;
 import dev.russell.yagi.event.FavoritesEvent;
 import dev.russell.yagi.event.FeedListUpdateEvent;
+import dev.russell.yagi.event.PlaylistsChangedEvent;
 import dev.russell.yagi.event.QueueEvent;
 import dev.russell.yagi.event.UnreadItemsUpdateEvent;
 
@@ -164,6 +165,11 @@ public final class AppSync {
 
         @Subscribe
         public void onQueueChanged(QueueEvent event) {
+            changed();
+        }
+
+        @Subscribe
+        public void onPlaylistsChanged(PlaylistsChangedEvent event) {
             changed();
         }
 

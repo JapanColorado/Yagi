@@ -42,6 +42,7 @@ import dev.russell.yagi.event.BookmarksChangedEvent;
 import dev.russell.yagi.event.FavoritesEvent;
 import dev.russell.yagi.event.FeedItemEvent;
 import dev.russell.yagi.event.FeedListUpdateEvent;
+import dev.russell.yagi.event.PlaylistsChangedEvent;
 import dev.russell.yagi.event.QueueEvent;
 import dev.russell.yagi.event.UnreadItemsUpdateEvent;
 import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent;
@@ -53,6 +54,7 @@ import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.feed.SortOrder;
 import dev.russell.yagi.model.playback.Playable;
 import dev.russell.yagi.storage.db.Db;
@@ -110,7 +112,7 @@ public class DBWriter {
                 boolean result = deleteFeedMediaSynchronous(context, media);
 
                 if (result && Prefs.shouldDeleteRemoveFromQueue()) {
-                    DBWriter.removeQueueItemSynchronous(context, false, media.getItem().getId());
+                    DBWriter.removeQueueItemSynchronous(context, ACTIVE, false, media.getItem().getId());
                 }
             }
         });
@@ -142,7 +144,7 @@ public class DBWriter {
                 for (int i = 0; i < ids.length; i++) {
                     ids[i] = dequeue.get(i);
                 }
-                removeQueueItemSynchronous(context, false, ids);
+                removeQueueItemSynchronous(context, ACTIVE, false, ids);
             }
             return deleted;
         });
@@ -184,7 +186,7 @@ public class DBWriter {
                 for (int i = 0; i < ids.length; i++) {
                     ids[i] = dequeue.get(i);
                 }
-                removeQueueItemSynchronous(context, false, ids);
+                removeQueueItemSynchronous(context, ACTIVE, false, ids);
             }
             return deleted;
         });
@@ -552,56 +554,59 @@ public class DBWriter {
      */
     public static Future<?> addQueueItem(final Context context, final boolean performAutoDownload,
                                          final boolean markAsUnplayed, final long... itemIds) {
-        return dbExec.submit(() -> {
-            if (itemIds.length < 1) {
-                return;
-            }
+        return dbExec.submit(() -> addQueueItemSynchronous(context, performAutoDownload, markAsUnplayed, itemIds));
+    }
 
-            final Db adapter = Db.getInstance();
-            adapter.open();
-            final List<FeedItem> queue = DBReader.getQueue(adapter);
+    private static void addQueueItemSynchronous(final Context context, final boolean performAutoDownload,
+                                                final boolean markAsUnplayed, final long... itemIds) {
+        if (itemIds.length < 1) {
+            return;
+        }
 
-            boolean queueModified = false;
-            LongList markAsUnplayedIds = new LongList();
-            List<QueueEvent> events = new ArrayList<>();
-            List<FeedItem> updatedItems = new ArrayList<>();
-            ItemEnqueuePositionCalculator positionCalculator =
-                    new ItemEnqueuePositionCalculator(Prefs.getEnqueueLocation());
-            Playable currentlyPlaying = PlayableUtils.createInstanceFromPreferences(context);
-            int insertPosition = positionCalculator.calcPosition(queue, currentlyPlaying);
-            for (long itemId : itemIds) {
-                if (!itemListContains(queue, itemId)) {
-                    final FeedItem item = DBReader.getFeedItem(itemId);
-                    if (item != null) {
-                        queue.add(insertPosition, item);
-                        events.add(QueueEvent.added(item, insertPosition));
+        final Db adapter = Db.getInstance();
+        adapter.open();
+        final List<FeedItem> queue = DBReader.getQueue(adapter);
 
-                        item.addTag(FeedItem.TAG_QUEUE);
-                        updatedItems.add(item);
-                        queueModified = true;
-                        if (item.isNew()) {
-                            markAsUnplayedIds.add(item.getId());
-                        }
-                        insertPosition++;
+        boolean queueModified = false;
+        LongList markAsUnplayedIds = new LongList();
+        List<QueueEvent> events = new ArrayList<>();
+        List<FeedItem> updatedItems = new ArrayList<>();
+        ItemEnqueuePositionCalculator positionCalculator =
+                new ItemEnqueuePositionCalculator(Prefs.getEnqueueLocation());
+        Playable currentlyPlaying = PlayableUtils.createInstanceFromPreferences(context);
+        int insertPosition = positionCalculator.calcPosition(queue, currentlyPlaying);
+        for (long itemId : itemIds) {
+            if (!itemListContains(queue, itemId)) {
+                final FeedItem item = DBReader.getFeedItem(itemId);
+                if (item != null) {
+                    queue.add(insertPosition, item);
+                    events.add(QueueEvent.added(item, insertPosition));
+
+                    item.addTag(FeedItem.TAG_QUEUE);
+                    updatedItems.add(item);
+                    queueModified = true;
+                    if (item.isNew()) {
+                        markAsUnplayedIds.add(item.getId());
                     }
+                    insertPosition++;
                 }
             }
-            if (queueModified) {
-                applySortOrder(queue, events);
-                adapter.setQueue(queue);
-                for (QueueEvent event : events) {
-                    EventBus.getDefault().post(event);
-                }
-                EventBus.getDefault().post(FeedItemEvent.updated(updatedItems));
-                if (markAsUnplayed && markAsUnplayedIds.size() > 0) {
-                    DBWriter.markItemPlayed(FeedItem.UNPLAYED, markAsUnplayedIds.toArray());
-                }
+        }
+        if (queueModified) {
+            applySortOrder(queue, events);
+            adapter.setQueue(queue);
+            for (QueueEvent event : events) {
+                EventBus.getDefault().post(event);
             }
-            adapter.close();
-            if (performAutoDownload) {
-                DBTasks.autodownloadUndownloadedItems(context);
+            EventBus.getDefault().post(FeedItemEvent.updated(updatedItems));
+            if (markAsUnplayed && markAsUnplayedIds.size() > 0) {
+                DBWriter.markItemPlayed(FeedItem.UNPLAYED, markAsUnplayedIds.toArray());
             }
-        });
+        }
+        adapter.close();
+        if (performAutoDownload) {
+            DBTasks.autodownloadUndownloadedItems(context);
+        }
     }
 
     /**
@@ -617,7 +622,7 @@ public class DBWriter {
      */
     public static Future<?> playNext(final Context context, final boolean performAutoDownload,
                                      final long... itemIds) {
-        return dbExec.submit(() -> placeInQueueSynchronous(context, true, performAutoDownload, itemIds));
+        return dbExec.submit(() -> placeInQueueSynchronous(context, ACTIVE, true, performAutoDownload, itemIds));
     }
 
     /**
@@ -626,10 +631,27 @@ public class DBWriter {
      */
     public static Future<?> playLast(final Context context, final boolean performAutoDownload,
                                      final long... itemIds) {
-        return dbExec.submit(() -> placeInQueueSynchronous(context, false, performAutoDownload, itemIds));
+        return dbExec.submit(() -> placeInQueueSynchronous(context, ACTIVE, false, performAutoDownload, itemIds));
     }
 
-    private static void placeInQueueSynchronous(final Context context, final boolean next,
+    /**
+     * {@link #playNext} ({@code next}) or {@link #playLast} for any playlist: in one that is not
+     * active, "next" is the top unless the episode in the player is in it.
+     */
+    public static Future<?> placeInPlaylist(final Context context, final long playlistId, final boolean next,
+                                            final boolean performAutoDownload, final long... itemIds) {
+        return dbExec.submit(() -> placeInQueueSynchronous(context, playlistId, next, performAutoDownload, itemIds));
+    }
+
+    /** Stands for "the active playlist" where a playlist id is expected. */
+    public static final long ACTIVE = -1;
+
+    private static long resolve(Db adapter, long playlistId) {
+        return playlistId == ACTIVE ? adapter.getActivePlaylistId() : playlistId;
+    }
+
+    private static void placeInQueueSynchronous(final Context context, final long requestedPlaylistId,
+                                                final boolean next,
                                                 final boolean performAutoDownload,
                                                 final long... itemIds) {
         if (itemIds.length < 1) {
@@ -637,7 +659,9 @@ public class DBWriter {
         }
         final Db adapter = Db.getInstance();
         adapter.open();
-        final List<FeedItem> queue = DBReader.getQueue(adapter);
+        final long playlistId = resolve(adapter, requestedPlaylistId);
+        final boolean active = playlistId == adapter.getActivePlaylistId();
+        final List<FeedItem> queue = DBReader.getPlaylistItems(adapter, playlistId);
         final long currentMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
 
         List<FeedItem> placed = new ArrayList<>();
@@ -662,7 +686,9 @@ public class DBWriter {
                 queue.remove(index);
                 movedExisting = true;
             } else {
-                item.addTag(FeedItem.TAG_QUEUE);
+                if (active) {
+                    item.addTag(FeedItem.TAG_QUEUE);
+                }
                 added.add(item);
                 if (item.isNew()) {
                     markAsUnplayedIds.add(item.getId());
@@ -698,13 +724,17 @@ public class DBWriter {
             }
         }
         applySortOrder(queue, events);
-        adapter.setQueue(queue);
+        adapter.setQueue(playlistId, queue);
         adapter.close();
-        for (QueueEvent event : events) {
-            EventBus.getDefault().post(event);
-        }
-        if (!added.isEmpty()) {
-            EventBus.getDefault().post(FeedItemEvent.updated(added));
+        if (active) {
+            for (QueueEvent event : events) {
+                EventBus.getDefault().post(event);
+            }
+            if (!added.isEmpty()) {
+                EventBus.getDefault().post(FeedItemEvent.updated(added));
+            }
+        } else {
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
         }
         if (markAsUnplayedIds.size() > 0) {
             DBWriter.markItemPlayed(FeedItem.UNPLAYED, markAsUnplayedIds.toArray());
@@ -773,15 +803,21 @@ public class DBWriter {
      */
     public static Future<?> removeQueueItem(final Context context,
                                             final boolean performAutoDownload, final FeedItem item) {
-        return dbExec.submit(() -> removeQueueItemSynchronous(context, performAutoDownload, item.getId()));
+        return dbExec.submit(() -> removeQueueItemSynchronous(context, ACTIVE, performAutoDownload, item.getId()));
     }
 
     public static Future<?> removeQueueItem(final Context context, final boolean performAutoDownload,
                                             final long... itemIds) {
-        return dbExec.submit(() -> removeQueueItemSynchronous(context, performAutoDownload, itemIds));
+        return dbExec.submit(() -> removeQueueItemSynchronous(context, ACTIVE, performAutoDownload, itemIds));
     }
 
-    private static void removeQueueItemSynchronous(final Context context,
+    /** Removes the episodes from one playlist, active or not. */
+    public static Future<?> removeFromPlaylist(final Context context, final long playlistId,
+                                               final long... itemIds) {
+        return dbExec.submit(() -> removeQueueItemSynchronous(context, playlistId, false, itemIds));
+    }
+
+    private static void removeQueueItemSynchronous(final Context context, final long requestedPlaylistId,
                                                    final boolean performAutoDownload,
                                                    final long... itemIds) {
         if (itemIds.length < 1) {
@@ -789,7 +825,9 @@ public class DBWriter {
         }
         final Db adapter = Db.getInstance();
         adapter.open();
-        final List<FeedItem> queue = DBReader.getQueue(adapter);
+        final long playlistId = resolve(adapter, requestedPlaylistId);
+        final boolean active = playlistId == adapter.getActivePlaylistId();
+        final List<FeedItem> queue = DBReader.getPlaylistItems(adapter, playlistId);
 
         if (queue != null) {
             boolean queueModified = false;
@@ -801,7 +839,9 @@ public class DBWriter {
                     // the queue's own copy, fully loaded; reading the item again cost several
                     // whole-table queries for each removed episode
                     final FeedItem item = queue.remove(position);
-                    item.removeTag(FeedItem.TAG_QUEUE);
+                    if (active) {
+                        item.removeTag(FeedItem.TAG_QUEUE);
+                    }
                     events.add(QueueEvent.removed(item));
                     updatedItems.add(item);
                     queueModified = true;
@@ -810,11 +850,15 @@ public class DBWriter {
                 }
             }
             if (queueModified) {
-                adapter.setQueue(queue);
-                for (QueueEvent event : events) {
-                    EventBus.getDefault().post(event);
+                adapter.setQueue(playlistId, queue);
+                if (active) {
+                    for (QueueEvent event : events) {
+                        EventBus.getDefault().post(event);
+                    }
+                    EventBus.getDefault().post(FeedItemEvent.updated(updatedItems));
+                } else {
+                    EventBus.getDefault().post(new PlaylistsChangedEvent());
                 }
-                EventBus.getDefault().post(FeedItemEvent.updated(updatedItems));
             } else {
                 Log.w(TAG, "Queue was not modified by call to removeQueueItem");
             }
@@ -825,6 +869,172 @@ public class DBWriter {
         if (performAutoDownload) {
             DBTasks.autodownloadUndownloadedItems(context);
         }
+    }
+
+    /**
+     * "Add to playlist": appends the episodes that are not in it yet to the end of the playlist.
+     * For the active playlist this is {@link #addQueueItem}, which follows the enqueue location.
+     */
+    public static Future<?> addToPlaylist(final Context context, final long playlistId, final long... itemIds) {
+        return dbExec.submit(() -> {
+            if (itemIds.length < 1) {
+                return;
+            }
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            final long id = resolve(adapter, playlistId);
+            if (id == adapter.getActivePlaylistId()) {
+                adapter.close();
+                // already on dbExec: run the active-playlist path inline, not as another task
+                addQueueItemSynchronous(context, true, true, itemIds);
+                return;
+            }
+            final List<FeedItem> list = DBReader.getPlaylistItems(adapter, id);
+            LongList markAsUnplayedIds = new LongList();
+            boolean modified = false;
+            for (long itemId : itemIds) {
+                if (itemListContains(list, itemId)) {
+                    continue;
+                }
+                FeedItem item = DBReader.getFeedItem(itemId);
+                if (item != null) {
+                    list.add(item);
+                    modified = true;
+                    if (item.isNew()) {
+                        markAsUnplayedIds.add(itemId);
+                    }
+                }
+            }
+            if (modified) {
+                applySortOrder(list, new ArrayList<>());
+                adapter.setQueue(id, list);
+            }
+            adapter.close();
+            if (modified) {
+                EventBus.getDefault().post(new PlaylistsChangedEvent());
+                if (markAsUnplayedIds.size() > 0) {
+                    DBWriter.markItemPlayed(FeedItem.UNPLAYED, markAsUnplayedIds.toArray());
+                }
+                DBTasks.autodownloadUndownloadedItems(context);
+            }
+        });
+    }
+
+    /** Makes an empty playlist and returns its id; it does not become active. */
+    public static Future<Long> createPlaylist(@Nullable final String name) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            long id = adapter.createPlaylist(name == null ? null : name.trim());
+            adapter.close();
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
+            return id;
+        });
+    }
+
+    /** Renames a playlist; a blank name gives the default playlist back its default name. */
+    public static Future<?> renamePlaylist(final long playlistId, @Nullable final String name) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            String trimmed = name == null || name.trim().isEmpty() ? null : name.trim();
+            adapter.renamePlaylist(playlistId, trimmed);
+            adapter.close();
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
+        });
+    }
+
+    /**
+     * Deletes a playlist and its entries (the episodes stay in the library). The last playlist
+     * cannot be deleted. If it was active, the oldest remaining one becomes active.
+     */
+    public static Future<?> deletePlaylist(final Context context, final long playlistId) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            if (!adapter.playlistExists(playlistId) || DBReader.getPlaylists().size() <= 1) {
+                adapter.close();
+                return;
+            }
+            boolean wasActive = playlistId == adapter.getActivePlaylistId();
+            List<FeedItem> before = wasActive ? DBReader.getPlaylistItems(adapter, playlistId) : null;
+            adapter.deletePlaylist(playlistId);
+            adapter.close();
+            if (before != null) {
+                announceActiveSwitch(before);
+            }
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
+        });
+    }
+
+    /**
+     * Makes another playlist the active one. The episode that is playing keeps playing; when it
+     * was in the playlist being left, that is remembered so that, once it ends, it leaves that
+     * playlist and playback continues with the top of the new one
+     * ({@link PlaybackPreferences#getPlaylistLeftFor}).
+     */
+    public static Future<?> setActivePlaylist(final long playlistId) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            final long oldId = adapter.getActivePlaylistId();
+            if (oldId == playlistId || !adapter.playlistExists(playlistId)) {
+                adapter.close();
+                return;
+            }
+            List<FeedItem> before = DBReader.getPlaylistItems(adapter, oldId);
+            long playingMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
+            if (playingMediaId != PlaybackPreferences.NO_MEDIA_PLAYING) {
+                for (FeedItem item : before) {
+                    if (item.getMedia() != null && item.getMedia().getId() == playingMediaId) {
+                        PlaybackPreferences.writePlaylistLeft(oldId, playingMediaId);
+                        break;
+                    }
+                }
+            }
+            adapter.setActivePlaylist(playlistId);
+            adapter.close();
+            announceActiveSwitch(before);
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
+        });
+    }
+
+    /**
+     * Tells the queue's listeners that another playlist is active: the new queue as a whole, and
+     * the episodes whose queue mark changed.
+     */
+    private static void announceActiveSwitch(@NonNull List<FeedItem> previousQueue) {
+        List<FeedItem> queue = DBReader.getQueue();
+        List<FeedItem> changed = new ArrayList<>(queue);
+        for (FeedItem item : previousQueue) {
+            if (!itemListContains(queue, item.getId())) {
+                item.removeTag(FeedItem.TAG_QUEUE);
+                changed.add(item);
+            }
+        }
+        EventBus.getDefault().post(QueueEvent.setQueue(queue));
+        if (!changed.isEmpty()) {
+            EventBus.getDefault().post(FeedItemEvent.updated(changed));
+        }
+    }
+
+    /**
+     * Removes an episode that finished playing from the playlist it was played from: the active
+     * playlist if it is in it, otherwise the playlist that was active when it started, if the user
+     * switched playlists while it played.
+     */
+    public static Future<?> removeFinishedFromPlaylist(final Context context, final boolean performAutoDownload,
+                                                       final FeedItem item) {
+        return dbExec.submit(() -> {
+            long playlistId = ACTIVE;
+            if (!DBReader.getQueueIDList().contains(item.getId()) && item.getMedia() != null) {
+                long left = PlaybackPreferences.getPlaylistLeftFor(item.getMedia().getId());
+                if (left > 0) {
+                    playlistId = left;
+                }
+            }
+            removeQueueItemSynchronous(context, playlistId, performAutoDownload, item.getId());
+        });
     }
 
     public static Future<?> toggleFavoriteItem(final FeedItem item) {
@@ -868,7 +1078,7 @@ public class DBWriter {
             LongList queueIdList = DBReader.getQueueIDList();
             int index = queueIdList.indexOf(itemId);
             if (index >= 0) {
-                moveQueueItemHelper(index, 0, broadcastUpdate);
+                moveQueueItemHelper(ACTIVE, index, 0, broadcastUpdate);
             } else {
                 Log.e(TAG, "moveQueueItemToTop: item not found");
             }
@@ -887,7 +1097,7 @@ public class DBWriter {
             LongList queueIdList = DBReader.getQueueIDList();
             int index = queueIdList.indexOf(itemId);
             if (index >= 0) {
-                moveQueueItemHelper(index, queueIdList.size() - 1,
+                moveQueueItemHelper(ACTIVE, index, queueIdList.size() - 1,
                         broadcastUpdate);
             } else {
                 Log.e(TAG, "moveQueueItemToBottom: item not found");
@@ -906,7 +1116,12 @@ public class DBWriter {
      */
     public static Future<?> moveQueueItem(final int from,
                                           final int to, final boolean broadcastUpdate) {
-        return dbExec.submit(() -> moveQueueItemHelper(from, to, broadcastUpdate));
+        return dbExec.submit(() -> moveQueueItemHelper(ACTIVE, from, to, broadcastUpdate));
+    }
+
+    /** Moves an episode of one playlist, active or not, from index {@code from} to {@code to}. */
+    public static Future<?> movePlaylistItem(final long playlistId, final int from, final int to) {
+        return dbExec.submit(() -> moveQueueItemHelper(playlistId, from, to, true));
     }
 
     /**
@@ -920,20 +1135,22 @@ public class DBWriter {
      *                        false if the caller wants to avoid unexpected updates of the GUI.
      * @throws IndexOutOfBoundsException if (to < 0 || to >= queue.size()) || (from < 0 || from >= queue.size())
      */
-    private static void moveQueueItemHelper(final int from,
+    private static void moveQueueItemHelper(final long requestedPlaylistId, final int from,
                                             final int to, final boolean broadcastUpdate) {
         final Db adapter = Db.getInstance();
         adapter.open();
-        final List<FeedItem> queue = DBReader.getQueue(adapter);
+        final long playlistId = resolve(adapter, requestedPlaylistId);
+        final boolean active = playlistId == adapter.getActivePlaylistId();
+        final List<FeedItem> queue = DBReader.getPlaylistItems(adapter, playlistId);
 
         if (queue != null) {
             if (from >= 0 && from < queue.size() && to >= 0 && to < queue.size()) {
                 final FeedItem item = queue.remove(from);
                 queue.add(to, item);
 
-                adapter.setQueue(queue);
+                adapter.setQueue(playlistId, queue);
                 if (broadcastUpdate) {
-                    EventBus.getDefault().post(QueueEvent.moved(item, to));
+                    EventBus.getDefault().post(active ? QueueEvent.moved(item, to) : new PlaylistsChangedEvent());
                 }
             }
         } else {

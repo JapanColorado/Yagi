@@ -301,6 +301,8 @@ class FeedItemDao extends Dao {
             adSegmentDao.deleteAdSegmentsOfItems(itemIdArray);
             transcriptDao.deleteTranscriptsOfItems(itemIdArray);
             bookmarkDao.deleteBookmarksOfItems(itemIdArray);
+            // the active playlist is rewritten by the caller; this catches every other playlist
+            db.delete(TABLE_NAME_QUEUE, KEY_FEEDITEM + " IN (" + itemIds + ")", null);
             db.delete(TABLE_NAME_DOWNLOAD_LOG, KEY_FEEDFILETYPE + "=" + FeedMedia.FEEDFILETYPE_FEEDMEDIA
                             + " AND " + KEY_FEEDFILE + " IN (" + mediaIds + ")", null);
             db.delete(TABLE_NAME_FEED_MEDIA, KEY_ID + " IN (" + mediaIds + ")", null);

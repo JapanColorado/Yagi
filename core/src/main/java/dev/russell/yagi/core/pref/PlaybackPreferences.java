@@ -63,6 +63,12 @@ public class PlaybackPreferences implements SharedPreferences.OnSharedPreference
      */
     private static final String PREF_VIDEO_MODE_MEDIA = "dev.russell.yagi.preferences.videoModeMedia";
     private static final String PREF_VIDEO_MODE_SHOW_VIDEO = "dev.russell.yagi.preferences.videoModeShowVideo";
+    /**
+     * The playlist that was active when the user switched to another one while an episode of it
+     * was playing, and that episode's media id; see {@link #getPlaylistLeftFor}.
+     */
+    private static final String PREF_PLAYLIST_LEFT = "dev.russell.yagi.preferences.playlistLeft";
+    private static final String PREF_PLAYLIST_LEFT_MEDIA = "dev.russell.yagi.preferences.playlistLeftMedia";
 
 
 
@@ -149,6 +155,26 @@ public class PlaybackPreferences implements SharedPreferences.OnSharedPreference
                 .putString(PREF_VIDEO_MODE_MEDIA, mediaKey)
                 .putBoolean(PREF_VIDEO_MODE_SHOW_VIDEO, showVideo)
                 .apply();
+    }
+
+    /** Remembers that the active playlist was switched away from {@code playlistId} while {@code mediaId} played. */
+    public static void writePlaylistLeft(long playlistId, long mediaId) {
+        prefs.edit()
+                .putLong(PREF_PLAYLIST_LEFT, playlistId)
+                .putLong(PREF_PLAYLIST_LEFT_MEDIA, mediaId)
+                .apply();
+    }
+
+    /**
+     * The playlist {@code mediaId} was playing from when the user made another playlist active, or
+     * 0 if it was not playing at a switch: once it ends it leaves that playlist, and playback goes
+     * on with the top of the new active one.
+     */
+    public static long getPlaylistLeftFor(long mediaId) {
+        if (prefs.getLong(PREF_PLAYLIST_LEFT_MEDIA, NO_MEDIA_PLAYING) != mediaId) {
+            return 0;
+        }
+        return prefs.getLong(PREF_PLAYLIST_LEFT, 0);
     }
 
     public static int getCurrentPlayerStatus() {

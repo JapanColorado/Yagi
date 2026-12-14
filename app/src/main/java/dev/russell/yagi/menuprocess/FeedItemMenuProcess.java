@@ -34,6 +34,7 @@ import dev.russell.yagi.core.util.FeedItemUtil;
 import dev.russell.yagi.core.util.IntentUtils;
 import dev.russell.yagi.core.util.ShareUtils;
 import dev.russell.yagi.dialog.ShareDialog;
+import dev.russell.yagi.dialog.PlaylistDialogs;
 import dev.russell.yagi.fragment.FeedItemExtraInfoFragment;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
@@ -74,6 +75,7 @@ public class FeedItemMenuProcess {
         setItemVisibility(menu, R.id.skip_episode_item, isPlaying);
         setItemVisibility(menu, R.id.remove_from_queue_item, isInQueue);
         setItemVisibility(menu, R.id.add_to_queue_item, !isInQueue && selectedItem.getMedia() != null);
+        setItemVisibility(menu, R.id.add_to_playlist_item, selectedItem.getMedia() != null);
         final boolean canPlace = QueuePlacementUi.canPlace(selectedItem);
         setItemVisibility(menu, R.id.play_next_item, canPlace);
         setItemVisibility(menu, R.id.play_last_item, canPlace);
@@ -196,6 +198,8 @@ public class FeedItemMenuProcess {
             QueuePlacementUi.playNext(fragment.requireActivity(), selectedItem);
         } else if (menuItemId == R.id.play_last_item) {
             QueuePlacementUi.playLast(fragment.requireActivity(), selectedItem);
+        } else if (menuItemId == R.id.add_to_playlist_item) {
+            PlaylistDialogs.INSTANCE.addToPlaylist(fragment.requireActivity(), new long[]{selectedItem.getId()});
         } else if (menuItemId == R.id.remove_from_queue_item) {
             DBWriter.removeQueueItem(context, true, selectedItem);
         } else if (menuItemId == R.id.add_to_favorites_item) {

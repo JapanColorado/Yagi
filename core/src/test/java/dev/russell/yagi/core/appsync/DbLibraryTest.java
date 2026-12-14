@@ -34,6 +34,7 @@ import dev.russell.yagi.core.sync.SynchronizationCredentials;
 import dev.russell.yagi.core.sync.SynchronizationSettings;
 import dev.russell.yagi.model.feed.Bookmark;
 import dev.russell.yagi.model.feed.Feed;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.feed.FeedFilter;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
@@ -119,6 +120,32 @@ public class DbLibraryTest {
         ChangeResult bogus = apply("queue_add", "{\"episode\": {\"guid\": \"bogus-guid\", \"title\": \"Ghost\"}}");
         assertFalse(bogus.isApplied());
         assertEquals("no episode matches \"Ghost\" guid bogus-guid", bogus.getMessage());
+    }
+
+    @Test
+    public void playlistChanges() {
+        assertTrue(apply("queue_add", "{\"episode\": " + ref("a1", null) + "}").isApplied());
+        assertTrue(apply("playlist_create", "{\"name\": \"Later\"}").isApplied());
+        assertTrue(apply("queue_add", "{\"episode\": " + ref("a2", null) + ", \"playlist\": \"Later\"}").isApplied());
+        assertTrue(apply("queue_add", "{\"episode\": " + ref("a1", null) + ", \"playlist\": \"later\","
+                + " \"position\": \"next\"}").isApplied());
+        assertEquals(Arrays.asList(id(showA, 0)), queue());
+
+        List<Playlist> playlists = DBReader.getPlaylists();
+        assertEquals(2, playlists.size());
+        Playlist later = playlists.get(1);
+        assertEquals("Later", later.getName());
+        assertEquals(2, later.getSize());
+        assertEquals(id(showA, 0), DBReader.getPlaylistItemIds(later.getId()).get(0));
+
+        assertTrue(apply("playlist_activate", "{\"playlist\": \"Later\"}").isApplied());
+        assertEquals(Arrays.asList(id(showA, 0), id(showA, 1)), queue());
+        assertTrue(apply("playlist_rename", "{\"playlist\": \"Later\", \"name\": \"Soon\"}").isApplied());
+        ChangeResult deleted = apply("playlist_delete", "{\"playlist\": \"Soon\"}");
+        assertTrue(String.valueOf(deleted), deleted.isApplied());
+        assertEquals(1, DBReader.getPlaylists().size());
+        assertEquals(Arrays.asList(id(showA, 0)), queue());
+        assertFalse(apply("playlist_delete", "{\"playlist\": \"Playlist\"}").isApplied());
     }
 
     @Test

@@ -30,6 +30,13 @@ public final class ChangeApplier {
     public static final String MARK_PLAYED = "mark_played";
     public static final String FAVORITE = "favorite";
     public static final String ADD_BOOKMARK = "add_bookmark";
+    public static final String PLAYLIST_CREATE = "playlist_create";
+    public static final String PLAYLIST_RENAME = "playlist_rename";
+    public static final String PLAYLIST_DELETE = "playlist_delete";
+    public static final String PLAYLIST_ACTIVATE = "playlist_activate";
+
+    /** Longest playlist name accepted. */
+    static final int MAX_PLAYLIST_NAME = 100;
 
     /** Bookmark notes longer than this are cut. */
     static final int MAX_NOTE = 1000;
@@ -77,6 +84,14 @@ public final class ChangeApplier {
                 return favorite(args);
             case ADD_BOOKMARK:
                 return addBookmark(args);
+            case PLAYLIST_CREATE:
+                return playlistCreate(args);
+            case PLAYLIST_RENAME:
+                return playlistRename(args);
+            case PLAYLIST_DELETE:
+                return playlistDelete(args);
+            case PLAYLIST_ACTIVATE:
+                return playlistActivate(args);
             default:
                 throw new ChangeFailure("unsupported change type");
         }
@@ -88,38 +103,162 @@ public final class ChangeApplier {
         if (position != null && !"next".equals(position) && !"last".equals(position)) {
             throw new ChangeFailure("position must be \"next\" or \"last\", not \"" + position + "\"");
         }
+        Library.PlaylistInfo playlist = targetPlaylist(args);
         Library.Episode episode = requireEpisode(args);
-        if (library.queue().contains(episode.id)) {
-            return "already in the queue at position " + library.queue().indexOf(episode.id)
+        List<Long> queue = library.queue(playlist.id);
+        if (queue.contains(episode.id)) {
+            return "already in " + label(playlist) + " at position " + queue.indexOf(episode.id)
                     + "; left where it was";
         }
-        library.enqueue(episode.id, "next".equals(position));
+        library.enqueue(playlist.id, episode.id, "next".equals(position));
         return null;
     }
 
     @Nullable
     private String queueRemove(@NonNull JsonObject args) throws ChangeFailure {
+        Library.PlaylistInfo playlist = targetPlaylist(args);
         Library.Episode episode = requireEpisode(args);
-        if (!library.queue().contains(episode.id)) {
-            return "was not in the queue";
+        if (!library.queue(playlist.id).contains(episode.id)) {
+            return "was not in " + label(playlist);
         }
-        library.dequeue(episode.id);
+        library.dequeue(playlist.id, episode.id);
         return null;
     }
 
     @Nullable
     private String queueMove(@NonNull JsonObject args) throws ChangeFailure {
         long requested = requireLong(args, "index");
+        Library.PlaylistInfo playlist = targetPlaylist(args);
         Library.Episode episode = requireEpisode(args);
-        List<Long> queue = library.queue();
+        List<Long> queue = library.queue(playlist.id);
         if (!queue.contains(episode.id)) {
-            throw new ChangeFailure(describe(episode) + " is not in the queue");
+            throw new ChangeFailure(describe(episode) + " is not in " + label(playlist));
         }
         int index = (int) Math.max(0, Math.min(queue.size() - 1, requested));
-        library.moveInQueue(episode.id, index);
+        library.moveInQueue(playlist.id, episode.id, index);
         return index == requested ? null
-                : "index " + requested + " is outside the queue of " + queue.size()
+                : "index " + requested + " is outside " + label(playlist) + " of " + queue.size()
                         + "; moved to " + index;
+    }
+
+    // ------------------------------------------------------------------------------- playlists
+
+    @Nullable
+    private String playlistCreate(@NonNull JsonObject args) throws ChangeFailure {
+        String name = requireNewName(args, -1);
+        long id = library.createPlaylist(name);
+        Boolean activate = optBoolean(args, "activate");
+        if (Boolean.TRUE.equals(activate)) {
+            library.activatePlaylist(id);
+            return "created and made active";
+        }
+        return null;
+    }
+
+    @Nullable
+    private String playlistRename(@NonNull JsonObject args) throws ChangeFailure {
+        Library.PlaylistInfo playlist = requirePlaylist(args);
+        String name = requireNewName(args, playlist.id);
+        if (name.equals(playlist.name)) {
+            return "already has that name";
+        }
+        library.renamePlaylist(playlist.id, name);
+        return null;
+    }
+
+    @Nullable
+    private String playlistDelete(@NonNull JsonObject args) throws ChangeFailure {
+        Library.PlaylistInfo playlist = requirePlaylist(args);
+        if (library.playlists().size() <= 1) {
+            throw new ChangeFailure("\"" + playlist.name + "\" is the only playlist; it cannot be deleted");
+        }
+        library.deletePlaylist(playlist.id);
+        if (playlist.active) {
+            Library.PlaylistInfo now = activePlaylist();
+            return "it was the active playlist; \"" + now.name + "\" is active now";
+        }
+        return null;
+    }
+
+    @Nullable
+    private String playlistActivate(@NonNull JsonObject args) throws ChangeFailure {
+        Library.PlaylistInfo playlist = requirePlaylist(args);
+        if (playlist.active) {
+            return "was already the active playlist";
+        }
+        library.activatePlaylist(playlist.id);
+        return null;
+    }
+
+    /** The playlist named by the optional {@code playlist} argument, or the active one. */
+    @NonNull
+    private Library.PlaylistInfo targetPlaylist(@NonNull JsonObject args) throws ChangeFailure {
+        return args.has("playlist") && !args.get("playlist").isJsonNull() ? requirePlaylist(args) : activePlaylist();
+    }
+
+    @NonNull
+    private Library.PlaylistInfo activePlaylist() throws ChangeFailure {
+        List<Library.PlaylistInfo> playlists = library.playlists();
+        for (Library.PlaylistInfo playlist : playlists) {
+            if (playlist.active) {
+                return playlist;
+            }
+        }
+        if (playlists.isEmpty()) {
+            throw new ChangeFailure("Yagi has no playlist");
+        }
+        return playlists.get(0);
+    }
+
+    @NonNull
+    private Library.PlaylistInfo requirePlaylist(@NonNull JsonObject args) throws ChangeFailure {
+        String name = blankToNull(optString(args, "playlist"));
+        if (name == null) {
+            throw new ChangeFailure("missing \"playlist\" (a playlist's name)");
+        }
+        List<Library.PlaylistInfo> playlists = library.playlists();
+        Library.PlaylistInfo found = findByName(playlists, name, -1);
+        if (found == null) {
+            StringBuilder names = new StringBuilder();
+            for (Library.PlaylistInfo playlist : playlists) {
+                names.append(names.length() == 0 ? "" : ", ").append('"').append(playlist.name).append('"');
+            }
+            throw new ChangeFailure("no playlist is named \"" + name + "\"; the playlists are " + names);
+        }
+        return found;
+    }
+
+    /** The {@code name} argument, trimmed, checked, and not the name of another playlist. */
+    @NonNull
+    private String requireNewName(@NonNull JsonObject args, long ownId) throws ChangeFailure {
+        String name = blankToNull(optString(args, "name"));
+        if (name == null) {
+            throw new ChangeFailure("missing \"name\" (the playlist's name)");
+        }
+        if (name.length() > MAX_PLAYLIST_NAME) {
+            throw new ChangeFailure("the name is longer than " + MAX_PLAYLIST_NAME + " characters");
+        }
+        if (findByName(library.playlists(), name, ownId) != null) {
+            throw new ChangeFailure("there already is a playlist named \"" + name + "\"");
+        }
+        return name;
+    }
+
+    @Nullable
+    private static Library.PlaylistInfo findByName(@NonNull List<Library.PlaylistInfo> playlists,
+                                                   @NonNull String name, long exceptId) {
+        String wanted = name.trim().toLowerCase(Locale.ROOT);
+        for (Library.PlaylistInfo playlist : playlists) {
+            if (playlist.id != exceptId && playlist.name.trim().toLowerCase(Locale.ROOT).equals(wanted)) {
+                return playlist;
+            }
+        }
+        return null;
+    }
+
+    @NonNull
+    private static String label(@NonNull Library.PlaylistInfo playlist) {
+        return "the playlist \"" + playlist.name + "\"";
     }
 
     @Nullable
@@ -213,6 +352,18 @@ public final class ChangeApplier {
         JsonElement value = args.get(key);
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
             throw new ChangeFailure("missing \"" + key + "\" (true or false)");
+        }
+        return value.getAsBoolean();
+    }
+
+    @Nullable
+    private static Boolean optBoolean(@NonNull JsonObject args, @NonNull String key) throws ChangeFailure {
+        JsonElement value = args.get(key);
+        if (value == null || value.isJsonNull()) {
+            return null;
+        }
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
+            throw new ChangeFailure("\"" + key + "\" must be true or false");
         }
         return value.getAsBoolean();
     }

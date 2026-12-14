@@ -23,6 +23,25 @@
         custom:showAsAction="always"/>
 
     <item
+        android:id="@+id/new_playlist"
+        android:icon="@drawable/ic_playlist"
+        android:title="@string/playlist_new"
+        custom:showAsAction="collapseActionView" />
+
+    <item
+        android:id="@+id/rename_playlist"
+        android:icon="@drawable/ic_edit"
+        android:title="@string/playlist_rename"
+        custom:showAsAction="collapseActionView" />
+
+    <item
+        android:id="@+id/delete_playlist"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/playlist_delete"
+        android:visible="false"
+        custom:showAsAction="collapseActionView" />
+
+    <item
         android:id="@+id/clear_queue"
         android:icon="@drawable/ic_delete"
         android:title="@string/clear_queue_label"

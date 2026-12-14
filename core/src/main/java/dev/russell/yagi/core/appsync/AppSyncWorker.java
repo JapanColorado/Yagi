@@ -45,7 +45,7 @@ public class AppSyncWorker extends Worker {
                     settings.getServerUrl(), token);
             AppSyncEngine engine = new AppSyncEngine(client, settings,
                     new ChangeApplier(new DbLibrary(context)),
-                    () -> SnapshotBuilder.content(SnapshotCollector.collect()),
+                    () -> SnapshotBuilder.content(SnapshotCollector.collect(context)),
                     BuildConfig.VERSION_NAME);
             AppSyncEngine.Outcome outcome = engine.run(System.currentTimeMillis());
             Log.i(TAG, "sync done: " + outcome);

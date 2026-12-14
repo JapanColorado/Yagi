@@ -72,8 +72,8 @@ public class DbTest {
     // ---------------------------------------------------------------- schema
 
     @Test
-    public void freshDatabaseIsAtSchemaVersion14() {
-        assertEquals(14, Db.VERSION);
+    public void freshDatabaseIsAtSchemaVersion15() {
+        assertEquals(15, Db.VERSION);
         assertEquals(Db.VERSION, Db.getInstance().getDb().getVersion());
     }
 
@@ -86,6 +86,7 @@ public class DbTest {
                 Db.TABLE_NAME_FEED_MEDIA,
                 Db.TABLE_NAME_DOWNLOAD_LOG,
                 Db.TABLE_NAME_QUEUE,
+                Db.TABLE_NAME_PLAYLISTS,
                 Db.TABLE_NAME_SIMPLECHAPTERS,
                 Db.TABLE_NAME_FAVORITES,
                 Db.TABLE_NAME_AD_SEGMENTS,
@@ -156,7 +157,7 @@ public class DbTest {
         raw.close();
 
         SQLiteDatabase db = Db.getInstance().getDb();
-        assertEquals(14, db.getVersion());
+        assertEquals(Db.VERSION, db.getVersion());
         List<String> names = indexNames(db);
         for (String index : VERSION_14_INDICES) {
             assertTrue(index, names.contains(index));
@@ -168,6 +169,65 @@ public class DbTest {
         }
         // running the step again on what it just created must not fail
         DBUpgrade.upgrade(db, 13, Db.VERSION);
+    }
+
+    /**
+     * The real 14 -&gt; 15 step: the queue of a version-14 database (no playlist column, no
+     * playlists table) becomes the default playlist, active, in the same order.
+     */
+    @Test
+    public void upgradeFromVersion14MakesTheQueueTheDefaultPlaylist() {
+        SQLiteDatabase old = Db.getInstance().getDb();
+        old.execSQL("DROP TABLE " + Db.TABLE_NAME_QUEUE);
+        old.execSQL("DROP TABLE " + Db.TABLE_NAME_PLAYLISTS);
+        old.execSQL("CREATE TABLE " + Db.TABLE_NAME_QUEUE + "(" + Db.KEY_ID + " INTEGER PRIMARY KEY,"
+                + Db.KEY_FEEDITEM + " INTEGER," + Db.KEY_FEED + " INTEGER)");
+        old.execSQL("INSERT INTO " + Db.TABLE_NAME_QUEUE + " VALUES (0, 30, 1), (1, 10, 1), (2, 20, 1)");
+        Db.tearDownTests();
+        SQLiteDatabase raw = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(Db.DATABASE_NAME).getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
+        raw.setVersion(14);
+        raw.close();
+
+        Db adapter = Db.getInstance();
+        assertEquals(Db.VERSION, adapter.getDb().getVersion());
+        long active = adapter.getActivePlaylistId();
+        assertEquals(1, active);
+        List<Long> ids = new ArrayList<>();
+        try (Cursor cursor = adapter.getQueueIDCursor(active)) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getLong(0));
+            }
+        }
+        assertEquals(Arrays.asList(30L, 10L, 20L), ids);
+        try (Cursor cursor = adapter.getPlaylistsCursor()) {
+            assertEquals(1, cursor.getCount());
+            assertTrue(cursor.moveToFirst());
+            assertTrue(cursor.isNull(1));
+            assertEquals(3, cursor.getInt(3));
+        }
+        DBUpgrade.upgrade(adapter.getDb(), 14, Db.VERSION);
+    }
+
+    @Test
+    public void playlistsHoldTheirOwnEntries() {
+        Db adapter = Db.getInstance();
+        long first = adapter.getActivePlaylistId();
+        long second = adapter.createPlaylist("Second");
+        adapter.getDb().execSQL("INSERT INTO " + Db.TABLE_NAME_QUEUE + " (" + Db.KEY_FEEDITEM + ", "
+                + Db.KEY_FEED + ", " + Db.KEY_PLAYLIST_ID + ") VALUES (5, 1, " + second + "), (6, 1, " + first + ")");
+        assertEquals(1, adapter.getQueueSize());
+        adapter.setActivePlaylist(second);
+        assertEquals(second, adapter.getActivePlaylistId());
+        adapter.clearQueue();
+        try (Cursor cursor = adapter.getItemIdsInAnyPlaylistCursor()) {
+            assertEquals(1, cursor.getCount());
+        }
+        adapter.deletePlaylist(second);
+        assertEquals(first, adapter.getActivePlaylistId());
+        // an emptied table gets its default playlist back rather than leaving no active one
+        adapter.getDb().execSQL("DELETE FROM " + Db.TABLE_NAME_PLAYLISTS);
+        assertEquals(1, adapter.getActivePlaylistId());
     }
 
     @Test

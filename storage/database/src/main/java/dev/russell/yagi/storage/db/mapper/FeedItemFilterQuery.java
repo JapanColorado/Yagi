@@ -43,10 +43,14 @@ public class FeedItemFilterQuery {
         } else if (filter.showNotPaused) {
             statements.add(" (" + keyPosition + " IS NULL OR " + keyPosition + " = 0 " + ") ");
         }
+        // "queued" means in the active playlist, like the queue icon on an episode
+        String activeQueue = "(SELECT " + keyFeedItem + " FROM " + tableQueue + " WHERE " + Db.KEY_PLAYLIST_ID
+                + " = (SELECT " + Db.KEY_ID + " FROM " + Db.TABLE_NAME_PLAYLISTS + " WHERE "
+                + Db.KEY_PLAYLIST_ACTIVE + " = 1 ORDER BY " + Db.KEY_ID + " LIMIT 1)) ";
         if (filter.showQueued) {
-            statements.add(keyItemId + " IN (SELECT " + keyFeedItem + " FROM " + tableQueue + ") ");
+            statements.add(keyItemId + " IN " + activeQueue);
         } else if (filter.showNotQueued) {
-            statements.add(keyItemId + " NOT IN (SELECT " + keyFeedItem + " FROM " + tableQueue + ") ");
+            statements.add(keyItemId + " NOT IN " + activeQueue);
         }
         if (filter.showDownloaded) {
             statements.add(keyDownloaded + " = 1 ");

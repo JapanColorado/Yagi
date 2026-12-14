@@ -109,7 +109,7 @@ public class SnapshotTest {
         await(DBWriter.addBookmark(new Bookmark(oldBookmarked.getId(), 61_000, "good bit", T0)));
         await(DBWriter.addQueueItem(context, false, false, newest.getId(), oldFavorite.getId()));
 
-        JsonObject content = SnapshotBuilder.content(SnapshotCollector.collect());
+        JsonObject content = SnapshotBuilder.content(SnapshotCollector.collect(context));
 
         JsonArray feeds = content.getAsJsonArray("feeds");
         assertEquals(2, feeds.size());

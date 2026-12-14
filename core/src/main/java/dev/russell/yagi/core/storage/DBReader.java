@@ -36,6 +36,7 @@ import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.feed.PodcastingJson;
 import dev.russell.yagi.model.transcript.CachedTranscript;
 import dev.russell.yagi.storage.db.Db;
@@ -298,6 +299,100 @@ public final class DBReader {
             }
             return queueIds;
         }
+    }
+
+    /** The episodes of one playlist, in order, with their feeds and tags loaded. */
+    @NonNull
+    public static List<FeedItem> getPlaylistItems(long playlistId) {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try {
+            return getPlaylistItems(adapter, playlistId);
+        } finally {
+            adapter.close();
+        }
+    }
+
+    @NonNull
+    static List<FeedItem> getPlaylistItems(Db adapter, long playlistId) {
+        try (Cursor cursor = adapter.getQueueCursor(playlistId)) {
+            List<FeedItem> items = extractItemlistFromCursor(adapter, cursor);
+            loadAdditionalFeedItemListData(items);
+            return items;
+        }
+    }
+
+    /** The episode ids of one playlist, in order. */
+    @NonNull
+    public static LongList getPlaylistItemIds(long playlistId) {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try (Cursor cursor = adapter.getQueueIDCursor(playlistId)) {
+            return readIds(cursor);
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /** Every playlist in the order they were made, with its size; exactly one is active. */
+    @NonNull
+    public static List<Playlist> getPlaylists() {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try (Cursor cursor = adapter.getPlaylistsCursor()) {
+            List<Playlist> playlists = new ArrayList<>(cursor.getCount());
+            while (cursor.moveToNext()) {
+                playlists.add(new Playlist(cursor.getLong(0), cursor.isNull(1) ? null : cursor.getString(1),
+                        cursor.getInt(2) != 0, cursor.getInt(3)));
+            }
+            return playlists;
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /** The id of the playlist that playback and the queue actions follow. */
+    public static long getActivePlaylistId() {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try {
+            return adapter.getActivePlaylistId();
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /** The ids of the episodes that are in at least one playlist, active or not. */
+    @NonNull
+    public static LongList getItemIdsInAnyPlaylist() {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try (Cursor cursor = adapter.getItemIdsInAnyPlaylistCursor()) {
+            return readIds(cursor);
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /** The ids of the playlists that hold this episode, oldest playlist first. */
+    @NonNull
+    public static LongList getPlaylistIdsOfItem(long feedItemId) {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try (Cursor cursor = adapter.getPlaylistIdsOfItemCursor(feedItemId)) {
+            return readIds(cursor);
+        } finally {
+            adapter.close();
+        }
+    }
+
+    @NonNull
+    private static LongList readIds(@NonNull Cursor cursor) {
+        LongList ids = new LongList(cursor.getCount());
+        while (cursor.moveToNext()) {
+            ids.add(cursor.getLong(0));
+        }
+        return ids;
     }
 
     /**
@@ -879,11 +974,21 @@ public final class DBReader {
      */
     @Nullable
     public static FeedItem getNextInQueue(FeedItem item) {
+        return getNextInPlaylist(getActivePlaylistId(), item);
+    }
+
+    /**
+     * Get the feed item that follows a particular one in a playlist.
+     *
+     * @return The next FeedItem, or null if the item is last or not in that playlist.
+     */
+    @Nullable
+    public static FeedItem getNextInPlaylist(long playlistId, FeedItem item) {
         Db adapter = Db.getInstance();
         adapter.open();
         try {
             FeedItem nextItem = null;
-            try (Cursor cursor = adapter.getNextInQueue(item)) {
+            try (Cursor cursor = adapter.getNextInQueue(playlistId, item)) {
                 List<FeedItem> list = extractItemlistFromCursor(adapter, cursor);
                 if (!list.isEmpty()) {
                     nextItem = list.get(0);

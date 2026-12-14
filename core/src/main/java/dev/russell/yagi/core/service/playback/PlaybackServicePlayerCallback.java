@@ -233,8 +233,14 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
         if (item.getFeed() != null && item.getFeed().isAudiobook()) {
             return getNextAudiobookTrack(item, item.getFeed(), stopForSleepTimer);
         }
-        FeedItem nextItem;
-        nextItem = DBReader.getNextInQueue(item);
+        FeedItem nextItem = DBReader.getNextInQueue(item);
+        if (nextItem == null && media.getId() > 0
+                && PlaybackPreferences.getPlaylistLeftFor(media.getId()) > 0
+                && !DBReader.getQueueIDList().contains(item.getId())) {
+            // the user made another playlist active while this episode of the old one played:
+            // go on with the top of the new one
+            nextItem = firstOtherThan(DBReader.getQueue(), item.getId());
+        }
 
         if (nextItem == null || nextItem.getMedia() == null) {
             PlaybackPreferences.writeNoMediaPlaying();
@@ -256,6 +262,16 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
             return null;
         }
         return nextItem.getMedia();
+    }
+
+    @Nullable
+    private static FeedItem firstOtherThan(@NonNull List<FeedItem> queue, long itemId) {
+        for (FeedItem candidate : queue) {
+            if (candidate.getId() != itemId) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     /**
@@ -399,7 +415,7 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
                 // only mark the item as played if we're not keeping it anyways
                 DBWriter.markItemPlayed(item, FeedItem.PLAYED, ended || (skipped && smartMarkAsPlayed));
                 // don't know if it actually matters to not autodownload when smart mark as played is triggered
-                DBWriter.removeQueueItem(service, ended, item);
+                DBWriter.removeFinishedFromPlaylist(service, ended, item);
                 // Delete episode if enabled
                 FeedPreferences.AutoDeleteAction action =
                         item.getFeed().getPreferences().getCurrentAutoDelete();

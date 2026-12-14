@@ -12,6 +12,7 @@ import dev.russell.yagi.core.service.download.DownloadRequestCreator;
 import dev.russell.yagi.core.service.download.DownloadService;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedPreferences;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.util.FeedItemUtil;
 import dev.russell.yagi.core.util.NetworkUtils;
@@ -55,6 +56,17 @@ public class AutomaticDownloadAlgorithm {
                 final List<FeedItem> newItems = DBReader.getNewItemsList(0, Integer.MAX_VALUE);
                 candidates = new ArrayList<>(queue.size() + newItems.size());
                 candidates.addAll(queue);
+                // then the other playlists, so switching to one finds its episodes ready
+                long activeId = DBReader.getActivePlaylistId();
+                for (Playlist playlist : DBReader.getPlaylists()) {
+                    if (playlist.getId() != activeId) {
+                        for (FeedItem item : DBReader.getPlaylistItems(playlist.getId())) {
+                            if (!candidates.contains(item)) {
+                                candidates.add(item);
+                            }
+                        }
+                    }
+                }
                 for (FeedItem newItem : newItems) {
                     FeedPreferences feedPrefs = newItem.getFeed().getPreferences();
                     if (feedPrefs.getAutoDownload()
