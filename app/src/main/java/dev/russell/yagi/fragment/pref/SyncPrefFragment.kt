@@ -4,6 +4,11 @@ import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
 import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.SettingsActivity
+import dev.russell.yagi.core.appsync.AppSync
+import dev.russell.yagi.core.appsync.AppSyncClient
+import dev.russell.yagi.core.appsync.AppSyncSettings
+import dev.russell.yagi.databinding.AppsyncServerDialogBinding
+import dev.russell.yagi.event.AppSyncEvent
 import dev.russell.yagi.core.sync.SyncService
 import dev.russell.yagi.core.sync.SynchronizationCredentials
 import dev.russell.yagi.core.sync.SynchronizationProviderViewData
@@ -17,6 +22,7 @@ import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -30,10 +36,15 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
-/** Episode sync with gpodder.net or Nextcloud, plus database backup and OPML import/export. */
+/**
+ * Claude sync (see `core/appsync`), episode sync with gpodder.net or Nextcloud, plus database
+ * backup and OPML import/export.
+ */
 class SyncPrefFragment : AbsSettingsFragment() {
     // A field, so its activity-result launchers are registered before the fragment is created.
     private val importExport = ImportExportController(this)
+    private var appSyncDialog: AlertDialog? = null
+    private var appSyncRunning = false
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_sync)
@@ -52,6 +63,8 @@ class SyncPrefFragment : AbsSettingsFragment() {
     override fun onStop() {
         super.onStop()
         importExport.dispose()
+        appSyncDialog?.dismiss()
+        appSyncDialog = null
         EventBus.getDefault().unregister(this)
         (activity as? SettingsActivity)?.setSubtitle("")
     }
@@ -74,12 +87,28 @@ class SyncPrefFragment : AbsSettingsFragment() {
         }
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun appSyncStatusChanged(event: AppSyncEvent) {
+        appSyncRunning = event.isRunning
+        updateAppSyncScreen()
+    }
+
     /** Preferences declared in `pref_sync.xml`; a missing key is a programming error. */
     private fun requirePreference(key: String): Preference =
         checkNotNull(findPreference(key)) { "missing preference $key in pref_sync.xml" }
 
     private fun setupScreen() {
         val activity: Activity? = activity
+        requirePreference(PREFERENCE_APPSYNC_SERVER).onPreferenceClickListener =
+            Preference.OnPreferenceClickListener {
+                showAppSyncDialog()
+                true
+            }
+        requirePreference(PREFERENCE_APPSYNC_SYNC_NOW).onPreferenceClickListener =
+            Preference.OnPreferenceClickListener {
+                AppSync.syncNow(requireContext())
+                true
+            }
         findPreference<Preference>(PREFERENCE_GPODNET_SETLOGIN_INFORMATION)
             ?.setOnPreferenceClickListener(Preference.OnPreferenceClickListener { preference: Preference? ->
                 val dialog: AuthenticationDialog = object : AuthenticationDialog(
@@ -119,6 +148,7 @@ class SyncPrefFragment : AbsSettingsFragment() {
     }
 
     private fun updateScreen() {
+        updateAppSyncScreen()
         val loggedIn = SynchronizationSettings.isProviderConnected
         val preferenceHeader = requirePreference(PREFERENCE_SYNCHRONIZATION_DESCRIPTION)
         if (loggedIn) {
@@ -167,6 +197,98 @@ class SyncPrefFragment : AbsSettingsFragment() {
             findPreference<Preference>(PREFERENCE_LOGOUT)?.setSummary(null)
             (activity as? SettingsActivity)?.setSubtitle("")
         }
+    }
+
+    private fun updateAppSyncScreen() {
+        val context = context ?: return
+        val settings = AppSyncSettings.of(context)
+        val configured = settings.isConfigured
+        requirePreference(PREFERENCE_APPSYNC_SERVER).summary = if (configured) {
+            getString(R.string.appsync_server_sum_set, settings.serverUrl)
+        } else {
+            getString(R.string.appsync_server_sum_unset)
+        }
+        val syncNow = requirePreference(PREFERENCE_APPSYNC_SYNC_NOW)
+        syncNow.isEnabled = configured && !appSyncRunning
+        val lines = ArrayList<String>()
+        if (appSyncRunning) {
+            lines.add(getString(R.string.appsync_syncing))
+        } else if (settings.lastSuccessAt > 0) {
+            lines.add(getString(R.string.appsync_last_sync, relativeTime(settings.lastSuccessAt)))
+        } else {
+            lines.add(getString(R.string.appsync_never_synced))
+        }
+        val error = settings.lastError
+        if (configured && error != null) {
+            lines.add(getString(R.string.appsync_last_error, relativeTime(settings.lastErrorAt), error))
+        }
+        syncNow.summary = lines.joinToString("\n")
+    }
+
+    private fun relativeTime(time: Long): CharSequence = DateUtils.getRelativeDateTimeString(
+        context, time, DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, DateUtils.FORMAT_SHOW_TIME
+    )
+
+    /**
+     * Asks for the Claude sync server URL and token (both empty at first). Saving with a token
+     * turns sync on and syncs at once; "Turn off" or an empty token turns it off.
+     */
+    private fun showAppSyncDialog() {
+        val context = requireContext()
+        val settings = AppSyncSettings.of(context)
+        val wasOn = settings.isConfigured
+        val binding = AppsyncServerDialogBinding.inflate(LayoutInflater.from(context))
+        binding.appSyncUrl.setText(settings.serverUrl)
+        settings.token?.let { binding.appSyncToken.setText(it) }
+        val builder = AccentMaterialDialog(context, R.style.MaterialAlertDialogTheme)
+            .setTitle(R.string.appsync_title)
+            .setMessage(R.string.appsync_dialog_message)
+            .setView(binding.root)
+            .setPositiveButton(R.string.save_label, null)
+            .setNegativeButton(R.string.cancel_label, null)
+        if (wasOn) {
+            builder.setNeutralButton(R.string.appsync_turn_off) { _, _ ->
+                settings.setServer(settings.serverUrl, null)
+                onAppSyncSettingsChanged(R.string.appsync_turned_off)
+            }
+        }
+        val dialog = builder.create()
+        dialog.setOnDismissListener { if (appSyncDialog === it) appSyncDialog = null }
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        appSyncDialog = dialog
+        dialog.show()
+        // Set after show() so that a rejected entry keeps the dialog open.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val url = binding.appSyncUrl.text?.toString()?.trim().orEmpty()
+            val token = binding.appSyncToken.text?.toString()?.trim().orEmpty()
+            binding.appSyncUrlLayout.error = null
+            binding.appSyncTokenLayout.error = null
+            if (url.isEmpty() && token.isNotEmpty()) {
+                binding.appSyncUrlLayout.error = getString(R.string.appsync_url_missing)
+                return@setOnClickListener
+            }
+            if (url.isNotEmpty() && AppSyncClient.parseServerUrl(url) == null) {
+                binding.appSyncUrlLayout.error = getString(R.string.appsync_url_invalid)
+                return@setOnClickListener
+            }
+            if (token.isEmpty() && !wasOn) {
+                binding.appSyncTokenLayout.error = getString(R.string.appsync_token_missing)
+                return@setOnClickListener
+            }
+            settings.setServer(url, token)
+            onAppSyncSettingsChanged(
+                if (settings.isConfigured) R.string.appsync_turned_on else R.string.appsync_turned_off
+            )
+            dialog.dismiss()
+        }
+    }
+
+    private fun onAppSyncSettingsChanged(messageResId: Int) {
+        val context = context ?: return
+        AppSync.schedulePeriodic(context)
+        AppSync.syncNow(context)
+        showSnack(activity, messageResId, Toast.LENGTH_SHORT)
+        updateAppSyncScreen()
     }
 
     private fun chooseProviderAndLogin() {
@@ -252,5 +374,7 @@ class SyncPrefFragment : AbsSettingsFragment() {
         private const val PREFERENCE_SYNC = "pref_synchronization_sync"
         private const val PREFERENCE_FORCE_FULL_SYNC = "pref_synchronization_force_full_sync"
         private const val PREFERENCE_LOGOUT = "pref_synchronization_logout"
+        private const val PREFERENCE_APPSYNC_SERVER = "pref_appsync_server"
+        private const val PREFERENCE_APPSYNC_SYNC_NOW = "pref_appsync_sync_now"
     }
 }

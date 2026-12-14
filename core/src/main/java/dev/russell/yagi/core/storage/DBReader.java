@@ -10,9 +10,11 @@ import androidx.collection.ArrayMap;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -397,7 +399,9 @@ public final class DBReader {
         }
     }
 
-    private static LongList getFavoriteIDList() {
+    /** The ids of the favourite episodes. */
+    @NonNull
+    public static LongList getFavoriteIDList() {
 
         Db adapter = Db.getInstance();
         adapter.open();
@@ -410,6 +414,93 @@ public final class DBReader {
         } finally {
             adapter.close();
         }
+    }
+
+    /**
+     * The ids of the episodes the Claude sync snapshot describes: every episode with state of the
+     * listener's own (played, started, downloaded, in the playback history, queued, favourite or
+     * bookmarked) plus the newest {@code newestPerFeed} of each subscribed feed. Unordered.
+     */
+    @NonNull
+    public static List<Long> getAppSyncItemIds(int newestPerFeed) {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try {
+            LinkedHashSet<Long> ids = new LinkedHashSet<>();
+            try (Cursor cursor = adapter.getItemIdsWithUserStateCursor()) {
+                while (cursor.moveToNext()) {
+                    ids.add(cursor.getLong(0));
+                }
+            }
+            for (Feed feed : getFeedList(adapter)) {
+                try (Cursor cursor = adapter.getNewestItemIdsOfFeedCursor(feed.getId(), newestPerFeed)) {
+                    while (cursor.moveToNext()) {
+                        ids.add(cursor.getLong(0));
+                    }
+                }
+            }
+            return new ArrayList<>(ids);
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /**
+     * The episodes with the given ids, with their media but without their feed, tags or
+     * description. Ids that do not exist are left out; the order is not kept.
+     */
+    @NonNull
+    public static List<FeedItem> getFeedItemsWithoutExtras(@NonNull List<Long> ids) {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try {
+            List<FeedItem> items = new ArrayList<>(ids.size());
+            for (int from = 0; from < ids.size(); from += ITEM_ID_CHUNK) {
+                try (Cursor cursor = adapter.getFeedItemCursor(toStrings(
+                        ids.subList(from, Math.min(ids.size(), from + ITEM_ID_CHUNK))))) {
+                    items.addAll(extractItemlistFromCursor(adapter, cursor));
+                }
+            }
+            return items;
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /**
+     * The first {@code maxChars} characters of the (HTML) description of each of the given
+     * episodes, by episode id; episodes without a description are left out.
+     */
+    @NonNull
+    public static Map<Long, String> getDescriptionPrefixes(@NonNull List<Long> ids, int maxChars) {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try {
+            Map<Long, String> out = new HashMap<>(ids.size());
+            for (int from = 0; from < ids.size(); from += ITEM_ID_CHUNK) {
+                try (Cursor cursor = adapter.getDescriptionPrefixesCursor(toStrings(
+                        ids.subList(from, Math.min(ids.size(), from + ITEM_ID_CHUNK))), maxChars)) {
+                    while (cursor.moveToNext()) {
+                        if (!cursor.isNull(1)) {
+                            out.put(cursor.getLong(0), cursor.getString(1));
+                        }
+                    }
+                }
+            }
+            return out;
+        } finally {
+            adapter.close();
+        }
+    }
+
+    @NonNull
+    private static String[] toStrings(@NonNull Collection<Long> ids) {
+        String[] out = new String[ids.size()];
+        int i = 0;
+        for (Long id : ids) {
+            out[i++] = String.valueOf(id);
+        }
+        return out;
     }
 
     /**

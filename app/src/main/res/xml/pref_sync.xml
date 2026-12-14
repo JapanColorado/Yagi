@@ -39,6 +39,25 @@
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
+        android:title="@string/appsync_title">
+
+        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+            android:key="pref_appsync_server"
+            android:layout="@layout/list_item_view_no_title"
+            android:persistent="false"
+            android:summary="@string/appsync_server_sum_unset"
+            android:title="@string/appsync_server_title" />
+
+        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+            android:key="pref_appsync_sync_now"
+            android:layout="@layout/list_item_view_no_title"
+            android:persistent="false"
+            android:summary="@string/appsync_never_synced"
+            android:title="@string/appsync_sync_now_title" />
+    </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
+
+    <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
+        android:layout="@layout/preference_category_title"
         android:title="@string/import_export_pref">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"

@@ -592,6 +592,27 @@ public class Db {
         return itemDao.getAudiobookItemsCursor();
     }
 
+    /**
+     * Ids of the episodes with any state of the listener's own (played, started, downloaded,
+     * completed, queued, favourite, bookmarked); column 0 is the id.
+     */
+    public final Cursor getItemIdsWithUserStateCursor() {
+        return itemDao.getItemIdsWithUserStateCursor();
+    }
+
+    /** Ids of the newest {@code limit} episodes of a feed by publication date; column 0 is the id. */
+    public final Cursor getNewestItemIdsOfFeedCursor(long feedId, int limit) {
+        return itemDao.getNewestItemIdsOfFeedCursor(feedId, limit);
+    }
+
+    /**
+     * Column 0 the id, column 1 the first {@code maxChars} characters of the description of each
+     * of the given episodes (at most 800 ids, the IN operator maximum).
+     */
+    public final Cursor getDescriptionPrefixesCursor(final String[] ids, int maxChars) {
+        return itemDao.getDescriptionPrefixesCursor(ids, maxChars);
+    }
+
     /** Number of items of the feed, ignoring the feed's item filter. */
     public final int getFeedItemCount(long feedId) {
         return itemDao.getFeedItemCount(feedId);

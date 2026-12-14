@@ -1017,7 +1017,7 @@
     <string name="pref_appearance_sum">Theme, colors, layout, player screen, swipe actions</string>
     <string name="pref_ad_skip_sum">Detect and skip ads using transcripts, chapters and the audio</string>
     <string name="pref_sync_backup_title">Sync &amp; backup</string>
-    <string name="pref_sync_backup_sum">gpodder.net or Nextcloud sync, database backup, OPML import and export</string>
+    <string name="pref_sync_backup_sum">Claude sync, gpodder.net or Nextcloud sync, database backup, OPML import and export</string>
     <string name="pref_downloads_storage_title">Downloads &amp; storage</string>
     <string name="pref_downloads_storage_sum">Automatic downloads, mobile data, deleting episodes, storage folder</string>
     <string name="pref_deleting_episodes_category">Deleting episodes</string>
@@ -1204,4 +1204,25 @@
     <string name="video_play_as_audio">Play as audio</string>
     <string name="video_skipped_back">%d seconds back</string>
     <string name="video_skipped_forward">%d seconds forward</string>
+
+    <!-- Claude sync (Settings > Sync and backup) -->
+    <string name="appsync_title">Claude sync</string>
+    <string name="appsync_server_title">Server and token</string>
+    <string name="appsync_server_sum_unset">Off. Set a server URL and token to let Claude read your podcasts and queue changes for Yagi to apply.</string>
+    <string name="appsync_server_sum_set">On: %1$s</string>
+    <string name="appsync_sync_now_title">Sync now</string>
+    <string name="appsync_never_synced">Not synced yet</string>
+    <string name="appsync_last_sync">Last sync: %1$s</string>
+    <string name="appsync_last_error">Last error (%1$s): %2$s</string>
+    <string name="appsync_syncing">Syncing\u2026</string>
+    <string name="appsync_dialog_message">Your subscriptions, recent and played episodes, queue, favorites and bookmarks are sent to this server, with show notes cut to short plain-text excerpts and no transcripts. Claude reads them there and can queue changes, which Yagi applies when it next syncs. The token stays on this phone and is left out of backups and exports.</string>
+    <string name="appsync_url_hint">Server URL</string>
+    <string name="appsync_url_placeholder">https://your-server.example</string>
+    <string name="appsync_url_missing">Enter the server URL</string>
+    <string name="appsync_token_hint">Token</string>
+    <string name="appsync_url_invalid">Not a valid http(s) URL</string>
+    <string name="appsync_token_missing">Enter the token</string>
+    <string name="appsync_turn_off">Turn off</string>
+    <string name="appsync_turned_on">Claude sync is on</string>
+    <string name="appsync_turned_off">Claude sync is off</string>
 </resources>

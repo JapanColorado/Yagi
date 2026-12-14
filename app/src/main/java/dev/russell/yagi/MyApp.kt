@@ -10,6 +10,7 @@ import dev.russell.yagi.config.DownloadServiceCallbacksImpl
 import dev.russell.yagi.config.PodcastSearchDefaultList
 import dev.russell.yagi.core.ApCoreEventBusIndex
 import dev.russell.yagi.core.ClientConfig
+import dev.russell.yagi.core.appsync.AppSync
 import dev.russell.yagi.core.storage.DatabaseExporter
 import dev.russell.yagi.core.storage.PreferencesBackup
 import dev.russell.yagi.error.RxJavaErrorHandlerSetup
@@ -93,6 +94,7 @@ class MyApp : BaseApplication() {
             .logNoSubscriberMessages(false)
             .sendNoSubscriberEvent(false)
             .installDefaultEventBus()
+        AppSync.start(this)
 
 
         if (VersionUtils.hasNougatMR()) {

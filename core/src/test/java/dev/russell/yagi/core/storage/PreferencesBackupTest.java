@@ -44,6 +44,7 @@ public class PreferencesBackupTest {
     private static final String UI_FILE = "SwipeActionsPrefs";
     private static final String SYNC_FILE = "gpodder.net";
     private static final String CLAUDE_KEY_FILE = "anthropic";
+    private static final String APP_SYNC_FILE = "appsync";
 
     private Application context;
     private File backup;
@@ -53,6 +54,7 @@ public class PreferencesBackupTest {
         context = ApplicationProvider.getApplicationContext();
         defaults().edit().clear().commit();
         prefs(CLAUDE_KEY_FILE).edit().clear().commit();
+        prefs(APP_SYNC_FILE).edit().clear().commit();
         Prefs.resetForTests();
         Prefs.init(context);
         PlaybackPreferences.init(context);
@@ -87,6 +89,7 @@ public class PreferencesBackupTest {
         prefs(UI_FILE).edit().putString("swipe", "exported").commit();
         prefs(SYNC_FILE).edit().putString("username", "exported user").commit();
         Prefs.setClaudeApiKey("exported key");
+        prefs(APP_SYNC_FILE).edit().putString("token", "exported sync token").commit();
 
         try (FileOutputStream out = new FileOutputStream(backup)) {
             DatabaseExporter.exportToStream(out, context);
@@ -197,6 +200,7 @@ public class PreferencesBackupTest {
             assertEquals(1, countRows(db, "file = ?", UI_FILE));
             assertEquals(0, countRows(db, "file = ?", SYNC_FILE));
             assertEquals(0, countRows(db, "file = ?", CLAUDE_KEY_FILE));
+            assertEquals(0, countRows(db, "file = ?", APP_SYNC_FILE));
             assertEquals(0, countRows(db, "key = ?", Prefs.PREF_PROXY_PASSWORD));
         } finally {
             db.close();

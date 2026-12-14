@@ -2,6 +2,7 @@ package dev.russell.yagi.activity
 
 import android.annotation.SuppressLint
 import dev.russell.yagi.common.extensions.setLightNavigationBarAuto
+import dev.russell.yagi.core.appsync.AppSync
 import dev.russell.yagi.common.extensions.setLightStatusBarAuto
 import dev.russell.yagi.common.extensions.setNavigationBarColor
 import dev.russell.yagi.common.extensions.surfaceColor
@@ -275,6 +276,11 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
         playerSheet.onRestoreInstanceState()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppSync.onAppForeground(this)
     }
 
     override fun onResume() {

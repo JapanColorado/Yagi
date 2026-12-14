@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Full backup (Auto Backup, adb backup) up to Android 11. Everything is backed up as before
-     except the user's Anthropic API key, which lives alone in anthropic.xml (see AdSkipPrefs).
+     except the user's Anthropic API key, which lives alone in anthropic.xml (see AdSkipPrefs),
+     and the Claude sync server token and state in appsync.xml (see AppSyncSettings).
      Android 12 and later read data_extraction_rules.xml instead. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="anthropic.xml" />
+    <exclude domain="sharedpref" path="appsync.xml" />
 </full-backup-content>

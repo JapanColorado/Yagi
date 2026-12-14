@@ -21,11 +21,13 @@ import static dev.russell.yagi.storage.db.DbSchema.KEY_IMAGE_URL;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_IS_SUBSCRIBED;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_ITEM_IDENTIFIER;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_KEEP_UPDATED;
+import static dev.russell.yagi.storage.db.DbSchema.KEY_LAST_PLAYED_TIME;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_LINK;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PAYMENT_LINK;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PODCASTINDEX_CHAPTER_URL;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_POSITION;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PERSONS;
+import static dev.russell.yagi.storage.db.DbSchema.KEY_PLAYBACK_COMPLETION_DATE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PUBDATE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_READ;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_SOUNDBITES;
@@ -37,6 +39,7 @@ import static dev.russell.yagi.storage.db.DbSchema.KEY_TRANSCRIPT_URL;
 import static dev.russell.yagi.storage.db.DbSchema.SELECT_FEED_ITEMS_AND_MEDIA;
 import static dev.russell.yagi.storage.db.DbSchema.SELECT_FEED_ITEMS_AND_MEDIA_WITH_DESCRIPTION;
 import static dev.russell.yagi.storage.db.DbSchema.SELECT_KEY_ITEM_ID;
+import static dev.russell.yagi.storage.db.DbSchema.TABLE_NAME_BOOKMARKS;
 import static dev.russell.yagi.storage.db.DbSchema.TABLE_NAME_DOWNLOAD_LOG;
 import static dev.russell.yagi.storage.db.DbSchema.TABLE_NAME_FAVORITES;
 import static dev.russell.yagi.storage.db.DbSchema.TABLE_NAME_FEEDS;
@@ -425,6 +428,48 @@ class FeedItemDao extends Dao {
     }
 
     /** Number of items of the feed, ignoring the feed's item filter. */
+    /**
+     * Ids of the episodes that carry any state of the listener's own: played, started (a position
+     * or a last-played time), downloaded, completed (the playback history), queued, favourite or
+     * bookmarked. Column 0 is the id. For the Claude sync snapshot.
+     */
+    final Cursor getItemIdsWithUserStateCursor() {
+        final String items = TABLE_NAME_FEED_ITEMS + "." + KEY_ID;
+        final String query = "SELECT DISTINCT " + items + " FROM " + TABLE_NAME_FEED_ITEMS
+                + JOIN_FEED_ITEM_AND_MEDIA
+                + " WHERE " + TABLE_NAME_FEED_ITEMS + "." + KEY_READ + "=" + FeedItem.PLAYED
+                + " OR " + TABLE_NAME_FEED_MEDIA + "." + KEY_POSITION + " > 0"
+                + " OR " + TABLE_NAME_FEED_MEDIA + "." + KEY_DOWNLOADED + " > 0"
+                + " OR " + TABLE_NAME_FEED_MEDIA + "." + KEY_PLAYBACK_COMPLETION_DATE + " > 0"
+                + " OR " + TABLE_NAME_FEED_MEDIA + "." + KEY_LAST_PLAYED_TIME + " > 0"
+                + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_QUEUE + ")"
+                + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_FAVORITES + ")"
+                + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_BOOKMARKS + ")";
+        return db.rawQuery(query, null);
+    }
+
+    /** Ids of the newest {@code limit} episodes of a feed by publication date; column 0 is the id. */
+    final Cursor getNewestItemIdsOfFeedCursor(long feedId, int limit) {
+        return db.query(TABLE_NAME_FEED_ITEMS, new String[]{KEY_ID}, KEY_FEED + "=?",
+                new String[]{String.valueOf(feedId)}, null, null, KEY_PUBDATE + " DESC",
+                String.valueOf(limit));
+    }
+
+    /**
+     * The first {@code maxChars} characters of the descriptions of the given episodes: column 0 is
+     * the id, column 1 the cut description (NULL when there is none). Reading only the start keeps
+     * long show notes out of the cursor window.
+     */
+    final Cursor getDescriptionPrefixesCursor(final String[] ids, int maxChars) {
+        if (ids.length > IN_OPERATOR_MAXIMUM) {
+            throw new IllegalArgumentException("number of IDs must not be larger than " + IN_OPERATOR_MAXIMUM);
+        }
+        final String query = "SELECT " + KEY_ID + ", substr(" + KEY_DESCRIPTION + ", 1, " + maxChars + ")"
+                + " FROM " + TABLE_NAME_FEED_ITEMS
+                + " WHERE " + KEY_ID + " IN (" + TextUtils.join(",", ids) + ")";
+        return db.rawQuery(query, null);
+    }
+
     final int getFeedItemCount(long feedId) {
         final String query = "SELECT COUNT(" + KEY_ID + ") FROM " + TABLE_NAME_FEED_ITEMS
                 + " WHERE " + KEY_FEED + "=?";

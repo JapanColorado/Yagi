@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 import dev.russell.yagi.core.R;
+import dev.russell.yagi.core.appsync.AppSync;
 import dev.russell.yagi.core.feed.util.AudiobookUtils;
 import dev.russell.yagi.core.feed.util.VideoModeUtils;
 import dev.russell.yagi.core.pref.PlaybackPreferences;
@@ -418,6 +419,8 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
         if (ended || skipped || playingNext) {
             DBWriter.addItemToPlaybackHistory(media);
         }
+        // the position, the played state and the history are in Claude sync's snapshot
+        AppSync.onLocalChange(service);
     }
 
     private void bluetoothNotifyChange(PlaybackServiceMediaPlayer.PSMPInfo info, String whatChanged) {

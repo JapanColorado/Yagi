@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The server URL and token fields of the Claude sync dialog in Settings > Sync and backup; the
+     explanation is the dialog's message. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="8dp">
+
+    <dev.russell.yagi.common.views.AccentTextInputLayout
+        android:id="@+id/appSyncUrlLayout"
+        style="?attr/textInputOutlinedDenseStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/appsync_url_hint"
+        app:hintEnabled="true"
+        app:placeholderText="@string/appsync_url_placeholder">
+
+        <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+            android:id="@+id/appSyncUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:maxLines="1" />
+    </dev.russell.yagi.common.views.AccentTextInputLayout>
+
+    <dev.russell.yagi.common.views.AccentTextInputLayout
+        android:id="@+id/appSyncTokenLayout"
+        style="?attr/textInputOutlinedDenseStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/appsync_token_hint"
+        app:endIconMode="password_toggle"
+        app:hintEnabled="true">
+
+        <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+            android:id="@+id/appSyncToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:maxLines="1" />
+    </dev.russell.yagi.common.views.AccentTextInputLayout>
+
+</LinearLayout>
