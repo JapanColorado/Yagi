@@ -49,7 +49,7 @@ class SubscriptionFilterSheet : FilterSheet() {
         val stored = Prefs.subscriptionsFilter.values.toSet()
         val result = HashMap<String, Set<String>>()
         for ((section, keys) in SECTIONS) {
-            // one per section: the old dialog could not store both of a pair either
+            // one per section: a stored filter may hold both keys of a pair
             keys.firstOrNull { it in stored }?.let { result[section] = setOf(it) }
         }
         return result

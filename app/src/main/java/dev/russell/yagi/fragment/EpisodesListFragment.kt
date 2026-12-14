@@ -250,8 +250,8 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
     }
 
     private fun loadMoreItems() {
-        // Separate from `disposable`: loadItems() disposing an in-flight page load used to skip
-        // the completion block below, leaving isLoadingMore stuck at true forever.
+        // Separate from `disposable`: if loadItems() disposed an in-flight page load, the
+        // completion block below would be skipped and isLoadingMore would stay true forever.
         loadMoreDisposable?.dispose()
         isLoadingMore = true
         loadingMoreView?.visibility = View.VISIBLE

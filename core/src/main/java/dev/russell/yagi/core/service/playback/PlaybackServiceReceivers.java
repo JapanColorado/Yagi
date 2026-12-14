@@ -25,7 +25,7 @@ import dev.russell.yagi.ui.startintent.LockScreenActivityStarter;
  * transient-pause bookkeeping that decides whether playback resumes on reconnect), "audio becoming
  * noisy", the app-internal shutdown / skip / pause-play actions and the screen-off event that
  * opens the full lock screen. The service registers them in {@code onCreate} and unregisters them
- * in {@code onDestroy} through this class, in exactly the order it used to.
+ * in {@code onDestroy} through this class.
  */
 class PlaybackServiceReceivers {
     private static final String TAG = "PlaybackService";

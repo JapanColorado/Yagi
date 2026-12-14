@@ -62,7 +62,7 @@ public class AboutSupportPrefFragment extends AbsSettingsFragment {
      */
     private void reportBug() {
         if (reportingBug) {
-            // writing the log takes a moment; each further tap used to add a share sheet and a tab
+            // writing the log takes a moment; a further tap would add another share sheet and tab
             return;
         }
         reportingBug = true;

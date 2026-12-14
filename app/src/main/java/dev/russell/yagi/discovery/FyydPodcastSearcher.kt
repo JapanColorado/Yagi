@@ -13,9 +13,8 @@ import org.json.JSONObject
 import java.io.IOException
 
 /**
- * Searches fyyd.de. This used to go through the fyydlin library, whose Kotlin model classes
- * Moshi 1.15 refuses to read without kotlin-reflect; the API is one GET, so it is now read
- * with org.json like the iTunes search.
+ * Searches fyyd.de with one GET read through org.json, like the iTunes search. (The fyydlin
+ * library's Kotlin model classes cannot be read by Moshi 1.15 without kotlin-reflect.)
  */
 class FyydPodcastSearcher : PodcastSearcher {
     override fun search(query: String?): Single<List<PodcastSearchResult?>?>? {

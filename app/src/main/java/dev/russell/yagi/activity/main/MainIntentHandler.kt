@@ -101,7 +101,7 @@ internal class MainIntentHandler(
                     "playlist" -> navigator.loadFragment(PlaylistFragment.TAG, null)
                     "subscriptions", "library" -> navigator.loadFragment(SubFeedsFragment.TAG, null)
                     "audiobooks" -> {
-                        // not a drawer page any more: open it from the Library, like its shelf does
+                        // not a drawer page: open it from the Library, like its shelf does
                         navigator.loadFragment(SubFeedsFragment.TAG, null)
                         loadChild(AudiobooksFragment())
                     }

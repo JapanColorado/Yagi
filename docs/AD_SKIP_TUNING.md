@@ -40,13 +40,10 @@ produced spot, and skipping it is not a mistake most listeners would mind.
 
 ## What the measurements showed
 
-**The original scoring did nothing.** It combined a timbre change against the episode median
-with three signed cues: ads are louder, more compressed (lower crest factor) and more tonal
-(lower spectral flatness). On the labelled data those three cues flip sign from show to show:
-Changelog ads are 0.6 to 1.0 dB-z *quieter* than the show, have a *higher* crest factor and
-*higher* flatness (the bed fills in the spectrum); Friends 130 is the other way round. Only the
-timbre term ever fired, capping confidence near 0.45, below the medium threshold. Result at
-medium sensitivity: 3 of 23 breaks, 8% of ad time.
+**Loudness, crest factor and flatness do not separate ads.** On the labelled data they flip sign
+from show to show: Changelog ads are 0.6 to 1.0 dB-z *quieter* than the show, with a *higher*
+crest factor and *higher* flatness (the bed fills in the spectrum); Friends 130 is the other way
+round. Scoring on them found 3 of 23 breaks at medium sensitivity.
 
 **"Different from the episode median" is the wrong question.** On interview shows the guest's
 voice sits as far from the median as any ad, and one Changelog guest's boomy microphone gave
@@ -112,13 +109,6 @@ sensitivity), because the run merges with the show's own intro bed and a light b
 first minute of chat, which dilutes its median. That episode also produces four false runs of
 ordinary chat at 0.56 to 0.69, so this show is a good regression case for any further change.
 
-## Foreground work
-
-On the phone the analysis of that 78 min episode was stopped twice before it finished ("was
-cancelled" in the WorkManager log), so nothing was ever stored. A plain `Worker` is limited to
-about ten minutes and can be stopped sooner; `AdAnalysisWorker` now promotes itself to
-foreground work (dataSync type, quiet notification) for the duration of the decode.
-
 ## Re-running it
 
 The harness lives outside the repository (it hard-codes local paths and needs ffmpeg and the
@@ -127,11 +117,11 @@ downloaded episodes), but it is small: `Extract` (stdin PCM to frames), `Frames`
 description, keep the sponsor-chapter episodes as ground truth, and treat the table above as the
 baseline any change has to beat on both the hit count at 0.60 and the non-ad minutes.
 
-## Transcripts and Claude (2026-11)
+## Transcripts and Claude
 
 The audio detector cannot hear a host read without a bed (ATP), and theme music is its main false
 positive. Both are easy to tell apart in words. So the episode's published transcript
-(`<podcast:transcript>`, timed formats only) is now read for ads too, in one of two ways:
+(`<podcast:transcript>`, timed formats only) is also read for ads, in one of two ways:
 
 - **On the phone** (`TranscriptAdHeuristic`): phrase scoring. Each strong call to action (a web
   address with a path, an offer code, "terms apply") and each sponsor transition ("brought to

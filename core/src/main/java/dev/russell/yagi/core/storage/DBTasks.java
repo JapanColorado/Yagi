@@ -422,7 +422,7 @@ public final class DBTasks {
 
     /**
      * Index of identifying value -> first item with that value, for O(1) lookups in the
-     * merge loop of {@link #updateFeed} (which used to be O(n*m) per refresh).
+     * merge loop of {@link #updateFeed}.
      */
     @NonNull
     static Map<String, FeedItem> indexByIdentifyingValue(@NonNull List<FeedItem> items) {

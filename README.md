@@ -4,7 +4,7 @@ Yagi helps you manage and play podcasts and virtual podcasts/audio books. It let
 
 Yagi started as FocusPodcast: this repository is an independent, F-Droid-style fork of [allentown521/FocusPodcast](https://github.com/allentown521/FocusPodcast) (itself derived from [AntennaPod](https://github.com/AntennaPod/AntennaPod)). Compared with upstream it:
 
-- ships a single build with **no ads, analytics, crash reporting, in-app purchases or cloud services** of any kind;
+- ships a single build with **no ads, analytics, crash reporting or in-app purchases**; the optional services are ones you set up yourself (gpodder.net or Nextcloud sync, your own Anthropic API key for ad detection, Claude sync with your own server);
 - vendors its former submodules in-tree and keeps the whole codebase under `dev.russell.yagi.*`;
 - has an English-only source tree (translations for Chinese and Japanese are kept);
 - enforces a set of quality gates in CI-style checks: zero Kotlin `!!`, zero `printStackTrace`, no empty catch blocks, every Rx chain with an error handler, detekt with no baseline, and a JVM unit-test suite;
@@ -17,7 +17,7 @@ Yagi started as FocusPodcast: this repository is an independent, F-Droid-style f
 
 ## Features
 
-- **No ads, no tracking.** No server, no analytics, no crash reporting; nothing leaves your device except the feeds and audio you ask for.
+- **No ads, no tracking.** No server of its own, no analytics, no crash reporting; [PRIVACY.md](PRIVACY.md) lists everything the app connects to.
 - **Material Design 3** with custom theme colours, a pure-black theme, multiple Now Playing themes, a customisable home page and navigation drawer, and a choice of home-screen widgets.
 - **Offline listening** with downloads to internal storage or SD card, and automatic clean-up of played episodes.
 - **Podcast groups** to organise subscriptions by genre or mood.
@@ -71,7 +71,7 @@ pixi run check        # build-debug + test + lint + nn + detekt
 pixi run logs         # logcat for the running app
 ```
 
-Release builds additionally need a `secrets.properties` (copy `secrets.properties.sample`) with your signing keystore. See [CONTRIBUTING.md](CONTRIBUTING.md) for details, and `docs/REFACTOR_BASELINE.md` for the metrics the fork's quality gates are built around.
+Release builds additionally need a `secrets.properties` (copy `secrets.properties.sample`) with your signing keystore. Android Studio works too: set the Gradle JDK to 25 and use `pixi shell` for the terminal so `JAVA_HOME` and `ANDROID_HOME` are set.
 
 ## Credits
 Yagi is a fork of FocusPodcast, written by [allen town](https://bento.me/allentown) ([FocusApps](https://focus.hk.cn)); if you like the app, consider sponsoring the upstream author on [Ko-fi](https://ko-fi.com/focusapps) or [Liberapay](https://liberapay.com/FocusApps/donate). FocusPodcast is in turn built on [AntennaPod](https://github.com/AntennaPod/AntennaPod), and the name is a nod to it: a Yagi is a kind of antenna.

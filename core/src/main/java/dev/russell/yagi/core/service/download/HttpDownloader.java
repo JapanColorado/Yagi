@@ -162,8 +162,8 @@ public class HttpDownloader extends Downloader {
 
             Log.d(TAG, "start download");
             // An IOException while reading the body must propagate to the outer handler and
-            // fail the download. Swallowing it here used to let a truncated body pass as a
-            // success whenever the server did not send a Content-Length.
+            // fail the download. Swallowed here, a truncated body would pass as a success
+            // whenever the server did not send a Content-Length.
             while (!cancelled && (count = connection.read(buffer)) != -1) {
                 out.write(buffer, 0, count);
                 request.setSoFar(request.getSoFar() + count);

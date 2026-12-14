@@ -26,7 +26,7 @@ public class FeedHandler {
         factory.setNamespaceAware(true);
         SAXParser saxParser = factory.newSAXParser();
         File file = new File(feed.getFile_url());
-        // closed on a parse error too; a feed that is not XML used to leave its file open
+        // closed on a parse error too, e.g. a feed that is not XML
         try (Reader inputStreamReader = new XmlStreamReader(file)) {
             saxParser.parse(new InputSource(inputStreamReader), handler);
         }

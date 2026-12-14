@@ -135,8 +135,8 @@ public class TypeGetter {
     }
 
     private Reader createReader(Feed feed) throws IOException {
-        // Returning null here used to make the parser fail with a NullPointerException.
-        // Propagating instead lets getType() report the file as an invalid feed.
+        // Propagating (rather than returning null) lets getType() report the file as an
+        // invalid feed instead of failing with a NullPointerException.
         return new XmlStreamReader(new File(feed.getFile_url()));
     }
 }
