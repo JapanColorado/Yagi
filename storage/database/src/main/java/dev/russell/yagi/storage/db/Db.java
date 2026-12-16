@@ -81,6 +81,7 @@ public class Db {
     public static final String KEY_FEEDITEM = DbSchema.KEY_FEEDITEM;
     public static final String KEY_PLAYLIST_ID = DbSchema.KEY_PLAYLIST_ID;
     public static final String KEY_PLAYLIST_ACTIVE = DbSchema.KEY_PLAYLIST_ACTIVE;
+    public static final String KEY_HIDDEN = DbSchema.KEY_HIDDEN;
     public static final String KEY_PAYMENT_LINK = DbSchema.KEY_PAYMENT_LINK;
     public static final String KEY_FEEDFILETYPE = DbSchema.KEY_FEEDFILETYPE;
     public static final String KEY_LANGUAGE = DbSchema.KEY_LANGUAGE;
@@ -520,6 +521,11 @@ public class Db {
         itemDao.setFeedItemRead(read, itemIds);
     }
 
+    /** Hides the items from the episode lists, or shows them again. */
+    public void setFeedItemsHidden(boolean hidden, long... itemIds) {
+        itemDao.setFeedItemsHidden(hidden, itemIds);
+    }
+
     /**
      * Remove the listed items and their FeedMedia entries.
      */
@@ -550,7 +556,15 @@ public class Db {
      * @return The cursor of the query
      */
     public final Cursor getItemsOfFeedCursor(final Feed feed, FeedItemFilter filter) {
-        return itemDao.getItemsOfFeedCursor(feed, filter);
+        return itemDao.getItemsOfFeedCursor(feed, filter, false);
+    }
+
+    /**
+     * The items of a feed as its episode list shows them: through {@code filter}, and without the
+     * hidden ones unless the filter asks for those. {@link #getItemsOfFeedCursor} sees them all.
+     */
+    public final Cursor getVisibleItemsOfFeedCursor(final Feed feed, FeedItemFilter filter) {
+        return itemDao.getItemsOfFeedCursor(feed, filter, true);
     }
 
     /**
@@ -623,7 +637,10 @@ public class Db {
         return itemDao.getFeedItemCount(feedId);
     }
 
-    /** Number of items of the feed that match {@code filter}. */
+    /**
+     * Number of items of the feed that its episode list shows with {@code filter}: hidden ones
+     * only count when the filter asks for them.
+     */
     public final int getFeedItemCount(long feedId, FeedItemFilter filter) {
         return itemDao.getFeedItemCount(feedId, filter);
     }

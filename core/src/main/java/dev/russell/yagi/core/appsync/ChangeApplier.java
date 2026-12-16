@@ -29,6 +29,7 @@ public final class ChangeApplier {
     public static final String QUEUE_MOVE = "queue_move";
     public static final String MARK_PLAYED = "mark_played";
     public static final String FAVORITE = "favorite";
+    public static final String HIDE = "hide";
     public static final String ADD_BOOKMARK = "add_bookmark";
     public static final String PLAYLIST_CREATE = "playlist_create";
     public static final String PLAYLIST_RENAME = "playlist_rename";
@@ -82,6 +83,8 @@ public final class ChangeApplier {
             }
             case FAVORITE:
                 return favorite(args);
+            case HIDE:
+                return hide(args);
             case ADD_BOOKMARK:
                 return addBookmark(args);
             case PLAYLIST_CREATE:
@@ -269,6 +272,17 @@ public final class ChangeApplier {
             return favorite ? "was already a favorite" : "was not a favorite";
         }
         library.setFavorite(episode.id, favorite);
+        return null;
+    }
+
+    @Nullable
+    private String hide(@NonNull JsonObject args) throws ChangeFailure {
+        boolean hidden = requireBoolean(args, "hidden");
+        Library.Episode episode = requireEpisode(args);
+        if (library.isHidden(episode.id) == hidden) {
+            return hidden ? "was already hidden" : "was not hidden";
+        }
+        library.setHidden(episode.id, hidden);
         return null;
     }
 

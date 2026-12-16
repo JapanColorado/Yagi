@@ -116,6 +116,13 @@ class DBUpgrade {
             db.execSQL(DbSchema.INSERT_DEFAULT_PLAYLIST);
             db.execSQL(DbSchema.CREATE_INDEX_QUEUE_PLAYLIST);
         }
+        if (oldVersion < 16) {
+            // Hidden episodes. Existing rows read 0 (shown).
+            if (!hasColumn(db, DbSchema.TABLE_NAME_FEED_ITEMS, DbSchema.KEY_HIDDEN)) {
+                db.execSQL("ALTER TABLE " + DbSchema.TABLE_NAME_FEED_ITEMS + " ADD COLUMN "
+                        + DbSchema.KEY_HIDDEN + " INTEGER DEFAULT 0");
+            }
+        }
     }
 
     private static void addTextColumn(final SQLiteDatabase db, final String table, final String column) {

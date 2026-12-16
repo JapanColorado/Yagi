@@ -97,6 +97,8 @@ public class FeedItemMenuProcess {
 
         setItemVisibility(menu, R.id.add_to_favorites_item, !isFavorite);
         setItemVisibility(menu, R.id.remove_from_favorites_item, isFavorite);
+        setItemVisibility(menu, R.id.hide_item, !selectedItem.isHidden());
+        setItemVisibility(menu, R.id.unhide_item, selectedItem.isHidden());
         setItemVisibility(menu, R.id.remove_item, fileDownloaded);
         setItemVisibility(menu, R.id.download, !fileDownloaded && hasMedia && !selectedItem.getFeed().isLocalFeed());
         return true;
@@ -206,6 +208,10 @@ public class FeedItemMenuProcess {
             DBWriter.addFavoriteItem(selectedItem);
         } else if (menuItemId == R.id.remove_from_favorites_item) {
             DBWriter.removeFavoriteItem(selectedItem);
+        } else if (menuItemId == R.id.hide_item) {
+            setHiddenWithUndo(fragment, selectedItem, true);
+        } else if (menuItemId == R.id.unhide_item) {
+            setHiddenWithUndo(fragment, selectedItem, false);
         } else if (menuItemId == R.id.reset_position) {
             selectedItem.getMedia().setPosition(0);
             if (PlaybackPreferences.getCurrentlyPlayingFeedMediaId() == selectedItem.getMedia().getId()) {
@@ -313,6 +319,21 @@ public class FeedItemMenuProcess {
 
         PENDING_DELETES.put(itemId, r);
         h.postDelayed(r, UNDO_DELETE_DELAY_MS);
+    }
+
+    /**
+     * Hides the episode (or shows it again) with an Undo snackbar: in the episode lists the row
+     * goes away at once, and the snackbar is the quickest way back.
+     */
+    public static void setHiddenWithUndo(@NonNull Fragment fragment, @NonNull FeedItem item, boolean hidden) {
+        final long itemId = item.getId();
+        DBWriter.setItemsHidden(hidden, itemId);
+        if (fragment.getActivity() instanceof MainActivity) {
+            ((MainActivity) fragment.getActivity()).showSnackbarAbovePlayer(
+                    hidden ? R.string.episode_hidden_label : R.string.episode_unhidden_label,
+                    Snackbar.LENGTH_LONG)
+                    .setAction(fragment.getString(R.string.undo), v -> DBWriter.setItemsHidden(!hidden, itemId));
+        }
     }
 
     public static void removeNewFlagWithUndo(@NonNull Fragment fragment, FeedItem item) {

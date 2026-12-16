@@ -58,6 +58,12 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
                 .filter { a: SwipeAction -> a.id != SwipeAction.REMOVE_FROM_QUEUE }
                 .toList()
         }
+        // Hide removes the row only where hidden episodes are left out of the list
+        if (tag != EpisodesFragment.TAG && tag != FeedItemlistFragment.TAG) {
+            keys = Stream.of<SwipeAction>(keys)
+                .filter { a: SwipeAction -> a.id != SwipeAction.HIDE }
+                .toList()
+        }
         val label = context.getString(R.string.swipeactions_label)
         builder.setTitle(if (forFragment.isEmpty()) label else "$label - $forFragment")
         val viewBinding = SwipeactionsDialogBinding.inflate(

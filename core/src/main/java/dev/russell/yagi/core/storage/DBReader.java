@@ -228,6 +228,22 @@ public final class DBReader {
         }
     }
 
+    /**
+     * The items of the feed that its episode list shows: through the feed's item filter, and
+     * without the hidden ones unless that filter asks for them. {@code adapter} must be open.
+     */
+    private static List<FeedItem> getVisibleFeedItemList(Db adapter, final Feed feed) {
+        FeedItemFilter filter = feed.getItemFilter() != null ? feed.getItemFilter() : FeedItemFilter.unfiltered();
+        try (Cursor cursor = adapter.getVisibleItemsOfFeedCursor(feed, filter)) {
+            List<FeedItem> items = extractItemlistFromCursor(adapter, cursor);
+            Collections.sort(items, new FeedItemPubdateComparator());
+            for (FeedItem item : items) {
+                item.setFeed(feed);
+            }
+            return items;
+        }
+    }
+
     public static List<FeedItem> extractItemlistFromCursor(Cursor itemlistCursor) {
         Db adapter = Db.getInstance();
         adapter.open();
@@ -840,7 +856,8 @@ public final class DBReader {
      * Loads a specific Feed from the database.
      *
      * @param feedId   The ID of the Feed
-     * @param filtered <code>true</code> if only the visible items should be loaded according to the feed filter.
+     * @param filtered <code>true</code> to load only what the episode list shows: the feed filter applies and
+     *                 hidden episodes are left out (unless the filter asks for them).
      * @return The Feed or null if the Feed could not be found. The Feeds FeedItems will also be loaded from the
      * database and the items-attribute will be set correctly.
      */
@@ -853,7 +870,7 @@ public final class DBReader {
             if (cursor.moveToNext()) {
                 feed = extractFeedFromCursorRow(cursor);
                 if (filtered) {
-                    feed.setItems(getFeedItemList(feed, feed.getItemFilter()));
+                    feed.setItems(getVisibleFeedItemList(adapter, feed));
                 } else {
                     feed.setItems(getFeedItemList(feed));
                 }
@@ -892,7 +909,7 @@ public final class DBReader {
             if (cursor.moveToNext()) {
                 feed = extractFeedFromCursorRow(cursor);
                 if (filtered) {
-                    feed.setItems(getFeedItemList(feed, feed.getItemFilter()));
+                    feed.setItems(getVisibleFeedItemList(adapter, feed));
                 } else {
                     feed.setItems(getFeedItemList(feed));
                 }
@@ -918,7 +935,7 @@ public final class DBReader {
             if (cursor.moveToNext()) {
                 feed = extractFeedFromCursorRow(cursor);
                 if (filtered) {
-                    feed.setItems(getFeedItemList(feed, feed.getItemFilter()));
+                    feed.setItems(getVisibleFeedItemList(adapter, feed));
                 } else {
                     feed.setItems(getFeedItemList(feed));
                 }

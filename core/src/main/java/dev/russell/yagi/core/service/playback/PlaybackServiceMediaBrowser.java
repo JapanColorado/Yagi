@@ -121,7 +121,9 @@ class PlaybackServiceMediaBrowser {
                     new FeedItemFilter(FeedItemFilter.UNPLAYED));
         } else if (parentId.startsWith("FeedId:")) {
             long feedId = Long.parseLong(parentId.split(":")[1]);
-            feedItems = DBReader.getFeedItemList(DBReader.getFeed(feedId));
+            // what the podcast's episode list shows: its filter, and no hidden episodes
+            Feed feed = DBReader.getFeed(feedId, true);
+            feedItems = feed != null && feed.getItems() != null ? feed.getItems() : new ArrayList<>();
         } else {
             Log.e(TAG, "Parent ID not found: " + parentId);
             return null;

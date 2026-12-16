@@ -148,13 +148,15 @@ public class PodcastingStorageTest {
     public void upgradeFromVersion10AddsTheColumns() {
         SQLiteDatabase db = Db.getInstance().getDb();
         String feedColumn = "," + DbSchema.KEY_PERSONS + " TEXT)";
-        String itemColumns = "," + DbSchema.KEY_PERSONS + " TEXT," + DbSchema.KEY_SOUNDBITES + " TEXT)";
+        // the version-11 columns and everything added after them
+        String itemColumns = "," + DbSchema.KEY_PERSONS + " TEXT," + DbSchema.KEY_SOUNDBITES + " TEXT";
         assertTrue(DbSchema.CREATE_TABLE_FEEDS.endsWith(feedColumn));
-        assertTrue(DbSchema.CREATE_TABLE_FEED_ITEMS.endsWith(itemColumns));
+        int cut = DbSchema.CREATE_TABLE_FEED_ITEMS.indexOf(itemColumns);
+        assertTrue(cut > 0);
         db.execSQL("DROP TABLE " + Db.TABLE_NAME_FEEDS);
         db.execSQL(DbSchema.CREATE_TABLE_FEEDS.replace(feedColumn, ")"));
         db.execSQL("DROP TABLE " + Db.TABLE_NAME_FEED_ITEMS);
-        db.execSQL(DbSchema.CREATE_TABLE_FEED_ITEMS.replace(itemColumns, ")"));
+        db.execSQL(DbSchema.CREATE_TABLE_FEED_ITEMS.substring(0, cut) + ")");
         db.execSQL("INSERT INTO " + Db.TABLE_NAME_FEED_ITEMS + " (" + Db.KEY_TITLE + ") VALUES ('Old item')");
         assertFalse(columnNames(db, Db.TABLE_NAME_FEEDS).contains(Db.KEY_PERSONS));
 
@@ -164,6 +166,7 @@ public class PodcastingStorageTest {
         List<String> itemColumnNames = columnNames(db, Db.TABLE_NAME_FEED_ITEMS);
         assertTrue(itemColumnNames.contains(Db.KEY_PERSONS));
         assertTrue(itemColumnNames.contains(Db.KEY_SOUNDBITES));
+        assertTrue(itemColumnNames.contains(Db.KEY_HIDDEN));
         try (Cursor cursor = db.rawQuery("SELECT " + Db.KEY_SOUNDBITES + " FROM "
                 + Db.TABLE_NAME_FEED_ITEMS, null)) {
             assertTrue(cursor.moveToFirst());

@@ -43,6 +43,17 @@ public class EpisodeFilterOptionsTest {
     }
 
     @Test
+    public void hiddenIsItsOwnKeyAndNotEmpty() {
+        EpisodeFilterOptions hidden = new EpisodeFilterOptions(null, null, null, true);
+        assertFalse(hidden.isEmpty());
+        assertArrayEquals(keys(FeedItemFilter.HIDDEN), hidden.toValues());
+        assertTrue(hidden.toFilter().showHidden);
+        assertFalse(new EpisodeFilterOptions(null, null, null).toFilter().showHidden);
+        assertArrayEquals(keys(FeedItemFilter.PLAYED, FeedItemFilter.HIDDEN),
+                EpisodeFilterOptions.sanitize(keys(FeedItemFilter.HIDDEN, FeedItemFilter.PLAYED)));
+    }
+
+    @Test
     public void nothingChosenIsNoKeys() {
         EpisodeFilterOptions none = new EpisodeFilterOptions(null, null, null);
         assertTrue(none.isEmpty());
@@ -57,11 +68,14 @@ public class EpisodeFilterOptionsTest {
         for (Status status : statuses) {
             for (Boolean downloaded : tristate) {
                 for (Boolean favorite : tristate) {
-                    EpisodeFilterOptions options = new EpisodeFilterOptions(status, downloaded, favorite);
-                    EpisodeFilterOptions parsed = EpisodeFilterOptions.parse(options.toValues());
-                    assertEquals(status, parsed.status);
-                    assertEquals(downloaded, parsed.downloaded);
-                    assertEquals(favorite, parsed.favorite);
+                    for (boolean hidden : new boolean[]{false, true}) {
+                        EpisodeFilterOptions options = new EpisodeFilterOptions(status, downloaded, favorite, hidden);
+                        EpisodeFilterOptions parsed = EpisodeFilterOptions.parse(options.toValues());
+                        assertEquals(status, parsed.status);
+                        assertEquals(downloaded, parsed.downloaded);
+                        assertEquals(favorite, parsed.favorite);
+                        assertEquals(hidden, parsed.hidden);
+                    }
                 }
             }
         }

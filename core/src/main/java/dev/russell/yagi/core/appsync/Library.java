@@ -91,5 +91,10 @@ public interface Library {
 
     void setFavorite(long episodeId, boolean favorite) throws ChangeFailure;
 
+    boolean isHidden(long episodeId);
+
+    /** Hides the episode from the app's episode lists, or shows it again. */
+    void setHidden(long episodeId, boolean hidden) throws ChangeFailure;
+
     void addBookmark(long episodeId, long positionMs, @Nullable String note) throws ChangeFailure;
 }

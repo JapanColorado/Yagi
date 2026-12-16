@@ -22,6 +22,11 @@ public class FeedItemFilter {
     public final boolean showNotFavorite;
     public final boolean showToday;
     public final boolean showNotToday;
+    /**
+     * Only the episodes the user hid. Without it the episode lists and search leave hidden
+     * episodes out; queries that load a feed's items for other reasons see them all.
+     */
+    public final boolean showHidden;
 
     public static final String PLAYED = "played";
     public static final String UNPLAYED = "unplayed";
@@ -38,6 +43,7 @@ public class FeedItemFilter {
     public static final String NOT_DOWNLOADED = "not_downloaded";
     public static final String TODAY = "today";
     public static final String NOT_TODAY = "not_today";
+    public static final String HIDDEN = "hidden";
 
     public static FeedItemFilter unfiltered() {
         return new FeedItemFilter("");
@@ -66,6 +72,7 @@ public class FeedItemFilter {
         showNew = hasProperty(NEW);
         showToday = hasProperty(TODAY);
         showNotToday = hasProperty(NOT_TODAY);
+        showHidden = hasProperty(HIDDEN);
     }
 
     private boolean hasProperty(String property) {

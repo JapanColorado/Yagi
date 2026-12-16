@@ -39,6 +39,9 @@ internal class FeedItemListMultiSelect(
         adapter.setonPrepareActionListener(object : OnPrepareActionModeListener {
             override fun onPrepareActionMode(mode: ActionMode?, item: Menu?) {
                 val feed = currentFeed() ?: return
+                val showingHidden = feed.itemFilter?.showHidden == true
+                item?.findItem(R.id.hide_batch)?.isVisible = !showingHidden
+                item?.findItem(R.id.unhide_batch)?.isVisible = showingHidden
                 if (item != null && feed.isLocalFeed) {
                     item.findItem(R.id.download_batch).isVisible = false
                     item.findItem(R.id.delete_batch).isVisible = false

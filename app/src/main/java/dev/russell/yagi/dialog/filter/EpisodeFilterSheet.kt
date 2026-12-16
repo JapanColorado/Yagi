@@ -10,8 +10,8 @@ import android.content.Context
 import android.os.Bundle
 
 /**
- * Episode filter of All Episodes and of a podcast's episode list: Status, Downloaded and Favorite
- * (see [EpisodeFilterOptions] for how they map onto [FeedItemFilter] keys). For a podcast the
+ * Episode filter of All Episodes and of a podcast's episode list: Status, Downloaded, Favorite and
+ * Hidden (see [EpisodeFilterOptions] for how they map onto [FeedItemFilter] keys). For a podcast the
  * filter is stored on the feed, which reloads its list through the FILTER_CHANGED event; for All
  * Episodes the parent fragment ([Host]) stores and applies it.
  */
@@ -58,6 +58,7 @@ class EpisodeFilterSheet : FilterSheet() {
         private const val SECTION_STATUS = "status"
         private const val SECTION_DOWNLOADED = "downloaded"
         private const val SECTION_FAVORITE = "favorite"
+        private const val SECTION_HIDDEN = "hidden"
         private const val YES = "yes"
         private const val NO = "no"
 
@@ -79,7 +80,7 @@ class EpisodeFilterSheet : FilterSheet() {
         }
 
         /**
-         * Status, Downloaded and Favorite; shared with the episode search's sheet
+         * Status, Downloaded, Favorite and Hidden; shared with the episode search's sheet
          * ([EpisodeSearchFilterSheet]), which converts them with [toSelection] and [toOptions].
          */
         internal fun sections(context: Context): List<FilterSection> = listOf(
@@ -106,6 +107,11 @@ class EpisodeFilterSheet : FilterSheet() {
                     FilterOption(YES, context.getString(R.string.filter_favorite)),
                     FilterOption(NO, context.getString(R.string.filter_not_favorite))
                 )
+            ),
+            FilterSection(
+                SECTION_HIDDEN, context.getString(R.string.filter_section_hidden),
+                listOf(FilterOption(YES, context.getString(R.string.filter_hidden))),
+                hint = context.getString(R.string.filter_hidden_hint)
             )
         )
 
@@ -114,6 +120,9 @@ class EpisodeFilterSheet : FilterSheet() {
             options.status?.let { result[SECTION_STATUS] = setOf(it.name) }
             options.downloaded?.let { result[SECTION_DOWNLOADED] = setOf(if (it) YES else NO) }
             options.favorite?.let { result[SECTION_FAVORITE] = setOf(if (it) YES else NO) }
+            if (options.hidden) {
+                result[SECTION_HIDDEN] = setOf(YES)
+            }
             return result
         }
 
@@ -122,7 +131,8 @@ class EpisodeFilterSheet : FilterSheet() {
             return EpisodeFilterOptions(
                 status,
                 selection.single(SECTION_DOWNLOADED)?.let { it == YES },
-                selection.single(SECTION_FAVORITE)?.let { it == YES }
+                selection.single(SECTION_FAVORITE)?.let { it == YES },
+                selection.single(SECTION_HIDDEN) == YES
             )
         }
     }

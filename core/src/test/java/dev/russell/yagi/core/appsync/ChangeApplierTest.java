@@ -33,6 +33,7 @@ public class ChangeApplierTest {
         final Set<String> subscriptions = new HashSet<>(Arrays.asList("https://a.example/feed"));
         final List<Long> queue = new ArrayList<>(Arrays.asList(1L, 3L));
         final Set<Long> favorites = new HashSet<>();
+        final Set<Long> hidden = new HashSet<>();
         final Map<Long, Boolean> played = new LinkedHashMap<>();
         final List<String> log = new ArrayList<>();
         String subscribeFailure;
@@ -185,6 +186,21 @@ public class ChangeApplierTest {
         }
 
         @Override
+        public boolean isHidden(long episodeId) {
+            return hidden.contains(episodeId);
+        }
+
+        @Override
+        public void setHidden(long episodeId, boolean hide) {
+            if (hide) {
+                hidden.add(episodeId);
+            } else {
+                hidden.remove(episodeId);
+            }
+            log.add("hidden " + episodeId + " " + hide);
+        }
+
+        @Override
         public void addBookmark(long episodeId, long positionMs, @Nullable String note) {
             log.add("bookmark " + episodeId + " " + positionMs + " " + note);
         }
@@ -292,6 +308,26 @@ public class ChangeApplierTest {
         assertEquals("was already a favorite", again.getMessage());
         assertApplied(apply("favorite", "{\"episode\": {\"guid\": \"g1\"}, \"favorite\": false}"));
         assertFalse(library.favorites.contains(1L));
+    }
+
+    @Test
+    public void hide() {
+        assertApplied(apply("hide", "{\"episode\": {\"guid\": \"g1\"}, \"hidden\": true}"));
+        assertTrue(library.hidden.contains(1L));
+        ChangeResult again = apply("hide", "{\"episode\": {\"guid\": \"g1\"}, \"hidden\": true}");
+        assertApplied(again);
+        assertEquals("was already hidden", again.getMessage());
+        assertEquals(1, library.log.stream().filter(l -> l.startsWith("hidden ")).count());
+
+        assertApplied(apply("hide", "{\"episode\": {\"guid\": \"g1\"}, \"hidden\": false}"));
+        assertFalse(library.hidden.contains(1L));
+        ChangeResult shown = apply("hide", "{\"episode\": {\"guid\": \"g1\"}, \"hidden\": false}");
+        assertApplied(shown);
+        assertEquals("was not hidden", shown.getMessage());
+
+        assertFailed(apply("hide", "{\"episode\": {\"guid\": \"g1\"}}"), "missing \"hidden\"");
+        assertFailed(apply("hide", "{\"episode\": {\"guid\": \"nope\"}, \"hidden\": true}"),
+                "no episode");
     }
 
     @Test

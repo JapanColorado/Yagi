@@ -29,6 +29,7 @@ import static dev.russell.yagi.storage.db.DbSchema.KEY_POSITION;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PERSONS;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PLAYBACK_COMPLETION_DATE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PUBDATE;
+import static dev.russell.yagi.storage.db.DbSchema.KEY_HIDDEN;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_READ;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_SOUNDBITES;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_START;
@@ -255,6 +256,17 @@ class FeedItemDao extends Dao {
         });
     }
 
+    /** The only writer of {@link DbSchema#KEY_HIDDEN}; see there. */
+    void setFeedItemsHidden(boolean hidden, long... itemIds) {
+        inTransaction("setFeedItemsHidden", () -> {
+            ContentValues values = new ContentValues();
+            values.put(KEY_HIDDEN, hidden ? 1 : 0);
+            for (long id : itemIds) {
+                db.update(TABLE_NAME_FEED_ITEMS, values, KEY_ID + "=?", new String[]{String.valueOf(id)});
+            }
+        });
+    }
+
     private void setChapters(FeedItem item) {
         ContentValues values = new ContentValues();
         for (Chapter chapter : item.getChapters()) {
@@ -336,8 +348,9 @@ class FeedItemDao extends Dao {
      * @param feed The feed you want to get the FeedItems from.
      * @return The cursor of the query
      */
-    final Cursor getItemsOfFeedCursor(final Feed feed, FeedItemFilter filter) {
-        String filterQuery = FeedItemFilterQuery.generateFrom(filter);
+    final Cursor getItemsOfFeedCursor(final Feed feed, FeedItemFilter filter, boolean visibleOnly) {
+        String filterQuery = visibleOnly ? FeedItemFilterQuery.generateVisibleFrom(filter)
+                : FeedItemFilterQuery.generateFrom(filter);
         String whereClauseAnd = "".equals(filterQuery) ? "" : " AND " + filterQuery;
         final String query = SELECT_FEED_ITEMS_AND_MEDIA
                 + " WHERE " + TABLE_NAME_FEED_ITEMS + "." + KEY_FEED + "=" + feed.getId()
@@ -388,6 +401,7 @@ class FeedItemDao extends Dao {
                     + " AND " + TABLE_NAME_FEEDS + "." + KEY_KEEP_UPDATED + " > 0"
                     + " AND " + TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1"
                     + " AND " + NOT_AUDIOBOOK
+                    + " AND " + NOT_HIDDEN
                 + " ORDER BY " + TABLE_NAME_FEED_ITEMS + "." + KEY_PUBDATE + " DESC"
                 + " LIMIT " + offset + ", " + limit;
         return db.rawQuery(query, null);
@@ -401,10 +415,17 @@ class FeedItemDao extends Dao {
     static final String NOT_AUDIOBOOK = "COALESCE(" + TABLE_NAME_FEEDS + "." + KEY_AUDIOBOOK + ", 0) = 0";
 
     /**
-     * WHERE clause of the episode lists: subscribed feeds only, no audiobooks, plus the filter.
+     * SQL condition that leaves out the episodes the user hid: they do not count as new, and
+     * automatic download (which reads the new items) skips them.
+     */
+    static final String NOT_HIDDEN = "COALESCE(" + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + ", 0) = 0";
+
+    /**
+     * WHERE clause of the episode lists: subscribed feeds only, no audiobooks, plus the filter
+     * (which leaves out hidden episodes unless it asks for them).
      */
     private static String episodeListWhereClause(FeedItemFilter filter) {
-        String filterQuery = FeedItemFilterQuery.generateFrom(filter);
+        String filterQuery = FeedItemFilterQuery.generateVisibleFrom(filter);
         String base = TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1 AND " + NOT_AUDIOBOOK;
         return "".equals(filterQuery) ? " WHERE " + base : " WHERE " + filterQuery + " AND " + base;
     }
@@ -432,8 +453,8 @@ class FeedItemDao extends Dao {
     /** Number of items of the feed, ignoring the feed's item filter. */
     /**
      * Ids of the episodes that carry any state of the listener's own: played, started (a position
-     * or a last-played time), downloaded, completed (the playback history), queued, favourite or
-     * bookmarked. Column 0 is the id. For the Claude sync snapshot.
+     * or a last-played time), downloaded, completed (the playback history), queued, favourite,
+     * bookmarked or hidden. Column 0 is the id. For the Claude sync snapshot.
      */
     final Cursor getItemIdsWithUserStateCursor() {
         final String items = TABLE_NAME_FEED_ITEMS + "." + KEY_ID;
@@ -446,7 +467,8 @@ class FeedItemDao extends Dao {
                 + " OR " + TABLE_NAME_FEED_MEDIA + "." + KEY_LAST_PLAYED_TIME + " > 0"
                 + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_QUEUE + ")"
                 + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_FAVORITES + ")"
-                + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_BOOKMARKS + ")";
+                + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_BOOKMARKS + ")"
+                + " OR " + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + " = 1";
         return db.rawQuery(query, null);
     }
 
@@ -482,7 +504,7 @@ class FeedItemDao extends Dao {
 
     /** Number of items of the feed that match {@code filter} (what its episode list shows). */
     final int getFeedItemCount(long feedId, FeedItemFilter filter) {
-        String filterQuery = FeedItemFilterQuery.generateFrom(filter);
+        String filterQuery = FeedItemFilterQuery.generateVisibleFrom(filter);
         final String query = "SELECT COUNT(" + TABLE_NAME_FEED_ITEMS + "." + KEY_ID + ") FROM "
                 + TABLE_NAME_FEED_ITEMS + JOIN_FEED_ITEM_AND_MEDIA
                 + " WHERE " + TABLE_NAME_FEED_ITEMS + "." + KEY_FEED + "=?"
@@ -569,6 +591,7 @@ class FeedItemDao extends Dao {
                 TABLE_NAME_FEED_ITEMS + "." + KEY_READ + "=" + FeedItem.NEW
                         + " AND " + TABLE_NAME_FEEDS + "." + KEY_KEEP_UPDATED + " > 0"
                         + " AND " + NOT_AUDIOBOOK
+                        + " AND " + NOT_HIDDEN
         };
         final String query = String.format("SELECT COUNT(%s) FROM %s INNER JOIN %s ON %s WHERE %s", args);
         Cursor c = db.rawQuery(query, null);
@@ -656,7 +679,7 @@ class FeedItemDao extends Dao {
         if (options.durationRange.maxMillis > 0) {
             conditions.add(duration + " <= " + options.durationRange.maxMillis);
         }
-        String filter = FeedItemFilterQuery.generateFrom(options.filter);
+        String filter = FeedItemFilterQuery.generateVisibleFrom(options.filter);
         if (!filter.isEmpty()) {
             conditions.add(filter);
         }

@@ -12,6 +12,7 @@ import dev.russell.yagi.core.util.FeedItemPermutors
 import dev.russell.yagi.discovery.PodcastSearcherRegistry
 import dev.russell.yagi.discovery.RetrieveFeedUtil.tryToRetrieveFeedUrlBySearch
 import dev.russell.yagi.model.feed.Feed
+import dev.russell.yagi.model.feed.FeedItemFilter
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
@@ -193,7 +194,13 @@ internal class FeedItemListLoader(
             return 0
         }
         val shown = feed.items?.size ?: 0
-        return (DBReader.getFeedItemCount(feed.id) - shown).coerceAtLeast(0)
+        // compare with the same side of the user's hiding: episodes they hid are not the filter's doing
+        val base = if (feed.itemFilter?.showHidden == true) {
+            FeedItemFilter(arrayOf(FeedItemFilter.HIDDEN))
+        } else {
+            FeedItemFilter.unfiltered()
+        }
+        return (DBReader.getFeedItemCount(feed.id, base) - shown).coerceAtLeast(0)
     }
 
     private companion object {

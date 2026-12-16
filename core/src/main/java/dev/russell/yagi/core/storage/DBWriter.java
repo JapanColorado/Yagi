@@ -1056,6 +1056,31 @@ public class DBWriter {
         });
     }
 
+    /**
+     * Hides episodes from the episode lists, search, the new-episode counts and automatic
+     * downloads, or shows them again. Nothing else about them changes. Posts the updated items
+     * (so open lists drop or keep their rows) and an {@link UnreadItemsUpdateEvent} (counters,
+     * list reloads and the Claude sync).
+     */
+    public static Future<?> setItemsHidden(final boolean hidden, final long... itemIds) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance().open();
+            adapter.setFeedItemsHidden(hidden, itemIds);
+            adapter.close();
+            List<FeedItem> updated = new ArrayList<>(itemIds.length);
+            for (long id : itemIds) {
+                FeedItem item = DBReader.getFeedItem(id);
+                if (item != null) {
+                    updated.add(item);
+                }
+            }
+            if (!updated.isEmpty()) {
+                EventBus.getDefault().post(FeedItemEvent.updated(updated));
+            }
+            EventBus.getDefault().post(new UnreadItemsUpdateEvent());
+        });
+    }
+
     public static Future<?> removeFavoriteItem(final FeedItem item) {
         return dbExec.submit(() -> {
             final Db adapter = Db.getInstance().open();

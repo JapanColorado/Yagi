@@ -255,6 +255,18 @@ public final class DbLibrary implements Library {
     }
 
     @Override
+    public boolean isHidden(long episodeId) {
+        FeedItem item = DBReader.getFeedItem(episodeId);
+        return item != null && item.isHidden();
+    }
+
+    @Override
+    public void setHidden(long episodeId, boolean hidden) throws ChangeFailure {
+        requireItem(episodeId);
+        await(DBWriter.setItemsHidden(hidden, episodeId), hidden ? "hiding the episode" : "showing the episode");
+    }
+
+    @Override
     public void addBookmark(long episodeId, long positionMs, @Nullable String note) throws ChangeFailure {
         await(DBWriter.addBookmark(new Bookmark(episodeId, positionMs, note, System.currentTimeMillis())),
                 "adding the bookmark");

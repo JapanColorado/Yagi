@@ -262,6 +262,15 @@ public class AppSyncEngineTest {
         }
 
         @Override
+        public boolean isHidden(long episodeId) {
+            return false;
+        }
+
+        @Override
+        public void setHidden(long episodeId, boolean hidden) {
+        }
+
+        @Override
         public void addBookmark(long episodeId, long positionMs, String note) {
         }
     }

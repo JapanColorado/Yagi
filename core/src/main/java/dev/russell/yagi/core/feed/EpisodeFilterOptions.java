@@ -14,7 +14,8 @@ import dev.russell.yagi.model.feed.FeedItemFilter;
  * translated to and from {@link FeedItemFilter} keys. Pure logic, no Android.
  *
  * <p>Status is Unfinished ({@code unplayed}: not marked played, whether started or not) or
- * Finished ({@code played}). Downloaded and Favorite map onto their key pairs one to one.
+ * Finished ({@code played}). Downloaded and Favorite map onto their key pairs one to one. Hidden
+ * ({@code hidden}) shows only the episodes the user hid; without it the lists leave them out.
  *
  * <p>Filters saved before the sheet existed may hold keys it no longer offers (today, has media,
  * queued, new) or the paused keys of the old Unplayed / In progress split. {@link #parse} reads them
@@ -33,12 +34,20 @@ public final class EpisodeFilterOptions {
     /** TRUE = favorites only, FALSE = non-favorites only, null = either. */
     @Nullable
     public final Boolean favorite;
+    /** Only the hidden episodes (true), or only the shown ones (false, the default). */
+    public final boolean hidden;
 
     public EpisodeFilterOptions(@Nullable Status status, @Nullable Boolean downloaded,
                                 @Nullable Boolean favorite) {
+        this(status, downloaded, favorite, false);
+    }
+
+    public EpisodeFilterOptions(@Nullable Status status, @Nullable Boolean downloaded,
+                                @Nullable Boolean favorite, boolean hidden) {
         this.status = status;
         this.downloaded = downloaded;
         this.favorite = favorite;
+        this.hidden = hidden;
     }
 
     @NonNull
@@ -63,7 +72,7 @@ public final class EpisodeFilterOptions {
         } else if (keys.contains(FeedItemFilter.NOT_FAVORITE)) {
             favorite = Boolean.FALSE;
         }
-        return new EpisodeFilterOptions(status, downloaded, favorite);
+        return new EpisodeFilterOptions(status, downloaded, favorite, keys.contains(FeedItemFilter.HIDDEN));
     }
 
     /** The {@link FeedItemFilter} keys of these choices; empty when nothing is chosen. */
@@ -81,6 +90,9 @@ public final class EpisodeFilterOptions {
         if (favorite != null) {
             keys.add(favorite ? FeedItemFilter.IS_FAVORITE : FeedItemFilter.NOT_FAVORITE);
         }
+        if (hidden) {
+            keys.add(FeedItemFilter.HIDDEN);
+        }
         return keys.toArray(new String[0]);
     }
 
@@ -90,7 +102,7 @@ public final class EpisodeFilterOptions {
     }
 
     public boolean isEmpty() {
-        return status == null && downloaded == null && favorite == null;
+        return status == null && downloaded == null && favorite == null && !hidden;
     }
 
     /** Rewrites saved keys into the canonical keys of what the sheet shows for them. */

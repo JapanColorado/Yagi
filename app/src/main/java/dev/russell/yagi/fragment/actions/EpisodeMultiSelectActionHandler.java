@@ -55,6 +55,10 @@ public class EpisodeMultiSelectActionHandler {
             downloadChecked();
         } else if (id == R.id.delete_batch) {
             deleteChecked();
+        } else if (id == R.id.hide_batch) {
+            setCheckedHidden(true);
+        } else if (id == R.id.unhide_batch) {
+            setCheckedHidden(false);
         } else if (id == R.id.add_to_favorites_item) {
             addToFav();
         }  else if (id == R.id.remove_from_favorites_item) {
@@ -92,6 +96,12 @@ public class EpisodeMultiSelectActionHandler {
         long[] checkedIds = getSelectedIds();
         DBWriter.markItemPlayed(FeedItem.UNPLAYED, checkedIds);
         showMessage(R.plurals.marked_unread_batch_label, checkedIds.length);
+    }
+
+    private void setCheckedHidden(boolean hidden) {
+        long[] checkedIds = getSelectedIds();
+        DBWriter.setItemsHidden(hidden, checkedIds);
+        showMessage(hidden ? R.plurals.hidden_batch_label : R.plurals.unhidden_batch_label, checkedIds.length);
     }
 
     private void addToFav() {

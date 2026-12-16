@@ -40,7 +40,7 @@ public class SwipeActions extends ItemTouchHelper.SimpleCallback implements Life
                     new PlayNextSwipeAction(), new PlayLastSwipeAction(),
                     new StartDownloadSwipeAction(), new MarkFavoriteSwipeAction(),
                     new MarkPlayedSwipeAction(), new RemoveFromQueueSwipeAction(),
-                    new DeleteSwipeAction())
+                    new DeleteSwipeAction(), new HideSwipeAction())
     );
 
     private final Fragment fragment;

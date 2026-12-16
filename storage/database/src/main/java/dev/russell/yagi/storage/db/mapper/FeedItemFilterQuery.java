@@ -21,6 +21,18 @@ public class FeedItemFilterQuery {
      *         empty string if there is nothing to filter
      */
     public static String generateFrom(FeedItemFilter filter) {
+        return generateFrom(filter, false);
+    }
+
+    /**
+     * {@link #generateFrom(FeedItemFilter)} for what the user browses (the episode lists, their
+     * counts and search): unless the filter asks for the hidden episodes, it leaves them out.
+     */
+    public static String generateVisibleFrom(FeedItemFilter filter) {
+        return generateFrom(filter, true);
+    }
+
+    private static String generateFrom(FeedItemFilter filter, boolean leaveOutHidden) {
         // The keys used within this method, but explicitly combined with their table
         String keyRead = Db.TABLE_NAME_FEED_ITEMS + "." + Db.KEY_READ;
         String keyPosition = Db.TABLE_NAME_FEED_MEDIA + "." + Db.KEY_POSITION;
@@ -31,6 +43,7 @@ public class FeedItemFilterQuery {
         String tableQueue = Db.TABLE_NAME_QUEUE;
         String tableFavorites = Db.TABLE_NAME_FAVORITES;
         String keyPubDate = Db.TABLE_NAME_FEED_ITEMS + "." + Db.KEY_PUBDATE;
+        String keyHidden = Db.TABLE_NAME_FEED_ITEMS + "." + Db.KEY_HIDDEN;
 
         List<String> statements = new ArrayList<>();
         if (filter.showPlayed) {
@@ -72,6 +85,11 @@ public class FeedItemFilterQuery {
             statements.add(keyPubDate + " >= " + BaseDateUtils.getToadyTime());
         } else if (filter.showNotToday) {
             statements.add(keyPubDate + " < " + BaseDateUtils.getToadyTime());
+        }
+        if (filter.showHidden) {
+            statements.add(keyHidden + " = 1 ");
+        } else if (leaveOutHidden) {
+            statements.add("COALESCE(" + keyHidden + ", 0) = 0 ");
         }
         if (statements.isEmpty()) {
             return "";

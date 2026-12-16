@@ -415,7 +415,8 @@ class FeedDao extends Dao {
             default: // NONE
                 return new LongIntMap(0);
         }
-        return conditionalFeedCounterRead(whereRead, feedIds);
+        // the badges count what the episode lists show, and those leave hidden episodes out
+        return conditionalFeedCounterRead(whereRead + " AND " + FeedItemDao.NOT_HIDDEN, feedIds);
     }
 
     private LongIntMap conditionalFeedCounterRead(String whereRead, long... feedIds) {

@@ -312,6 +312,7 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
             loadItems()
             return
         }
+        val showingHidden = feed.itemFilter?.showHidden == true
         var i = 0
         val size = event.items.size
         while (i < size) {
@@ -319,8 +320,13 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
             val pos = FeedItemUtil.indexOfItemWithId(feed.items, item.id)
             if (pos >= 0) {
                 feed.items.removeAt(pos)
-                feed.items.add(pos, item)
-                adapter.notifyItemChangedCompat(pos)
+                if (item.isHidden == showingHidden) {
+                    feed.items.add(pos, item)
+                    adapter.notifyItemChangedCompat(pos)
+                } else {
+                    // hidden (or unhidden while the list shows hidden ones): the row leaves
+                    adapter.notifyItemRemoved(pos)
+                }
             }
             i++
         }

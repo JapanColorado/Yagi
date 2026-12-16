@@ -72,6 +72,18 @@
         android:title="@string/remove_from_favorite_label" />
 
     <item
+        android:id="@+id/hide_item"
+        android:icon="@drawable/ic_visibility_off"
+        android:menuCategory="container"
+        android:title="@string/hide_episode_label" />
+
+    <item
+        android:id="@+id/unhide_item"
+        android:icon="@drawable/ic_visibility"
+        android:menuCategory="container"
+        android:title="@string/unhide_episode_label" />
+
+    <item
         android:id="@+id/reset_position"
         android:icon="@drawable/ic_baseline_settings_backup_restore_24"
         android:menuCategory="container"

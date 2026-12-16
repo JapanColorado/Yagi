@@ -91,6 +91,7 @@ public class SnapshotTest {
         FeedItem oldFavorite = items.get(1);
         FeedItem oldBookmarked = items.get(2);
         FeedItem oldUntouched = items.get(3);
+        FeedItem oldHidden = items.get(4);
         FeedItem newest = items.get(59);
         newest.setTranscript("https://show.example/59.vtt", "text/vtt");
         StringBuilder notes = new StringBuilder("<p>Show notes with <a href=\"https://x\">a link</a>.</p>");
@@ -108,6 +109,7 @@ public class SnapshotTest {
         await(DBWriter.addFavoriteItem(oldFavorite));
         await(DBWriter.addBookmark(new Bookmark(oldBookmarked.getId(), 61_000, "good bit", T0)));
         await(DBWriter.addQueueItem(context, false, false, newest.getId(), oldFavorite.getId()));
+        await(DBWriter.setItemsHidden(true, oldHidden.getId()));
 
         JsonObject content = SnapshotBuilder.content(SnapshotCollector.collect(context));
 
@@ -127,7 +129,9 @@ public class SnapshotTest {
         for (JsonElement e : content.getAsJsonArray("episodes")) {
             episodes.put(e.getAsJsonObject().get("id").getAsLong(), e.getAsJsonObject());
         }
-        assertEquals("50 newest + played + favourite + bookmarked", 53, episodes.size());
+        assertEquals("50 newest + played + favourite + bookmarked + hidden", 54, episodes.size());
+        assertTrue(episodes.get(oldHidden.getId()).get("hidden").getAsBoolean());
+        assertFalse(episodes.get(oldFavorite.getId()).get("hidden").getAsBoolean());
         assertTrue(episodes.containsKey(oldest.getId()));
         assertTrue(episodes.containsKey(oldFavorite.getId()));
         assertTrue(episodes.containsKey(oldBookmarked.getId()));

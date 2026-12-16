@@ -302,6 +302,14 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
     open fun getMultiMenu():Int{
         return R.menu.episodes_multi_menu
     }
+
+    /**
+     * Adjusts the multi-select menu. By default it offers Hide only; a list that can show hidden
+     * episodes offers Unhide there instead.
+     */
+    protected open fun onPrepareMultiSelectMenu(menu: Menu) {
+        menu.findItem(R.id.unhide_batch)?.isVisible = false
+    }
     /**
      * Currently, we need to recreate the list adapter in order to be able to undo last item via the
      * snackbar. See #3084 for details.
@@ -331,6 +339,11 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
         }
         this.listAdapter = listAdapter
         listAdapter.setOnSelectModeListener(this)
+        listAdapter.setonPrepareActionListener(object : MultiSelectAdapter.OnPrepareActionModeListener {
+            override fun onPrepareActionMode(mode: androidx.appcompat.view.ActionMode?, item: Menu?) {
+                item?.let { onPrepareMultiSelectMenu(it) }
+            }
+        })
         listAdapter.setOnMenuItemClickListener(object : MultiSelectAdapter.OnMenuItemClickListener {
             override fun onMenuItemClick(item: MenuItem?) {
                 val menuItem = item ?: return

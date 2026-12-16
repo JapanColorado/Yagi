@@ -230,6 +230,7 @@ public final class SnapshotBuilder {
         e.addProperty("played_duration_ms", media == null ? 0 : Math.max(0, media.getPlayedDuration()));
         e.addProperty("downloaded", media != null && media.isDownloaded());
         e.addProperty("favorite", favorite);
+        e.addProperty("hidden", item.isHidden());
         e.addProperty("description", excerpt(description));
         e.addProperty("transcript_url", item.getTranscriptUrl());
         e.addProperty("transcript_type", item.getTranscriptType());

@@ -12,7 +12,7 @@ import static dev.russell.yagi.model.feed.FeedPreferences.SPEED_USE_GLOBAL;
 final class DbSchema {
 
     public static final String DATABASE_NAME = "yagi.db";
-    public static final int VERSION = 15;
+    public static final int VERSION = 16;
 
     /**
      * Maximum number of arguments for IN-operator.
@@ -158,6 +158,12 @@ final class DbSchema {
     public static final String KEY_PLAYLIST_ACTIVE = "active";
     /** The playlist every database had before version 15; it can be renamed but starts unnamed. */
     public static final long DEFAULT_PLAYLIST_ID = 1;
+    /**
+     * Whether the user hid the episode (version 16): 1 hidden, 0 or NULL not. Written only by
+     * {@code FeedItemDao.setFeedItemsHidden}, never by the general item save, so a feed refresh or
+     * any other save of a stale item can never bring a hidden episode back.
+     */
+    public static final String KEY_HIDDEN = "hidden";
 
     // Table names
     public static final String TABLE_NAME_FEEDS = "feeds";
@@ -233,7 +239,8 @@ final class DbSchema {
             + KEY_TRANSCRIPT_URL + " TEXT,"
             + KEY_TRANSCRIPT_TYPE + " TEXT,"
             + KEY_PERSONS + " TEXT,"
-            + KEY_SOUNDBITES + " TEXT)";
+            + KEY_SOUNDBITES + " TEXT,"
+            + KEY_HIDDEN + " INTEGER DEFAULT 0)";
 
     static final String CREATE_TABLE_FEED_MEDIA = "CREATE TABLE "
             + TABLE_NAME_FEED_MEDIA + " (" + TABLE_PRIMARY_KEY + KEY_DURATION
@@ -472,6 +479,7 @@ final class DbSchema {
                     + TABLE_NAME_FEED_ITEMS + "." + KEY_TRACK_NUMBER + ", "
                     + TABLE_NAME_FEED_ITEMS + "." + KEY_TRANSCRIPT_URL + ", "
                     + TABLE_NAME_FEED_ITEMS + "." + KEY_TRANSCRIPT_TYPE + ", "
+                    + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + ", "
             + TABLE_NAME_FEED_ITEMS + "." + KEY_PODCASTINDEX_CHAPTER_URL;
 
     static final String KEYS_FEED_MEDIA =

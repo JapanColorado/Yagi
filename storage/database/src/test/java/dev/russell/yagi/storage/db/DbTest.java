@@ -72,8 +72,8 @@ public class DbTest {
     // ---------------------------------------------------------------- schema
 
     @Test
-    public void freshDatabaseIsAtSchemaVersion15() {
-        assertEquals(15, Db.VERSION);
+    public void freshDatabaseIsAtSchemaVersion16() {
+        assertEquals(16, Db.VERSION);
         assertEquals(Db.VERSION, Db.getInstance().getDb().getVersion());
     }
 
@@ -169,6 +169,32 @@ public class DbTest {
         }
         // running the step again on what it just created must not fail
         DBUpgrade.upgrade(db, 13, Db.VERSION);
+    }
+
+    /** The real 15 -&gt; 16 step: episodes get the hidden column, and every existing one is shown. */
+    @Test
+    public void upgradeFromVersion15AddsTheHiddenColumnAndKeepsRows() {
+        SQLiteDatabase old = Db.getInstance().getDb();
+        old.execSQL("DROP TABLE " + Db.TABLE_NAME_FEED_ITEMS);
+        old.execSQL("CREATE TABLE " + Db.TABLE_NAME_FEED_ITEMS + "(" + Db.KEY_ID + " INTEGER PRIMARY KEY,"
+                + Db.KEY_TITLE + " TEXT," + Db.KEY_READ + " INTEGER)");
+        old.execSQL("INSERT INTO " + Db.TABLE_NAME_FEED_ITEMS + " VALUES (5, 'kept', 0)");
+        Db.tearDownTests();
+        SQLiteDatabase raw = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(Db.DATABASE_NAME).getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
+        raw.setVersion(15);
+        raw.close();
+
+        SQLiteDatabase db = Db.getInstance().getDb();
+        assertEquals(Db.VERSION, db.getVersion());
+        assertTrue(columnNames(db, Db.TABLE_NAME_FEED_ITEMS).contains(Db.KEY_HIDDEN));
+        try (Cursor cursor = db.rawQuery("SELECT " + Db.KEY_TITLE + ", " + Db.KEY_HIDDEN
+                + " FROM " + Db.TABLE_NAME_FEED_ITEMS, null)) {
+            assertTrue(cursor.moveToFirst());
+            assertEquals("kept", cursor.getString(0));
+            assertEquals(0, cursor.getInt(1));
+        }
+        DBUpgrade.upgrade(db, 15, Db.VERSION);
     }
 
     /**

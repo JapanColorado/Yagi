@@ -68,6 +68,11 @@ public class FeedItem extends FeedComponent implements Serializable {
     private int trackNumber;
 
     private int state;
+    /**
+     * Hidden by the user: left out of the episode lists, search, the new-episode counts and
+     * automatic downloads, but otherwise untouched (played state, downloads and playlists stay).
+     */
+    private boolean hidden;
     public static final int NEW = -1;
     public static final int UNPLAYED = 0;
     public static final int PLAYED = 1;
@@ -220,6 +225,14 @@ public class FeedItem extends FeedComponent implements Serializable {
 
     public void setTrackNumber(int trackNumber) {
         this.trackNumber = Math.max(0, trackNumber);
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
     }
 
     /**

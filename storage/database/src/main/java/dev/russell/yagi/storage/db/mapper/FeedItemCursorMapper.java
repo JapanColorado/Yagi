@@ -60,6 +60,11 @@ public abstract class FeedItemCursorMapper {
             item.setTranscript(cursor.getString(indexTranscriptUrl),
                     indexTranscriptType >= 0 ? cursor.getString(indexTranscriptType) : null);
         }
+        // Version 16, likewise optional (absent reads as shown).
+        int indexHidden = cursor.getColumnIndex(Db.KEY_HIDDEN);
+        if (indexHidden >= 0) {
+            item.setHidden(cursor.getInt(indexHidden) == 1);
+        }
         return item;
     }
 }

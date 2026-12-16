@@ -85,7 +85,15 @@ class EpisodesFragment : EpisodesListFragment(), EpisodeFilterSheet.Host {
     }
 
     override fun shouldUpdatedItemRemainInList(item: FeedItem): Boolean {
+        if (item.isHidden != feedItemFilter.showHidden) {
+            return false
+        }
         return !(feedItemFilter.isShowDownloaded && (!item.hasMedia() || item.media?.isDownloaded != true))
+    }
+
+    override fun onPrepareMultiSelectMenu(menu: Menu) {
+        menu.findItem(R.id.hide_batch)?.isVisible = !feedItemFilter.showHidden
+        menu.findItem(R.id.unhide_batch)?.isVisible = feedItemFilter.showHidden
     }
 
     override fun loadData(): MutableList<FeedItem> {
