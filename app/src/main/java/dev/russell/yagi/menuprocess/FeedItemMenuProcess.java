@@ -99,6 +99,9 @@ public class FeedItemMenuProcess {
         setItemVisibility(menu, R.id.remove_from_favorites_item, isFavorite);
         setItemVisibility(menu, R.id.hide_item, !selectedItem.isHidden());
         setItemVisibility(menu, R.id.unhide_item, selectedItem.isHidden());
+        setItemVisibility(menu, R.id.rate_up_item, selectedItem.getRating() != FeedItem.RATING_UP);
+        setItemVisibility(menu, R.id.rate_down_item, selectedItem.getRating() != FeedItem.RATING_DOWN);
+        setItemVisibility(menu, R.id.rate_clear_item, selectedItem.getRating() != FeedItem.RATING_NONE);
         setItemVisibility(menu, R.id.remove_item, fileDownloaded);
         setItemVisibility(menu, R.id.download, !fileDownloaded && hasMedia && !selectedItem.getFeed().isLocalFeed());
         return true;
@@ -212,6 +215,12 @@ public class FeedItemMenuProcess {
             setHiddenWithUndo(fragment, selectedItem, true);
         } else if (menuItemId == R.id.unhide_item) {
             setHiddenWithUndo(fragment, selectedItem, false);
+        } else if (menuItemId == R.id.rate_up_item) {
+            DBWriter.setItemsRating(FeedItem.RATING_UP, selectedItem.getId());
+        } else if (menuItemId == R.id.rate_down_item) {
+            DBWriter.setItemsRating(FeedItem.RATING_DOWN, selectedItem.getId());
+        } else if (menuItemId == R.id.rate_clear_item) {
+            DBWriter.setItemsRating(FeedItem.RATING_NONE, selectedItem.getId());
         } else if (menuItemId == R.id.reset_position) {
             selectedItem.getMedia().setPosition(0);
             if (PlaybackPreferences.getCurrentlyPlayingFeedMediaId() == selectedItem.getMedia().getId()) {

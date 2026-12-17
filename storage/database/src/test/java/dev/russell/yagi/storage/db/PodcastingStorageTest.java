@@ -167,6 +167,7 @@ public class PodcastingStorageTest {
         assertTrue(itemColumnNames.contains(Db.KEY_PERSONS));
         assertTrue(itemColumnNames.contains(Db.KEY_SOUNDBITES));
         assertTrue(itemColumnNames.contains(Db.KEY_HIDDEN));
+        assertTrue(itemColumnNames.contains(Db.KEY_RATING));
         try (Cursor cursor = db.rawQuery("SELECT " + Db.KEY_SOUNDBITES + " FROM "
                 + Db.TABLE_NAME_FEED_ITEMS, null)) {
             assertTrue(cursor.moveToFirst());

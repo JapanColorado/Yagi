@@ -44,6 +44,7 @@ import dev.russell.yagi.event.FeedItemEvent;
 import dev.russell.yagi.event.FeedListUpdateEvent;
 import dev.russell.yagi.event.PlaylistsChangedEvent;
 import dev.russell.yagi.event.QueueEvent;
+import dev.russell.yagi.event.RatingsChangedEvent;
 import dev.russell.yagi.event.UnreadItemsUpdateEvent;
 import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent;
 import dev.russell.yagi.event.playback.PlaybackHistoryEvent;
@@ -1078,6 +1079,40 @@ public class DBWriter {
                 EventBus.getDefault().post(FeedItemEvent.updated(updated));
             }
             EventBus.getDefault().post(new UnreadItemsUpdateEvent());
+        });
+    }
+
+    /**
+     * Rates episodes: {@link FeedItem#RATING_UP}, {@link FeedItem#RATING_DOWN} or
+     * {@link FeedItem#RATING_NONE}. Posts the updated items and a {@link RatingsChangedEvent}.
+     */
+    public static Future<?> setItemsRating(final int rating, final long... itemIds) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance().open();
+            adapter.setFeedItemsRating(rating, itemIds);
+            adapter.close();
+            List<FeedItem> updated = new ArrayList<>(itemIds.length);
+            for (long id : itemIds) {
+                FeedItem item = DBReader.getFeedItem(id);
+                if (item != null) {
+                    updated.add(item);
+                }
+            }
+            if (!updated.isEmpty()) {
+                EventBus.getDefault().post(FeedItemEvent.updated(updated));
+            }
+            EventBus.getDefault().post(new RatingsChangedEvent());
+        });
+    }
+
+    /** Records a fragment of playback that just ended (see {@code Db.recordListen}). */
+    public static Future<?> recordListen(final long feedItemId, final long startedAt, final long endedAt,
+                                         final long fromMs, final long toMs, final long playedMs,
+                                         final boolean completed) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance().open();
+            adapter.recordListen(feedItemId, startedAt, endedAt, fromMs, toMs, playedMs, completed);
+            adapter.close();
         });
     }
 

@@ -59,6 +59,12 @@ public class EpisodeMultiSelectActionHandler {
             setCheckedHidden(true);
         } else if (id == R.id.unhide_batch) {
             setCheckedHidden(false);
+        } else if (id == R.id.rate_up_batch) {
+            setCheckedRating(FeedItem.RATING_UP);
+        } else if (id == R.id.rate_down_batch) {
+            setCheckedRating(FeedItem.RATING_DOWN);
+        } else if (id == R.id.rate_clear_batch) {
+            setCheckedRating(FeedItem.RATING_NONE);
         } else if (id == R.id.add_to_favorites_item) {
             addToFav();
         }  else if (id == R.id.remove_from_favorites_item) {
@@ -102,6 +108,13 @@ public class EpisodeMultiSelectActionHandler {
         long[] checkedIds = getSelectedIds();
         DBWriter.setItemsHidden(hidden, checkedIds);
         showMessage(hidden ? R.plurals.hidden_batch_label : R.plurals.unhidden_batch_label, checkedIds.length);
+    }
+
+    private void setCheckedRating(int rating) {
+        long[] checkedIds = getSelectedIds();
+        DBWriter.setItemsRating(rating, checkedIds);
+        showMessage(rating == FeedItem.RATING_NONE ? R.plurals.rating_cleared_batch_label
+                : R.plurals.rated_batch_label, checkedIds.length);
     }
 
     private void addToFav() {

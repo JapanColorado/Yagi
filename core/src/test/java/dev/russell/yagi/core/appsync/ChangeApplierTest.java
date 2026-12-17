@@ -34,6 +34,7 @@ public class ChangeApplierTest {
         final List<Long> queue = new ArrayList<>(Arrays.asList(1L, 3L));
         final Set<Long> favorites = new HashSet<>();
         final Set<Long> hidden = new HashSet<>();
+        final java.util.Map<Long, Integer> ratings = new java.util.HashMap<>();
         final Map<Long, Boolean> played = new LinkedHashMap<>();
         final List<String> log = new ArrayList<>();
         String subscribeFailure;
@@ -201,6 +202,18 @@ public class ChangeApplierTest {
         }
 
         @Override
+        public int getRating(long episodeId) {
+            Integer rating = ratings.get(episodeId);
+            return rating != null ? rating : 0;
+        }
+
+        @Override
+        public void setRating(long episodeId, int rating) {
+            ratings.put(episodeId, rating);
+            log.add("rated " + episodeId + " " + rating);
+        }
+
+        @Override
         public void addBookmark(long episodeId, long positionMs, @Nullable String note) {
             log.add("bookmark " + episodeId + " " + positionMs + " " + note);
         }
@@ -327,6 +340,30 @@ public class ChangeApplierTest {
 
         assertFailed(apply("hide", "{\"episode\": {\"guid\": \"g1\"}}"), "missing \"hidden\"");
         assertFailed(apply("hide", "{\"episode\": {\"guid\": \"nope\"}, \"hidden\": true}"),
+                "no episode");
+    }
+
+    @Test
+    public void rate() {
+        assertApplied(apply("rate", "{\"episode\": {\"guid\": \"g1\"}, \"rating\": \"down\"}"));
+        assertEquals(-1, library.getRating(1L));
+        ChangeResult again = apply("rate", "{\"episode\": {\"guid\": \"g1\"}, \"rating\": \"down\"}");
+        assertApplied(again);
+        assertEquals("was already rated down", again.getMessage());
+        assertEquals(1, library.log.stream().filter(l -> l.startsWith("rated ")).count());
+
+        assertApplied(apply("rate", "{\"episode\": {\"guid\": \"g1\"}, \"rating\": \"up\"}"));
+        assertEquals(1, library.getRating(1L));
+        assertApplied(apply("rate", "{\"episode\": {\"guid\": \"g1\"}, \"rating\": \"none\"}"));
+        assertEquals(0, library.getRating(1L));
+        ChangeResult none = apply("rate", "{\"episode\": {\"guid\": \"g1\"}, \"rating\": \"none\"}");
+        assertApplied(none);
+        assertEquals("was not rated", none.getMessage());
+
+        assertFailed(apply("rate", "{\"episode\": {\"guid\": \"g1\"}}"), "missing \"rating\"");
+        assertFailed(apply("rate", "{\"episode\": {\"guid\": \"g1\"}, \"rating\": \"meh\"}"),
+                "rating must be");
+        assertFailed(apply("rate", "{\"episode\": {\"guid\": \"nope\"}, \"rating\": \"up\"}"),
                 "no episode");
     }
 

@@ -271,6 +271,15 @@ public class AppSyncEngineTest {
         }
 
         @Override
+        public int getRating(long episodeId) {
+            return 0;
+        }
+
+        @Override
+        public void setRating(long episodeId, int rating) {
+        }
+
+        @Override
         public void addBookmark(long episodeId, long positionMs, String note) {
         }
     }

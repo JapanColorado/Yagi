@@ -73,6 +73,11 @@ public class FeedItem extends FeedComponent implements Serializable {
      * automatic downloads, but otherwise untouched (played state, downloads and playlists stay).
      */
     private boolean hidden;
+    /** The user's rating: {@link #RATING_UP}, {@link #RATING_DOWN} or {@link #RATING_NONE}. */
+    private int rating;
+    public static final int RATING_UP = 1;
+    public static final int RATING_DOWN = -1;
+    public static final int RATING_NONE = 0;
     public static final int NEW = -1;
     public static final int UNPLAYED = 0;
     public static final int PLAYED = 1;
@@ -233,6 +238,14 @@ public class FeedItem extends FeedComponent implements Serializable {
 
     public void setHidden(boolean hidden) {
         this.hidden = hidden;
+    }
+
+    public int getRating() {
+        return rating;
+    }
+
+    public void setRating(int rating) {
+        this.rating = Integer.signum(rating);
     }
 
     /**

@@ -25,6 +25,7 @@ import java.util.TreeSet;
 import dev.russell.yagi.model.feed.Bookmark;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.Listen;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
 import dev.russell.yagi.parser.feed.util.DateUtils;
@@ -78,6 +79,9 @@ public final class SnapshotBuilder {
         /** Every playlist, the active one included; empty leaves {@code playlists} out. */
         @NonNull
         final List<PlaylistEntry> playlists;
+        /** The listen log, oldest first. */
+        @NonNull
+        List<Listen> listens = Collections.emptyList();
 
         public Data(@NonNull List<Feed> feeds, @NonNull List<FeedItem> episodes,
                     @NonNull List<Long> queue, @NonNull Collection<Long> favorites,
@@ -97,6 +101,13 @@ public final class SnapshotBuilder {
             this.bookmarks = bookmarks;
             this.descriptions = descriptions;
         }
+
+        /** Adds the listen log. */
+        @NonNull
+        public Data withListens(@NonNull List<Listen> listens) {
+            this.listens = listens;
+            return this;
+        }
     }
 
     private SnapshotBuilder() {
@@ -104,7 +115,7 @@ public final class SnapshotBuilder {
 
     /**
      * The snapshot without {@code format}, {@code exported_at} and {@code app_version}: feeds,
-     * episodes (sorted by id), queue (the active playlist), playlists and bookmarks.
+     * episodes (sorted by id), queue (the active playlist), playlists, bookmarks and listens.
      */
     @NonNull
     public static JsonObject content(@NonNull Data data) {
@@ -162,6 +173,20 @@ public final class SnapshotBuilder {
             bookmarks.add(b);
         }
         out.add("bookmarks", bookmarks);
+
+        JsonArray listens = new JsonArray();
+        for (Listen listen : data.listens) {
+            JsonObject l = new JsonObject();
+            l.addProperty("episode_id", listen.getFeedItemId());
+            l.addProperty("started_at", iso(listen.getStartedAt()));
+            l.addProperty("ended_at", iso(listen.getEndedAt()));
+            l.addProperty("from_ms", listen.getFromMs());
+            l.addProperty("to_ms", listen.getToMs());
+            l.addProperty("played_ms", listen.getPlayedMs());
+            l.addProperty("completed", listen.isCompleted());
+            listens.add(l);
+        }
+        out.add("listens", listens);
         return out;
     }
 
@@ -231,10 +256,24 @@ public final class SnapshotBuilder {
         e.addProperty("downloaded", media != null && media.isDownloaded());
         e.addProperty("favorite", favorite);
         e.addProperty("hidden", item.isHidden());
+        e.addProperty("rating", rating(item));
         e.addProperty("description", excerpt(description));
         e.addProperty("transcript_url", item.getTranscriptUrl());
         e.addProperty("transcript_type", item.getTranscriptType());
         return e;
+    }
+
+    /** "up", "down" or null. */
+    @Nullable
+    static String rating(@NonNull FeedItem item) {
+        switch (item.getRating()) {
+            case FeedItem.RATING_UP:
+                return "up";
+            case FeedItem.RATING_DOWN:
+                return "down";
+            default:
+                return null;
+        }
     }
 
     @NonNull

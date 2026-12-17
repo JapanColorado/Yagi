@@ -54,6 +54,7 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
     private static final String AVRCP_ACTION_META_CHANGED = "com.android.music.metachanged";
 
     private final PlaybackService service;
+    private final ListenTracker listenTracker = new ListenTracker(DBWriter::recordListen, System::currentTimeMillis);
 
     PlaybackServicePlayerCallback(PlaybackService service) {
         this.service = service;
@@ -168,6 +169,9 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
         }
         playable.onPlaybackStart();
         service.taskManager.startPositionSaver();
+        if (playable instanceof FeedMedia) {
+            listenTracker.onStart(((FeedMedia) playable).getItemId(), playable.getPosition());
+        }
     }
 
     @Override
@@ -183,7 +187,16 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
                         service.getApplicationContext(), (FeedMedia) playable, false);
             }
             playable.onPlaybackPause(service.getApplicationContext());
+            if (playable instanceof FeedMedia) {
+                listenTracker.onPause(((FeedMedia) playable).getItemId(),
+                        position != PlaybackServiceMediaPlayer.INVALID_TIME ? position : playable.getPosition());
+            }
         }
+    }
+
+    /** The service is being destroyed: closes the open listening session at {@code position}. */
+    void onServiceDestroy(int position) {
+        listenTracker.onStop(position);
     }
 
     @Nullable
@@ -397,6 +410,9 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
         }
 
         boolean autoSkipped = service.autoSkipper.consumeAutoSkipped(item);
+        if (ended || smartMarkAsPlayed) {
+            listenTracker.onFinished(media.getItemId(), ended ? media.getDuration() : media.getPosition());
+        }
 
         if (ended || smartMarkAsPlayed) {
             SynchronizationQueueSink.enqueueEpisodePlayedIfSynchronizationIsActive(

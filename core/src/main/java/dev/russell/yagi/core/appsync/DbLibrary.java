@@ -267,6 +267,18 @@ public final class DbLibrary implements Library {
     }
 
     @Override
+    public int getRating(long episodeId) {
+        FeedItem item = DBReader.getFeedItem(episodeId);
+        return item != null ? item.getRating() : FeedItem.RATING_NONE;
+    }
+
+    @Override
+    public void setRating(long episodeId, int rating) throws ChangeFailure {
+        requireItem(episodeId);
+        await(DBWriter.setItemsRating(rating, episodeId), "rating the episode");
+    }
+
+    @Override
     public void addBookmark(long episodeId, long positionMs, @Nullable String note) throws ChangeFailure {
         await(DBWriter.addBookmark(new Bookmark(episodeId, positionMs, note, System.currentTimeMillis())),
                 "adding the bookmark");

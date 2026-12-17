@@ -65,6 +65,11 @@ public abstract class FeedItemCursorMapper {
         if (indexHidden >= 0) {
             item.setHidden(cursor.getInt(indexHidden) == 1);
         }
+        // Version 17, likewise optional (absent reads as no rating).
+        int indexRating = cursor.getColumnIndex(Db.KEY_RATING);
+        if (indexRating >= 0) {
+            item.setRating(cursor.getInt(indexRating));
+        }
         return item;
     }
 }

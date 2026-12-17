@@ -13,6 +13,8 @@ import com.google.gson.JsonPrimitive;
 import java.util.List;
 import java.util.Locale;
 
+import dev.russell.yagi.model.feed.FeedItem;
+
 /**
  * Checks the arguments of one change Claude queued and applies it to the {@link Library}. Every
  * outcome is a {@link ChangeResult}: missing or malformed arguments, an episode that cannot be
@@ -30,6 +32,7 @@ public final class ChangeApplier {
     public static final String MARK_PLAYED = "mark_played";
     public static final String FAVORITE = "favorite";
     public static final String HIDE = "hide";
+    public static final String RATE = "rate";
     public static final String ADD_BOOKMARK = "add_bookmark";
     public static final String PLAYLIST_CREATE = "playlist_create";
     public static final String PLAYLIST_RENAME = "playlist_rename";
@@ -85,6 +88,8 @@ public final class ChangeApplier {
                 return favorite(args);
             case HIDE:
                 return hide(args);
+            case RATE:
+                return rate(args);
             case ADD_BOOKMARK:
                 return addBookmark(args);
             case PLAYLIST_CREATE:
@@ -283,6 +288,35 @@ public final class ChangeApplier {
             return hidden ? "was already hidden" : "was not hidden";
         }
         library.setHidden(episode.id, hidden);
+        return null;
+    }
+
+    /** {@code rating} is "up", "down" or "none". */
+    @Nullable
+    private String rate(@NonNull JsonObject args) throws ChangeFailure {
+        String value = optString(args, "rating");
+        if (value == null) {
+            throw new ChangeFailure("missing \"rating\"");
+        }
+        int rating;
+        switch (value) {
+            case "up":
+                rating = FeedItem.RATING_UP;
+                break;
+            case "down":
+                rating = FeedItem.RATING_DOWN;
+                break;
+            case "none":
+                rating = FeedItem.RATING_NONE;
+                break;
+            default:
+                throw new ChangeFailure("rating must be \"up\", \"down\" or \"none\"");
+        }
+        Library.Episode episode = requireEpisode(args);
+        if (library.getRating(episode.id) == rating) {
+            return rating == FeedItem.RATING_NONE ? "was not rated" : "was already rated " + value;
+        }
+        library.setRating(episode.id, rating);
         return null;
     }
 

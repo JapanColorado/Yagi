@@ -72,8 +72,8 @@ public class DbTest {
     // ---------------------------------------------------------------- schema
 
     @Test
-    public void freshDatabaseIsAtSchemaVersion16() {
-        assertEquals(16, Db.VERSION);
+    public void freshDatabaseIsAtSchemaVersion17() {
+        assertEquals(17, Db.VERSION);
         assertEquals(Db.VERSION, Db.getInstance().getDb().getVersion());
     }
 
@@ -92,7 +92,8 @@ public class DbTest {
                 Db.TABLE_NAME_AD_SEGMENTS,
                 Db.TABLE_NAME_DISMISSED_FEED_WARNINGS,
                 Db.TABLE_NAME_TRANSCRIPTS,
-                Db.TABLE_NAME_BOOKMARKS)));
+                Db.TABLE_NAME_BOOKMARKS,
+                Db.TABLE_NAME_LISTENS)));
         assertTrue(columnNames(Db.getInstance().getDb(), Db.TABLE_NAME_DOWNLOAD_LOG)
                 .contains(Db.KEY_WARNING_KEY));
     }
@@ -195,6 +196,33 @@ public class DbTest {
             assertEquals(0, cursor.getInt(1));
         }
         DBUpgrade.upgrade(db, 15, Db.VERSION);
+    }
+
+    @Test
+    public void upgradeFromVersion16AddsRatingsAndTheListenLog() {
+        SQLiteDatabase old = Db.getInstance().getDb();
+        old.execSQL("DROP TABLE " + Db.TABLE_NAME_FEED_ITEMS);
+        old.execSQL("DROP TABLE " + Db.TABLE_NAME_LISTENS);
+        old.execSQL("CREATE TABLE " + Db.TABLE_NAME_FEED_ITEMS + "(" + Db.KEY_ID + " INTEGER PRIMARY KEY,"
+                + Db.KEY_TITLE + " TEXT," + Db.KEY_HIDDEN + " INTEGER DEFAULT 0)");
+        old.execSQL("INSERT INTO " + Db.TABLE_NAME_FEED_ITEMS + " VALUES (5, 'kept', 1)");
+        Db.tearDownTests();
+        SQLiteDatabase raw = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(Db.DATABASE_NAME).getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
+        raw.setVersion(16);
+        raw.close();
+
+        SQLiteDatabase db = Db.getInstance().getDb();
+        assertEquals(Db.VERSION, db.getVersion());
+        assertTrue(tableNames(db).contains(Db.TABLE_NAME_LISTENS));
+        try (Cursor cursor = db.rawQuery("SELECT " + Db.KEY_TITLE + ", " + Db.KEY_HIDDEN + ", " + Db.KEY_RATING
+                + " FROM " + Db.TABLE_NAME_FEED_ITEMS, null)) {
+            assertTrue(cursor.moveToFirst());
+            assertEquals("kept", cursor.getString(0));
+            assertEquals(1, cursor.getInt(1));
+            assertEquals(0, cursor.getInt(2));
+        }
+        DBUpgrade.upgrade(db, 16, Db.VERSION);
     }
 
     /**

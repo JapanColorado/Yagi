@@ -151,6 +151,13 @@
                         app:srcCompat="@drawable/ic_star" />
 
                     <dev.russell.yagi.common.views.AccentImageView
+                        android:id="@+id/ivRating"
+                        android:layout_width="16sp"
+                        android:layout_height="16sp"
+                        android:contentDescription="@string/rated_up_label"
+                        app:srcCompat="@drawable/ic_thumb_up" />
+
+                    <dev.russell.yagi.common.views.AccentImageView
                         android:id="@+id/ivInPlaylist"
                         android:layout_width="16sp"
                         android:layout_height="16sp"

@@ -305,6 +305,8 @@ public class PlaybackService extends MediaBrowserServiceCompat {
             taskManager.disableSleepTimer();
         }
         if (mediaPlayer != null) {
+            mediaPlayerCallback.onServiceDestroy(mediaPlayer.getPlayerStatus() == PlayerStatus.PLAYING
+                    ? mediaPlayer.getPosition() : PlaybackServiceMediaPlayer.INVALID_TIME);
             mediaPlayer.shutdown();
         }
         if (taskManager != null) {

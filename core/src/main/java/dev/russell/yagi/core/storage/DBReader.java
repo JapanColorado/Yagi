@@ -33,6 +33,7 @@ import dev.russell.yagi.model.feed.Bookmark;
 import dev.russell.yagi.model.feed.Chapter;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.Listen;
 import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
@@ -551,6 +552,38 @@ public final class DBReader {
                 }
             }
             return new ArrayList<>(ids);
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /** Ids of every episode of every subscribed feed, for the Claude sync snapshot. Unordered. */
+    @NonNull
+    public static List<Long> getItemIdsOfSubscribedFeeds() {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try (Cursor cursor = adapter.getItemIdsOfSubscribedFeedsCursor()) {
+            List<Long> ids = new ArrayList<>(cursor.getCount());
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getLong(0));
+            }
+            return ids;
+        } finally {
+            adapter.close();
+        }
+    }
+
+    /** Every session that counts as a listen (finished, or 30 s or more played), oldest first. */
+    @NonNull
+    public static List<Listen> getAllListens() {
+        Db adapter = Db.getInstance();
+        adapter.open();
+        try (Cursor cursor = adapter.getAllListensCursor()) {
+            List<Listen> listens = new ArrayList<>(cursor.getCount());
+            while (cursor.moveToNext()) {
+                listens.add(Db.listenFromCursor(cursor));
+            }
+            return listens;
         } finally {
             adapter.close();
         }

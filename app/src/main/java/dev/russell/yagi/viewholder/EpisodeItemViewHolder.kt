@@ -59,6 +59,7 @@ class EpisodeItemViewHolder(private val activity: MainActivity, parent: ViewGrou
     val isInQueue: ImageView
     private val isVideo: ImageView
     val isFavorite: ImageView
+    private val rating: ImageView
 
     private val separatorIcons: TextView
     val separatorSize: TextView
@@ -94,6 +95,19 @@ class EpisodeItemViewHolder(private val activity: MainActivity, parent: ViewGrou
         isFavorite.visibility =
             if (item.isTagged(FeedItem.TAG_FAVORITE)) View.VISIBLE else View.GONE
         isInQueue.visibility = if (item.isTagged(FeedItem.TAG_QUEUE)) View.VISIBLE else View.GONE
+        when (item.rating) {
+            FeedItem.RATING_UP -> {
+                rating.setImageResource(R.drawable.ic_thumb_up)
+                rating.contentDescription = activity.getString(R.string.rated_up_label)
+                rating.visibility = View.VISIBLE
+            }
+            FeedItem.RATING_DOWN -> {
+                rating.setImageResource(R.drawable.ic_thumb_down)
+                rating.contentDescription = activity.getString(R.string.rated_down_label)
+                rating.visibility = View.VISIBLE
+            }
+            else -> rating.visibility = View.GONE
+        }
         container.alpha = if (item.isPlayed) 0.5f else 1.0f
         playPauseProgressButton.setFeedItem(item)
         if (FeedItemUtil.isCurrentlyPlaying(item.media)) {
@@ -227,7 +241,8 @@ class EpisodeItemViewHolder(private val activity: MainActivity, parent: ViewGrou
      */
     fun hideSeparatorIfNecessary() {
         val hasIcons =
-            isInQueue.visibility == View.VISIBLE || isVideo.visibility == View.VISIBLE || isFavorite.visibility == View.VISIBLE
+            isInQueue.visibility == View.VISIBLE || isVideo.visibility == View.VISIBLE ||
+                isFavorite.visibility == View.VISIBLE || rating.visibility == View.VISIBLE
         separatorIcons.visibility = if (hasIcons) View.VISIBLE else View.GONE
     }
 
@@ -295,6 +310,7 @@ class EpisodeItemViewHolder(private val activity: MainActivity, parent: ViewGrou
         isInQueue = itemView.findViewById(R.id.ivInPlaylist)
         isVideo = itemView.findViewById(R.id.ivIsVideo)
         isFavorite = itemView.findViewById(R.id.isFavorite)
+        rating = itemView.findViewById(R.id.ivRating)
         size = itemView.findViewById(R.id.size)
         separatorIcons = itemView.findViewById(R.id.separatorIcons)
         coverHolder = itemView.findViewById(R.id.coverHolder)

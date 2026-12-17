@@ -23,6 +23,7 @@ import dev.russell.yagi.event.FavoritesEvent;
 import dev.russell.yagi.event.FeedListUpdateEvent;
 import dev.russell.yagi.event.PlaylistsChangedEvent;
 import dev.russell.yagi.event.QueueEvent;
+import dev.russell.yagi.event.RatingsChangedEvent;
 import dev.russell.yagi.event.UnreadItemsUpdateEvent;
 
 /**
@@ -190,6 +191,11 @@ public final class AppSync {
 
         @Subscribe
         public void onBookmarksChanged(BookmarksChangedEvent event) {
+            changed();
+        }
+
+        @Subscribe
+        public void onRatingsChanged(RatingsChangedEvent event) {
             changed();
         }
     }

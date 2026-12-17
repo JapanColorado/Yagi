@@ -123,6 +123,15 @@ class DBUpgrade {
                         + DbSchema.KEY_HIDDEN + " INTEGER DEFAULT 0");
             }
         }
+        if (oldVersion < 17) {
+            // Episode ratings (existing rows read 0, none) and the listening sessions.
+            if (!hasColumn(db, DbSchema.TABLE_NAME_FEED_ITEMS, DbSchema.KEY_RATING)) {
+                db.execSQL("ALTER TABLE " + DbSchema.TABLE_NAME_FEED_ITEMS + " ADD COLUMN "
+                        + DbSchema.KEY_RATING + " INTEGER DEFAULT 0");
+            }
+            db.execSQL(DbSchema.CREATE_TABLE_LISTENS);
+            db.execSQL(DbSchema.CREATE_INDEX_LISTENS_FEEDITEM);
+        }
     }
 
     private static void addTextColumn(final SQLiteDatabase db, final String table, final String column) {

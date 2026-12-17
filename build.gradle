@@ -59,7 +59,7 @@ project.ext {
     // Every push to main publishes a release (.github/workflows/ci.yml), so the version tracks the
     // commit count (already past upstream's last versionCode, 79). Bump the base name by hand.
     versionCode = gitCommitCount
-    versionName = "2.8.5.20250928.$gitCommitCount"
+    versionName = "2.9.0.$gitCommitCount"
 
     // AndroidX
     annotationVersion = "1.11.0"

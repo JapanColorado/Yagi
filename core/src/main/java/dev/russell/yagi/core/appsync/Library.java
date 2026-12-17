@@ -96,5 +96,10 @@ public interface Library {
     /** Hides the episode from the app's episode lists, or shows it again. */
     void setHidden(long episodeId, boolean hidden) throws ChangeFailure;
 
+    /** 1 thumbs up, -1 thumbs down, 0 not rated. */
+    int getRating(long episodeId);
+
+    void setRating(long episodeId, int rating) throws ChangeFailure;
+
     void addBookmark(long episodeId, long positionMs, @Nullable String note) throws ChangeFailure;
 }

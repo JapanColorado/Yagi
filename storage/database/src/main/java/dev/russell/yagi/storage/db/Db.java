@@ -26,6 +26,7 @@ import java.util.Set;
 import dev.russell.yagi.model.download.DownloadStatus;
 import dev.russell.yagi.model.feed.AdSegment;
 import dev.russell.yagi.model.feed.Bookmark;
+import dev.russell.yagi.model.feed.Listen;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedCounter;
 import dev.russell.yagi.model.feed.EpisodeSearchOptions;
@@ -82,6 +83,8 @@ public class Db {
     public static final String KEY_PLAYLIST_ID = DbSchema.KEY_PLAYLIST_ID;
     public static final String KEY_PLAYLIST_ACTIVE = DbSchema.KEY_PLAYLIST_ACTIVE;
     public static final String KEY_HIDDEN = DbSchema.KEY_HIDDEN;
+    public static final String KEY_RATING = DbSchema.KEY_RATING;
+    public static final String TABLE_NAME_LISTENS = DbSchema.TABLE_NAME_LISTENS;
     public static final String KEY_PAYMENT_LINK = DbSchema.KEY_PAYMENT_LINK;
     public static final String KEY_FEEDFILETYPE = DbSchema.KEY_FEEDFILETYPE;
     public static final String KEY_LANGUAGE = DbSchema.KEY_LANGUAGE;
@@ -180,6 +183,7 @@ public class Db {
     private final AdSegmentDao adSegmentDao;
     private final TranscriptDao transcriptDao;
     private final BookmarkDao bookmarkDao;
+    private final ListenDao listenDao;
 
     public static void init(Context context) {
         if (context == null) {
@@ -207,7 +211,8 @@ public class Db {
         adSegmentDao = new AdSegmentDao(db);
         transcriptDao = new TranscriptDao(db);
         bookmarkDao = new BookmarkDao(db);
-        itemDao = new FeedItemDao(db, feedDao, mediaDao, adSegmentDao, transcriptDao, bookmarkDao);
+        listenDao = new ListenDao(db);
+        itemDao = new FeedItemDao(db, feedDao, mediaDao, adSegmentDao, transcriptDao, bookmarkDao, listenDao);
         queueDao = new QueueDao(db);
         playlistDao = new PlaylistDao(db);
         favoritesDao = new FavoritesDao(db);
@@ -521,6 +526,11 @@ public class Db {
         itemDao.setFeedItemRead(read, itemIds);
     }
 
+    /** Rates the items: 1 thumbs up, -1 thumbs down, 0 no rating. */
+    public void setFeedItemsRating(int rating, long... itemIds) {
+        itemDao.setFeedItemsRating(rating, itemIds);
+    }
+
     /** Hides the items from the episode lists, or shows them again. */
     public void setFeedItemsHidden(boolean hidden, long... itemIds) {
         itemDao.setFeedItemsHidden(hidden, itemIds);
@@ -615,6 +625,11 @@ public class Db {
      * Ids of the episodes with any state of the listener's own (played, started, downloaded,
      * completed, queued, favourite, bookmarked); column 0 is the id.
      */
+    /** Ids of every episode of every subscribed feed (column 0). */
+    public final Cursor getItemIdsOfSubscribedFeedsCursor() {
+        return itemDao.getItemIdsOfSubscribedFeedsCursor();
+    }
+
     public final Cursor getItemIdsWithUserStateCursor() {
         return itemDao.getItemIdsWithUserStateCursor();
     }
@@ -1002,6 +1017,25 @@ public class Db {
     }
 
     /** Every bookmark, most recently made first. */
+    /** Every session that counts as a listen, oldest first; read rows with {@link #listenFromCursor}. */
+    public final Cursor getAllListensCursor() {
+        return listenDao.getAllListensCursor();
+    }
+
+    @NonNull
+    public static Listen listenFromCursor(@NonNull Cursor cursor) {
+        return ListenDao.fromCursor(cursor);
+    }
+
+    /**
+     * Records a fragment of playback that just ended (see {@link Listen}): it extends the
+     * episode's last session when it continues it and starts a new one otherwise.
+     */
+    public long recordListen(long feedItemId, long startedAt, long endedAt, long fromMs, long toMs,
+                             long playedMs, boolean completed) {
+        return listenDao.recordListen(feedItemId, startedAt, endedAt, fromMs, toMs, playedMs, completed);
+    }
+
     public final Cursor getAllBookmarksCursor() {
         return bookmarkDao.getAllBookmarksCursor();
     }
@@ -1130,6 +1164,7 @@ public class Db {
             db.execSQL(DbSchema.CREATE_TABLE_DISMISSED_FEED_WARNINGS);
             db.execSQL(DbSchema.CREATE_TABLE_TRANSCRIPTS);
             db.execSQL(DbSchema.CREATE_TABLE_BOOKMARKS);
+            db.execSQL(DbSchema.CREATE_TABLE_LISTENS);
             db.execSQL(DbSchema.CREATE_TABLE_FEEDS);
 
             db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_PUBDATE);
@@ -1141,6 +1176,7 @@ public class Db {
             db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_FEED);
             db.execSQL(DbSchema.CREATE_INDEX_AD_SEGMENTS_FEEDITEM);
             db.execSQL(DbSchema.CREATE_INDEX_BOOKMARKS_FEEDITEM);
+            db.execSQL(DbSchema.CREATE_INDEX_LISTENS_FEEDITEM);
             db.execSQL(DbSchema.CREATE_INDEX_FEEDITEMS_IDENTIFIER);
             db.execSQL(DbSchema.CREATE_INDEX_FEEDMEDIA_DOWNLOAD_URL);
             db.execSQL(DbSchema.CREATE_INDEX_FAVORITES_FEEDITEM);

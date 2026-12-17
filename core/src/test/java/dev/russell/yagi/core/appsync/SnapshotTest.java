@@ -79,7 +79,7 @@ public class SnapshotTest {
     }
 
     @Test
-    public void includesStatefulEpisodesAndTheNewestFiftyPerSubscribedFeed() throws Exception {
+    public void includesEveryEpisodeOfSubscribedFeedsAndDescribesTheStatefulAndNewest() throws Exception {
         Feed feed = feed("Show", "https://show.example/feed", true);
         feed.getPreferences().getTags().add("Science");
         feed.setDescription("<p>A <b>show</b> about things.</p>");
@@ -99,6 +99,7 @@ public class SnapshotTest {
             notes.append("<p>More words here</p>");
         }
         newest.setDescriptionIfLonger(notes.toString());
+        oldUntouched.setDescriptionIfLonger("<p>Old notes</p>");
         feed.setItems(items);
 
         Feed previewed = feed("Preview", "https://preview.example/feed", false);
@@ -110,6 +111,9 @@ public class SnapshotTest {
         await(DBWriter.addBookmark(new Bookmark(oldBookmarked.getId(), 61_000, "good bit", T0)));
         await(DBWriter.addQueueItem(context, false, false, newest.getId(), oldFavorite.getId()));
         await(DBWriter.setItemsHidden(true, oldHidden.getId()));
+        await(DBWriter.setItemsRating(FeedItem.RATING_DOWN, oldFavorite.getId()));
+        await(DBWriter.recordListen(oldest.getId(), T0, T0 + 600_000, 0, 1_800_000, 600_000, true));
+        await(DBWriter.recordListen(oldUntouched.getId(), T0, T0 + 5_000, 0, 5_000, 5_000, false));
 
         JsonObject content = SnapshotBuilder.content(SnapshotCollector.collect(context));
 
@@ -129,13 +133,17 @@ public class SnapshotTest {
         for (JsonElement e : content.getAsJsonArray("episodes")) {
             episodes.put(e.getAsJsonObject().get("id").getAsLong(), e.getAsJsonObject());
         }
-        assertEquals("50 newest + played + favourite + bookmarked + hidden", 54, episodes.size());
+        assertEquals("every episode of the subscribed feed", 60, episodes.size());
         assertTrue(episodes.get(oldHidden.getId()).get("hidden").getAsBoolean());
         assertFalse(episodes.get(oldFavorite.getId()).get("hidden").getAsBoolean());
         assertTrue(episodes.containsKey(oldest.getId()));
         assertTrue(episodes.containsKey(oldFavorite.getId()));
         assertTrue(episodes.containsKey(oldBookmarked.getId()));
-        assertFalse(episodes.containsKey(oldUntouched.getId()));
+        assertTrue(episodes.containsKey(oldUntouched.getId()));
+        assertTrue("only the stateful and the newest 50 are described",
+                episodes.get(oldUntouched.getId()).get("description").isJsonNull());
+        assertEquals("down", episodes.get(oldFavorite.getId()).get("rating").getAsString());
+        assertTrue(episodes.get(oldBookmarked.getId()).get("rating").isJsonNull());
         assertFalse("previewed feeds contribute only episodes with state",
                 episodes.containsKey(previewed.getItems().get(0).getId()));
 
@@ -166,6 +174,17 @@ public class SnapshotTest {
         assertEquals(61_000, bookmark.get("position_ms").getAsLong());
         assertEquals("good bit", bookmark.get("note").getAsString());
         assertEquals("2023-11-14T22:13:20Z", bookmark.get("created_at").getAsString());
+
+        JsonArray listens = content.getAsJsonArray("listens");
+        assertEquals("the 5 s session is left out", 1, listens.size());
+        JsonObject listen = listens.get(0).getAsJsonObject();
+        assertEquals(oldest.getId(), listen.get("episode_id").getAsLong());
+        assertEquals("2023-11-14T22:13:20Z", listen.get("started_at").getAsString());
+        assertEquals("2023-11-14T22:23:20Z", listen.get("ended_at").getAsString());
+        assertEquals(0, listen.get("from_ms").getAsLong());
+        assertEquals(1_800_000, listen.get("to_ms").getAsLong());
+        assertEquals(600_000, listen.get("played_ms").getAsLong());
+        assertTrue(listen.get("completed").getAsBoolean());
 
         JsonObject full = SnapshotBuilder.withHeader(content, T0, "9.9");
         assertEquals(1, full.get("format").getAsInt());

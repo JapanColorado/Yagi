@@ -30,6 +30,7 @@ import static dev.russell.yagi.storage.db.DbSchema.KEY_PERSONS;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PLAYBACK_COMPLETION_DATE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PUBDATE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_HIDDEN;
+import static dev.russell.yagi.storage.db.DbSchema.KEY_RATING;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_READ;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_SOUNDBITES;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_START;
@@ -87,10 +88,12 @@ class FeedItemDao extends Dao {
     private final AdSegmentDao adSegmentDao;
     private final TranscriptDao transcriptDao;
     private final BookmarkDao bookmarkDao;
+    private final ListenDao listenDao;
 
     FeedItemDao(SQLiteDatabase db, FeedDao feedDao, FeedMediaDao mediaDao, AdSegmentDao adSegmentDao,
-                TranscriptDao transcriptDao, BookmarkDao bookmarkDao) {
+                TranscriptDao transcriptDao, BookmarkDao bookmarkDao, ListenDao listenDao) {
         super(db);
+        this.listenDao = listenDao;
         this.feedDao = feedDao;
         this.mediaDao = mediaDao;
         this.adSegmentDao = adSegmentDao;
@@ -256,6 +259,17 @@ class FeedItemDao extends Dao {
         });
     }
 
+    /** The only writer of {@link DbSchema#KEY_RATING}: 1 up, -1 down, 0 none. */
+    void setFeedItemsRating(int rating, long... itemIds) {
+        inTransaction("setFeedItemsRating", () -> {
+            ContentValues values = new ContentValues();
+            values.put(KEY_RATING, Integer.signum(rating));
+            for (long id : itemIds) {
+                db.update(TABLE_NAME_FEED_ITEMS, values, KEY_ID + "=?", new String[]{String.valueOf(id)});
+            }
+        });
+    }
+
     /** The only writer of {@link DbSchema#KEY_HIDDEN}; see there. */
     void setFeedItemsHidden(boolean hidden, long... itemIds) {
         inTransaction("setFeedItemsHidden", () -> {
@@ -313,6 +327,7 @@ class FeedItemDao extends Dao {
             adSegmentDao.deleteAdSegmentsOfItems(itemIdArray);
             transcriptDao.deleteTranscriptsOfItems(itemIdArray);
             bookmarkDao.deleteBookmarksOfItems(itemIdArray);
+            listenDao.deleteListensOfItems(itemIdArray);
             // the active playlist is rewritten by the caller; this catches every other playlist
             db.delete(TABLE_NAME_QUEUE, KEY_FEEDITEM + " IN (" + itemIds + ")", null);
             db.delete(TABLE_NAME_DOWNLOAD_LOG, KEY_FEEDFILETYPE + "=" + FeedMedia.FEEDFILETYPE_FEEDMEDIA
@@ -450,11 +465,11 @@ class FeedItemDao extends Dao {
         return db.rawQuery(query, null);
     }
 
-    /** Number of items of the feed, ignoring the feed's item filter. */
     /**
      * Ids of the episodes that carry any state of the listener's own: played, started (a position
      * or a last-played time), downloaded, completed (the playback history), queued, favourite,
-     * bookmarked or hidden. Column 0 is the id. For the Claude sync snapshot.
+     * bookmarked, hidden, rated or listened to (a session in the listen log). Column 0 is the id. For
+     * the Claude sync snapshot.
      */
     final Cursor getItemIdsWithUserStateCursor() {
         final String items = TABLE_NAME_FEED_ITEMS + "." + KEY_ID;
@@ -468,7 +483,18 @@ class FeedItemDao extends Dao {
                 + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_QUEUE + ")"
                 + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_FAVORITES + ")"
                 + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + TABLE_NAME_BOOKMARKS + ")"
-                + " OR " + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + " = 1";
+                + " OR " + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + " = 1"
+                + " OR " + TABLE_NAME_FEED_ITEMS + "." + KEY_RATING + " != 0"
+                + " OR " + items + " IN (SELECT " + KEY_FEEDITEM + " FROM " + DbSchema.TABLE_NAME_LISTENS
+                + " WHERE " + ListenDao.COUNTS_AS_LISTEN + ")";
+        return db.rawQuery(query, null);
+    }
+
+    /** Ids of every episode of every subscribed feed; column 0 is the id. For the sync snapshot. */
+    final Cursor getItemIdsOfSubscribedFeedsCursor() {
+        final String query = "SELECT " + TABLE_NAME_FEED_ITEMS + "." + KEY_ID + " FROM " + TABLE_NAME_FEED_ITEMS
+                + JOIN_FEED_ITEM_AND_FEED
+                + " WHERE " + TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1";
         return db.rawQuery(query, null);
     }
 

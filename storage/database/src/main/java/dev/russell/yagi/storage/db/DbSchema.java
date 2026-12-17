@@ -12,7 +12,7 @@ import static dev.russell.yagi.model.feed.FeedPreferences.SPEED_USE_GLOBAL;
 final class DbSchema {
 
     public static final String DATABASE_NAME = "yagi.db";
-    public static final int VERSION = 16;
+    public static final int VERSION = 17;
 
     /**
      * Maximum number of arguments for IN-operator.
@@ -164,6 +164,18 @@ final class DbSchema {
      * any other save of a stale item can never bring a hidden episode back.
      */
     public static final String KEY_HIDDEN = "hidden";
+    /**
+     * The user's rating of the episode (version 17): 1 thumbs up, -1 thumbs down, 0 or NULL none.
+     * Like {@link #KEY_HIDDEN} written only by its own setter.
+     */
+    public static final String KEY_RATING = "rating";
+    /** Listening sessions (version 17): wall-clock start and end, positions, finished or not. */
+    public static final String KEY_LISTEN_STARTED_AT = "started_at";
+    public static final String KEY_LISTEN_ENDED_AT = "ended_at";
+    public static final String KEY_LISTEN_FROM_MS = "from_ms";
+    public static final String KEY_LISTEN_TO_MS = "to_ms";
+    public static final String KEY_LISTEN_PLAYED_MS = "played_ms";
+    public static final String KEY_LISTEN_COMPLETED = "completed";
 
     // Table names
     public static final String TABLE_NAME_FEEDS = "feeds";
@@ -180,6 +192,8 @@ final class DbSchema {
     public static final String TABLE_NAME_DISMISSED_FEED_WARNINGS = "dismissed_feed_warnings";
     public static final String TABLE_NAME_TRANSCRIPTS = "transcripts";
     public static final String TABLE_NAME_BOOKMARKS = "bookmarks";
+    /** One row per listening session of an episode (version 17). */
+    public static final String TABLE_NAME_LISTENS = "listens";
 
     // SQL Statements for creating new tables
     static final String TABLE_PRIMARY_KEY = KEY_ID
@@ -240,7 +254,8 @@ final class DbSchema {
             + KEY_TRANSCRIPT_TYPE + " TEXT,"
             + KEY_PERSONS + " TEXT,"
             + KEY_SOUNDBITES + " TEXT,"
-            + KEY_HIDDEN + " INTEGER DEFAULT 0)";
+            + KEY_HIDDEN + " INTEGER DEFAULT 0,"
+            + KEY_RATING + " INTEGER DEFAULT 0)";
 
     static final String CREATE_TABLE_FEED_MEDIA = "CREATE TABLE "
             + TABLE_NAME_FEED_MEDIA + " (" + TABLE_PRIMARY_KEY + KEY_DURATION
@@ -334,6 +349,25 @@ final class DbSchema {
             + KEY_BOOKMARK_POSITION_MS + " INTEGER,"
             + KEY_BOOKMARK_NOTE + " TEXT,"
             + KEY_BOOKMARK_CREATED_AT + " INTEGER)";
+
+    /**
+     * Listening sessions, removed together with their episode. Fragments are merged into the
+     * episode's last session as they are written; short unfinished sessions stay in the table
+     * but are left out when it is read.
+     */
+    static final String CREATE_TABLE_LISTENS = "CREATE TABLE IF NOT EXISTS "
+            + TABLE_NAME_LISTENS + " (" + TABLE_PRIMARY_KEY
+            + KEY_FEEDITEM + " INTEGER,"
+            + KEY_LISTEN_STARTED_AT + " INTEGER,"
+            + KEY_LISTEN_ENDED_AT + " INTEGER,"
+            + KEY_LISTEN_FROM_MS + " INTEGER,"
+            + KEY_LISTEN_TO_MS + " INTEGER,"
+            + KEY_LISTEN_PLAYED_MS + " INTEGER DEFAULT 0,"
+            + KEY_LISTEN_COMPLETED + " INTEGER DEFAULT 0)";
+
+    static final String CREATE_INDEX_LISTENS_FEEDITEM = "CREATE INDEX IF NOT EXISTS "
+            + TABLE_NAME_LISTENS + "_" + KEY_FEEDITEM + " ON " + TABLE_NAME_LISTENS + " ("
+            + KEY_FEEDITEM + ")";
 
     // SQL Statements for creating indexes
     static final String CREATE_INDEX_FEEDITEMS_FEED = "CREATE INDEX "
@@ -456,7 +490,8 @@ final class DbSchema {
             TABLE_NAME_AD_SEGMENTS,
             TABLE_NAME_DISMISSED_FEED_WARNINGS,
             TABLE_NAME_TRANSCRIPTS,
-            TABLE_NAME_BOOKMARKS
+            TABLE_NAME_BOOKMARKS,
+            TABLE_NAME_LISTENS
     };
 
     public static final String SELECT_KEY_ITEM_ID = "item_id";
@@ -480,6 +515,7 @@ final class DbSchema {
                     + TABLE_NAME_FEED_ITEMS + "." + KEY_TRANSCRIPT_URL + ", "
                     + TABLE_NAME_FEED_ITEMS + "." + KEY_TRANSCRIPT_TYPE + ", "
                     + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + ", "
+                    + TABLE_NAME_FEED_ITEMS + "." + KEY_RATING + ", "
             + TABLE_NAME_FEED_ITEMS + "." + KEY_PODCASTINDEX_CHAPTER_URL;
 
     static final String KEYS_FEED_MEDIA =

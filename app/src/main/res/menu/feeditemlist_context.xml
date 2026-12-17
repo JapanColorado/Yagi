@@ -84,6 +84,23 @@
         android:title="@string/unhide_episode_label" />
 
     <item
+        android:id="@+id/rate_up_item"
+        android:icon="@drawable/ic_thumb_up"
+        android:menuCategory="container"
+        android:title="@string/rate_up_label" />
+
+    <item
+        android:id="@+id/rate_down_item"
+        android:icon="@drawable/ic_thumb_down"
+        android:menuCategory="container"
+        android:title="@string/rate_down_label" />
+
+    <item
+        android:id="@+id/rate_clear_item"
+        android:menuCategory="container"
+        android:title="@string/rate_clear_label" />
+
+    <item
         android:id="@+id/reset_position"
         android:icon="@drawable/ic_baseline_settings_backup_restore_24"
         android:menuCategory="container"

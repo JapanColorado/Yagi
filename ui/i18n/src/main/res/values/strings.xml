@@ -242,6 +242,19 @@
         <item quantity="one">%d episode unhidden.</item>
         <item quantity="other">%d episodes unhidden.</item>
     </plurals>
+    <string name="rate_up_label">Thumbs up</string>
+    <string name="rate_down_label">Thumbs down</string>
+    <string name="rate_clear_label">Remove rating</string>
+    <string name="rated_up_label">Rated thumbs up</string>
+    <string name="rated_down_label">Rated thumbs down</string>
+    <plurals name="rated_batch_label">
+        <item quantity="one">%d episode rated.</item>
+        <item quantity="other">%d episodes rated.</item>
+    </plurals>
+    <plurals name="rating_cleared_batch_label">
+        <item quantity="one">Rating removed from %d episode.</item>
+        <item quantity="other">Rating removed from %d episodes.</item>
+    </plurals>
     <string name="mark_unread_label_no_media">Mark as unread</string>
     <plurals name="marked_unread_batch_label">
         <item quantity="one">%d episode marked as unplayed.</item>
