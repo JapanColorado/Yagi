@@ -939,7 +939,7 @@ class VideoPlayerActivity : ToolbarBaseActivity(), OnSeekBarChangeListener, Vide
         when (item.itemId) {
             R.id.audio_controls -> PlaybackControlsDialog.newInstance(feedItem?.feedId ?: 0)
                 .show(supportFragmentManager, "playback_controls")
-            R.id.extra_info_item -> FeedItemExtraInfoFragment.newInstance(feedItem?.hasTranscript() == true)
+            R.id.extra_info_item -> FeedItemExtraInfoFragment.newInstance(feedItem)
                 .show(supportFragmentManager, "FeedItemExtraInfoFragment")
             R.id.add_to_favorites_item -> feedItem?.let {
                 DBWriter.addFavoriteItem(it)

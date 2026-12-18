@@ -1,5 +1,6 @@
 package dev.russell.yagi.core.service.playback;
 
+import android.content.Context;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Build;
@@ -429,22 +430,7 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
                     || autoSkipped
                     || (skipped && !Prefs.shouldSkipKeepEpisode())) {
                 // only mark the item as played if we're not keeping it anyways
-                DBWriter.markItemPlayed(item, FeedItem.PLAYED, ended || (skipped && smartMarkAsPlayed));
-                // don't know if it actually matters to not autodownload when smart mark as played is triggered
-                DBWriter.removeFinishedFromPlaylist(service, ended, item);
-                // Delete episode if enabled
-                FeedPreferences.AutoDeleteAction action =
-                        item.getFeed().getPreferences().getCurrentAutoDelete();
-                // Never for local files (deleting one would only drop its content URI from the
-                // row and make the track unplayable) nor for audiobooks, which are re-listened to.
-                boolean keepFile = item.getFeed().isLocalFeed() || item.getFeed().isAudiobook();
-                boolean shouldAutoDelete = !keepFile && (action == FeedPreferences.AutoDeleteAction.YES
-                        || (action == FeedPreferences.AutoDeleteAction.GLOBAL && Prefs.isAutoDelete()));
-                if (shouldAutoDelete && (!item.isTagged(FeedItem.TAG_FAVORITE)
-                        || !Prefs.shouldFavoriteKeepEpisode())) {
-                    DBWriter.deleteFeedMediaOfItem(service, media.getId());
-                    Log.d(TAG, "Episode Deleted");
-                }
+                markDone(service, item, media, ended || (skipped && smartMarkAsPlayed), ended);
             }
         }
 
@@ -453,6 +439,34 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
         }
         // the position, the played state and the history are in Claude sync's snapshot
         AppSync.onLocalChange(service);
+    }
+
+    /**
+     * What happens to an episode the listener is done with: it is marked played, leaves the
+     * playlist it was played from and, when auto-delete is on for its podcast, loses its download.
+     * {@link EpisodeFinisher} uses it too, for an episode finished while nothing plays.
+     *
+     * @param resetPosition whether the played episode starts from the beginning next time
+     * @param ended         whether it played out (or was finished by hand) rather than skipped
+     */
+    static void markDone(Context context, FeedItem item, FeedMedia media, boolean resetPosition,
+                         boolean ended) {
+        DBWriter.markItemPlayed(item, FeedItem.PLAYED, resetPosition);
+        // don't know if it actually matters to not autodownload when smart mark as played is triggered
+        DBWriter.removeFinishedFromPlaylist(context, ended, item);
+        // Delete episode if enabled
+        FeedPreferences.AutoDeleteAction action =
+                item.getFeed().getPreferences().getCurrentAutoDelete();
+        // Never for local files (deleting one would only drop its content URI from the
+        // row and make the track unplayable) nor for audiobooks, which are re-listened to.
+        boolean keepFile = item.getFeed().isLocalFeed() || item.getFeed().isAudiobook();
+        boolean shouldAutoDelete = !keepFile && (action == FeedPreferences.AutoDeleteAction.YES
+                || (action == FeedPreferences.AutoDeleteAction.GLOBAL && Prefs.isAutoDelete()));
+        if (shouldAutoDelete && (!item.isTagged(FeedItem.TAG_FAVORITE)
+                || !Prefs.shouldFavoriteKeepEpisode())) {
+            DBWriter.deleteFeedMediaOfItem(context, media.getId());
+            Log.d(TAG, "Episode Deleted");
+        }
     }
 
     private void bluetoothNotifyChange(PlaybackServiceMediaPlayer.PSMPInfo info, String whatChanged) {

@@ -143,6 +143,9 @@
                     android:paddingBottom="32dp"
                     android:layoutDirection="ltr"
                     android:orientation="vertical">
+
+                    <include layout="@layout/player_actions" />
+
                     <include
                         android:id="@+id/player_control"
                         layout="@layout/player_controls"

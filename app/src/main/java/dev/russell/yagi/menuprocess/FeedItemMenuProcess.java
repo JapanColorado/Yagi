@@ -234,7 +234,7 @@ public class FeedItemMenuProcess {
             ShareDialog shareDialog = ShareDialog.newInstance(selectedItem);
             shareDialog.show((fragment.getActivity().getSupportFragmentManager()), "ShareEpisodeDialog");
         }  else if (menuItemId == R.id.extra_info_item) {
-            FeedItemExtraInfoFragment.newInstance(selectedItem.hasTranscript())
+            FeedItemExtraInfoFragment.newInstance(selectedItem)
                     .show((fragment.getActivity().getSupportFragmentManager()), "FeedItemExtraInfoFragment");
         } else if (menuItemId == R.id.download) {
             List<DownloadRequest> requests = new ArrayList<>();

@@ -59,7 +59,7 @@ class PlaybackServiceReceivers {
             service.registerReceiver(audioBecomingNoisy,
                     new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), Context.RECEIVER_EXPORTED);
             service.registerReceiver(skipCurrentEpisodeReceiver,
-                    new IntentFilter(PlaybackService.ACTION_SKIP_CURRENT_EPISODE), Context.RECEIVER_NOT_EXPORTED);
+                    skipCurrentEpisodeFilter(), Context.RECEIVER_NOT_EXPORTED);
             service.registerReceiver(pausePlayCurrentEpisodeReceiver,
                     new IntentFilter(PlaybackService.ACTION_PAUSE_PLAY_CURRENT_EPISODE), Context.RECEIVER_NOT_EXPORTED);
             service.registerReceiver(lockScreenReceiver,
@@ -76,8 +76,7 @@ class PlaybackServiceReceivers {
                     new IntentFilter(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED));
             service.registerReceiver(audioBecomingNoisy,
                     new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
-            service.registerReceiver(skipCurrentEpisodeReceiver,
-                    new IntentFilter(PlaybackService.ACTION_SKIP_CURRENT_EPISODE));
+            service.registerReceiver(skipCurrentEpisodeReceiver, skipCurrentEpisodeFilter());
             service.registerReceiver(pausePlayCurrentEpisodeReceiver,
                     new IntentFilter(PlaybackService.ACTION_PAUSE_PLAY_CURRENT_EPISODE));
             service.registerReceiver(lockScreenReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
@@ -233,9 +232,18 @@ class PlaybackServiceReceivers {
             if (TextUtils.equals(intent.getAction(), PlaybackService.ACTION_SKIP_CURRENT_EPISODE)) {
                 Log.d(TAG, "SKIP_CURRENT_EPISODE received");
                 service.mediaPlayer.skip();
+            } else if (TextUtils.equals(intent.getAction(), PlaybackService.ACTION_FINISH_CURRENT_EPISODE)) {
+                Log.d(TAG, "FINISH_CURRENT_EPISODE received");
+                service.mediaPlayer.finish();
             }
         }
     };
+
+    private static IntentFilter skipCurrentEpisodeFilter() {
+        IntentFilter filter = new IntentFilter(PlaybackService.ACTION_SKIP_CURRENT_EPISODE);
+        filter.addAction(PlaybackService.ACTION_FINISH_CURRENT_EPISODE);
+        return filter;
+    }
 
     private final BroadcastReceiver pausePlayCurrentEpisodeReceiver = new BroadcastReceiver() {
         @Override

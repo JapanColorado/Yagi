@@ -11,6 +11,8 @@ import dev.russell.yagi.databinding.AdSegmentsDialogBinding
 import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent
 import dev.russell.yagi.model.feed.AdSegment
 import dev.russell.yagi.model.feed.FeedMedia
+import dev.russell.yagi.util.DetectAdsNow
+import android.widget.Toast
 import android.app.Dialog
 import android.os.Bundle
 import android.util.Log
@@ -21,6 +23,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
@@ -35,13 +38,17 @@ import kotlin.math.roundToInt
  * switched off (it is then kept but never skipped) or deleted outright, and tapping a row seeks
  * the player to the start of that segment when the episode in question is the one playing.
  *
- * The dialog owns no detection logic; it reads through [DBReader], writes through [DBWriter] and
- * reloads whenever a write (its own or the analyser's) posts an [AdSegmentsChangedEvent].
+ * "Detect ads now" starts detection for the episode ([DetectAdsNow]) and leaves the dialog open,
+ * so the segments it finds appear as they are stored. The dialog reads through [DBReader], writes
+ * through [DBWriter] and reloads whenever a write (its own or the analyser's) posts an
+ * [AdSegmentsChangedEvent].
  */
 class AdSegmentsDialog : DialogFragment() {
 
     private var binding: AdSegmentsDialogBinding? = null
     private var disposable: Disposable? = null
+    /** Not disposed with the dialog: closing it right after the tap must not cancel the start. */
+    private var detectDisposable: Disposable? = null
     private var controller: PlaybackController? = null
     private val adapter = SegmentsAdapter()
     private var feedItemId: Long = 0
@@ -60,11 +67,25 @@ class AdSegmentsDialog : DialogFragment() {
         builder.setTitle(R.string.ad_segments_title)
         builder.setView(viewBinding.root)
         builder.setPositiveButton(R.string.close_label, null)
+        // set again in onStart, where the button exists, so that a tap does not close the dialog
+        builder.setNeutralButton(R.string.analyze_ads_label, null)
         return builder.create()
+    }
+
+    private fun detectAdsNow() {
+        val itemId = feedItemId
+        val context = requireContext().applicationContext
+        detectDisposable = Completable.fromAction {
+            DBReader.getFeedItem(itemId)?.let { DetectAdsNow.start(context, it) }
+        }
+            .subscribeOn(Schedulers.io())
+            .subscribe({ }, { error -> Log.e(TAG, "could not start ad detection for item $itemId", error) })
+        Toast.makeText(context, R.string.analyze_ads_started, Toast.LENGTH_SHORT).show()
     }
 
     override fun onStart() {
         super.onStart()
+        (dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener { detectAdsNow() }
         val playbackController = object : PlaybackController(requireActivity()) {
             override fun loadMediaInfo() {}
         }

@@ -255,6 +255,13 @@ public abstract class PlaybackServiceMediaPlayer {
     }
 
     /**
+     * Ends the current media as if it had played to the end (marked played, taken off the
+     * playlist, auto-deleted when that is set) and plays the next one, even if playback was
+     * paused: the player's "Mark played and play next".
+     */
+    public abstract void finish();
+
+    /**
      * Ends playback of current media (if any) and moves into INDETERMINATE state, unless
      * {@param toStoppedState} is set to true, in which case it moves into STOPPED state.
      *

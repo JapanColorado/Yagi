@@ -68,7 +68,7 @@ import org.greenrobot.eventbus.ThreadMode
 /**
  * Displays the cover and the title of a FeedItem.
  */
-class CoverFragment : Fragment {
+class CoverFragment : Fragment() {
     private var root: View ? = null
     private lateinit var txtvPodcastTitle: TextView
     private lateinit var txtvEpisodeTitle: TextView
@@ -85,7 +85,6 @@ class CoverFragment : Fragment {
     private var albumCoverOverlay: ImageView? = null
     private lateinit var rotateAnimator: ObjectAnimator
     private var imgvCoverVinyl: VinylAlbumCoverView? = null
-    private var isDriveMode: Boolean = false
     private lateinit var coverViewHolder: CoverViewHolder
     public override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -109,8 +108,7 @@ class CoverFragment : Fragment {
         coverViewHolder.podcastTv = txtvPodcastTitle
         imgvCover.setOnClickListener({ v: View? -> onPlayPause() })
         val scrollToDesc: View.OnClickListener = View.OnClickListener { view: View? ->
-            val hasTranscript = (media as? FeedMedia)?.getItem()?.hasTranscript() == true
-            FeedItemExtraInfoFragment.newInstance(hasTranscript)
+            FeedItemExtraInfoFragment.newInstance((media as? FeedMedia)?.getItem())
                 .scrollToPage(FeedItemExtraInfoFragment.CHAPTERS_POS)
                 .show(getParentFragmentManager(), "FeedItemExtraInfoFragment")
         }
@@ -210,9 +208,6 @@ class CoverFragment : Fragment {
     }
 
     private fun updateChapterControlVisibility() {
-        if (isDriveMode) {
-            return
-        }
         val media = this.media ?: return
         var chapterControlVisible: Boolean = false
         val chapters = media.getChapters()
@@ -384,12 +379,11 @@ class CoverFragment : Fragment {
                     colors: MediaNotificationProcessor,
                     bitmap: Bitmap?
                 ) {
-                    //drive mode does not adjust the cover UI colors; otherwise other screens listening for the event would recolor the cover
                     EventBus.getDefault().post(
                         CoverColorChangeEvent(
                             colors,
                             bitmap,
-                            if (isDriveMode) null else coverViewHolder
+                            coverViewHolder
                         )
                     )
                     if (layoutWithPlayerTheme == R.layout.vinyl_cover_fragment) {
@@ -412,7 +406,7 @@ class CoverFragment : Fragment {
                             CoverColorChangeEvent(
                                 colors,
                                 bitmap,
-                                if (isDriveMode) null else coverViewHolder
+                                coverViewHolder
                             )
                         )
                         if (layoutWithPlayerTheme == R.layout.vinyl_cover_fragment) {
@@ -465,9 +459,6 @@ class CoverFragment : Fragment {
 
     private val layoutWithPlayerTheme: Int
         private get() {
-            if (isDriveMode) {
-                return R.layout.drive_cover_fragment
-            }
             when (albumCoverStyle) {
                 AlbumCoverStyle.Normal -> return R.layout.cover_fragment
                 AlbumCoverStyle.Circle -> return R.layout.circle_cover_fragment
@@ -478,13 +469,6 @@ class CoverFragment : Fragment {
                 else -> throw IllegalStateException("Unexpected value: " + albumCoverStyle)
             }
         }
-
-    constructor(isDriveMode: Boolean) {
-        this.isDriveMode = isDriveMode
-    }
-
-    //required no-arg constructor, do not remove
-    constructor() {}
 
     class CoverViewHolder constructor() {
         var podcastTv: TextView? = null

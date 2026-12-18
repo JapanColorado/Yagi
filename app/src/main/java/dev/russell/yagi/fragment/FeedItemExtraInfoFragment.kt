@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -15,6 +16,9 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 import dev.russell.yagi.R
+import dev.russell.yagi.core.util.FeedItemUtil
+import dev.russell.yagi.core.util.IntentUtils
+import dev.russell.yagi.model.feed.FeedItem
 
 class FeedItemExtraInfoFragment
 /**
@@ -64,6 +68,13 @@ class FeedItemExtraInfoFragment
         }
         if(selectedPosition > 0){
             viewPager.setCurrentItem(selectedPosition,false)
+        }
+        val websiteLink = arguments?.getString(ARG_WEBSITE_LINK)
+        val visitWebsite = root.findViewById<View>(R.id.visitWebsiteButton)
+        if (websiteLink != null) {
+            visitWebsite.visibility = View.VISIBLE
+            TooltipCompat.setTooltipText(visitWebsite, getString(R.string.visit_website_label))
+            visitWebsite.setOnClickListener { IntentUtils.openInBrowser(requireContext(), websiteLink) }
         }
         tabLayout = root.findViewById(R.id.sliding_tabs)
         TabLayoutMediator(
@@ -115,15 +126,23 @@ class FeedItemExtraInfoFragment
         /** Only present when the sheet was created with a transcript ([newInstance]). */
         const val TRANSCRIPT_POS = 3
         private const val ARG_SHOW_TRANSCRIPT = "show_transcript"
+        private const val ARG_WEBSITE_LINK = "website_link"
 
         /**
-         * The sheet for the episode that is playing, with a Transcript tab when [showTranscript]
-         * (the episode offers one, see [dev.russell.yagi.model.feed.FeedItem.hasTranscript]).
+         * The sheet for the episode that is playing, [item]: it has a Transcript tab when the
+         * episode offers one ([FeedItem.hasTranscript]) and a "Visit website" button when it has
+         * a web page (its own link, else the podcast's; never for local files).
          */
         @JvmStatic
-        fun newInstance(showTranscript: Boolean): FeedItemExtraInfoFragment {
+        fun newInstance(item: FeedItem?): FeedItemExtraInfoFragment {
+            val websiteLink = item
+                ?.takeIf { it.feed?.isLocalFeed == false }
+                ?.let { FeedItemUtil.getLinkWithFallback(it) }
             val fragment = FeedItemExtraInfoFragment()
-            fragment.arguments = Bundle().apply { putBoolean(ARG_SHOW_TRANSCRIPT, showTranscript) }
+            fragment.arguments = Bundle().apply {
+                putBoolean(ARG_SHOW_TRANSCRIPT, item?.hasTranscript() == true)
+                putString(ARG_WEBSITE_LINK, websiteLink)
+            }
             return fragment
         }
     }

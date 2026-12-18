@@ -7,7 +7,7 @@ import dev.russell.yagi.event.CoverColorChangeEvent
 /**
  * Known bug: when chapters are present, tapping the overflow menu and then switching the color has no effect; tapping overflow again fixes it.
  */
-class AdapterAudioPlayerFragment : AudioPlayerFragment(false) {
+class AdapterAudioPlayerFragment : AudioPlayerFragment() {
     override fun coverColorUpdate(event: CoverColorChangeEvent) {
         super.coverColorUpdate(event)
 

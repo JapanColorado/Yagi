@@ -24,8 +24,13 @@ class LocalPSMPPlaybackEnder {
         this.player = player;
     }
 
+    /**
+     * @param playNext start the next episode even if this one was paused ("Mark played and play
+     *                 next"); otherwise it starts only if this one was playing
+     */
     Future<?> endPlayback(final boolean hasEnded, final boolean wasSkipped,
-                          final boolean shouldContinue, final boolean toStoppedState) {
+                          final boolean shouldContinue, final boolean toStoppedState,
+                          final boolean playNext) {
         return player.executor.submit(() -> {
             player.playerLock.lock();
             player.releaseWifiLock();
@@ -54,7 +59,7 @@ class LocalPSMPPlaybackEnder {
                 // is an episode in the queue left.
                 // Start playback immediately if continuous playback is enabled
                 nextMedia = player.playerCallback().getNextInQueue(currentMedia, hasEnded);
-                boolean playNextEpisode = isPlaying && nextMedia != null;
+                boolean playNextEpisode = (isPlaying || playNext) && nextMedia != null;
                 if (playNextEpisode) {
                     Log.d(TAG, "next episode will start later");
                 } else if (nextMedia == null) {

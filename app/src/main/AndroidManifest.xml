@@ -88,7 +88,6 @@
 
             </intent-filter>
         </activity>
-        <activity android:name="dev.russell.yagi.activity.DriveModeActivity" />
         <activity
             android:name="dev.russell.yagi.activity.SplashActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"

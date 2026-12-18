@@ -21,7 +21,7 @@ fun AppCompatActivity.getSelectedAudioPlayerFragment(): AudioPlayerFragment {
             NowPlayingScreen.Adaptive -> AdapterAudioPlayerFragment()
             NowPlayingScreen.BlurCard -> BlurCardAudioPlayerFragment()
             NowPlayingScreen.Full -> FullAudioPlayerFragment()
-            else -> AudioPlayerFragment(false)
+            else -> AudioPlayerFragment()
         }
     return audioPlayerFragment
 }

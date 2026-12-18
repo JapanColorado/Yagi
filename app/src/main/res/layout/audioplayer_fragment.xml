@@ -68,8 +68,8 @@
         android:layout_marginBottom="12dp"
         android:foreground="?android:windowContentOverlay"
         android:orientation="vertical"
+        app:layout_constraintBottom_toTopOf="@id/playtime_layout"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_percent="0.7"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/statusBarContainer" />
 
@@ -116,6 +116,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/pager">
+
+        <include layout="@layout/player_actions" />
 
         <dev.russell.yagi.view.AdMarkerSeekBar
             android:id="@+id/sbPosition"

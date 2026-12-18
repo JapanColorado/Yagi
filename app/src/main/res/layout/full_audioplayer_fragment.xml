@@ -132,6 +132,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <include layout="@layout/player_actions" />
+
         <dev.russell.yagi.view.AdMarkerSeekBar
             android:id="@+id/sbPosition"
             android:layout_width="match_parent"

@@ -700,7 +700,12 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
     @Override
     protected Future<?> endPlayback(final boolean hasEnded, final boolean wasSkipped,
                                     final boolean shouldContinue, final boolean toStoppedState) {
-        return playbackEnder.endPlayback(hasEnded, wasSkipped, shouldContinue, toStoppedState);
+        return playbackEnder.endPlayback(hasEnded, wasSkipped, shouldContinue, toStoppedState, false);
+    }
+
+    @Override
+    public void finish() {
+        playbackEnder.endPlayback(true, false, true, true, true);
     }
 
     @Override

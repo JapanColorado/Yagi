@@ -25,7 +25,7 @@ import dev.russell.yagi.glide.crossfadeListener
 /**
  * Known bug: when chapters are present, tapping the overflow menu and then switching the color has no effect; tapping overflow again fixes it.
  */
-open class BlurCardAudioPlayerFragment : AudioPlayerFragment(false) {
+open class BlurCardAudioPlayerFragment : AudioPlayerFragment() {
     override fun coverColorUpdate(event: CoverColorChangeEvent) {
         super.coverColorUpdate(event)
         lastPlaybackControlsColor = /*if(event.color.backgroundColor.isColorLight) colorControlNormal() else*/  Color.WHITE

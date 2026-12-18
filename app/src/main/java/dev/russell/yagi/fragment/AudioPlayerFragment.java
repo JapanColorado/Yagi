@@ -1,5 +1,11 @@
 package dev.russell.yagi.fragment;
 
+import android.content.res.ColorStateList;
+import android.view.Menu;
+import androidx.appcompat.widget.TooltipCompat;
+import androidx.core.widget.ImageViewCompat;
+import dev.russell.yagi.dialog.PlaylistDialogs;
+import dev.russell.yagi.core.service.playback.EpisodeFinisher;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.content.Intent;
@@ -60,11 +66,8 @@ import dev.russell.yagi.common.util.TopSnackbarUtil;
 import dev.russell.yagi.common.util.Timber;
 import dev.russell.yagi.common.views.AccentMaterialDialog;
 import dev.russell.yagi.R;
-import dev.russell.yagi.activity.DriveModeActivity;
 import dev.russell.yagi.activity.LockScreenActivity;
 import dev.russell.yagi.activity.MainActivity;
-import dev.russell.yagi.core.adskip.AdAnalysisWorker;
-import dev.russell.yagi.core.adskip.TranscriptAdAnalysis;
 import dev.russell.yagi.core.feed.util.AdSkipUtils;
 import dev.russell.yagi.core.feed.util.PlaybackSpeedUtils;
 import dev.russell.yagi.core.playback.NowPlayingScreen;
@@ -164,8 +167,18 @@ public class AudioPlayerFragment extends Fragment implements
     protected ProgressBar progressIndicator;
     protected CardView cardViewSeek;
     protected TextView txtvSeek;
+    /** The one-tap episode actions above the seek bar (layout/player_actions.xml). */
+    protected View actionRow;
+    protected ImageButton butRateUp;
+    protected ImageButton butRateDown;
+    protected ImageButton butChapters;
+    protected ImageButton butTranscript;
+    protected ImageButton butMarkAd;
+    protected ImageButton butAds;
+    protected ImageButton butAddToPlaylist;
+    protected ImageButton butMarkPlayed;
 
-    /** No ad start is pending; the "mark ad start" menu item is the one on offer. */
+    /** No ad start is pending; the ad button offers "mark ad start". */
     private static final long NO_PENDING_AD_START = -1;
     /** Anything shorter is a mis-tap rather than an ad, and is refused with a message. */
     private static final long MIN_MANUAL_AD_LENGTH_MS = 2000;
@@ -179,6 +192,8 @@ public class AudioPlayerFragment extends Fragment implements
     private static final float SLEEP_ICON_SCALE_IDLE = 1.6f;
     /** Moon icon edge as a multiple of the text size next to the time left. */
     private static final float SLEEP_ICON_SCALE_RUNNING = 1.15f;
+    /** Alpha of an action row button that does not apply to the episode. */
+    private static final float DISABLED_ACTION_ALPHA = 0.38f;
 
     protected PlaybackController controller;
     protected Disposable disposable;
@@ -188,8 +203,9 @@ public class AudioPlayerFragment extends Fragment implements
     private Disposable bookmarksDisposable;
     /** The episode the seek bar is currently showing bookmark ticks for, or 0 for none. */
     private long bookmarksItemId;
-    /** Runs the chapter-only analysis a streamed episode can get. */
-    private Disposable adAnalysisDisposable;
+    /** "Mark played and play next" while nothing plays (see {@link #markPlayedAndPlayNext}). */
+    @SuppressWarnings("unused")
+    private Disposable finishDisposable;
     /** Reads the video's size before "Watch video" on an audio-only download. */
     private Disposable videoStreamCheckDisposable;
     /** The episode the seek bar is currently showing segments for, or 0 for none. */
@@ -214,8 +230,6 @@ public class AudioPlayerFragment extends Fragment implements
     protected LibraryViewModel libraryViewModel;
     protected View slideView;
     protected boolean isFromScreenActivity = false;
-    protected boolean isDriveMode = false;
-    protected ImageView driveCloseIv;
     protected NowPlayingScreen nowPlayingScreen;
     protected View colorGradientBackground;
     /** Player styles that draw their own background set this to false and hide the gradient for good. */
@@ -246,9 +260,7 @@ public class AudioPlayerFragment extends Fragment implements
         super.onCreateView(inflater, container, savedInstanceState);
         int layoutResId;
         nowPlayingScreen = Prefs.getNowPlayingScreen();
-        if (isDriveMode) {
-            layoutResId = R.layout.drive_audioplayer_fragment;
-        } else if (nowPlayingScreen == NowPlayingScreen.Adaptive) {
+        if (nowPlayingScreen == NowPlayingScreen.Adaptive) {
             layoutResId = R.layout.adapter_audioplayer_fragment;
         } else if (nowPlayingScreen == NowPlayingScreen.BlurCard) {
             layoutResId = R.layout.blur_card_audioplayer_fragment;
@@ -290,7 +302,6 @@ public class AudioPlayerFragment extends Fragment implements
         cardViewSeek = root.findViewById(R.id.cardViewSeek);
         txtvSeek = root.findViewById(R.id.txtvSeek);
         slideView = root.findViewById(R.id.slide);
-        driveCloseIv = root.findViewById(R.id.close);
         colorGradientBackground = root.findViewById(R.id.colorGradientBackground);
         playPauseButton = root.findViewById(R.id.playPauseButton);
         swipeUpIv = root.findViewById(R.id.swipe_up_iv);
@@ -298,10 +309,19 @@ public class AudioPlayerFragment extends Fragment implements
         snowfallView = root.findViewById(R.id.snowfall_view);
         colorBackground = root.findViewById(R.id.colorBackground);
         mask = root.findViewById(R.id.mask);
+        actionRow = root.findViewById(R.id.player_actions);
+        butRateUp = root.findViewById(R.id.butRateUp);
+        butRateDown = root.findViewById(R.id.butRateDown);
+        butChapters = root.findViewById(R.id.butChapters);
+        butTranscript = root.findViewById(R.id.butTranscript);
+        butMarkAd = root.findViewById(R.id.butMarkAd);
+        butAds = root.findViewById(R.id.butAds);
+        butAddToPlaylist = root.findViewById(R.id.butAddToPlaylist);
+        butMarkPlayed = root.findViewById(R.id.butMarkPlayed);
 
-        setupDriveMode();
         setupLengthTextView();
         setupControlButtons();
+        setupActionRow();
         txtvPlaybackSpeed.setOnClickListener(v -> new PlaySpeedDialog().show(getChildFragmentManager(), null));
         if (butSleepTimer != null) {
             butSleepTimer.setOnClickListener(v -> showSleepTimerDialog());
@@ -321,7 +341,7 @@ public class AudioPlayerFragment extends Fragment implements
         sbPosition.setOnSeekBarChangeListener(this);
 
         pager = root.findViewById(R.id.pager);
-        pager.setAdapter(new AudioPlayerPagerAdapter(this,isDriveMode));
+        pager.setAdapter(new AudioPlayerPagerAdapter(this));
         // Required for getChildAt(int) in ViewPagerBottomSheetBehavior to return the correct page
         pager.setOffscreenPageLimit((int) NUM_CONTENT_FRAGMENTS);
         pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -513,6 +533,7 @@ public class AudioPlayerFragment extends Fragment implements
         updatePlaybackSpeedButton(new SpeedChangedEvent(PlaybackSpeedUtils.getCurrentPlaybackSpeed(media)));
         setChapterDividers(media);
         setupOptionsMenu(media);
+        updateActionRow(media);
         loadAdSegments(media);
         loadBookmarkTicks(media);
         // The timer events are not sticky, so the button learns the current state here.
@@ -587,9 +608,8 @@ public class AudioPlayerFragment extends Fragment implements
     }
 
     /**
-     * Idle: the moon icon alone. Running: the moon followed by the time left; drive mode's round
-     * button is too small for both, so it shows only the time there. The icon is drawn as part
-     * of the text, so it follows the text colour and shrinks with auto-sized text.
+     * Idle: the moon icon alone. Running: the moon followed by the time left. The icon is drawn
+     * as part of the text, so it follows the text colour and shrinks with auto-sized text.
      */
     private void renderSleepTimerButton() {
         TextView button = butSleepTimer;
@@ -598,15 +618,13 @@ public class AudioPlayerFragment extends Fragment implements
         }
         boolean idle = sleepTimerShownMinutes == SLEEP_TIMER_IDLE;
         SpannableStringBuilder text = new SpannableStringBuilder();
-        if (idle || !isDriveMode) {
-            Drawable icon = AppCompatResources.getDrawable(button.getContext(), R.drawable.ic_sleep);
-            if (icon != null) {
-                icon = DrawableCompat.wrap(icon.mutate());
-                DrawableCompat.setTint(icon, button.getCurrentTextColor());
-                text.append(" ", new TextSizedIconSpan(icon,
-                        idle ? SLEEP_ICON_SCALE_IDLE : SLEEP_ICON_SCALE_RUNNING),
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
+        Drawable icon = AppCompatResources.getDrawable(button.getContext(), R.drawable.ic_sleep);
+        if (icon != null) {
+            icon = DrawableCompat.wrap(icon.mutate());
+            DrawableCompat.setTint(icon, button.getCurrentTextColor());
+            text.append(" ", new TextSizedIconSpan(icon,
+                    idle ? SLEEP_ICON_SCALE_IDLE : SLEEP_ICON_SCALE_RUNNING),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         if (!idle) {
             if (text.length() > 0) {
@@ -620,7 +638,8 @@ public class AudioPlayerFragment extends Fragment implements
 
     /**
      * Tints the secondary controls around the play button: previous, rewind, fast forward and
-     * next with their labels, the speed label and the sleep timer button.
+     * next with their labels, the speed label, the sleep timer and bookmark buttons and the
+     * action row.
      */
     protected void applyControlsColor(int color) {
         tintSkipControls(color);
@@ -631,6 +650,9 @@ public class AudioPlayerFragment extends Fragment implements
         }
         if (butBookmark != null) {
             butBookmark.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+        }
+        for (ImageButton button : actionButtons()) {
+            ImageViewCompat.setImageTintList(button, ColorStateList.valueOf(color));
         }
     }
 
@@ -679,10 +701,6 @@ public class AudioPlayerFragment extends Fragment implements
     @SuppressWarnings("unused")
     public void coverColorUpdate(CoverColorChangeEvent event) {
         libraryViewModel.updateColor(event.getColor().getBackgroundColor());
-
-        if(isDriveMode){
-            return;
-        }
 
         if (Prefs.isAdapterColor() && (Prefs.getNowPlayingScreen() == NowPlayingScreen.Normal
                 || Prefs.getNowPlayingScreen() == NowPlayingScreen.Adaptive
@@ -770,10 +788,6 @@ public class AudioPlayerFragment extends Fragment implements
         if (adSegmentsDisposable != null) {
             adSegmentsDisposable.dispose();
             adSegmentsDisposable = null;
-        }
-        if (adAnalysisDisposable != null) {
-            adAnalysisDisposable.dispose();
-            adAnalysisDisposable = null;
         }
         if (videoStreamCheckDisposable != null) {
             videoStreamCheckDisposable.dispose();
@@ -918,33 +932,171 @@ public class AudioPlayerFragment extends Fragment implements
         if (controller == null) {
             return;
         }
-        boolean isFeedMedia = media instanceof FeedMedia;
-        toolbar.getMenu().findItem(R.id.open_feed_item).setVisible(isFeedMedia);
-        FeedItem playingItem = isFeedMedia ? ((FeedMedia) media).getItem() : null;
-        toolbar.getMenu().findItem(R.id.transcript_item)
-                .setVisible(playingItem != null && playingItem.hasTranscript());
-        if (isFeedMedia) {
-            FeedItemMenuProcess.onPrepareMenu(toolbar.getMenu(), ((FeedMedia) media).getItem());
+        Menu menu = toolbar.getMenu();
+        FeedItem item = (media instanceof FeedMedia) ? ((FeedMedia) media).getItem() : null;
+        menu.findItem(R.id.extra_info_item).setVisible(item != null);
+        if (item != null) {
+            FeedItemMenuProcess.onPrepareMenu(menu, item);
+        } else {
+            // A file opened from outside the library has no episode to act on.
+            for (int id : new int[]{R.id.add_to_favorites_item, R.id.remove_from_favorites_item,
+                    R.id.download, R.id.remove_item, R.id.hide_item, R.id.unhide_item,
+                    R.id.share_item}) {
+                menu.findItem(id).setVisible(false);
+            }
         }
-
-        toolbar.getMenu().findItem(R.id.ad_segments_item).setVisible(isFeedMedia);
-        toolbar.getMenu().findItem(R.id.analyze_ads_item).setVisible(isFeedMedia);
-        toolbar.getMenu().findItem(R.id.mark_ad_start_item)
-                .setVisible(isFeedMedia && pendingAdStartMs == NO_PENDING_AD_START);
-        toolbar.getMenu().findItem(R.id.mark_ad_end_item)
-                .setVisible(isFeedMedia && pendingAdStartMs != NO_PENDING_AD_START);
-
-        // Layouts with a sleep timer button in the control row do not repeat it in the toolbar.
-        boolean sleepTimerInToolbar = butSleepTimer == null;
-        toolbar.getMenu().findItem(R.id.set_sleeptimer_item)
-                .setVisible(sleepTimerInToolbar && !controller.sleepTimerActive());
-        toolbar.getMenu().findItem(R.id.disable_sleeptimer_item)
-                .setVisible(sleepTimerInToolbar && controller.sleepTimerActive());
-        toolbar.getMenu().findItem(R.id.driver_mode).setVisible(true);
         // A video episode shows here only while it is listened to as audio only.
-        toolbar.getMenu().findItem(R.id.watch_video_item).setVisible(!isDriveMode
-                && media != null && media.getMediaType() == MediaType.VIDEO && !PlaybackService.isCasting());
+        menu.findItem(R.id.watch_video_item).setVisible(media != null
+                && media.getMediaType() == MediaType.VIDEO && !PlaybackService.isCasting());
         MenuIconUtil.showToolbarMenuIcon(toolbar);
+    }
+
+    private ImageButton[] actionButtons() {
+        return new ImageButton[]{butRateUp, butRateDown, butChapters, butTranscript, butMarkAd,
+                butAds, butAddToPlaylist, butMarkPlayed};
+    }
+
+    /** The episode the player shows, or null for media that is not one (a file from outside). */
+    @Nullable
+    private FeedItem shownItem() {
+        Playable media = controller != null ? controller.getMedia() : null;
+        return (media instanceof FeedMedia) ? ((FeedMedia) media).getItem() : null;
+    }
+
+    protected void setupActionRow() {
+        for (ImageButton button : actionButtons()) {
+            TooltipCompat.setTooltipText(button, button.getContentDescription());
+        }
+        butRateUp.setOnClickListener(v -> rate(FeedItem.RATING_UP));
+        butRateDown.setOnClickListener(v -> rate(FeedItem.RATING_DOWN));
+        butChapters.setOnClickListener(v -> showExtraInfo(FeedItemExtraInfoFragment.CHAPTERS_POS));
+        butTranscript.setOnClickListener(v -> showExtraInfo(FeedItemExtraInfoFragment.TRANSCRIPT_POS));
+        butMarkAd.setOnClickListener(v -> markAd());
+        butAds.setOnClickListener(v -> {
+            FeedItem item = shownItem();
+            if (item != null) {
+                AdSegmentsDialog.newInstance(item.getId())
+                        .show(getChildFragmentManager(), AdSegmentsDialog.TAG);
+            }
+        });
+        butAddToPlaylist.setOnClickListener(v -> {
+            FeedItem item = shownItem();
+            if (item != null) {
+                PlaylistDialogs.INSTANCE.addToPlaylist(requireActivity(), new long[]{item.getId()});
+            }
+        });
+        butMarkPlayed.setOnClickListener(v -> markPlayedAndPlayNext());
+    }
+
+    /**
+     * Ends the episode as if it had played out (marked played, off the playlist, auto-deleted
+     * when that is set) and goes on to the next one; see {@link EpisodeFinisher}.
+     */
+    private void markPlayedAndPlayNext() {
+        Playable media = controller != null ? controller.getMedia() : null;
+        if (!(media instanceof FeedMedia) || ((FeedMedia) media).getItem() == null) {
+            return;
+        }
+        if (EpisodeFinisher.serviceRunning()) {
+            EpisodeFinisher.finishInService(requireContext());
+        } else {
+            Context appContext = requireContext().getApplicationContext();
+            // Not disposed with the player: leaving it must not stop the bookkeeping halfway.
+            finishDisposable = Completable
+                    .fromAction(() -> EpisodeFinisher.finishWithoutService(appContext, (FeedMedia) media))
+                    .subscribeOn(Schedulers.io())
+                    .subscribe(() -> { }, error -> Log.e(TAG, "could not finish the episode", error));
+        }
+        showShortMessage(getString(R.string.marked_as_played_label));
+    }
+
+    /** Rates the episode, or clears the rating when it already is the one tapped. */
+    private void rate(int rating) {
+        FeedItem item = shownItem();
+        if (item == null) {
+            return;
+        }
+        int newRating = item.getRating() == rating ? FeedItem.RATING_NONE : rating;
+        item.setRating(newRating); // shown at once; the write reloads the item when it lands
+        DBWriter.setItemsRating(newRating, item.getId());
+        if (controller != null) {
+            updateActionRow(controller.getMedia());
+        }
+    }
+
+    private void showExtraInfo(int page) {
+        FeedItem item = shownItem();
+        if (item != null) {
+            FeedItemExtraInfoFragment.newInstance(item)
+                    .scrollToPage(page)
+                    .show(requireActivity().getSupportFragmentManager(), "FeedItemExtraInfoFragment");
+        }
+    }
+
+    /** First tap marks where an ad starts, the second where it ends (see {@link #finishAdMark}). */
+    private void markAd() {
+        if (controller == null) {
+            return;
+        }
+        Playable media = controller.getMedia();
+        FeedItem item = shownItem();
+        if (item == null) {
+            return;
+        }
+        if (pendingAdStartMs == NO_PENDING_AD_START) {
+            pendingAdStartMs = controller.getPosition();
+            showShortMessage(getString(R.string.ad_mark_start_set,
+                    Converter.getDurationStringLong((int) pendingAdStartMs)));
+        } else {
+            finishAdMark(item);
+        }
+        updateActionRow(media);
+    }
+
+    /**
+     * Shows the state of the episode on the action row: the rating, whether there are chapters
+     * and a transcript, and whether an ad start is marked. Buttons that do not apply are
+     * disabled and dimmed, never hidden, so the row keeps its layout.
+     */
+    protected void updateActionRow(@Nullable Playable media) {
+        if (actionRow == null) {
+            return;
+        }
+        FeedItem item = (media instanceof FeedMedia) ? ((FeedMedia) media).getItem() : null;
+        boolean isEpisode = item != null;
+        int rating = isEpisode ? item.getRating() : FeedItem.RATING_NONE;
+        butRateUp.setImageResource(rating == FeedItem.RATING_UP
+                ? R.drawable.ic_thumb_up : R.drawable.ic_thumb_up_outline);
+        ViewCompat.setStateDescription(butRateUp,
+                rating == FeedItem.RATING_UP ? getString(R.string.rated_up_label) : null);
+        butRateDown.setImageResource(rating == FeedItem.RATING_DOWN
+                ? R.drawable.ic_thumb_down : R.drawable.ic_thumb_down_outline);
+        ViewCompat.setStateDescription(butRateDown,
+                rating == FeedItem.RATING_DOWN ? getString(R.string.rated_down_label) : null);
+
+        boolean hasChapters = media != null && media.getChapters() != null
+                ? !media.getChapters().isEmpty()
+                : isEpisode && item.hasChapters();
+
+        boolean adPending = pendingAdStartMs != NO_PENDING_AD_START;
+        butMarkAd.setImageResource(adPending ? R.drawable.ic_flag : R.drawable.ic_flag_outline);
+        String markAdLabel = getString(adPending ? R.string.mark_ad_end_label : R.string.mark_ad_start_label);
+        butMarkAd.setContentDescription(markAdLabel);
+        TooltipCompat.setTooltipText(butMarkAd, markAdLabel);
+
+        setActionEnabled(butRateUp, isEpisode);
+        setActionEnabled(butRateDown, isEpisode);
+        setActionEnabled(butChapters, hasChapters);
+        setActionEnabled(butTranscript, isEpisode && item.hasTranscript());
+        setActionEnabled(butMarkAd, isEpisode);
+        setActionEnabled(butAds, isEpisode);
+        setActionEnabled(butAddToPlaylist, isEpisode);
+        setActionEnabled(butMarkPlayed, isEpisode);
+    }
+
+    private static void setActionEnabled(View button, boolean enabled) {
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : DISABLED_ACTION_ALPHA);
     }
 
     /**
@@ -1002,9 +1154,22 @@ public class AudioPlayerFragment extends Fragment implements
         startActivity(PlaybackService.getPlayerActivityIntent(requireContext(), media));
     }
 
+    /**
+     * An episode changed in the database (rating, download, hidden, ...): when it is the one
+     * shown, re-read it so the action row and the menu show its new state.
+     */
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEventMainThread(FeedItemEvent event) {
-
+        FeedItem shown = shownItem();
+        if (shown == null) {
+            return;
+        }
+        for (FeedItem item : event.items) {
+            if (item.getId() == shown.getId()) {
+                loadMediaInfo(false, true);
+                return;
+            }
+        }
     }
 
     @Override
@@ -1023,10 +1188,7 @@ public class AudioPlayerFragment extends Fragment implements
         }
 
         final int itemId = item.getItemId();
-        if (itemId == R.id.disable_sleeptimer_item || itemId == R.id.set_sleeptimer_item) {
-            new SleepTimerDialog().show(getChildFragmentManager(), "SleepTimerDialog");
-            return true;
-        } else if (itemId == R.id.watch_video_item) {
+        if (itemId == R.id.watch_video_item) {
             if (!VideoModeUtils.isAudioOnlyDownload(media)) {
                 watchVideo(media);
             } else if (!NetworkUtils.isStreamingAllowed()) {
@@ -1043,43 +1205,6 @@ public class AudioPlayerFragment extends Fragment implements
             PlaybackControlsDialog dialog = PlaybackControlsDialog.newInstance(feedItem != null ? feedItem.getFeedId() : 0);
             dialog.show(getChildFragmentManager(), "playback_controls");
             return true;
-        } else if (itemId == R.id.transcript_item) {
-            if (feedItem != null) {
-                FeedItemExtraInfoFragment.newInstance(feedItem.hasTranscript())
-                        .scrollToPage(FeedItemExtraInfoFragment.TRANSCRIPT_POS)
-                        .show(requireActivity().getSupportFragmentManager(), "FeedItemExtraInfoFragment");
-            }
-            return true;
-        } else if (itemId == R.id.open_feed_item) {
-            if (feedItem != null) {
-                Intent intent = MainActivity.getIntentToOpenFeedWithId(getContext(), feedItem.getFeedId());
-                startActivity(intent);
-            }
-            return true;
-        } else if (itemId == R.id.driver_mode) {
-            if (feedItem != null) {
-                Intent intent = new Intent(getActivity(), DriveModeActivity.class);
-                startActivity(intent);
-            }
-            return true;
-        } else if (itemId == R.id.mark_ad_start_item) {
-            pendingAdStartMs = controller.getPosition();
-            showShortMessage(getString(R.string.ad_mark_start_set,
-                    Converter.getDurationStringLong((int) pendingAdStartMs)));
-            setupOptionsMenu(media);
-            return true;
-        } else if (itemId == R.id.mark_ad_end_item) {
-            finishAdMark(media, feedItem);
-            return true;
-        } else if (itemId == R.id.ad_segments_item) {
-            if (feedItem != null) {
-                AdSegmentsDialog.newInstance(feedItem.getId())
-                        .show(getChildFragmentManager(), AdSegmentsDialog.TAG);
-            }
-            return true;
-        } else if (itemId == R.id.analyze_ads_item) {
-            analyzeAds(media, feedItem);
-            return true;
         }
         return false;
     }
@@ -1087,13 +1212,12 @@ public class AudioPlayerFragment extends Fragment implements
     /**
      * Closes a hand-marked ad segment. The two marks may be tapped in either order, so they are
      * sorted here; a range under {@link #MIN_MANUAL_AD_LENGTH_MS} is treated as a mis-tap and
-     * dropped. Either way the pending mark is cleared and the menu swaps back.
+     * dropped. Either way the pending mark is cleared and the ad button swaps back.
      */
-    private void finishAdMark(Playable media, @Nullable FeedItem feedItem) {
+    private void finishAdMark(@NonNull FeedItem feedItem) {
         long start = pendingAdStartMs;
         pendingAdStartMs = NO_PENDING_AD_START;
-        setupOptionsMenu(media);
-        if (start == NO_PENDING_AD_START || feedItem == null || controller == null) {
+        if (start == NO_PENDING_AD_START || controller == null) {
             return;
         }
         long end = controller.getPosition();
@@ -1105,34 +1229,6 @@ public class AudioPlayerFragment extends Fragment implements
         }
         DBWriter.addAdSegment(new AdSegment(feedItem.getId(), from, to, AdSegment.Source.MANUAL, 1f));
         showShortMessage(getString(R.string.ad_mark_saved));
-    }
-
-    /**
-     * Runs detection on demand. A downloaded episode gets the full analysis through WorkManager,
-     * and so does a streamed one with a transcript to read (chapters and transcript only); any
-     * other streamed one can only be matched against its chapter titles, which is cheap but still
-     * touches the database, so it runs off the main thread.
-     */
-    private void analyzeAds(Playable media, @Nullable FeedItem feedItem) {
-        if (!(media instanceof FeedMedia) || feedItem == null) {
-            return;
-        }
-        FeedMedia feedMedia = (FeedMedia) media;
-        Context context = requireContext().getApplicationContext();
-        if (feedMedia.isDownloaded()
-                || (feedItem.hasTranscript() && TranscriptAdAnalysis.wantedMethod() != null)) {
-            AdAnalysisWorker.enqueue(context, feedMedia.getId(), true);
-        } else {
-            if (adAnalysisDisposable != null) {
-                adAnalysisDisposable.dispose();
-            }
-            adAnalysisDisposable = Completable
-                    .fromAction(() -> AdAnalysisWorker.applyChapterSegments(feedItem))
-                    .subscribeOn(Schedulers.io())
-                    .subscribe(() -> { },
-                            error -> Log.e(TAG, "could not read the chapter ad segments", error));
-        }
-        showShortMessage(getString(R.string.analyze_ads_started));
     }
 
     private void showShortMessage(String message) {
@@ -1324,10 +1420,6 @@ public class AudioPlayerFragment extends Fragment implements
     }
 
     protected void startOrStopSnow(boolean isSnowFalling) {
-
-        if(isDriveMode){
-            return;
-        }
         if (isSnowFalling && !ColorExtensionsUtils.isColorLight(ColorExtensionsUtils.surfaceColor(this))) {
             snowfallView.setVisibility(View.VISIBLE);
             snowfallView.restartFalling();
@@ -1346,11 +1438,9 @@ public class AudioPlayerFragment extends Fragment implements
 
     protected static class AudioPlayerPagerAdapter extends FragmentStateAdapter {
         protected static final String TAG = "AudioPlayerPagerAdapter";
-        protected boolean isDriveMode = false;
 
-        public AudioPlayerPagerAdapter(@NonNull Fragment fragment,boolean isDriveMode) {
+        public AudioPlayerPagerAdapter(@NonNull Fragment fragment) {
             super(fragment);
-            this.isDriveMode = isDriveMode;
         }
 
         @NonNull
@@ -1358,7 +1448,7 @@ public class AudioPlayerFragment extends Fragment implements
         public Fragment createFragment(int position) {
             switch (position) {
                 default:
-                    return new CoverFragment(isDriveMode);
+                    return new CoverFragment();
             }
         }
 
@@ -1386,6 +1476,7 @@ public class AudioPlayerFragment extends Fragment implements
         if(getActivity() instanceof LockScreenActivity){
             isFromScreenActivity = true;
             toolbar.setVisibility(View.GONE);
+            actionRow.setVisibility(View.GONE);
             slideView.setVisibility(View.VISIBLE);
             slideView.setTranslationY(250f);
             slideView.setAlpha(0f);
@@ -1393,20 +1484,6 @@ public class AudioPlayerFragment extends Fragment implements
 
             getExternalPlayerHolder().setVisibility(View.GONE);
 
-        }
-    }
-
-    public AudioPlayerFragment(boolean isDriveMode){
-        this.isDriveMode = isDriveMode;
-    }
-
-    //required no-arg constructor, do not remove
-    public AudioPlayerFragment(){
-    }
-
-    protected void setupDriveMode(){
-        if(isDriveMode){
-            driveCloseIv.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         }
     }
 }

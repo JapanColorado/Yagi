@@ -9,12 +9,35 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- colorSurface may be overridden, so adding this background actually looks wrong -->
-        <dev.russell.yagi.common.views.AccentTabLayout
-            android:id="@+id/sliding_tabs"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:tabMode="auto" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Transparent, so the tabs and the website button sit on the sheet's own colour
+                 (colorSurface may be overridden, so painting it here would look wrong). -->
+            <dev.russell.yagi.common.views.AccentTabLayout
+                android:id="@+id/sliding_tabs"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                app:tabMode="auto" />
+
+            <!-- Opens the episode's web page; gone when it has none (local files). -->
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/visitWebsiteButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:background="?roundSelector"
+                android:contentDescription="@string/visit_website_label"
+                android:scaleType="center"
+                android:src="@drawable/ic_web"
+                android:visibility="gone"
+                app:tint="?android:attr/textColorSecondary" />
+        </LinearLayout>
 
 
         <androidx.viewpager2.widget.ViewPager2

@@ -113,6 +113,12 @@ public class PlaybackService extends MediaBrowserServiceCompat {
     public static final String ACTION_SKIP_CURRENT_EPISODE = "action.dev.russell.yagi.core.service.skipCurrentEpisode";
 
     /**
+     * Like {@link #ACTION_SKIP_CURRENT_EPISODE}, but the current episode ends as if it had been
+     * played to the end, so it is marked played and leaves the playlist.
+     */
+    public static final String ACTION_FINISH_CURRENT_EPISODE = "action.dev.russell.yagi.core.service.finishCurrentEpisode";
+
+    /**
      * If the PlaybackService receives this action, it will pause playback.
      */
     public static final String ACTION_PAUSE_PLAY_CURRENT_EPISODE = "action.dev.russell.yagi.core.service.pausePlayCurrentEpisode";

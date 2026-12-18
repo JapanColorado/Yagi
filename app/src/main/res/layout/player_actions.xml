@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The player's one-tap episode actions, a row above the seek bar in every player style:
+    rating, chapters, transcript, the two ad tools, add to playlist and mark played. A button
+    that does not apply to the episode is disabled and dimmed rather than hidden, so the row
+    never shifts. Long-press shows a button's name. Wired in AudioPlayerFragment.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/player_actions"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:layout_marginBottom="4dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="8dp"
+    android:paddingRight="8dp">
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butRateUp"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/rate_up_label"
+        android:src="@drawable/ic_thumb_up_outline" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butRateDown"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/rate_down_label"
+        android:src="@drawable/ic_thumb_down_outline" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butChapters"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/chapters_label"
+        android:src="@drawable/ic_chapters" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butTranscript"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/transcript_label"
+        android:src="@drawable/ic_transcript" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butMarkAd"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/mark_ad_start_label"
+        android:src="@drawable/ic_flag_outline" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butAds"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/ad_segments_title"
+        android:src="@drawable/ic_sound_waves" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butAddToPlaylist"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/add_to_playlist_label"
+        android:src="@drawable/ic_round_playlist_add_24" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/butMarkPlayed"
+        style="@style/PlayerActionButton"
+        android:contentDescription="@string/mark_played_and_next_label"
+        android:src="@drawable/ic_round_check_circle_outline_24" />
+
+</LinearLayout>
