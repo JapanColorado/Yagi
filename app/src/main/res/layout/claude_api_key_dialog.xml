@@ -11,33 +11,32 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="24dp">
 
-        <TextView
-            style="?attr/materialAlertDialogBodyTextStyle"
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:paddingHorizontal="4dp"
+            android:layout_marginBottom="16dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            android:textColor="?colorOnSurfaceVariant"
             android:text="@string/claude_api_key_dialog_message" />
 
-        <dev.russell.yagi.common.views.AccentTextInputLayout
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/claudeKeyLayout"
-            style="?attr/textInputOutlinedDenseStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/claude_api_key_hint"
             app:endIconMode="password_toggle"
-            app:hintEnabled="true">
+>
 
-            <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/claudeKey"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
                 android:inputType="textPassword"
                 android:maxLines="1" />
-        </dev.russell.yagi.common.views.AccentTextInputLayout>
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
 </ScrollView>

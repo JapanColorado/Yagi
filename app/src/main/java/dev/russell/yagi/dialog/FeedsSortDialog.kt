@@ -89,7 +89,6 @@ class FeedsSortDialog : DialogFragment() {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.chip.text = orderNames[position]
             holder.chip.isChecked = selectedIndex == position
-            holder.chip.isCheckedIconVisible = holder.chip.isChecked
             holder.chip.setOnClickListener {
                 selectedIndex = position
                 notifyDataSetChanged()

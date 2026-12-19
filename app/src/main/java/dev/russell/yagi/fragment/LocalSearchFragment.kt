@@ -5,7 +5,6 @@ import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.adapter.EpisodeItemListAdapter
 import dev.russell.yagi.adapter.FeedSearchResultAdapter
-import dev.russell.yagi.adapter.SubFeedsAdapter.GridDividerItemDecorator
 import dev.russell.yagi.core.event.DownloadEvent
 import dev.russell.yagi.core.event.DownloaderUpdate
 import dev.russell.yagi.core.pref.Prefs
@@ -128,7 +127,6 @@ class LocalSearchFragment constructor() : Fragment(), EpisodeSearchFilterSheet.H
                 getResources().getInteger(R.integer.subscriptions_default_num_of_columns)
             ), RecyclerView.VERTICAL, false
         )
-        recyclerViewFeeds.addItemDecoration(GridDividerItemDecorator())
         recyclerViewFeeds.setLayoutManager(gridLayoutManager)
         adapterFeeds = FeedSearchResultAdapter(mainActivity)
         recyclerViewFeeds.setAdapter(adapterFeeds)

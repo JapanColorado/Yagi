@@ -9,7 +9,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="preference_synchronization_description"
             android:layout="@layout/list_item_view_no_title"
-            app:do_not_accent_icon="true"
             android:summary="@string/synchronization_summary_unchoosen" />
 
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
@@ -62,7 +61,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefDatabaseExport"
-            android:icon="@drawable/ic_database_export"
             search:keywords="@string/import_export_search_keywords"
             android:title="@string/database_export_label"
             android:summary="@string/database_export_summary"/>
@@ -75,7 +73,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefOpmlExport"
-            android:icon="@drawable/ic_import_opml"
             android:title="@string/opml_export_label"
             android:summary="@string/opml_export_summary"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference

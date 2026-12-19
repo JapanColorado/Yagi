@@ -1,7 +1,6 @@
 package dev.russell.yagi.dialog
 
 import dev.russell.yagi.R
-import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.core.storage.DBReader
 import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.util.Converter
@@ -13,14 +12,11 @@ import dev.russell.yagi.model.feed.AdSegment
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.util.DetectAdsNow
 import android.widget.Toast
-import android.app.Dialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.Completable
@@ -38,12 +34,12 @@ import kotlin.math.roundToInt
  * switched off (it is then kept but never skipped) or deleted outright, and tapping a row seeks
  * the player to the start of that segment when the episode in question is the one playing.
  *
- * "Detect ads now" starts detection for the episode ([DetectAdsNow]) and leaves the dialog open,
+ * "Detect ads now" starts detection for the episode ([DetectAdsNow]) and leaves the sheet open,
  * so the segments it finds appear as they are stored. The dialog reads through [DBReader], writes
  * through [DBWriter] and reloads whenever a write (its own or the analyser's) posts an
  * [AdSegmentsChangedEvent].
  */
-class AdSegmentsDialog : DialogFragment() {
+class AdSegmentsDialog : PlayerSheetDialogFragment() {
 
     private var binding: AdSegmentsDialogBinding? = null
     private var disposable: Disposable? = null
@@ -53,23 +49,18 @@ class AdSegmentsDialog : DialogFragment() {
     private val adapter = SegmentsAdapter()
     private var feedItemId: Long = 0
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         feedItemId = requireArguments().getLong(ARG_FEED_ITEM_ID)
-        val viewBinding = AdSegmentsDialogBinding.inflate(layoutInflater)
+        val viewBinding = AdSegmentsDialogBinding.inflate(inflater, container, false)
         binding = viewBinding
         viewBinding.adSegmentsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         viewBinding.adSegmentsRecyclerView.adapter = adapter
+        viewBinding.detectAdsNowButton.setOnClickListener { detectAdsNow() }
         showSegments(emptyList())
-
-        val builder: AlertDialog.Builder = AccentMaterialDialog(
-            requireContext(), R.style.MaterialAlertDialogTheme
-        )
-        builder.setTitle(R.string.ad_segments_title)
-        builder.setView(viewBinding.root)
-        builder.setPositiveButton(R.string.close_label, null)
-        // set again in onStart, where the button exists, so that a tap does not close the dialog
-        builder.setNeutralButton(R.string.analyze_ads_label, null)
-        return builder.create()
+        return viewBinding.root
     }
 
     private fun detectAdsNow() {
@@ -85,7 +76,6 @@ class AdSegmentsDialog : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        (dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener { detectAdsNow() }
         val playbackController = object : PlaybackController(requireActivity()) {
             override fun loadMediaInfo() {}
         }

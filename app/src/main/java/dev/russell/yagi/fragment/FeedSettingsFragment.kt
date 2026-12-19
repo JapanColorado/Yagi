@@ -4,6 +4,7 @@ import dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
 import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
 import dev.russell.yagi.R
+import dev.russell.yagi.core.view.TopAppBarLayout
 import dev.russell.yagi.core.feed.util.AdSkipUtils
 import dev.russell.yagi.core.feed.util.VideoModeUtils
 import dev.russell.yagi.core.feed.util.PlaybackSpeedUtils
@@ -35,12 +36,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.StringRes
-import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.appbar.CollapsingToolbarLayout
 import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
@@ -59,7 +58,7 @@ class FeedSettingsFragment : Fragment() {
     private var disposable: Disposable? = null
     fun setTitle(@StringRes titleId: Int) {
         // the event can arrive before onCreateView or after onDestroyView
-        collapsingToolbarLayout?.title = getString(titleId)
+        topBar?.title = getString(titleId)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -67,7 +66,7 @@ class FeedSettingsFragment : Fragment() {
         setTitle(titleChangeEvent.title)
     }
 
-    private var collapsingToolbarLayout: CollapsingToolbarLayout? = null
+    private var topBar: TopAppBarLayout? = null
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -75,8 +74,11 @@ class FeedSettingsFragment : Fragment() {
     ): View? {
         val root = inflater.inflate(R.layout.feedsettings, container, false)
         val feedId = requireArguments().getLong(EXTRA_FEED_ID)
-        val toolbar = root.findViewById<Toolbar>(R.id.toolbar)
-        collapsingToolbarLayout = root.findViewById(R.id.collapsingToolbarLayout)
+        val bar = root.findViewById<TopAppBarLayout>(R.id.appBarLayout)
+        topBar = bar
+        bar.title = getString(R.string.feed_settings_label)
+        val toolbar = bar.toolbar
+        toolbar.setNavigationContentDescription(R.string.toolbar_back_button_content_description)
         toolbar.setNavigationOnClickListener { v: View? -> parentFragmentManager.popBackStack() }
         parentFragmentManager.beginTransaction()
             .replace(
@@ -108,7 +110,7 @@ class FeedSettingsFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        collapsingToolbarLayout = null
+        topBar = null
     }
 
     override fun onDestroy() {
@@ -136,6 +138,11 @@ class FeedSettingsFragment : Fragment() {
             // To prevent transition animation because of summary update
             view.itemAnimator = null
             view.layoutAnimation = null
+            view.clipToPadding = false
+            view.setPadding(
+                view.paddingLeft, view.paddingTop, view.paddingRight,
+                resources.getDimensionPixelSize(R.dimen.yagi_screen_margin)
+            )
             return view
         }
 

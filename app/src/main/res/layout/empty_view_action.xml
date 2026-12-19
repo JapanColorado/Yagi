@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<dev.russell.yagi.common.views.AccentTonalButton xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/Widget.Material3.Button.TonalButton.Icon"
+<!-- An action under an empty state (EmptyViewHandler.addAction): a tonal button with an icon. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Yagi.Button.Tonal"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_gravity="center_horizontal"

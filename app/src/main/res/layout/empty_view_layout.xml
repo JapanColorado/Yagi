@@ -1,46 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The empty state of a list (view/EmptyViewHandler): icon, title, message, optional actions. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:orientation="vertical"
-              android:gravity="center"
-              android:layout_centerInParent="true"
-              android:paddingLeft="40dp"
-              android:paddingRight="40dp"
-              xmlns:tools="http://schemas.android.com/tools">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_centerInParent="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="40dp"
+    android:paddingVertical="24dp">
 
     <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/emptyViewIcon"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:visibility="gone"
-            tools:src="@drawable/ic_playlist"
-            tools:visibility="visible"/>
+        android:id="@+id/emptyViewIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="16dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        app:tint="?colorOnSurfaceVariant"
+        tools:src="@drawable/ic_playlist"
+        tools:visibility="visible" />
 
-    <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/emptyViewTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            tools:text="Title"
-            android:textAlignment="center"
-            android:textSize="16sp"
-            android:textColor="?android:attr/textColorPrimary"/>
+    <TextView
+        android:id="@+id/emptyViewTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAlignment="center"
+        android:textAppearance="@style/TextAppearance.Yagi.Section"
+        tools:text="Title" />
 
-    <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/emptyViewMessage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            tools:text="Message"
-            android:textAlignment="center"/>
+    <TextView
+        android:id="@+id/emptyViewMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textAlignment="center"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
+        android:visibility="gone"
+        tools:visibility="visible"
+        tools:text="Message" />
 
     <LinearLayout
-            android:id="@+id/emptyViewActions"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible"/>
+        android:id="@+id/emptyViewActions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
 </LinearLayout>

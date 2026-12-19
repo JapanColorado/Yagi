@@ -1,7 +1,6 @@
 package dev.russell.yagi
 
 import dev.russell.yagi.common.BaseApplication
-import dev.russell.yagi.common.util.BasePreferenceUtil
 import dev.russell.yagi.common.util.PodcastSearchPreferenceUtil
 import dev.russell.yagi.activity.SplashActivity
 import dev.russell.yagi.appshortcuts.ShortcutsDefaultList

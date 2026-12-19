@@ -1,24 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A page of Statistics: the summary card, then one row per podcast (StatisticsListAdapter). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <dev.russell.yagi.common.views.AccentProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:visibility="gone" />
+    android:layout_height="match_parent">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/statistics_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingTop="@dimen/list_vertical_padding"
-        android:paddingBottom="@dimen/list_vertical_padding"
+        android:paddingBottom="16dp"
         tools:listitem="@layout/statistics_listitem" />
 
 </FrameLayout>

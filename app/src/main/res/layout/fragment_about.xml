@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > About (AboutFragment, shown in an alert dialog): the app, its version and credits,
+     then three link rows. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -7,125 +10,102 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorSurface"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/icon"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="28dp"
             android:importantForAccessibility="no"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="8dp"
             android:scaleType="centerCrop"
-            android:src="@mipmap/ic_launcher" />
+            android:src="@mipmap/ic_launcher"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Yagi.Cover" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/app_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
             android:text="@string/app_name"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="28dp" />
+            android:textAppearance="@style/TextAppearance.Yagi.Headline" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tagline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:paddingHorizontal="24dp"
             android:text="@string/app_tagline"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="17dp" />
+            android:textAppearance="@style/TextAppearance.Yagi.Meta" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/version_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            tools:text="Version 1.0"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="15dp" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            tools:text="Version 1.0" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/credits"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:layout_marginBottom="30dp"
+            android:layout_marginBottom="16dp"
             android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:lineSpacingExtra="6dp"
+            android:lineSpacingExtra="4dp"
+            android:paddingHorizontal="24dp"
             android:text="@string/made_by"
-            android:textColorLink="?attr/colorAccent"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            android:textColorLink="?colorPrimary" />
 
-        <RelativeLayout
+        <LinearLayout
             android:id="@+id/opensource"
-            style="@style/aboutSettingsContainer">
+            style="@style/Widget.Yagi.AboutRow">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:gravity="center_horizontal">
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Widget.Yagi.AboutRow.Icon"
+                app:srcCompat="@drawable/github" />
 
-                <ImageView
-                    android:id="@+id/opensource_image"
-                    android:importantForAccessibility="no"
-                    style="@style/aboutSettingsIcon"
-                    android:src="@drawable/github" />
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Widget.Yagi.AboutRow.Label"
+                android:text="@string/opensource" />
+        </LinearLayout>
 
-                <TextView
-                    style="@style/aboutSettingsText"
-                    android:text="@string/opensource" />
-            </LinearLayout>
-        </RelativeLayout>
-
-        <RelativeLayout
+        <LinearLayout
             android:id="@+id/privacy_policy"
-            style="@style/aboutSettingsContainer">
+            style="@style/Widget.Yagi.AboutRow">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:gravity="center_horizontal">
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Widget.Yagi.AboutRow.Icon"
+                app:srcCompat="@drawable/ic_action_privacy" />
 
-                <ImageView
-                    android:id="@+id/privacy_policy_image"
-                    android:importantForAccessibility="no"
-                    style="@style/aboutSettingsIcon"
-                    android:src="@drawable/ic_action_privacy" />
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Widget.Yagi.AboutRow.Label"
+                android:text="@string/privacy_policy" />
+        </LinearLayout>
 
-                <TextView
-                    style="@style/aboutSettingsText"
-                    android:text="@string/privacy_policy" />
-            </LinearLayout>
-        </RelativeLayout>
-
-        <RelativeLayout
+        <LinearLayout
             android:id="@+id/share_app"
-            style="@style/aboutSettingsContainer">
+            style="@style/Widget.Yagi.AboutRow">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:gravity="center_horizontal">
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Widget.Yagi.AboutRow.Icon"
+                app:srcCompat="@drawable/ic_share" />
 
-                <ImageView
-                    android:id="@+id/share_app_image"
-                    android:importantForAccessibility="no"
-                    style="@style/aboutSettingsIcon"
-                    android:src="@drawable/ic_share" />
-
-                <TextView
-                    android:id="@+id/share_app_tv"
-                    style="@style/aboutSettingsText"
-                    android:text="@string/share_to_friends" />
-            </LinearLayout>
-        </RelativeLayout>
-
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Widget.Yagi.AboutRow.Label"
+                android:text="@string/share_to_friends" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
-

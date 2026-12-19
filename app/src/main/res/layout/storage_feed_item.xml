@@ -5,21 +5,22 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?rectSelector"
+    android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
     android:orientation="horizontal"
-    android:paddingStart="24dp"
+    android:paddingStart="@dimen/yagi_screen_margin"
     android:paddingTop="8dp"
-    android:paddingEnd="24dp"
+    android:paddingEnd="@dimen/yagi_screen_margin"
     android:paddingBottom="8dp">
 
-    <androidx.appcompat.widget.AppCompatImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/imgvCover"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="@dimen/yagi_row_cover"
+        android:layout_height="@dimen/yagi_row_cover"
+        android:background="?colorSurfaceContainerHighest"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yagi.CoverSmall"
         tools:src="@tools:sample/avatars" />
 
     <LinearLayout
@@ -35,8 +36,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="16sp"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
             tools:text="Podcast title" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -44,8 +44,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
             tools:text="12 episodes · 1.2 GB" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -55,6 +55,7 @@
             android:layout_marginTop="6dp"
             android:importantForAccessibility="no"
             android:max="1000"
+            app:trackColor="?colorSurfaceContainerHighest"
             app:trackCornerRadius="4dp"
             tools:progress="420" />
     </LinearLayout>

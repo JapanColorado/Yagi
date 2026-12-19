@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:search="http://schemas.android.com/apk/dev.russell.yagi.searchpreference">
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -14,8 +13,7 @@
             android:layout="@layout/list_item_view"
             android:negativeButtonText="@null"
             android:positiveButtonText="@null"
-            android:title="@string/pref_set_theme_title"
-            app:icon="@drawable/ic_color_lens" />
+            android:title="@string/pref_set_theme_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:key="black_theme"
             android:layout="@layout/list_item_view_switch_no_title"
@@ -33,8 +31,7 @@
             android:layout="@layout/list_item_color_view"
             android:persistent="false"
             android:summary="@string/accent_color_desc"
-            android:title="@string/accent_color"
-            app:icon="@drawable/ic_colorize" />
+            android:title="@string/accent_color" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -47,29 +44,25 @@
             android:key="pref_homepage"
             android:layout="@layout/list_item_view"
             android:summary="@string/pref_homepage_sum"
-            android:title="@string/pref_homepage_title"
-            app:icon="@drawable/ic_round_home_24" />
+            android:title="@string/pref_homepage_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
             android:key="toggle_full_screen"
             android:layout="@layout/list_item_view_switch"
             android:summary="@string/pref_summary_toggle_full_screen"
-            android:title="@string/pref_title_toggle_full_screen"
-            app:icon="@drawable/ic_cellphone" />
+            android:title="@string/pref_title_toggle_full_screen" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="true"
             android:enabled="true"
             android:key="prefColumnDisplayInLandscape"
             android:layout="@layout/list_item_view_switch"
             android:summary="@string/pref_column_display_in_landscape_sum"
-            android:title="@string/pref_column_display_in_landscape_title"
-            app:icon="@drawable/ic_column_land" />
+            android:title="@string/pref_column_display_in_landscape_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
             android:entryValues="@array/back_button_behavior_values"
             android:entries="@array/back_button_behavior_options"
             android:key="pref_backbutton_behavior"
-            app:icon="@drawable/ic_keyboard_backspace_black"
             android:title="@string/pref_back_button_behavior_title"
             android:summary="@string/pref_back_button_behavior_sum"
             android:defaultValue="default" />
@@ -82,8 +75,7 @@
             android:negativeButtonText="@null"
             android:persistent="false"
             android:positiveButtonText="@null"
-            android:title="@string/pref_language_name"
-            app:icon="@drawable/ic_language" />
+            android:title="@string/pref_language_name" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -148,22 +140,18 @@
         android:title="@string/swipeactions_label">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
-            android:icon="@drawable/ic_podcast"
             android:key="prefSwipeFeed"
             android:title="@string/feeds_label"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
-            android:icon="@drawable/ic_playlist"
             android:key="prefSwipeQueue"
             android:title="@string/playlist_label"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
-            android:icon="@drawable/ic_episodes"
             android:key="pref_swipe_episodes"
             android:title="@string/episodes_label"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
-            android:icon="@drawable/ic_star"
             android:key="pref_swipe_favorite"
             android:title="@string/favorite_episodes_label"/>
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>

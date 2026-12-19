@@ -5,13 +5,17 @@ import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.util.BookmarkUtils
 import dev.russell.yagi.databinding.BookmarkListItemBinding
 import dev.russell.yagi.model.feed.Bookmark
-import dev.russell.yagi.theme.ThemeStore
+import android.content.Context
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 
 /**
  * Rows of bookmarks. With [showEpisode] (the Bookmarks screen) each row also shows the episode's
@@ -50,6 +54,19 @@ class BookmarkAdapter(
         holder.bind(bookmarks[position])
     }
 
+    /** "time · podcast" with the time in the accent, the rest in the row's meta colour. */
+    private fun positionLine(context: Context, time: String, podcast: String?): CharSequence {
+        val line = SpannableStringBuilder(time)
+        line.setSpan(
+            ForegroundColorSpan(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, 0)),
+            0, time.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        if (!podcast.isNullOrBlank()) {
+            line.append(" · ").append(podcast)
+        }
+        return line
+    }
+
     inner class Holder(private val binding: BookmarkListItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -58,12 +75,11 @@ class BookmarkAdapter(
             val item = bookmark.item
             val time = BookmarkUtils.formatPosition(bookmark.positionMs)
             val podcast = item?.feed?.title
-            binding.bookmarkPosition.setTextColor(ThemeStore.accentColor(context))
             if (showEpisode && item != null) {
                 binding.bookmarkCover.visibility = View.VISIBLE
                 binding.bookmarkEpisodeTitle.visibility = View.VISIBLE
                 binding.bookmarkEpisodeTitle.text = item.title
-                binding.bookmarkPosition.text = if (podcast.isNullOrBlank()) time else "$time · $podcast"
+                binding.bookmarkPosition.text = positionLine(context, time, podcast)
                 CoverLoader()
                     .withUri(ImageResourceUtils.getEpisodeListImageLocation(item))
                     .withFallbackUri(item.feed?.imageUrl)
@@ -72,7 +88,7 @@ class BookmarkAdapter(
             } else {
                 binding.bookmarkCover.visibility = View.GONE
                 binding.bookmarkEpisodeTitle.visibility = View.GONE
-                binding.bookmarkPosition.text = time
+                binding.bookmarkPosition.text = positionLine(context, time, null)
             }
             val note = bookmark.note
             if (bookmark.hasNote() && note != null) {

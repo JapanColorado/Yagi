@@ -1,38 +1,28 @@
 package dev.russell.yagi.fragment.feeditemlist
 
-import dev.russell.yagi.common.util.ImageUtils.getColoredDrawable
 import dev.russell.yagi.common.util.Timber
-import dev.russell.yagi.common.util.Util.dp2Px
 import dev.russell.yagi.MyApp.Companion.runOnUiThread
 import dev.russell.yagi.R
 import dev.russell.yagi.core.glide.ApGlideSettings
-import dev.russell.yagi.core.glide.FastBlurTransformation
 import dev.russell.yagi.core.storage.DBReader
+import dev.russell.yagi.core.storage.DBTasks
 import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.dialog.RemoveFeedDialog.OnFeedRemovedListener
 import dev.russell.yagi.dialog.RemoveFeedDialog.show
+import dev.russell.yagi.menuprocess.FeedMenuProcess
 import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.view.SeriesDetailInfoView
-import dev.russell.yagi.view.SubscribeButton
-import android.animation.Animator
-import android.animation.ValueAnimator
-import android.animation.ValueAnimator.AnimatorUpdateListener
-import android.graphics.LightingColorFilter
 import android.util.Log
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
-import dev.russell.yagi.theme.util.ATHUtil.resolveColor
 import dev.russell.yagi.util.PlayAtPosition
-import dev.russell.yagi.util.TouchTargets
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
-import com.joanzapata.iconify.Iconify
 import io.reactivex.Maybe
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
@@ -40,53 +30,62 @@ import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 
 /**
- * Owns the collapsing header of [dev.russell.yagi.fragment.FeedItemlistFragment]: the podcast
- * title/author labels, the blurred background and cover images, the "update failed" and "updates
- * disabled" notices, the filter icon, the subscribe/unsubscribe button (including the remove
- * confirmation dialog) and the expandable [SeriesDetailInfoView] together with its open/close
- * animation. It never reads the fragment's state directly: the feed it renders is supplied through
- * the `currentFeed` provider, and the only thing it hands back is the navigation that has to happen
- * after a feed was removed.
+ * Owns the header of [dev.russell.yagi.fragment.FeedItemlistFragment] (layout/feeditemlist_header):
+ * the cover, title and author; the tiles (Subscribe/Subscribed with the remove confirmation,
+ * About, Filter, Settings); the [SeriesDetailInfoView] with the description, which a preview shows
+ * collapsed and "About" opens in full; and the information banner, which shows one notice at a
+ * time: the last refresh failed (with Retry), the episodes are filtered (with Clear filter), or
+ * updates are off. It never reads the fragment's state directly: the feed it renders is supplied
+ * through the `currentFeed` provider, and it hands back only the actions that belong to the page
+ * (filter, settings) and the navigation after a feed was removed.
  */
 internal class FeedItemListHeader(
     private val fragment: Fragment,
     root: View,
-    private val filterIcon: ImageView,
     private val currentFeed: () -> Feed?,
+    private val onFilter: () -> Unit,
+    private val onSettings: () -> Unit,
     private val onFeedRemoved: () -> Unit
 ) {
     private val txtvTitle: TextView = root.findViewById(R.id.txtvTitle)
     private val txtvAuthor: TextView = root.findViewById(R.id.txtvAuthor)
-    private val imgvBackground: ImageView = root.findViewById(R.id.imgvBackground)
     private val imgvCover: ImageView = root.findViewById(R.id.imgvCover)
-    private val txtvFailure: TextView = root.findViewById(R.id.txtvFailure)
-    private val txtvUpdatesDisabled: TextView = root.findViewById(R.id.txtvUpdatesDisabled)
 
-    /** The header container; the fragment still owns its status bar / orientation padding. */
-    val headerView: View = root.findViewById(R.id.headerContainer)
+    /** The cover row; once it has scrolled away the top bar shows the podcast's name. */
+    val coverRow: View = root.findViewById(R.id.headerTop)
 
-    /** The blurred artwork behind the header; sized together with [headerView]. */
-    val backgroundView: View get() = imgvBackground
+    private val tileSubscribe: View = root.findViewById(R.id.tileSubscribe)
+    private val imgSubscribe: ImageView = root.findViewById(R.id.imgSubscribe)
+    private val txtvSubscribe: TextView = root.findViewById(R.id.txtvSubscribe)
+    private val tileAbout: View = root.findViewById(R.id.tileAbout)
+    private val tileFilter: View = root.findViewById(R.id.tileFilter)
+    private val imgFilter: ImageView = root.findViewById(R.id.imgFilter)
+    private val tileSettings: View = root.findViewById(R.id.tileSettings)
 
     private val detailInfoView: SeriesDetailInfoView = root.findViewById(R.id.detailInfoView)
-    private val infoViewToggleButton: View = root.findViewById(R.id.info_view_toggle_button)
-    private val detailInfoViewContainer: FrameLayout =
-        root.findViewById(R.id.series_info_view_container)
-    private val subscribeButton: SubscribeButton = root.findViewById(R.id.subscribe_button)
 
-    private var headerCreated = false
+    private val infoBanner: View = root.findViewById(R.id.infoBanner)
+    private val infoBannerIcon: ImageView = root.findViewById(R.id.infoBannerIcon)
+    private val infoBannerText: TextView = root.findViewById(R.id.infoBannerText)
+    private val infoBannerButton: TextView = root.findViewById(R.id.infoBannerButton)
+
+    /** Set when the podcast address could not be found; shown in place of "last refresh failed". */
+    private var feedUrlFailure = false
+
+    /** The subscription state the about panel was last set up for; null before the first load. */
+    private var aboutSetUpForSubscribed: Boolean? = null
+
     private var highlightDisposable: Disposable? = null
     private val playDisposables = CompositeDisposable()
 
     init {
-        imgvBackground.setOnClickListener { openAbout() }
-        // The toggle's circular background is drawn at its view size, so it keeps its 24dp
-        // and borrows a 48dp touch area from the header instead.
-        TouchTargets.expandTouchArea(infoViewToggleButton, root.findViewById(R.id.logo_overlay))
-        subscribeButton.setTickSize(dp2Px(fragment.requireContext(), 18.0f))
-        subscribeButton.setOnClickListener {
+        imgvCover.setOnClickListener { openAbout() }
+        tileAbout.setOnClickListener { openAbout() }
+        tileFilter.setOnClickListener { onFilter() }
+        tileSettings.setOnClickListener { onSettings() }
+        tileSubscribe.setOnClickListener {
             val feed = currentFeed() ?: return@setOnClickListener
-            if (subscribeButton.isSubscribed()) {
+            if (feed.isSubscribed) {
                 show(fragment.requireContext(), feed, object : OnFeedRemovedListener {
                     override fun onFeedRemoved() {
                         this@FeedItemListHeader.onFeedRemoved()
@@ -96,16 +95,7 @@ internal class FeedItemListHeader(
                 DBWriter.subscribeFeed(feed, fragment.requireContext())
             }
         }
-    }
-
-    /** Keeps the header's side padding in sync with the current orientation. */
-    fun setHorizontalSpacing(horizontalSpacing: Int) {
-        headerView.setPadding(
-            horizontalSpacing,
-            headerView.paddingTop,
-            horizontalSpacing,
-            headerView.paddingBottom
-        )
+        detailInfoView.setOnExpandedChangedListener { updateAboutTile() }
     }
 
     fun setEpisodesLoaded(loaded: Boolean) {
@@ -150,71 +140,93 @@ internal class FeedItemListHeader(
         playDisposables.clear()
     }
 
+    /** The feed is stored, so it can be subscribed to (or removed). */
     fun showSubscribeButton() {
-        subscribeButton.setVisibility(View.VISIBLE)
+        tileSubscribe.visibility = View.VISIBLE
     }
 
     fun showFeedUrlFailure() {
-        txtvFailure.setText(R.string.null_value_podcast_error)
+        feedUrlFailure = true
+        refreshBanner(currentFeed())
     }
 
     /**
-     * Refresh the header: feed title, image, etc.
+     * Refresh the header: feed title, image, tiles and the banner.
      */
     fun refresh() {
-        setupHeaderView()
         val feed = currentFeed()
         if (feed == null) {
             Log.e(TAG, "Unable to refresh header view")
+            refreshBanner(null)
             return
         }
         loadFeedImage(feed)
-        if (feed.hasLastUpdateFailed()) {
-            txtvFailure.visibility = View.VISIBLE
-        } else {
-            txtvFailure.visibility = View.INVISIBLE
-        }
-        if (feed.preferences != null && !feed.preferences.keepUpdated) {
-            txtvUpdatesDisabled.text =
-                "{md-pause-circle-outline} " + fragment.getString(R.string.updates_disabled_label)
-            Iconify.addIcons(txtvUpdatesDisabled)
-            txtvUpdatesDisabled.visibility = View.VISIBLE
-        } else {
-            txtvUpdatesDisabled.visibility = View.GONE
-        }
         txtvTitle.text = feed.title
         txtvAuthor.text = feed.author
-        val filterValues = feed.itemFilter?.values ?: emptyArray()
-        if (filterValues.isNotEmpty()) {
-            filterIcon.setImageResource(R.drawable.ic_filter_disable)
-        } else {
-            filterIcon.setImageResource(R.drawable.ic_filter)
+        txtvAuthor.visibility = if (feed.author.isNullOrEmpty()) View.GONE else View.VISIBLE
+        setSubscribed(feed.isSubscribed)
+        tileSettings.visibility = if (feed.isSubscribed) View.VISIBLE else View.GONE
+        val filtered = isFiltered(feed)
+        tileFilter.isSelected = filtered
+        imgFilter.setImageResource(if (filtered) R.drawable.ic_filter_disable else R.drawable.ic_filter)
+        refreshBanner(feed)
+    }
+
+    private fun setSubscribed(subscribed: Boolean) {
+        tileSubscribe.isSelected = subscribed
+        imgSubscribe.setImageResource(if (subscribed) R.drawable.ic_round_check_24 else R.drawable.ic_add)
+        txtvSubscribe.setText(if (subscribed) R.string.podcast_tile_subscribed else R.string.subscribe_label)
+        tileSubscribe.contentDescription = fragment.getString(
+            if (subscribed) R.string.remove_feed_label else R.string.subscribe_label
+        )
+    }
+
+    private fun isFiltered(feed: Feed): Boolean = !feed.itemFilter?.values.isNullOrEmpty()
+
+    /** One notice at a time, the most pressing first. */
+    private fun refreshBanner(feed: Feed?) {
+        when {
+            feedUrlFailure -> showBanner(R.drawable.ic_round_error_outline_24, R.string.null_value_podcast_error)
+            feed == null -> hideBanner()
+            feed.hasLastUpdateFailed() -> showBanner(
+                R.drawable.ic_round_error_outline_24, R.string.refresh_failed_msg,
+                if (feed.id > 0) R.string.retry_label else 0
+            ) { DBTasks.forceRefreshFeed(fragment.requireContext(), feed, true) }
+            isFiltered(feed) -> showBanner(
+                R.drawable.ic_filter, R.string.filtered_label, R.string.clear_filter_label
+            ) { FeedMenuProcess.clearFilter(feed) }
+            feed.preferences != null && !feed.preferences.keepUpdated -> showBanner(
+                R.drawable.ic_refresh, R.string.updates_disabled_label,
+                if (feed.isSubscribed) R.string.settings_label else 0
+            ) { onSettings() }
+            else -> hideBanner()
         }
     }
 
-    private fun setupHeaderView() {
-        if (currentFeed() == null || headerCreated) {
-            return
+    private fun showBanner(
+        @DrawableRes icon: Int,
+        @StringRes text: Int,
+        @StringRes action: Int = 0,
+        onAction: (() -> Unit)? = null
+    ) {
+        infoBannerIcon.setImageResource(icon)
+        infoBannerText.setText(text)
+        if (action != 0 && onAction != null) {
+            infoBannerButton.setText(action)
+            infoBannerButton.setOnClickListener { onAction() }
+            infoBannerButton.visibility = View.VISIBLE
+        } else {
+            infoBannerButton.setOnClickListener(null)
+            infoBannerButton.visibility = View.GONE
         }
+        infoBanner.visibility = View.VISIBLE
+    }
 
-        // https://github.com/bumptech/glide/issues/529
-        imgvBackground.colorFilter = LightingColorFilter(-0x99999a, 0x000000)
-        imgvCover.setOnClickListener { openAbout() }
-        headerCreated = true
+    private fun hideBanner() {
+        infoBanner.visibility = View.GONE
     }
 
     private fun loadFeedImage(feed: Feed) {
-        Glide.with(fragment)
-            .load(feed.imageUrl)
-            .apply(
-                RequestOptions()
-                    .placeholder(R.color.image_readability_tint)
-                    .error(R.color.image_readability_tint)
-                    .diskCacheStrategy(ApGlideSettings.AP_DISK_CACHE_STRATEGY)
-                    .transform(FastBlurTransformation())
-                    .dontAnimate()
-            )
-            .into(imgvBackground)
         Glide.with(fragment)
             .load(feed.imageUrl)
             .apply(
@@ -228,6 +240,11 @@ internal class FeedItemListHeader(
             .into(imgvCover)
     }
 
+    /**
+     * Sets up the about panel for the loaded feed. A preview shows the description collapsed, a
+     * subscribed podcast hides it until "About"; that default is applied when the feed first loads
+     * and when it is subscribed or removed, so reloads keep what the user opened.
+     */
     fun initDetailView() {
         runOnUiThread({
             val ctx = fragment.getContext()
@@ -236,183 +253,50 @@ internal class FeedItemListHeader(
                 Timber.e(" loadItems break getContext() == null")
                 return@runOnUiThread
             }
+            val activity = fragment.activity ?: return@runOnUiThread
             val feed = currentFeed() ?: return@runOnUiThread
-            //must run on the main thread; called before downloading, since the feed may have to be fetched from the network if it is not in the local database
-            if (!feed.isLocalFeed()) {
-                infoViewToggleButton.setVisibility(View.VISIBLE)
-                infoViewToggleButton.setOnClickListener { openAbout() }
-                infoViewToggleButton.setBackground(
-                    getColoredDrawable(
-                        ctx, R.drawable.shape_circle, resolveColor(
-                            ctx, android.R.attr.windowBackground
-                        )
-                    )
-                )
-                if (!feed.isSubscribed()) {
-                    detailInfoView.expandCollapseContent(false, false)
-                } else {
-                    detailInfoView.setVisibility(View.GONE)
-                }
-            } else {
-                detailInfoView.setVisibility(View.GONE)
+            setSubscribed(feed.isSubscribed)
+            if (feed.isLocalFeed) {
+                tileAbout.visibility = View.GONE
+                detailInfoView.visibility = View.GONE
+                return@runOnUiThread
             }
-
-            //subscribe button state
-            subscribeButton.setCircleRingColor(
-                resolveColor(
-                    ctx,
-                    android.R.attr.windowBackground
-                )
-            )
-            subscribeButton.setSubscribedIconColor(accentColor(ctx))
-            subscribeButton.setSubscribed(feed.isSubscribed())
-            var circleFillColor: Int = 0
-            if (feed.isSubscribed()) {
-                circleFillColor = subscribeButton.getCircleRingColor()
+            tileAbout.visibility = View.VISIBLE
+            detailInfoView.setData(feed, activity)
+            if (aboutSetUpForSubscribed != feed.isSubscribed) {
+                aboutSetUpForSubscribed = feed.isSubscribed
+                detailInfoView.visibility = if (feed.isSubscribed) View.GONE else View.VISIBLE
+                detailInfoView.setExpanded(false)
             }
-            subscribeButton.setCircleFillColor(circleFillColor)
-            detailInfoView.setData(feed, fragment.getActivity())
+            updateAboutTile()
         })
     }
 
+    /**
+     * "About": a preview's collapsed description opens in full and closes again; a subscribed
+     * podcast's about panel appears in full and goes away again.
+     */
     fun openAbout() {
         val feed = currentFeed() ?: return
-        if (!feed.isLocalFeed && detailInfoView.isAllDataLoaded) {
-            if (!feed.isSubscribed) {
-                detailInfoView.toggleCollapseMode()
-                return
-            }
-            if (detailInfoView.isCollapsed) {
-                detailInfoView.expandCollapseContent(true, false)
-            }
-            animateSeriesInfoView(null)
+        if (feed.isLocalFeed || !detailInfoView.isAllDataLoaded) {
+            return
         }
-    }
-
-    /* synthetic */ private fun `lambda$animateSeriesInfoView$2`(valueAnimator: ValueAnimator) {
-        infoViewToggleButton.rotation = (valueAnimator.animatedValue as Float).toFloat()
-    }
-
-    private fun animateSeriesInfoView(animatorListener: Animator.AnimatorListener?) {
-        val feed = currentFeed() ?: return
-        if (!feed.isLocalFeed) {
-            val z = detailInfoView.visibility == View.VISIBLE
-            detailInfoView.clearDescriptionSelection()
-            val fArr = FloatArray(2)
-            var f = 180.0f
-            fArr[0] = if (z) 180.0f else 0.0f
-            if (z) {
-                f = 0.0f
-            }
-            fArr[1] = f
-            val ofFloat = ValueAnimator.ofFloat(*fArr)
-            ofFloat.duration = 150L
-            ofFloat.addUpdateListener(AnimatorUpdateListener { valueAnimator ->
-
-                // from class: fm.player.ui.fragments.i
-                // android.animation.ValueAnimator.AnimatorUpdateListener
-                Timber.e("rote " + valueAnimator.animatedValue)
-                `lambda$animateSeriesInfoView$2`(valueAnimator)
-            })
-            ofFloat.start()
-            if (z) {
-                val viewHeight = detailInfoView.getViewHeight(false)
-                if (viewHeight > 0) {
-                    detailInfoViewContainer.layoutParams.height = viewHeight
-                    detailInfoViewContainer.pivotY = 0.0f
-                    detailInfoViewContainer.pivotX = 0.0f
-                    val ofInt = ValueAnimator.ofInt(viewHeight, 0)
-                    ofInt.addUpdateListener(object : AnimatorUpdateListener {
-                        // from class: fm.player.ui.fragments.FeedItemlistFragment.10
-                        // android.animation.ValueAnimator.AnimatorUpdateListener
-                        override fun onAnimationUpdate(valueAnimator: ValueAnimator) {
-                            detailInfoViewContainer.scaleY =
-                                (valueAnimator.animatedValue as Int).toFloat() / viewHeight
-                            detailInfoView.layoutParams.height =
-                                (valueAnimator.animatedValue as Int)
-                            detailInfoView.requestLayout()
-                        }
-                    })
-                    ofInt.addListener(object : Animator.AnimatorListener {
-                        // from class: fm.player.ui.fragments.FeedItemlistFragment.11
-                        // android.animation.Animator.AnimatorListener
-                        override fun onAnimationCancel(animator: Animator) {
-                            val animatorListener2 = animatorListener
-                            animatorListener2?.onAnimationCancel(animator)
-                        }
-
-                        // android.animation.Animator.AnimatorListener
-                        override fun onAnimationEnd(animator: Animator) {
-                            detailInfoView.visibility = View.GONE
-                            val animatorListener2 = animatorListener
-                            animatorListener2?.onAnimationEnd(animator)
-                        }
-
-                        // android.animation.Animator.AnimatorListener
-                        override fun onAnimationRepeat(animator: Animator) {
-                            val animatorListener2 = animatorListener
-                            animatorListener2?.onAnimationRepeat(animator)
-                        }
-
-                        // android.animation.Animator.AnimatorListener
-                        override fun onAnimationStart(animator: Animator) {
-                            val animatorListener2 = animatorListener
-                            animatorListener2?.onAnimationStart(animator)
-                        }
-                    })
-                    ofInt.duration = 250L
-                    ofInt.interpolator = AccelerateDecelerateInterpolator()
-                    ofInt.start()
-                    detailInfoView.animateFadeOverlayExpandButton(false, 250)
-                    return
-                }
-                return
-            }
-            detailInfoView.measure(0, 0)
-            val viewHeight2 = detailInfoView.getViewHeight(true)
-            if (viewHeight2 > 0) {
-                detailInfoViewContainer.layoutParams.height = viewHeight2
-                detailInfoViewContainer.pivotY = 0.0f
-                detailInfoViewContainer.pivotX = 0.0f
+        if (feed.isSubscribed) {
+            if (detailInfoView.visibility == View.VISIBLE) {
+                detailInfoView.visibility = View.GONE
+            } else {
                 detailInfoView.visibility = View.VISIBLE
-                val ofInt2 = ValueAnimator.ofInt(0, viewHeight2)
-                ofInt2.addUpdateListener(object : AnimatorUpdateListener {
-                    // from class: fm.player.ui.fragments.FeedItemlistFragment.12
-                    // android.animation.ValueAnimator.AnimatorUpdateListener
-                    override fun onAnimationUpdate(valueAnimator: ValueAnimator) {
-                        detailInfoViewContainer.scaleY =
-                            (valueAnimator.animatedValue as Int).toFloat() / viewHeight2
-                        detailInfoView.layoutParams.height =
-                            (valueAnimator.animatedValue as Int)
-                        detailInfoView.requestLayout()
-                    }
-                })
-                ofInt2.addListener(object : Animator.AnimatorListener {
-                    // from class: fm.player.ui.fragments.FeedItemlistFragment.13
-                    // android.animation.Animator.AnimatorListener
-                    override fun onAnimationCancel(animator: Animator) {}
-
-                    // android.animation.Animator.AnimatorListener
-                    override fun onAnimationEnd(animator: Animator) {
-                        detailInfoView.layoutParams.height =
-                            if (detailInfoView.isCollapsed) detailInfoView.collapsedHeight else -2
-                        detailInfoViewContainer.layoutParams.height = -2
-                        detailInfoViewContainer.requestLayout()
-                        detailInfoView.requestLayout()
-                    }
-
-                    // android.animation.Animator.AnimatorListener
-                    override fun onAnimationRepeat(animator: Animator) {}
-
-                    // android.animation.Animator.AnimatorListener
-                    override fun onAnimationStart(animator: Animator) {}
-                })
-                ofInt2.duration = 250L
-                ofInt2.interpolator = AccelerateDecelerateInterpolator()
-                ofInt2.start()
-                detailInfoView.animateFadeOverlayExpandButton(true, 250)
+                detailInfoView.setExpanded(true)
             }
+            updateAboutTile()
+        } else {
+            detailInfoView.setExpanded(!detailInfoView.isExpanded)
         }
+    }
+
+    private fun updateAboutTile() {
+        tileAbout.isSelected =
+            detailInfoView.visibility == View.VISIBLE && detailInfoView.isExpanded
     }
 
     private companion object {

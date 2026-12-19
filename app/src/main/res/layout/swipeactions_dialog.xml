@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The swipe actions sheet (dialog/SwipeActionsDialog): a switch row that turns swiping on for
+    the list, one row per direction with its action and a Change button, Cancel / Confirm.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingBottom="16dp">
 
-    <dev.russell.yagi.common.common.views.ATESwitch
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/swipeTitle"
+        style="@style/Widget.Yagi.SheetTitle" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/enableSwitch"
-        app:track="@drawable/switch_track"
-        android:thumb="@drawable/switch_thumb"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checked="true"
-        android:text="@string/enable_swipeactions" />
+        android:minHeight="56dp"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="@dimen/yagi_screen_margin"
+        android:text="@string/enable_swipeactions"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 
     <include
         android:id="@+id/actionLeftContainer"
@@ -23,4 +36,28 @@
         android:id="@+id/actionRightContainer"
         layout="@layout/swipeactions_row" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="end"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="@dimen/yagi_screen_margin">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/swipeCancel"
+            style="@style/Widget.Yagi.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/cancel_label" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/swipeConfirm"
+            style="@style/Widget.Yagi.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/confirm_label" />
+    </LinearLayout>
 </LinearLayout>

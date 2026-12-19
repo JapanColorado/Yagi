@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- "Do not show again" under a dialog's message. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:orientation="vertical"
-              android:paddingLeft="16dp"
-              android:paddingRight="16dp"
-              android:paddingTop="8dp"
-              android:paddingBottom="8dp">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp">
 
-    <dev.russell.yagi.common.common.views.AccentCheckbox
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:id="@+id/checkbox_do_not_show_again"
-            android:text="@string/checkbox_do_not_show_again"/>
-
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/checkbox_do_not_show_again"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/checkbox_do_not_show_again"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 </LinearLayout>

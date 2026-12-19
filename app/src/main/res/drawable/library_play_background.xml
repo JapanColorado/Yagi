@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The continue button on an audiobook cover: a tonal circle, like the play button of a row. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?colorControlHighlight">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="?colorSurfaceContainerHighest" />
+        </shape>
+    </item>
+</ripple>

@@ -5,13 +5,11 @@ import dev.russell.yagi.R
 import dev.russell.yagi.databinding.AuthenticationDialogBinding
 import android.content.Context
 import android.content.DialogInterface
-import android.text.method.HideReturnsTransformationMethod
-import android.text.method.PasswordTransformationMethod
 import android.view.LayoutInflater
-import android.view.View
 
 /**
- * Displays a dialog with a username and password text field and an optional checkbox to save username and preferences.
+ * Displays a dialog with a username and a password field; the password field shows or hides its
+ * text with its own end icon.
  */
 abstract class AuthenticationDialog(
     context: Context?, titleRes: Int, enableUsernameField: Boolean,
@@ -20,7 +18,6 @@ abstract class AuthenticationDialog(
     requireNotNull(context) { "AuthenticationDialog needs a context" },
     R.style.MaterialAlertDialogTheme
 ) {
-    var passwordHidden = true
     protected open fun onCancelled() {}
     protected abstract fun onConfirmed(username: String?, password: String?)
 
@@ -34,18 +31,6 @@ abstract class AuthenticationDialog(
         }
         if (passwordInitialValue != null) {
             viewBinding.passwordEditText.setText(passwordInitialValue)
-        }
-        viewBinding.showPasswordButton.setOnClickListener { v: View? ->
-            if (passwordHidden) {
-                viewBinding.passwordEditText.transformationMethod =
-                    HideReturnsTransformationMethod.getInstance()
-                viewBinding.showPasswordButton.alpha = 1.0f
-            } else {
-                viewBinding.passwordEditText.transformationMethod =
-                    PasswordTransformationMethod.getInstance()
-                viewBinding.showPasswordButton.alpha = 0.6f
-            }
-            passwordHidden = !passwordHidden
         }
         setOnCancelListener { dialog: DialogInterface? -> onCancelled() }
         setNegativeButton(R.string.cancel_label) { dialog: DialogInterface?, which: Int -> onCancelled() }

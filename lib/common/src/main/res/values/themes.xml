@@ -17,13 +17,26 @@
         <item name="android:actionOverflowButtonStyle">@style/Widget.ActionButton.Overflow</item>
         <item name="roundSelector">@drawable/round_selector</item>
         <item name="rectSelector">@drawable/rect_selector</item>
-        <item name="toolbarPopupTheme">@style/ThemeOverlay.AppCompat.DayNight</item>
+        <!-- Dialogs, sheets, menus and fields: values/yagi_dialogs.xml. -->
         <item name="materialAlertDialogTheme">@style/MaterialAlertDialogTheme</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Yagi.BottomSheetDialog</item>
+        <item name="toolbarPopupTheme">@style/ThemeOverlay.Yagi.Popup</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.Yagi.Popup</item>
+        <item name="popupMenuStyle">@style/Widget.Yagi.PopupMenu</item>
+        <item name="popupWindowStyle">@style/Widget.Yagi.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Yagi.PopupMenu.Overflow</item>
+        <item name="listPopupWindowStyle">@style/Widget.Yagi.PopupMenu.ListPopupWindow</item>
+        <item name="popupMenuBackground">@drawable/yagi_popup_background</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Yagi.Item</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Yagi.Item</item>
+        <item name="textInputStyle">@style/Widget.Yagi.TextInput</item>
+        <item name="textInputFilledStyle">@style/Widget.Yagi.TextInput</item>
+        <item name="textInputOutlinedStyle">@style/Widget.Yagi.TextInput</item>
+        <item name="textInputFilledExposedDropdownMenuStyle">@style/Widget.Yagi.TextInput.Dropdown</item>
+        <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Yagi.TextInput.Dropdown</item>
+        <item name="materialSwitchStyle">@style/Widget.Yagi.Switch</item>
         <item name="materialButtonStyle">@style/MaterialButtonTheme</item>
         <item name="materialCardViewStyle">@style/Widget.Yagi.Card</item>
-        <item name="popupMenuStyle">@style/MaterialPopupMenuStyle</item>
-        <item name="popupWindowStyle">@style/MaterialPopupMenuStyle</item>
-        <item name="popupMenuBackground">@drawable/popup_background</item>
     </style>
 
     <!-- "Black (AMOLED)": the dark theme with its surfaces taken down to black. -->

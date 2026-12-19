@@ -1,6 +1,5 @@
 package dev.russell.yagi.theme
 
-import android.content.Context
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes

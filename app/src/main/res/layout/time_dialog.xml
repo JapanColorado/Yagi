@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!--
+    The sleep timer sheet (dialog/SleepTimerDialog), opened from the player's Sleep tool. Before a
+    timer runs: the durations and boundary modes as chips and the one filled button. While it runs:
+    the time left, what it stops at, "+N min" tiles and "Disable". The three options are switch
+    rows at the bottom of both.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -8,9 +13,16 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/Widget.Yagi.SheetTitle"
+            android:text="@string/sleep_timer_label" />
 
         <LinearLayout
             android:id="@+id/timeSetup"
@@ -18,190 +30,107 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/times_recycler_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:nestedScrollingEnabled="false"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                tools:itemCount="9"
+                tools:listitem="@layout/yagi_sheet_choice_chip" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/times_recycler_view"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp" />
-
-            </LinearLayout>
-
-            <dev.russell.yagi.common.views.AccentMaterialButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/setSleeptimerButton"
-                style="@style/Widget.Material3.Button"
+                style="@style/Widget.Yagi.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/yagi_screen_margin"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="@dimen/yagi_screen_margin"
                 android:text="@string/set_sleeptimer_label" />
-
         </LinearLayout>
-
 
         <LinearLayout
             android:id="@+id/timeDisplay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="visible">
+            android:paddingStart="@dimen/yagi_screen_margin"
+            android:paddingEnd="@dimen/yagi_screen_margin"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/time"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
                 android:gravity="center"
-                android:text="00:00:00"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textSize="32sp" />
+                android:paddingTop="8dp"
+                android:textAppearance="@style/TextAppearance.Yagi.Headline"
+                tools:text="00:24:13" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/timeMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?android:attr/textColorSecondary"
+                android:textAppearance="@style/TextAppearance.Yagi.Meta"
                 android:visibility="gone"
                 tools:text="Stops at end of chapter"
                 tools:visibility="visible" />
-
-            <dev.russell.yagi.common.views.AccentMaterialButton
-                android:id="@+id/disableSleeptimerButton"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/disable_sleeptimer_label" />
 
             <LinearLayout
                 android:id="@+id/extendButtons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-                <dev.russell.yagi.common.views.AccentMaterialOutlineStatusButton
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/extendSleepFiveMinutesButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
-                    android:layout_marginRight="4dp"
-                    android:layout_weight="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="4dp"
+                    style="@style/Widget.Yagi.SheetPreset"
                     tools:text="+5 min" />
 
-                <dev.russell.yagi.common.views.AccentMaterialOutlineStatusButton
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/extendSleepTenMinutesButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="4dp"
+                    style="@style/Widget.Yagi.SheetPreset"
+                    android:layout_marginStart="8dp"
                     tools:text="+10 min" />
 
-                <dev.russell.yagi.common.views.AccentMaterialOutlineStatusButton
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/extendSleepTwentyMinutesButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginLeft="4dp"
-                    android:layout_marginRight="4dp"
-                    android:layout_weight="1"
-                    android:paddingHorizontal="2dp"
-                    android:paddingVertical="4dp"
+                    style="@style/Widget.Yagi.SheetPreset"
+                    android:layout_marginStart="8dp"
                     tools:text="+20 min" />
-
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/disableSleeptimerButton"
+                style="@style/Widget.Yagi.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/disable_sleeptimer_label" />
         </LinearLayout>
 
-        <View
-            android:layout_marginTop="12dp"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/dividerHorizontal"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/cbShakeToReset"
+            style="@style/Widget.Yagi.SheetSwitch"
             android:layout_marginTop="8dp"
-            android:orientation="vertical">
+            android:text="@string/shake_to_reset_label" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/cbVibrate"
+            style="@style/Widget.Yagi.SheetSwitch"
+            android:text="@string/timer_vibration_label" />
 
-                <dev.russell.yagi.common.views.AccentImageView
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:importantForAccessibility="no"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_shake" />
-
-                <dev.russell.yagi.common.common.views.ATESwitch
-                    android:id="@+id/cbShakeToReset"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/shake_to_reset_label"
-                    android:thumb="@drawable/switch_thumb"
-                    app:track="@drawable/switch_track" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <dev.russell.yagi.common.views.AccentImageView
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:importantForAccessibility="no"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_round_vibration_24" />
-
-                <dev.russell.yagi.common.common.views.ATESwitch
-                    android:id="@+id/cbVibrate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/timer_vibration_label"
-                    android:thumb="@drawable/switch_thumb"
-                    app:track="@drawable/switch_track" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <dev.russell.yagi.common.views.AccentImageView
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:importantForAccessibility="no"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_auto" />
-
-                <dev.russell.yagi.common.common.views.ATESwitch
-                    android:id="@+id/chAutoEnable"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/auto_enable_label"
-                    android:thumb="@drawable/switch_thumb"
-                    app:track="@drawable/switch_track" />
-            </LinearLayout>
-
-        </LinearLayout>
-
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/chAutoEnable"
+            style="@style/Widget.Yagi.SheetSwitch"
+            android:text="@string/auto_enable_label" />
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

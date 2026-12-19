@@ -3,12 +3,8 @@
 
 
     <!-- Material You -->
-    <string name="pref_title_md3">Material You</string>
-    <bool name="md3_available">true</bool>
     <bool name="md3_enabled">false</bool>
 
 
-    <bool name="wallpaper_accent_enabled">false</bool>
-    <bool name="wallpaper_accent_visible">false</bool>
 
 </resources>

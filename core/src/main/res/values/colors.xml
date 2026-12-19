@@ -45,6 +45,6 @@
     <!-- Overrides the SkeletonLayout library's own skeleton_mask / skeleton_shimmer resources
          by name (see values-night for the dark variants). Nothing references these directly,
          so lint's UnusedResources must not remove them. -->
-    <color name="skeleton_mask" tools:ignore="UnusedResources">#E0E0E0</color>
-    <color name="skeleton_shimmer" tools:ignore="UnusedResources">#d5d5d5</color>
+    <color name="skeleton_mask" tools:ignore="UnusedResources">#E4E4E8</color>
+    <color name="skeleton_shimmer" tools:ignore="UnusedResources">#EFEFF2</color>
 </resources>

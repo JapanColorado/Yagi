@@ -11,7 +11,6 @@ import dev.russell.yagi.core.storage.StorageUsage
 import dev.russell.yagi.databinding.StorageFragmentBinding
 import dev.russell.yagi.event.FeedItemEvent
 import dev.russell.yagi.fragment.DownloadPagerFragment
-import dev.russell.yagi.common.util.ThemeUtils
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -19,12 +18,12 @@ import android.os.Handler
 import android.os.Looper
 import android.text.format.Formatter
 import android.util.Log
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import dev.chrisbanes.insetter.applyInsetter
@@ -142,8 +141,7 @@ class StorageFragment : Fragment(), StorageAdapter.Listener {
         } else {
             getString(R.string.storage_player_episode_kept_titled, title)
         }
-        note.setTextColor(ThemeUtils.getColorFromAttr(context, android.R.attr.textColorSecondary))
-        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, NOTE_TEXT_SIZE_SP)
+        TextViewCompat.setTextAppearance(note, R.style.TextAppearance_Yagi_Meta)
         val horizontal = resources.getDimensionPixelSize(R.dimen.storage_dialog_note_padding_horizontal)
         val vertical = resources.getDimensionPixelSize(R.dimen.storage_dialog_note_padding_vertical)
         note.setPadding(horizontal, vertical, horizontal, vertical)
@@ -216,6 +214,5 @@ class StorageFragment : Fragment(), StorageAdapter.Listener {
     companion object {
         private const val TAG = "StorageFragment"
         private const val RELOAD_DELAY_MS = 400L
-        private const val NOTE_TEXT_SIZE_SP = 14f
     }
 }

@@ -6,9 +6,6 @@
     <dimen name="text_size_xsuper_micro">10sp</dimen>
     <dimen name="episode_item_play_pause_inner_size">46dp</dimen>
 
-    <dimen name="series_detail_subscribe_button_inner_size">32dp</dimen>
-    <dimen name="series_detail_subscribe_button_size">52dp</dimen>
-    <dimen name="nav_drawer_max_screen_size">480dp</dimen>
     <integer name="anim_duration_medium">300</integer>
     <!-- Video player: the arrow over "N seconds back/forward", and the gap after a chip's icon. -->
     <dimen name="video_skip_feedback_icon">36dp</dimen>

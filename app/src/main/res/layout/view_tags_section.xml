@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contents of dev.russell.yagi.view.TagsSectionView, inflated by the view itself. -->
+<!-- Contents of dev.russell.yagi.view.TagsSectionView, inflated by the view itself: one row of pills. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="android.widget.LinearLayout">
@@ -17,9 +17,8 @@
             android:id="@+id/tags_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingLeft="20dp"
-            android:paddingRight="20dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
             android:paddingBottom="8dp" />
     </HorizontalScrollView>
 </merge>

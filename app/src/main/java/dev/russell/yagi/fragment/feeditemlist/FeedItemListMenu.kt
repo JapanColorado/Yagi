@@ -17,12 +17,12 @@ import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 
 /**
- * Owns the toolbar of [dev.russell.yagi.fragment.FeedItemlistFragment]: which menu items are
+ * Owns the top bar of [dev.russell.yagi.fragment.FeedItemlistFragment]: which menu items are
  * visible for the current feed, whether the refresh item shows a spinner (tracked in
  * [isUpdatingFeed], which the fragment compares against incoming download events), the menu item
- * clicks it can handle itself (rename, feed settings, and everything
- * [FeedMenuProcess] handles), and the three header buttons that open the filter, sort and search
- * UIs. It reads the feed through the `currentFeed` provider and navigates through the hosting
+ * clicks it can handle itself (search, rename, and everything [FeedMenuProcess] handles: refresh,
+ * sort, website, share), and the filter, sort, search and settings actions the header's tiles also
+ * use. It reads the feed through the `currentFeed` provider and navigates through the hosting
  * [MainActivity]; it holds no state beyond the refresh flag.
  */
 internal class FeedItemListMenu(
@@ -47,7 +47,6 @@ internal class FeedItemListMenu(
         val feed = currentFeed() ?: return
         toolbar.menu.findItem(R.id.share_link_item).isVisible = feed.link != null
         toolbar.menu.findItem(R.id.visit_website_item).isVisible = feed.link != null
-        toolbar.menu.findItem(R.id.feed_setting).isVisible = feed.isSubscribed
         toolbar.menu.findItem(R.id.rename_item).isVisible = feed.isSubscribed
         isUpdatingFeed = MenuItemUtils.updateRefreshMenuItem(
             toolbar.menu,
@@ -70,12 +69,22 @@ internal class FeedItemListMenu(
         if (itemId == R.id.rename_item) {
             RenameItemDialog(fragment.requireActivity(), feed).show()
             return true
-        } else if (itemId == R.id.feed_setting) {
-            val settingsFragment: FeedSettingsFragment = FeedSettingsFragment.newInstance(feed)
-            (fragment.requireActivity() as MainActivity).loadChildFragment(settingsFragment)
+        } else if (itemId == R.id.action_search) {
+            searchFeedItems()
             return true
         }
         return false
+    }
+
+    /** Opens the podcast's settings; only subscribed podcasts have them. */
+    fun openSettings() {
+        val feed = currentFeed()
+        if (feed == null) {
+            showSnack(fragment.activity, R.string.please_wait_for_data, Toast.LENGTH_LONG)
+            return
+        }
+        val settingsFragment: FeedSettingsFragment = FeedSettingsFragment.newInstance(feed)
+        (fragment.requireActivity() as MainActivity).loadChildFragment(settingsFragment)
     }
 
     fun filterFeedItems() {

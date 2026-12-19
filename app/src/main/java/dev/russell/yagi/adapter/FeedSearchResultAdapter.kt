@@ -4,14 +4,17 @@ import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.model.feed.Feed
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import java.lang.ref.WeakReference
 
+/** The podcasts a search found, as a grid of covers with their titles beneath. */
 class FeedSearchResultAdapter(mainActivity: MainActivity) :
     RecyclerView.Adapter<FeedSearchResultAdapter.Holder>() {
     private val mainActivityRef: WeakReference<MainActivity>
@@ -23,14 +26,16 @@ class FeedSearchResultAdapter(mainActivity: MainActivity) :
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val convertView = View.inflate(mainActivityRef.get(), R.layout.searchlist_item_feed, null)
+        val convertView = LayoutInflater.from(parent.context)
+            .inflate(R.layout.searchlist_item_feed, parent, false)
         return Holder(convertView)
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val podcast = data[position]
-        holder.imageView.contentDescription = podcast.title
-        holder.imageView.setOnClickListener { v: View? ->
+        holder.itemView.contentDescription = podcast.title
+        holder.title.text = podcast.title
+        holder.itemView.setOnClickListener { v: View? ->
             // The activity can be gone by the time a queued click is delivered.
             mainActivityRef.get()
                 ?.loadChildFragment(FeedItemlistFragment.newInstance(podcast.id))
@@ -40,7 +45,6 @@ class FeedSearchResultAdapter(mainActivity: MainActivity) :
             .load(podcast.imageUrl)
             .apply(
                 RequestOptions()
-                    .placeholder(R.drawable.ic_podcast_background_round)
                     .centerCrop()
                     .dontAnimate()
             )
@@ -56,11 +60,8 @@ class FeedSearchResultAdapter(mainActivity: MainActivity) :
     }
 
     class Holder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        var imageView: ImageView
-
-        init {
-            imageView = itemView.findViewById(R.id.discovery_cover)
-        }
+        val imageView: ImageView = itemView.findViewById(R.id.discovery_cover)
+        val title: TextView = itemView.findViewById(R.id.discovery_title)
     }
 
     init {

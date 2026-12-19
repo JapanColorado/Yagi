@@ -3,7 +3,6 @@ package dev.russell.yagi.statistics
 import dev.russell.yagi.R
 import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.storage.StatisticsItem
-import dev.russell.yagi.core.util.LottieHelper.getRandomLottieFileName
 import android.content.Context
 import android.util.Pair
 import android.view.LayoutInflater
@@ -12,10 +11,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.airbnb.lottie.LottieAnimationView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 
 /**
@@ -44,10 +41,9 @@ abstract class StatisticsListAdapter protected constructor(protected val context
         if (getItemViewType(position) == TYPE_HEADER) {
             val holder = h as HeaderHolder
             val pair = headerValue
-            holder.totalTime1.text = pair.first
-            holder.totalTime2.text = pair.second
-            //play a random animation
-            holder.lottieAnimationView.setAnimation(getRandomLottieFileName())
+            holder.totalTime1.text = listOf(pair.first, pair.second)
+                .map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+            holder.totalTime2.text = headerCaption
         } else {
             val holder = h as StatisticsHolder
             val statsItem = statisticsData[position - 1]
@@ -55,13 +51,8 @@ abstract class StatisticsListAdapter protected constructor(protected val context
                 .load(statsItem.feed.imageUrl)
                 .apply(
                     RequestOptions()
-                        .placeholder(R.drawable.ic_podcast_background_round)
-                        .error(R.drawable.ic_podcast_background_round)
                         .diskCacheStrategy(ApGlideSettings.AP_DISK_CACHE_STRATEGY)
-                        .transforms(
-                            CenterCrop(),
-                            RoundedCorners((4 * context.resources.displayMetrics.density).toInt())
-                        )
+                        .transform(CenterCrop())
                         .dontAnimate()
                 )
                 .into(holder.image)
@@ -76,16 +67,10 @@ abstract class StatisticsListAdapter protected constructor(protected val context
         notifyDataSetChanged()
     }
 
+    /** The summary card: the total time played and the period it covers. */
     internal class HeaderHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        var totalTime1: TextView
-        var totalTime2: TextView
-        var lottieAnimationView: LottieAnimationView
-
-        init {
-            totalTime1 = itemView.findViewById(R.id.total_time1)
-            totalTime2 = itemView.findViewById(R.id.total_time2)
-            lottieAnimationView = itemView.findViewById(R.id.lottie_play_item)
-        }
+        val totalTime1: TextView = itemView.findViewById(R.id.total_time1)
+        val totalTime2: TextView = itemView.findViewById(R.id.total_time2)
     }
 
     class StatisticsHolder internal constructor(itemView: View) :

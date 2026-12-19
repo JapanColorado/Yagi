@@ -2,7 +2,6 @@
 <!-- Same controls in the same order as Settings > Playback > Default audio effects and the
      player's Audio Effects dialog. They always show the values in effect for the podcast. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:search="http://schemas.android.com/apk/dev.russell.yagi.searchpreference">
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
@@ -10,7 +9,6 @@
         android:persistent="false"
         android:entries="@array/clear_voice_options"
         android:entryValues="@array/clear_voice_values"
-        android:icon="@drawable/ic_vocal_enhancement"
         android:key="feed_clear_voice_pref"
         android:layout="@layout/list_item_view"
         android:title="@string/voice_label" />
@@ -19,7 +17,6 @@
         android:persistent="false"
         android:entries="@array/volume_leveling_options"
         android:entryValues="@array/volume_leveling_values"
-        android:icon="@drawable/ic_volume_leveling"
         android:key="feed_volume_leveling_pref"
         android:layout="@layout/list_item_view"
         android:title="@string/volume_leveling_label" />
@@ -28,12 +25,10 @@
         android:persistent="false"
         android:key="feed_skip_silence"
         android:layout="@layout/list_item_view_switch_no_title"
-        android:title="@string/pref_skip_silence_title"
-        app:icon="@drawable/ic_trim" />
+        android:title="@string/pref_skip_silence_title" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:defaultValue="false"
         android:persistent="false"
-        android:icon="@drawable/ic_volume_adaption"
         android:key="feed_mono_pref"
         android:layout="@layout/list_item_view_switch_no_title"
         android:title="@string/stereo_to_mono" />
@@ -46,7 +41,6 @@
         android:summary="@string/reset_effects_to_default_sum"
         android:title="@string/reset_to_default"
         android:visible="false"
-        app:icon="@drawable/ic_baseline_settings_backup_restore_24"
         search:ignore="true" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
         android:key="feed_effects_set_as_default"
@@ -55,7 +49,6 @@
         android:summary="@string/set_effects_as_default_sum"
         android:title="@string/set_as_default"
         android:visible="false"
-        app:icon="@drawable/ic_round_check_circle_outline_24"
         search:ignore="true" />
 
 </PreferenceScreen>

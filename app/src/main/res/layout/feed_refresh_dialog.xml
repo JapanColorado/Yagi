@@ -1,28 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RadioGroup
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- When to refresh podcasts (FeedRefreshPrefDialog): every few hours, at a time of day, or never. -->
+<RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/radioGroup"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+    style="@style/Yagi.DialogContent">
 
-    <dev.russell.yagi.common.views.AccentRadioButton
+    <com.google.android.material.radiobutton.MaterialRadioButton
         android:id="@+id/intervalRadioButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/feed_refresh_interval"/>
+        android:minHeight="48dp"
+        android:text="@string/feed_refresh_interval"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 
     <Spinner
         android:id="@+id/spinner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:minHeight="48dp"
         android:visibility="gone" />
 
-    <dev.russell.yagi.common.views.AccentRadioButton
+    <com.google.android.material.radiobutton.MaterialRadioButton
         android:id="@+id/timeRadioButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/feed_refresh_time" />
+        android:minHeight="48dp"
+        android:text="@string/feed_refresh_time"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 
     <dev.russell.yagi.view.TimePickerWrap
         android:id="@+id/timePicker"
@@ -31,9 +35,11 @@
         android:timePickerMode="spinner"
         android:visibility="gone" />
 
-    <dev.russell.yagi.common.views.AccentRadioButton
+    <com.google.android.material.radiobutton.MaterialRadioButton
         android:id="@+id/disableRadioButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/feed_refresh_never" />
+        android:minHeight="48dp"
+        android:text="@string/feed_refresh_never"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 </RadioGroup>

@@ -10,6 +10,6 @@
     <color name="swipe_red">@color/md_red_300</color>
 
 
-    <color name="skeleton_mask" tools:ignore="UnusedResources">#717070</color>
-    <color name="skeleton_shimmer" tools:ignore="UnusedResources">#B3B0B0</color>
+    <color name="skeleton_mask" tools:ignore="UnusedResources">#2E2E33</color>
+    <color name="skeleton_shimmer" tools:ignore="UnusedResources">#3A3A40</color>
 </resources>

@@ -1,21 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A dialog's single text field (RenameItemDialog, PlaylistDialogs). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
-    android:padding="16dp">
-    <dev.russell.yagi.common.views.AccentTextInputLayout
-        style="?attr/textInputOutlinedDenseStyle"
+    style="@style/Yagi.DialogContent">
+
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:hintEnabled="true">
-    <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/urlEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text"
-            android:ems="10"
-            android:id="@+id/urlEditText" />
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
-
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

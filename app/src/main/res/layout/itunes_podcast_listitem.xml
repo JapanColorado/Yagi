@@ -1,124 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    A podcast (or episode) found online, with the metrics of the episode row (ItunesAdapter): the
+    56dp cover with 8dp corners, the title, "date · author" (the duration for an episode), up to
+    two lines of description, and the round subscribe (or play) button.
+-->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?rectSelector"
     android:checkable="true"
+    app:cardBackgroundColor="@android:color/transparent"
+    app:cardCornerRadius="0dp"
     app:cardElevation="0dp"
     app:checkedIcon="@null"
     app:strokeWidth="0dp">
-<RelativeLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="?rectSelector"
-    android:paddingLeft="16dp"
-    android:paddingTop="8dp"
-    android:paddingRight="16dp"
-    android:paddingBottom="8dp">
 
-    <RelativeLayout
-        android:id="@+id/top_l"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
-        <androidx.appcompat.widget.AppCompatImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/imgvCover"
-            android:layout_width="@dimen/thumbnail_length_itemlist"
-            android:layout_height="@dimen/thumbnail_length_itemlist"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentLeft="true"
-            android:layout_alignParentTop="true"
-            android:adjustViewBounds="true"
-            android:cropToPadding="true"
+            android:layout_width="@dimen/yagi_row_cover"
+            android:layout_height="@dimen/yagi_row_cover"
+            android:layout_gravity="top"
+            android:background="?colorSurfaceContainerHighest"
             android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            tools:background="@android:color/holo_green_dark"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Yagi.CoverSmall"
             tools:src="@tools:sample/avatars" />
 
         <LinearLayout
-            android:id="@+id/title_l"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
             android:layout_marginStart="16dp"
-            android:layout_marginLeft="16dp"
-            android:layout_toLeftOf="@id/subscribe_button"
-            android:layout_toRightOf="@id/imgvCover"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
             android:orientation="vertical">
-            <LinearLayout
-                android:gravity="center_vertical"
+
+            <TextView
+                android:id="@+id/txtvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/txtvTitle"
-                    style="@style/Yagi.TextView.ListItemPrimaryTitle2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:maxLines="2"
-                    tools:background="@android:color/holo_green_dark"
-                    tools:text="Podcast title" />
-            </LinearLayout>
-
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Yagi.Item"
+                tools:text="Podcast title" />
 
             <LinearLayout
-                android:gravity="center_vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <com.google.android.material.textview.MaterialTextView
+                <TextView
                     android:id="@+id/txtvPubDate"
-                    style="@style/Yagi.TextView.ListItemSecondaryTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="?third_text_color"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Yagi.Meta"
                     tools:text="Jun 21, 2022" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/separatorIcons"
-                    style="@style/Yagi.TextView.ListItemSecondaryTitle"
+                <TextView
+                    android:id="@+id/txtvMetaSeparator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginLeft="4dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_marginRight="4dp"
+                    android:layout_marginHorizontal="4dp"
                     android:importantForAccessibility="no"
                     android:text="·"
-                    android:textColor="?android:attr/textColorHint"
-                    tools:background="@android:color/holo_blue_light" />
+                    android:textAppearance="@style/TextAppearance.Yagi.Meta" />
 
-                <com.google.android.material.textview.MaterialTextView
+                <TextView
                     android:id="@+id/txtvAuthor"
-                    style="@style/Yagi.TextView.ListItemSecondaryTitle"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:ellipsize="middle"
-                    android:maxLines="2"
-                    android:textColor="?android:attr/textColorHint"
-                    tools:background="@android:color/holo_green_dark"
-                    tools:text="author" />
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Yagi.Meta"
+                    tools:text="Author" />
 
-                <dev.russell.yagi.common.views.AccentImageView
+                <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/ivIsVideo"
-                    android:visibility="gone"
-                    tools:visibility="visible"
-                    android:layout_marginLeft="4dp"
                     android:layout_width="16sp"
                     android:layout_height="16sp"
+                    android:layout_marginStart="4dp"
                     android:contentDescription="@string/media_type_video_label"
-                    app:srcCompat="@drawable/ic_round_videocam_24" />
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_round_videocam_24"
+                    app:tint="?colorOnSurfaceVariant"
+                    tools:visibility="visible" />
 
                 <com.airbnb.lottie.LottieAnimationView
                     android:id="@+id/playing_lottie"
                     android:layout_width="32dp"
                     android:layout_height="22dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginRight="12dp"
+                    android:layout_marginStart="4dp"
                     android:visibility="gone"
                     app:lottie_autoPlay="true"
                     app:lottie_fileName="83782-playing-remix.json"
@@ -127,7 +112,15 @@
                     tools:visibility="visible" />
             </LinearLayout>
 
-
+            <TextView
+                android:id="@+id/txtvSum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Yagi.Meta"
+                tools:text="Podcast description that runs long enough to wrap across two lines" />
         </LinearLayout>
 
         <dev.russell.yagi.view.PlayPauseProgressButton
@@ -135,37 +128,19 @@
             style="@style/Widget_PlayerFM_PlayPauseButton"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_alignParentRight="true"
-            android:layout_centerVertical="true"
-            android:layout_marginLeft="10dp"
-            android:layout_marginRight="-2dp"
+            android:layout_marginEnd="12dp"
             android:background="?roundSelector"
             app:circleFillColor="@color/accent_dark"
-            app:circleRingWidth="1.2dp"
+            app:circleRingWidth="2dp"
             app:circleShadowAlpha="30"
             app:circleShadowRadius="2"
             app:iconSize="20dp"
-            app:innerSize="32dp"
+            app:innerSize="40dp"
             app:pauseIconSrc="@drawable/ic_add"
             app:playIconSrc="@drawable/ic_round_check_24"
             app:progressColorPaused="@color/md_yellow_A400"
             app:showCircleShadow="false"
             app:showInnerBorder="false"
             app:showPulsingAnimation="false" />
-    </RelativeLayout>
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/txtvSum"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/top_l"
-        android:layout_marginEnd="4dp"
-        android:layout_marginRight="4dp"
-        android:ellipsize="end"
-        android:maxLines="3"
-        android:paddingTop="4dp"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="14sp"
-        tools:text="Podcast description that runs long enough to wrap across several lines so the ellipsized layout can be previewed here in the editor" />
-</RelativeLayout>
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -1,55 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- gpodder.net step 1: the official server or a custom one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical">
 
     <RadioGroup
         android:id="@+id/serverRadioGroup"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content">
 
-        <dev.russell.yagi.common.views.AccentRadioButton
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/officialServerRadio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="@string/gpodnetauth_server_official" />
+            android:minHeight="48dp"
+            android:text="@string/gpodnetauth_server_official"
+            android:textAppearance="@style/TextAppearance.Yagi.Item" />
 
-        <dev.russell.yagi.common.views.AccentRadioButton
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/customServerRadio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/gpodnetauth_server_custom" />
+            android:minHeight="48dp"
+            android:text="@string/gpodnetauth_server_custom"
+            android:textAppearance="@style/TextAppearance.Yagi.Item" />
     </RadioGroup>
 
-    <dev.russell.yagi.common.views.AccentTextInputLayout
+    <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/serverUrlTextInput"
-        style="?attr/textInputOutlinedDenseStyle"
-        android:paddingBottom="16dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:visibility="visible"
-        android:visibility="gone">
+        android:layout_marginTop="8dp"
+        android:hint="@string/gpodnetauth_host"
+        android:visibility="gone"
+        tools:visibility="visible">
 
-        <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+        <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/serverUrlText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/gpodnetauth_host"
             android:imeOptions="actionNext|flagNoFullscreen"
             android:inputType="textNoSuggestions"
-            android:lines="1" />
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
-
-    <dev.russell.yagi.common.views.AccentMaterialButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/chooseHostButton"
-        style="@style/Widget.Material3.Button"
+        style="@style/Widget.Yagi.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="right|end"
+        android:layout_marginTop="16dp"
         android:text="@string/gpodnetauth_select_server" />
-
 </LinearLayout>

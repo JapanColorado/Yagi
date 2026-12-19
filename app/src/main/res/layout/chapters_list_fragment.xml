@@ -28,7 +28,7 @@
         android:gravity="center"
         android:padding="32dp"
         android:text="@string/chapters_none"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
         android:visibility="gone" />
 
 

@@ -1,69 +1,60 @@
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A page of online search (podcasts or episodes): result rows, or a message and "Retry". -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" xmlns:app="http://schemas.android.com/apk/res-auto">
-
+    android:layout_height="match_parent">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/gridView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingTop="@dimen/list_vertical_padding"
-        android:paddingBottom="@dimen/list_vertical_padding"
-        tools:listitem="@layout/gpodnet_podcast_listitem" />
+        android:paddingBottom="16dp"
+        tools:listitem="@layout/itunes_podcast_listitem" />
 
-    <com.google.android.material.textview.MaterialTextView
+    <TextView
         android:id="@android:id/empty"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_centerInParent="true"
         android:gravity="center"
-        tools:visibility="visible"
+        android:paddingHorizontal="40dp"
+        android:text="@string/search_status_no_results"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
         android:visibility="gone"
-        android:text="@string/search_status_no_results" />
+        tools:visibility="visible" />
 
-    <dev.russell.yagi.common.views.AccentProgressBar
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:indeterminateOnly="true"
-        android:visibility="gone"/>
+        android:indeterminate="true"
+        android:visibility="gone" />
 
-    <com.google.android.material.textview.MaterialTextView
+    <TextView
         android:id="@+id/txtvError"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginHorizontal="40dp"
         android:textAlignment="center"
-        android:textSize="@dimen/text_size_small"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
         android:visibility="gone"
-        tools:background="@android:color/holo_red_light"
         tools:text="Error message"
         tools:visibility="visible" />
 
-    <dev.russell.yagi.common.views.AccentMaterialButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/butRetry"
-        style="@style/Widget.Material3.Button"
+        style="@style/Widget.Yagi.Button.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@id/txtvError"
         android:layout_centerHorizontal="true"
-        android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
         android:text="@string/retry_label"
         android:visibility="gone"
-        tools:background="@android:color/holo_red_light"
         tools:visibility="visible" />
 
 </RelativeLayout>

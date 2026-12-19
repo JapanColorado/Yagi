@@ -146,7 +146,6 @@ class TagEditDialog : DialogFragment() {
             val tag = allTags[position]
             holder.chip.text = tag
             holder.chip.isChecked = selectedTags.contains(tag)
-            holder.chip.isCheckedIconVisible = holder.chip.isChecked
             holder.chip.setOnClickListener {
                 if (selectedTags.contains(tag)) {
                     selectedTags.remove(tag)

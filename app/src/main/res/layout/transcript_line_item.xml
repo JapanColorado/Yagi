@@ -6,7 +6,7 @@
     android:foreground="?attr/selectableItemBackground"
     android:minHeight="48dp"
     android:orientation="vertical"
-    android:paddingHorizontal="12dp"
+    android:paddingHorizontal="@dimen/yagi_screen_margin"
     android:paddingVertical="8dp">
 
     <LinearLayout
@@ -24,16 +24,16 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Yagi.Label"
+            android:textColor="?colorPrimary" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/transcriptLineTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="?android:attr/textColorSecondary" />
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <com.google.android.material.textview.MaterialTextView
@@ -41,5 +41,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
-        android:textAppearance="?attr/textAppearanceBodyLarge" />
+        android:lineSpacingMultiplier="1.15"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 </LinearLayout>

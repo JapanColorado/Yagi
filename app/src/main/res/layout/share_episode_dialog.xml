@@ -1,45 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The share sheet (dialog/ShareDialog): what to share as pills (a link to the episode or the
+    downloaded file), whether to include the playback position as a switch row, Cancel / Share.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:gravity="center"
-    android:padding="16dp">
+    android:paddingBottom="16dp">
 
-    <RadioGroup
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.google.android.material.textview.MaterialTextView
+        style="@style/Widget.Yagi.SheetTitle"
+        android:text="@string/share_label" />
+
+    <com.google.android.material.chip.ChipGroup
         android:id="@+id/share_dialog_radio_group"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:orientation="vertical">
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="@dimen/yagi_screen_margin"
+        app:chipSpacingHorizontal="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-        <dev.russell.yagi.common.views.AccentRadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/share_link_to_episode_radio"
-            android:layout_width="match_parent"
+            style="@style/Widget.Yagi.Chip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/share_dialog_link_to_episode"
-            android:checked="true" />
+            android:checked="true"
+            android:text="@string/share_dialog_link_to_episode" />
 
-        <dev.russell.yagi.common.views.AccentRadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/share_media_file_radio"
-            android:layout_width="match_parent"
+            style="@style/Widget.Yagi.Chip"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/share_dialog_media_file_label" />
-
-    </RadioGroup>
+    </com.google.android.material.chip.ChipGroup>
 
     <com.google.android.material.textview.MaterialTextView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/share_dialog_include_label" />
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingTop="20dp"
+        android:paddingEnd="@dimen/yagi_screen_margin"
+        android:text="@string/share_dialog_include_label"
+        android:textAppearance="@style/TextAppearance.Yagi.Label"
+        android:textColor="?colorOnSurfaceVariant"
+        android:textSize="14sp" />
 
-    <dev.russell.yagi.common.common.views.ATESwitch
-        android:thumb="@drawable/switch_thumb"
-        app:track="@drawable/switch_track"
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/share_start_at_timer_dialog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/share_playback_position_dialog_label" />
+        android:minHeight="56dp"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="@dimen/yagi_screen_margin"
+        android:text="@string/share_playback_position_dialog_label"
+        android:textAppearance="@style/TextAppearance.Yagi.Item" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="end"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="@dimen/yagi_screen_margin">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/shareCancel"
+            style="@style/Widget.Yagi.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/cancel_label" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/shareConfirm"
+            style="@style/Widget.Yagi.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/share_label" />
+    </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dimensions and styles of the app's dialogs and sheets (the shared ones are in lib/common values/yagi_dialogs.xml). -->
+<resources>
+    <!-- Half the gap between two tiles of a picker grid. -->
+    <dimen name="yagi_dialog_tile_gap">4dp</dimen>
+
+    <!-- The custom view of an alert dialog: aligned with the dialog's 24dp title. -->
+    <style name="Yagi.DialogContent" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- One choice of a MaterialButtonToggleGroup (ascending / descending): a pill, filled with
+         the selection colour when checked, like Widget.Yagi.Chip. -->
+    <style name="Yagi.ToggleChoice" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:checkable">true</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/yagi_pill_text</item>
+        <item name="backgroundTint">@color/yagi_chip_background</item>
+        <item name="cornerRadius">20dp</item>
+    </style>
+
+    <!-- A switch with its label, as a full-width row inside a dialog's content. -->
+    <style name="Yagi.DialogSwitch" parent="Widget.Yagi.Switch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Item</item>
+    </style>
+</resources>

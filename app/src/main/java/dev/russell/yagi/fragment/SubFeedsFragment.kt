@@ -13,7 +13,8 @@ import dev.russell.yagi.adapter.LibraryShelfAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter.OnSelectModeListener
 import dev.russell.yagi.adapter.SubFeedsAdapter
-import dev.russell.yagi.adapter.SubFeedsAdapter.GridDividerItemDecorator
+import dev.russell.yagi.adapter.CoverGridSpacing
+import dev.russell.yagi.adapter.coverGridSkeleton
 import dev.russell.yagi.appshortcuts.SubscriptionActivityStarter
 import dev.russell.yagi.core.event.DownloadEvent
 import dev.russell.yagi.core.pref.Prefs.subscriptionsFilter
@@ -51,6 +52,7 @@ import android.util.Log
 import android.view.*
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.animation.AnimationUtils
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
@@ -59,7 +61,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.faltenreich.skeletonlayout.Skeleton
-import com.faltenreich.skeletonlayout.applySkeleton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -137,7 +138,7 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         }
         subscriptionRecycler = root.findViewById(R.id.subscriptions_grid)
         setColumnNumber(prefs.getInt(PREF_NUM_COLUMNS, defaultNumOfColumns))
-        subscriptionRecycler.addItemDecoration(GridDividerItemDecorator())
+        subscriptionRecycler.addItemDecoration(CoverGridSpacing(requireContext()))
 
         toolbar.setOnClickListener(DoubleClickBackToContentTopListener(this))
         registerForContextMenu(subscriptionRecycler)
@@ -249,20 +250,8 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         emptyView.setIcon(R.drawable.ic_add_subscription)
         emptyView.setTitle(R.string.no_subscriptions_head_label)
         emptyView.setMessage(R.string.no_subscriptions_label)
-        emptyView.addAction(R.string.search_podcasts_label, R.drawable.ic_search) {
-            (requireActivity() as MainActivity).loadChildFragment(
-                OnlineSearchFragment.newInstance(CombinedSearcher::class.java, "")
-            )
-        }
-        emptyView.addAction(R.string.opml_add_podcast_label, R.drawable.ic_import_opml) {
-            opmlImportLauncher.launch()
-        }
-        emptyView.addAction(R.string.add_podcast_by_url_label, R.drawable.ic_link) {
-            AddFeedByUrlDialog.show(requireContext())
-        }
-        emptyView.addAction(R.string.add_from_device, R.drawable.ic_add_virtual_podcast) {
-            localFeedImporter.addFromDevice()
-        }
+        // one action: the same menu as the "+" (discover, search, URL, device, OPML)
+        emptyView.addAction(R.string.add_to_library, R.drawable.ic_add) { showAddMenu(it) }
         emptyView.attachToRecyclerView(subscriptionRecycler)
     }
 
@@ -319,16 +308,15 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         })
         setupEmptyView()
         subscriptionAddButton.setOnClickListener { showAddMenu(it) }
-        skeleton =
-            subscriptionRecycler.applySkeleton(R.layout.item_grid_recyclerview_skeleton, 30)
-        skeletonRecyclerDelay = SkeletonRecyclerDelay(skeleton, subscriptionRecycler)
+        skeletonRecyclerDelay = coverGridSkeleton(subscriptionRecycler, 30)
+        skeleton = skeletonRecyclerDelay.skeleton
         skeletonRecyclerDelay.showSkeleton()
         Timber.v("subfeeds onview create ")
     }
 
     /** Everything that adds to the library: browse, search, a feed URL, local files, OPML. */
     private fun showAddMenu(anchor: View) {
-        val popup = PopupMenu(requireContext(), anchor)
+        val popup = PopupMenu(ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Library_AddMenu), anchor)
         popup.inflate(R.menu.library_add)
         popup.setForceShowIcon(true)
         popup.setOnMenuItemClickListener { item: MenuItem ->

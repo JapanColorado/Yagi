@@ -28,7 +28,6 @@ import dev.russell.yagi.event.MessageEvent
 import dev.russell.yagi.fragment.AudioPlayerFragment
 import dev.russell.yagi.fragment.DiscoverFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
-import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.fragment.TransitionEffect
 import dev.russell.yagi.model.feed.Feed
@@ -38,7 +37,6 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.util.Log

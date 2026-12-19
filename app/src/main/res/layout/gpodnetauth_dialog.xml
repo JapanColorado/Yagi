@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The gpodder.net sign-in dialog (GpodderAuthFragment): server, credentials, device, done. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:clipToPadding="false">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="8dp">
+
     <ViewFlipper
         android:id="@+id/viewflipper"
         android:layout_width="match_parent"
@@ -12,9 +17,11 @@
         android:outAnimation="@anim/slide_left_out">
 
         <include layout="@layout/gpodnetauth_host" />
-        <include layout="@layout/gpodnetauth_credentials" />
-        <include layout="@layout/gpodnetauth_device" />
-        <include layout="@layout/gpodnetauth_finish" />
 
+        <include layout="@layout/gpodnetauth_credentials" />
+
+        <include layout="@layout/gpodnetauth_device" />
+
+        <include layout="@layout/gpodnetauth_finish" />
     </ViewFlipper>
 </ScrollView>

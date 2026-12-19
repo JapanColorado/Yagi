@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The Library's top bar: Search and Settings as icons, the rest in the overflow. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:custom="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_search"
         android:icon="@drawable/ic_search"
         android:title="@string/search_label"
+        custom:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/settings_label"
         custom:showAsAction="always" />
 
     <item
@@ -30,7 +37,6 @@
         custom:showAsAction="never">
         <menu>
             <group android:checkableBehavior="single">
-
                 <item
                     android:id="@+id/subscription_num_columns_3"
                     android:title="3" />
@@ -41,13 +47,7 @@
                     android:id="@+id/subscription_num_columns_5"
                     android:title="5" />
             </group>
-        
-    <item
-        android:id="@+id/action_settings"
-        android:icon="@drawable/ic_settings"
-        android:title="@string/settings_label"
-        custom:showAsAction="always" />
-</menu>
+        </menu>
     </item>
 
     <item
@@ -55,10 +55,4 @@
         android:icon="@drawable/ic_statist"
         android:title="@string/statistics_label"
         custom:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_settings"
-        android:icon="@drawable/ic_settings"
-        android:title="@string/settings_label"
-        custom:showAsAction="always" />
 </menu>

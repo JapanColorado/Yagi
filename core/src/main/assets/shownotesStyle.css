@@ -1,26 +1,30 @@
+html, body {
+     background: transparent;
+}
+body {
+     margin: 0;
+     padding: %dpx %dpx;
+     line-height: 1.5;
+}
 * {
      color: %s;
      overflow-wrap: break-word;
 }
 a {
      font-style: normal;
-     text-decoration: none;
      font-weight: normal;
-     color: %s;
      text-decoration: none;
+     color: %s;
 }
 a.timecode {
      color: %s;
 }
 img, iframe {
      display: block;
-     margin: 10 auto;
+     margin: 10px auto;
      max-width: 100%%;
      height: auto;
-     border-radius: 8px;
-}
-body {
-     padding: %dpx %dpx %dpx %dpx;
+     border-radius: 12px;
 }
 p#apNoShownotes {
     position: fixed;
@@ -29,5 +33,6 @@ p#apNoShownotes {
     height: auto;
     transform: translate(-50%%, -50%%);
     text-align: center;
+    color: %s;
     -webkit-text-size-adjust: none;
 }

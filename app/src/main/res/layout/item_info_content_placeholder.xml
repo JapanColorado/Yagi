@@ -1,69 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:layout_height="wrap_content"
+<!-- The skeleton SeriesDetailInfoView shows while the podcast's description is loading: four lines of text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingBottom="8dp"
-    android:paddingTop="16dp"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    android:paddingHorizontal="@dimen/yagi_screen_margin"
+    android:paddingVertical="8dp">
 
-    <LinearLayout
-        android:layout_height="wrap_content"
+    <View
         android:layout_width="match_parent"
-        android:orientation="vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp">
+        android:layout_height="12dp" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_height="12dp"
-            android:layout_marginTop="4dp"
-            android:layout_width="match_parent" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="8dp" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_height="12dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginRight="8dp"
-            android:layout_marginTop="8dp"
-            android:layout_width="match_parent" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_height="12dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginRight="16dp"
-            android:layout_marginTop="8dp"
-            android:layout_width="match_parent" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_height="12dp"
-            android:layout_marginEnd="4dp"
-            android:layout_marginRight="4dp"
-            android:layout_marginTop="8dp"
-            android:layout_width="match_parent" />
-
-        <LinearLayout
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="8dp"
-            android:layout_width="match_parent"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textview.MaterialTextView
-                android:layout_height="16dp"
-                android:layout_marginEnd="20dp"
-                android:layout_marginRight="20dp"
-                android:layout_width="200dp" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:layout_height="16dp"
-                android:layout_width="56dp" />
-        </LinearLayout>
-    </LinearLayout>
-
-
-
-
-
-
-
-
+    <View
+        android:layout_width="200dp"
+        android:layout_height="12dp"
+        android:layout_marginTop="10dp" />
 </LinearLayout>
-

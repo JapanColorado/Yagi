@@ -9,6 +9,7 @@ import android.widget.ListAdapter;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
@@ -23,6 +24,10 @@ import com.google.android.material.button.MaterialButton;
 
 import dev.russell.yagi.R;
 
+/**
+ * The empty state of a list: a 48dp icon, a title, an optional message and optional tonal action
+ * buttons, centred over the list (layout/empty_view_layout.xml).
+ */
 public class EmptyViewHandler {
     private boolean layoutAdded = false;
     private ListAdapter listAdapter;
@@ -52,10 +57,12 @@ public class EmptyViewHandler {
 
     public void setMessage(int message) {
         tvMessage.setText(message);
+        tvMessage.setVisibility(View.VISIBLE);
     }
 
     public void setMessage(String message) {
         tvMessage.setText(message);
+        tvMessage.setVisibility(message == null || message.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     public void setIcon(@DrawableRes int icon) {
@@ -128,6 +135,15 @@ public class EmptyViewHandler {
                 RelativeLayout.LayoutParams layoutParams =
                         (RelativeLayout.LayoutParams) emptyView.getLayoutParams();
                 layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT, RelativeLayout.TRUE);
+                emptyView.setLayoutParams(layoutParams);
+                break;
+            } else if (parent instanceof CoordinatorLayout) {
+                // a page whose root is the CoordinatorLayout under its top bar: centre it there
+                // rather than walking on into the activity's fragment container
+                parent.addView(emptyView);
+                CoordinatorLayout.LayoutParams layoutParams =
+                        (CoordinatorLayout.LayoutParams) emptyView.getLayoutParams();
+                layoutParams.gravity = Gravity.CENTER;
                 emptyView.setLayoutParams(layoutParams);
                 break;
             } else if (parent instanceof FrameLayout) {

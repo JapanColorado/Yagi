@@ -3,7 +3,6 @@ package dev.russell.yagi.fragment.storage
 import dev.russell.yagi.R
 import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.storage.StorageUsage
-import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.text.format.Formatter
@@ -13,11 +12,10 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.google.android.material.color.MaterialColors
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
@@ -92,9 +90,12 @@ class StorageAdapter(
         holder.usedCaption.text = context.resources.getQuantityString(
             R.plurals.storage_used_by_episodes, snapshot.overview.count, snapshot.overview.count
         )
-        val accent = accentColor(context)
-        val otherColor = ColorUtils.setAlphaComponent(accent, OTHER_ALPHA)
-        val freeColor = ColorUtils.setAlphaComponent(accent, FREE_ALPHA)
+        // downloads in the accent, other files in its container tone, free space in the
+        // filled-control tone of the card
+        val view = holder.itemView
+        val accent = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary)
+        val otherColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorPrimaryContainer)
+        val freeColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurfaceContainerHighest)
         if (snapshot.totalBytes <= 0) {
             holder.bar.visibility = View.GONE
             holder.legend.visibility = View.GONE
@@ -157,16 +158,12 @@ class StorageAdapter(
         ) + " · " + format(summary.bytes)
         val share = if (totalBytes <= 0) 0 else (summary.bytes * SHARE_MAX / totalBytes).toInt()
         holder.share.progress = share
-        holder.share.setIndicatorColor(accentColor(context))
-        val radius = (COVER_RADIUS_DP * context.resources.displayMetrics.density).toInt()
         Glide.with(context)
             .load(summary.imageUrl)
             .apply(
                 RequestOptions()
-                    .placeholder(R.drawable.ic_podcast_background_round)
-                    .error(R.drawable.ic_podcast_background_round)
                     .diskCacheStrategy(ApGlideSettings.AP_DISK_CACHE_STRATEGY)
-                    .transforms(CenterCrop(), RoundedCorners(radius))
+                    .transform(CenterCrop())
                     .dontAnimate()
             )
             .into(holder.cover)
@@ -208,9 +205,6 @@ class StorageAdapter(
         private const val TYPE_CLEANUP = 3
         private const val SHARE_MAX = 1000L
         private const val MIN_WEIGHT = 0.001f
-        private const val OTHER_ALPHA = 0x66
-        private const val FREE_ALPHA = 0x22
         private const val SWATCH_DP = 10
-        private const val COVER_RADIUS_DP = 4
     }
 }

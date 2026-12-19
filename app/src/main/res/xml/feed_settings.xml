@@ -5,6 +5,7 @@
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
         android:title="@string/pref_general_title">
+
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:key="keepUpdated"
         android:layout="@layout/list_item_view_switch"
@@ -36,14 +37,16 @@
         android:title="@string/feed_tags_label"
         app:icon="@drawable/ic_tag" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
-    <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
-        android:key="feed_audio_effect_pref"
-        android:layout="@layout/list_item_view_no_title"
-        android:title="@string/audio_effects"
-        app:icon="@drawable/ic_sliders" />
+
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
         android:title="@string/playback_control">
+        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+            android:key="feed_audio_effect_pref"
+            android:layout="@layout/list_item_view_no_title"
+            android:title="@string/audio_effects"
+            app:icon="@drawable/ic_sliders" />
+
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="feedPlaybackSpeed"
             android:layout="@layout/list_item_view_no_title"

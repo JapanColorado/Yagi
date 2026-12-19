@@ -39,11 +39,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:textAppearance="?attr/textAppearanceBodyLarge" />
+            android:textAppearance="@style/TextAppearance.Yagi.Meta" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/transcriptRetry"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Yagi.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

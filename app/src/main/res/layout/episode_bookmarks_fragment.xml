@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Bookmarks page of the player's episode sheet: the episode's bookmarks, or a message. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorSurface">
@@ -30,7 +31,8 @@
             android:layout_height="48dp"
             android:layout_marginBottom="12dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_bookmark" />
+            android:src="@drawable/ic_bookmark"
+            app:tint="?colorOnSurfaceVariant" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/bookmarkMessage"
@@ -38,6 +40,6 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/no_bookmarks_episode"
-            android:textAppearance="?attr/textAppearanceBodyLarge" />
+            android:textAppearance="@style/TextAppearance.Yagi.Meta" />
     </LinearLayout>
 </FrameLayout>

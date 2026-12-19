@@ -16,8 +16,6 @@ package dev.russell.yagi.common.extensions
 
 import dev.russell.yagi.common.R
 import dev.russell.yagi.common.views.AccentMaterialDialog
-import android.content.Context
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import com.afollestad.materialdialogs.MaterialDialog
@@ -28,15 +26,6 @@ fun DialogFragment.materialDialog(title: Int): MaterialAlertDialogBuilder {
         requireContext(),
         R.style.MaterialAlertDialogTheme
     ).setTitle(title)
-}
-
-fun AlertDialog.colorButtons(context: Context): AlertDialog {
-    setOnShowListener {
-        getButton(AlertDialog.BUTTON_POSITIVE).accentTextColor(context)
-        getButton(AlertDialog.BUTTON_NEGATIVE).accentTextColor(context)
-        getButton(AlertDialog.BUTTON_NEUTRAL).accentTextColor(context)
-    }
-    return this
 }
 
 fun Fragment.materialDialog(): MaterialDialog {

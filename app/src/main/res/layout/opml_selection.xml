@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Import from an OPML file: the top bar (select all / none), a summary card, one row per podcast
+    with a check box, and the one filled "Confirm" button pinned at the bottom.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?colorSurface">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
@@ -14,96 +19,87 @@
             android:id="@+id/coordinatorLayout"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:background="?attr/colorSurface"
-            android:fitsSystemWindows="true"
-            app:layout_constraintBottom_toTopOf="@+id/butConfirm"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            android:layout_weight="1"
+            android:fitsSystemWindows="true">
 
             <dev.russell.yagi.core.view.TopAppBarLayout
                 android:id="@+id/appBarLayout"
                 style="?appBarLayoutStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fitsSystemWindows="true"
-                android:theme="@style/CenteredCheckBoxTheme" />
+                android:fitsSystemWindows="true" />
 
             <me.zhanghai.android.fastscroll.FastScrollNestedScrollView
                 android:id="@+id/scroll_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                app:layout_behavior="@string/appbar_scrolling_view_behavior"
-                app:layout_constraintBottom_toTopOf="@+id/butConfirm"
-                app:layout_constraintTop_toBottomOf="@id/toolbar">
+                app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
                 <LinearLayout
-                    android:orientation="vertical"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
-                    <LinearLayout
-                        android:paddingTop="24dp"
-                        android:paddingBottom="24dp"
-                        android:background="@color/grey100"
-                        android:orientation="vertical"
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/yagi_screen_margin"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp"
+                        app:cardBackgroundColor="?colorSurfaceContainer"
+                        app:cardCornerRadius="@dimen/yagi_corner_card"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
-                        <com.google.android.material.textview.MaterialTextView
-                            style="@android:style/TextAppearance.Material.Headline"
-                            android:text="@string/opml_title"
-                            android:gravity="center"
-                            tools:text="OPML title"
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="20dp">
 
-                        <com.google.android.material.textview.MaterialTextView
-                            style="@android:style/TextAppearance.Material.Subhead"
-                            android:id="@+id/opml_sum_tv"
-                            android:visibility="gone"
-                            android:gravity="center"
-                            tools:visibility="visible"
-                            tools:text="OPML summary"
-                            android:text="@string/opml_sum_free"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
-                    </LinearLayout>
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/opml_title"
+                                android:textAppearance="@style/TextAppearance.Yagi.Section" />
 
+                            <TextView
+                                android:id="@+id/opml_sum_tv"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/opml_sum_free"
+                                android:textAppearance="@style/TextAppearance.Yagi.Meta"
+                                android:visibility="gone"
+                                tools:visibility="visible" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/feedlist"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:divider="@null"
-                        tools:listitem="@android:layout/simple_list_item_multiple_choice" />
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingBottom="16dp"
+                        tools:listitem="@layout/multipe_list_item" />
                 </LinearLayout>
             </me.zhanghai.android.fastscroll.FastScrollNestedScrollView>
 
-
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-        <dev.russell.yagi.common.views.AccentMaterialButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/butConfirm"
-            style="@style/Widget.Material3.Button"
+            style="@style/Widget.Yagi.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/confirm_label"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            android:layout_margin="@dimen/yagi_screen_margin"
+            android:text="@string/confirm_label" />
+    </LinearLayout>
 
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <dev.russell.yagi.common.views.AccentProgressBar
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true" />
-</RelativeLayout>
+        android:layout_gravity="center"
+        android:indeterminate="true" />
+</FrameLayout>

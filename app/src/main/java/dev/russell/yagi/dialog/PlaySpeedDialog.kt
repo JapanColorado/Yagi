@@ -16,12 +16,11 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.util.Consumer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.chip.Chip
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -30,18 +29,22 @@ import java.text.DecimalFormatSymbols
 import java.util.*
 
 /**
- * Speed chooser with the (global) list of speed presets. Opened from the player it changes the
+ * Speed sheet with the (global) list of speed presets as tiles; the preset in use is filled and a
+ * long press removes one. Opened from the player it changes the
  * speed of what is playing, which for an episode of a subscribed podcast becomes that podcast's
  * own speed; while the podcast has one, a card offers "Reset to default" (follow the default
  * again) and "Set as default" (make this speed the default, then follow it). Opened with
  * [newGlobalDefaultInstance] from Settings it edits the global default speed instead and does not
  * touch the playing podcast's own speed.
  */
-class PlaySpeedDialog : BottomSheetDialogFragment() {
+class PlaySpeedDialog : PlayerSheetDialogFragment() {
     private lateinit var adapter: SpeedSelectionAdapter
     private val speedFormat: DecimalFormat
     private var controller: PlaybackController? = null
     private val selectedSpeeds: MutableList<Float>
+
+    /** The speed shown as in use; its preset tile is drawn selected. */
+    private var currentSpeed = 0f
     private var _binding: SpeedSelectDialogBinding? = null
     private val uiHandler = Handler(Looper.getMainLooper())
 
@@ -96,7 +99,16 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
             } finally {
                 ignoreSliderChanges = false
             }
-            it.addCurrentSpeedChip.text = speedFormat.format(speed.toDouble())
+        }
+        showCurrentSpeed(speed)
+    }
+
+    /** The speed in use, large, and which preset tile (if any) is it. */
+    private fun showCurrentSpeed(speed: Float) {
+        currentSpeed = speed
+        _binding?.currentSpeed?.text = getString(R.string.player_speed_value, speedFormat.format(speed.toDouble()))
+        if (::adapter.isInitialized) {
+            adapter.notifyDataSetChanged()
         }
     }
 
@@ -133,9 +145,10 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
         if (globalDefaultMode) {
             // Podcasts that follow the default pick the new speed up while playing.
             PlaybackSpeedUtils.setDefaultSpeed(speed, MediaType.AUDIO)
-            _binding?.addCurrentSpeedChip?.text = speedFormat.format(speed.toDouble())
+            showCurrentSpeed(speed)
         } else {
             controller?.setPlaybackSpeed(speed)
+            showCurrentSpeed(speed)
             updateResetButton()
         }
     }
@@ -144,7 +157,7 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val binding = SpeedSelectDialogBinding.inflate(inflater)
+        val binding = SpeedSelectDialogBinding.inflate(inflater, container, false)
         _binding = binding
         binding.speedSeekBar.setProgressChangedListener(Consumer { multiplier: Float? ->
             if (!ignoreSliderChanges && multiplier != null) {
@@ -156,10 +169,7 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
         adapter = SpeedSelectionAdapter()
         adapter.setHasStableIds(true)
         binding.selectedSpeedsGrid.adapter = adapter
-        binding.addCurrentSpeedChip.isCloseIconVisible = true
-        binding.addCurrentSpeedChip.setCloseIconResource(R.drawable.ic_add)
-        binding.addCurrentSpeedChip.setOnCloseIconClickListener { addCurrentSpeed() }
-        binding.addCurrentSpeedChip.setOnClickListener { addCurrentSpeed() }
+        binding.addPresetButton.setOnClickListener { addCurrentSpeed() }
         binding.ownSettingsCard.ownSettingsText.setText(R.string.podcast_own_speed_applied)
         binding.ownSettingsCard.resetToDefault.setOnClickListener {
             controller?.resetPlaybackSpeed()
@@ -192,15 +202,14 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
     inner class SpeedSelectionAdapter : RecyclerView.Adapter<SpeedSelectionAdapter.ViewHolder>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
-            val entryView = inflater.inflate(R.layout.single_assist_chip, parent, false)
-            val chip = entryView.findViewById<Chip>(R.id.chip)
-            chip.textAlignment = View.TEXT_ALIGNMENT_CENTER
-            return ViewHolder(entryView as Chip)
+            val entryView = inflater.inflate(R.layout.yagi_sheet_speed_preset, parent, false)
+            return ViewHolder(entryView as TextView)
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val speed = selectedSpeeds[position]
             holder.chip.text = speedFormat.format(speed.toDouble())
+            holder.chip.isSelected = speed == currentSpeed
             holder.chip.setOnLongClickListener {
                 selectedSpeeds.remove(speed)
                 Prefs.playbackSpeedArray = selectedSpeeds
@@ -225,7 +234,7 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
             return selectedSpeeds[position].hashCode().toLong()
         }
 
-        inner class ViewHolder internal constructor(var chip: Chip) : RecyclerView.ViewHolder(
+        inner class ViewHolder internal constructor(var chip: TextView) : RecyclerView.ViewHolder(
             chip
         )
     }
@@ -233,7 +242,7 @@ class PlaySpeedDialog : BottomSheetDialogFragment() {
     init {
         val format = DecimalFormatSymbols(Locale.US)
         format.decimalSeparator = '.'
-        speedFormat = DecimalFormat("0.0", format)
+        speedFormat = DecimalFormat("0.0#", format)
         selectedSpeeds = ArrayList(Prefs.playbackSpeedArray)
     }
 

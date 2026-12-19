@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pill in a row of choices: the pages of a pager (view/PagerPills), the Discover
+     categories (view/TagsSectionView). Selected = filled. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Yagi.Pill" />

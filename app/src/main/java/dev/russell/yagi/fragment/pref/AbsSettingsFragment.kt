@@ -16,8 +16,6 @@ package dev.russell.yagi.fragment.pref
 
 import dev.russell.yagi.common.activity.ToolbarBaseActivity
 import dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceFragmentCompat
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -57,7 +55,8 @@ abstract class AbsSettingsFragment : ATEPreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setDivider(ColorDrawable(Color.TRANSPARENT))
+        // Rows sit on the page without dividers.
+        setDivider(null)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             listView.overScrollMode = View.OVER_SCROLL_NEVER
         }

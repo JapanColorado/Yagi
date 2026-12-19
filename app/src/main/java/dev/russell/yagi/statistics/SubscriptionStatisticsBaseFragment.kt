@@ -48,6 +48,7 @@ abstract class SubscriptionStatisticsBaseFragment : Fragment() {
         val root = inflater.inflate(R.layout.statistics_fragment, container, false)
         feedStatisticsList = root.findViewById(R.id.statistics_list)
         listAdapter = PlaybackStatisticsListAdapter(this) { item -> showFeedActions(item) }
+            .also { it.setTimeFilter(headStrRes) }
         feedStatisticsList.setLayoutManager(LinearLayoutManager(context))
         feedStatisticsList.setAdapter(listAdapter)
         ThemedFastScroller.create(feedStatisticsList)

@@ -21,6 +21,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.faltenreich.skeletonlayout.Skeleton;
 import com.faltenreich.skeletonlayout.SkeletonLayoutUtils;
 
+import dev.russell.yagi.util.YagiSkeleton;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -75,7 +77,8 @@ public abstract class OnlineSearchFragmentBase extends Fragment {
         gridView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new ItunesAdapter(getActivity(), new ArrayList<>(), true,isTypeEpisodes());
         gridView.setAdapter(adapter);
-        skeleton = SkeletonLayoutUtils.applySkeleton(gridView, R.layout.item_small_recyclerview_skeleton,15);
+        skeleton = YagiSkeleton.style(
+                SkeletonLayoutUtils.applySkeleton(gridView, R.layout.item_small_recyclerview_skeleton, 15), gridView);
         skeleton.showSkeleton();
 
         //Show information about the podcast when the list item is clicked

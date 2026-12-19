@@ -10,6 +10,11 @@ import com.faltenreich.skeletonlayout.Skeleton
 class SkeletonRecyclerDelay(val skeleton: Skeleton, val recyclerView: RecyclerView) :
     android.os.Handler(Looper.getMainLooper()) {
     var updated = false
+
+    init {
+        YagiSkeleton.style(skeleton, recyclerView)
+    }
+
     override fun handleMessage(msg: Message) {
         if (msg.what == MSG_SHOW) {
             recyclerView.visibility = VISIBLE

@@ -4,7 +4,6 @@ import dev.russell.yagi.core.R
 import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.EpisodeFilterOptions
 import dev.russell.yagi.core.feed.SubscriptionsFilter
-import dev.russell.yagi.core.pref.PrefsStore.context
 import dev.russell.yagi.core.pref.PrefsStore.getString
 import dev.russell.yagi.core.pref.PrefsStore.prefs
 import dev.russell.yagi.core.service.playback.NotificationCustomAction

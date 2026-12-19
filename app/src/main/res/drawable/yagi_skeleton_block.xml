@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A block of a loading placeholder row: the filled-control tone with a row cover's corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/yagi_corner_cover_small" />
+    <solid android:color="?colorSurfaceContainerHighest" />
+</shape>

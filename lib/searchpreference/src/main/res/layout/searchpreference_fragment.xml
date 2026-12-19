@@ -1,35 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        android:layout_height="match_parent"
-        android:layout_width="match_parent"
-        android:orientation="vertical"
-        android:clipToPadding="false"
-        android:background="?colorSurface">
+<!-- Settings search (SearchPreferenceFragment): the search field, then history chips or results. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?colorSurface"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
 
-    <include layout="@layout/searchpreference_searchbar"
-             android:layout_marginLeft="8dp"
-             android:layout_marginStart="8dp"
-             android:layout_marginRight="8dp"
-             android:layout_marginEnd="8dp"
-             android:layout_marginTop="8dp"
-             android:layout_marginBottom="0dp"
-             android:layout_height="48dp"
-             android:layout_width="match_parent"/>
+    <include
+        layout="@layout/searchpreference_searchbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginStart="@dimen/yagi_screen_margin"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="@dimen/yagi_screen_margin"
+        android:layout_marginBottom="8dp" />
 
     <TextView
-            android:id="@+id/no_results"
-            android:padding="48dp"
-            android:text="@string/searchpreference_no_results"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:visibility="gone"/>
+        android:id="@+id/no_results"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="48dp"
+        android:text="@string/searchpreference_no_results"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
-            android:scrollbars="vertical"
-            android:clipToPadding="false"
-            android:id="@+id/list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:scrollbars="none" />
 </LinearLayout>

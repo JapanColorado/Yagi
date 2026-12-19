@@ -13,7 +13,6 @@ import dev.russell.yagi.event.UnreadItemsUpdateEvent
 import dev.russell.yagi.R
 import dev.russell.yagi.menuprocess.FeedItemMenuProcess
 import dev.russell.yagi.core.storage.DBReader
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import android.view.*
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
@@ -26,7 +25,9 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 
 /**
- * Displays information about a list of FeedItems.
+ * Displays information about a list of FeedItems: one [FeedItemFragment] per episode, swiped
+ * through under one top bar. The bar has the favourite as an icon and the episode's other actions
+ * in the overflow ([FeedItemMenuProcess]); it follows the episode on screen.
  */
 class FeedItemsViewPagerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     private lateinit var pager: ViewPager2
@@ -34,8 +35,6 @@ class FeedItemsViewPagerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     private var item: FeedItem? = null
     private var disposable: Disposable? = null
     private lateinit var toolbar: Toolbar
-    lateinit var extendedFloatingActionButton: ExtendedFloatingActionButton
-        private set
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -49,7 +48,6 @@ class FeedItemsViewPagerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
         toolbar.setNavigationOnClickListener(View.OnClickListener { v: View? -> parentFragmentManager.popBackStack() })
         toolbar.setOnMenuItemClickListener(this)
         showToolbarMenuIcon(toolbar)
-        extendedFloatingActionButton = layout.findViewById(R.id.play_float_button)
         feedItems = requireArguments().getLongArray(ARG_FEEDITEMS) ?: LongArray(0)
         val feedItemPos = Math.max(0, requireArguments().getInt(ARG_FEEDITEM_POS))
         pager = layout.findViewById(R.id.pager)

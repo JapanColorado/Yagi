@@ -10,20 +10,17 @@ import dev.russell.yagi.fragment.PlaybackHistoryFragment
 import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.swipeactions.SwipeAction
 import dev.russell.yagi.fragment.swipeactions.SwipeActions
-import dev.russell.yagi.common.util.ThemeUtils.getColorFromAttr
-import dev.russell.yagi.theme.ThemeStore
 import android.content.Context
-import android.content.DialogInterface
-import android.graphics.PorterDuff
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.gridlayout.widget.GridLayout
 import com.annimon.stream.Stream
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 
+/** The swipe actions sheet of a list: swiping on or off, and the action of each direction. */
 class SwipeActionsDialog(private val context: Context, private val tag: String) {
     private lateinit var rightAction: SwipeAction
     private lateinit var leftAction: SwipeAction
@@ -32,10 +29,6 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
         val actions = SwipeActions.getPrefsWithDefaults(context, tag)
         leftAction = actions.left
         rightAction = actions.right
-        val builder: AlertDialog.Builder = AccentMaterialDialog(
-            context,
-            R.style.MaterialAlertDialogTheme
-        )
         keys = SwipeActions.swipeActions
         var forFragment = ""
         when (tag) {
@@ -65,13 +58,12 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
                 .toList()
         }
         val label = context.getString(R.string.swipeactions_label)
-        builder.setTitle(if (forFragment.isEmpty()) label else "$label - $forFragment")
-        val viewBinding = SwipeactionsDialogBinding.inflate(
-            LayoutInflater.from(
-                context
-            )
-        )
-        builder.setView(viewBinding.root)
+        val sheet = BottomSheetDialog(context)
+        val viewBinding = SwipeactionsDialogBinding.inflate(LayoutInflater.from(sheet.context))
+        viewBinding.swipeTitle.text = if (forFragment.isEmpty()) label else "$label - $forFragment"
+        sheet.setContentView(viewBinding.root)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
         viewBinding.enableSwitch.setOnCheckedChangeListener { compoundButton: CompoundButton?, b: Boolean ->
             viewBinding.actionLeftContainer.root.alpha = if (b) 1.0f else 0.4f
             viewBinding.actionRightContainer.root.alpha = if (b) 1.0f else 0.4f
@@ -79,13 +71,14 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
         viewBinding.enableSwitch.isChecked = SwipeActions.isSwipeActionEnabled(context, tag)
         setupSwipeDirectionView(viewBinding.actionLeftContainer, LEFT)
         setupSwipeDirectionView(viewBinding.actionRightContainer, RIGHT)
-        builder.setPositiveButton(R.string.confirm_label) { dialog: DialogInterface?, which: Int ->
+        viewBinding.swipeConfirm.setOnClickListener {
             savePrefs(tag, rightAction.getId(), leftAction.getId())
             saveActionsEnabledPrefs(viewBinding.enableSwitch.isChecked)
             prefsChanged.onCall()
+            sheet.dismiss()
         }
-        builder.setNegativeButton(R.string.cancel_label, null)
-        builder.create().show()
+        viewBinding.swipeCancel.setOnClickListener { sheet.dismiss() }
+        sheet.show()
     }
 
     private fun setupSwipeDirectionView(view: SwipeactionsRowBinding, direction: Int) {
@@ -117,27 +110,10 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
                 )
             )
             item.swipeActionLabel.text = action.getTitle(context)
-            val icon =
-                DrawableCompat.wrap(
-                    checkNotNull(AppCompatResources.getDrawable(context, action.actionIcon)) {
-                        "no drawable for swipe action " + action.id
-                    }
-                )
-            icon.mutate()
-            DrawableCompat.setTintMode(icon, PorterDuff.Mode.SRC_ATOP)
-            if (direction == LEFT && leftAction === action || direction == RIGHT && rightAction === action) {
-                // the selection is marked in the theme accent, not in the action's own swipe colour
-                val accent = ThemeStore.accentColor(context)
-                DrawableCompat.setTint(icon, accent)
-                item.swipeActionLabel.setTextColor(accent)
-            } else {
-                DrawableCompat.setTint(
-                    icon, getColorFromAttr(
-                        context, R.attr.colorControlNormal
-                    )
-                )
-            }
-            item.swipeIcon.setImageDrawable(icon)
+            item.swipeIcon.setImageResource(action.actionIcon)
+            // the current action is the selected tile; the tile's colours come from its state
+            item.root.isSelected =
+                direction == LEFT && leftAction === action || direction == RIGHT && rightAction === action
             item.root.setOnClickListener { v: View? ->
                 if (direction == LEFT) {
                     leftAction = keys[i]
@@ -148,10 +124,12 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
                 dialog.dismiss()
             }
             val param = GridLayout.LayoutParams(
-                GridLayout.spec(GridLayout.UNDEFINED, GridLayout.BASELINE),
+                GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL),
                 GridLayout.spec(GridLayout.UNDEFINED, GridLayout.FILL, 1f)
             )
             param.width = 0
+            val gap = context.resources.getDimensionPixelSize(R.dimen.yagi_dialog_tile_gap)
+            param.setMargins(gap, gap, gap, gap)
             picker.pickerGridLayout.addView(item.root, param)
         }
         picker.pickerGridLayout.columnCount = 2

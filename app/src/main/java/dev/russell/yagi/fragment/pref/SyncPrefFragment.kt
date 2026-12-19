@@ -25,12 +25,8 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
 import androidx.core.text.HtmlCompat
 import androidx.preference.Preference
-import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
 import java.util.Locale
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -162,11 +158,7 @@ class SyncPrefFragment : AbsSettingsFragment() {
         } else {
             preferenceHeader.setTitle(R.string.synchronization_choose_title)
             preferenceHeader.setSummary(R.string.synchronization_summary_unchoosen)
-            val drawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_cloud)
-            drawable?.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-                accentColor(requireContext()), BlendModeCompat.SRC_IN
-            )
-            preferenceHeader.icon = drawable
+            preferenceHeader.setIcon(R.drawable.ic_cloud)
             preferenceHeader.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener { preference: Preference? ->
                     chooseProviderAndLogin()

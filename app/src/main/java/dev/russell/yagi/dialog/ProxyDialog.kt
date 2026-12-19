@@ -19,7 +19,7 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
+import com.google.android.material.color.MaterialColors
 import io.reactivex.Completable
 import io.reactivex.CompletableEmitter
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -232,11 +232,8 @@ class ProxyDialog(private val context: Context) {
             setTestRequired(true)
             return
         }
-        val res = context.theme.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
-        val textColorPrimary = res.getColor(0, 0)
-        res.recycle()
         val checking = context.getString(R.string.proxy_checking)
-        binding.txtvMessage.setTextColor(textColorPrimary)
+        binding.txtvMessage.setTextColor(themeColor(R.attr.colorOnSurfaceVariant))
         binding.txtvMessage.text = "{fa-circle-o-notch spin} $checking"
         binding.txtvMessage.visibility = View.VISIBLE
         disposable = Completable.create { emitter: CompletableEmitter ->
@@ -280,12 +277,7 @@ class ProxyDialog(private val context: Context) {
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
                 {
-                    binding.txtvMessage.setTextColor(
-                        ContextCompat.getColor(
-                            context,
-                            R.color.download_success_green
-                        )
-                    )
+                    binding.txtvMessage.setTextColor(themeColor(R.attr.colorPrimary))
                     val message = String.format(
                         Locale.getDefault(),
                         "%s %s", "{fa-check}",
@@ -296,12 +288,7 @@ class ProxyDialog(private val context: Context) {
                 }
             ) { error: Throwable ->
                 Timber.e(error, "the proxy test failed")
-                binding.txtvMessage.setTextColor(
-                    ContextCompat.getColor(
-                        context,
-                        R.color.download_failed_red
-                    )
-                )
+                binding.txtvMessage.setTextColor(themeColor(R.attr.colorError))
                 val message = String.format(
                     Locale.getDefault(),
                     "%s %s: %s", "{fa-close}",
@@ -311,4 +298,7 @@ class ProxyDialog(private val context: Context) {
                 setTestRequired(true)
             }
     }
+
+    /** The test result's colour: a theme role (the accent for success, the error colour for failure). */
+    private fun themeColor(attr: Int): Int = MaterialColors.getColor(binding.txtvMessage, attr)
 }

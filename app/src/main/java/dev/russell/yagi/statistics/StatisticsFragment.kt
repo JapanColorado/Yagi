@@ -5,6 +5,7 @@ import dev.russell.yagi.R
 import dev.russell.yagi.core.dialog.ConfirmationDialog
 import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.ui.common.PagedToolbarFragment
+import dev.russell.yagi.view.PagerPills
 import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
@@ -15,9 +16,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
-import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 import io.reactivex.Completable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
@@ -32,7 +30,6 @@ class StatisticsFragment : PagedToolbarFragment() {
         PREF_FILTER_TYPE_PASS_MONTH, PREF_FILTER_TYPE_PASS_YEAR, PREF_FILTER_TYPE_ALL_TIME
     }
 
-    private lateinit var tabLayout: TabLayout
     private var resetDisposable: Disposable? = null
     private var viewPager: ViewPager2? = null
     override fun onCreateView(
@@ -49,20 +46,15 @@ class StatisticsFragment : PagedToolbarFragment() {
         toolbar.setNavigationOnClickListener(View.OnClickListener { v: View? -> parentFragmentManager.popBackStack() })
         toolbar.inflateMenu(R.menu.statistics)
         viewPager.setAdapter(StatisticsPagerAdapter(this))
-        // Give the TabLayout the ViewPager
-        tabLayout = rootView.findViewById(R.id.sliding_tabs)
         super.setupPagedToolbar(toolbar, viewPager)
-        TabLayoutMediator(
-            tabLayout,
-            viewPager,
-            TabConfigurationStrategy { tab: TabLayout.Tab, position: Int ->
-                when (position) {
-                    POS_SUBSCRIPTIONS_FULL_TIME -> tab.setText(R.string.statistics_filter_all_time)
-                    POS_SUBSCRIPTIONS_MONTH -> tab.setText(R.string.statistics_filter_past_month)
-                    POS_SUBSCRIPTIONS_YEAR -> tab.setText(R.string.statistics_filter_past_year)
-                    else -> {}
-                }
-            }).attach()
+        PagerPills.bind(
+            rootView.findViewById(R.id.pagerPills), viewPager,
+            listOf(
+                R.string.statistics_filter_all_time,
+                R.string.statistics_filter_past_month,
+                R.string.statistics_filter_past_year
+            )
+        )
         return rootView
     }
 

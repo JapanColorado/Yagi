@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tile of the podcast page's action row (Widget.Yagi.Tile); selected (subscribed, filter on) = filled. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/yagi_corner_tile" />
+                    <solid android:color="?colorSecondaryContainer" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/yagi_corner_tile" />
+                    <solid android:color="?colorSurfaceContainerHighest" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

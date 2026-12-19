@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon and label of a podcast page tile (podcast_tile_background): on the selected fill, or on the control colour. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?colorOnSecondaryContainer" android:state_selected="true" />
+    <item android:color="?colorOnSurface" />
+</selector>

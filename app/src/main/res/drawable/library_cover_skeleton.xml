@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A cover placeholder block of the loading Library grid: the placeholder tone, 12dp corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?colorSurfaceContainerHighest" />
+    <corners android:radius="@dimen/yagi_corner_cover" />
+</shape>

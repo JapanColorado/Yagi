@@ -1,48 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+<!-- The speed slider (view/PlaybackSpeedSlider): slower, the Material slider in the accent, faster. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="horizontal"
-    android:gravity="center_vertical">
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/butDecSpeed"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:gravity="center"
-        android:text="-"
-        android:clickable="true"
-        android:focusable="true"
-        android:scrollbars="none"
-        android:textStyle="bold"
-        android:textSize="24sp"
-        android:textColor="?attr/colorSecondary"
-        android:contentDescription="@string/decrease_speed"
-        android:background="?attr/selectableItemBackgroundBorderless" />
-
-    <dev.russell.yagi.common.views.AccentAlphaSlider
-        android:id="@+id/playback_speed"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:valueFrom="0"
-        android:valueTo="70"
-        app:labelBehavior="gone"/>
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/butIncSpeed"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:gravity="center"
-        android:text="+"
-        android:clickable="true"
-        android:focusable="true"
-        android:scrollbars="none"
-        android:textStyle="bold"
-        android:textSize="24sp"
-        android:textColor="?attr/colorSecondary"
-        android:contentDescription="@string/increase_speed"
-        android:background="?attr/selectableItemBackgroundBorderless" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/butDecSpeed"
+            style="@style/Widget.Yagi.IconButton.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/decrease_speed"
+            app:icon="@drawable/yagi_sheet_ic_remove" />
 
-</LinearLayout>
+        <com.google.android.material.slider.Slider
+            android:id="@+id/playback_speed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:valueFrom="0"
+            android:valueTo="70"
+            app:labelBehavior="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/butIncSpeed"
+            style="@style/Widget.Yagi.IconButton.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/increase_speed"
+            app:icon="@drawable/ic_add" />
+    </LinearLayout>
+</merge>

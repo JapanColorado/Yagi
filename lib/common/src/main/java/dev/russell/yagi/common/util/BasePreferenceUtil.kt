@@ -1,7 +1,6 @@
 package dev.russell.yagi.common.util
 
 import dev.russell.yagi.common.extensions.getStringOrDefault
-import dev.russell.yagi.common.model.CategoryInfo
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
@@ -12,7 +11,6 @@ import dev.russell.yagi.theme.constants.ThemeConstants.FIRST_INSTALL_AND_LAUNCH
 import dev.russell.yagi.theme.constants.ThemeConstants.GENERAL_THEME
 import dev.russell.yagi.theme.constants.ThemeConstants.INTERSTITIAL_AD_TIME
 import dev.russell.yagi.theme.constants.ThemeConstants.KEEP_SCREEN_ON
-import dev.russell.yagi.theme.constants.ThemeConstants.LIBRARY_CATEGORIES
 import dev.russell.yagi.theme.constants.ThemeConstants.MATERIAL_YOU
 import dev.russell.yagi.theme.constants.ThemeConstants.TAB_TEXT_MODE
 import dev.russell.yagi.theme.constants.ThemeConstants.THEME_AUTO_VALUE
@@ -24,9 +22,6 @@ import dev.russell.yagi.theme.constants.ThemeConstants.WEBDEV_SERVER_URL
 import dev.russell.yagi.theme.constants.ThemeConstants.WEBDEV_SERVER_USER
 import dev.russell.yagi.common.theme.ThemeMode
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 
 
 object BasePreferenceUtil {

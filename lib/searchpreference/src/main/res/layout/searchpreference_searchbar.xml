@@ -1,76 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The settings search field: a filled pill with the search icon, clear and history actions. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/search_card"
     android:layout_width="match_parent"
-    android:layout_height="48dp"
-    android:layout_gravity="center"
-    android:foregroundGravity="center_vertical"
-    app:cardBackgroundColor="@color/m3_search_card_foreground_color"
-    app:cardCornerRadius="24dp"
-    app:cardElevation="0dp">
+    android:layout_height="56dp"
+    app:cardBackgroundColor="?colorSurfaceContainerHighest"
+    app:cardCornerRadius="28dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingLeft="8dp"
-        android:paddingEnd="8dp"
-        android:paddingRight="8dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
             android:layout_marginEnd="16dp"
-            android:layout_marginRight="16dp"
-            android:contentDescription="@string/searchpreference_search"
+            android:importantForAccessibility="no"
             app:srcCompat="@drawable/searchpreference_ic_search"
-            app:tint="?colorControlNormal" />
+            app:tint="?colorOnSurfaceVariant" />
 
         <dev.russell.yagi.common.views.CursorAccentEditText
             android:id="@+id/search"
-            android:layout_width="0dip"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp"
             android:layout_weight="1"
             android:background="@null"
             android:hint="@string/searchpreference_search"
             android:inputType="textNoSuggestions"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            android:textColorHint="?colorOnSurfaceVariant" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/clear"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?selectableItemBackgroundBorderless"
             android:contentDescription="@string/searchpreference_clear"
-            android:paddingLeft="4dp"
-            android:paddingTop="4dp"
-            android:paddingRight="4dp"
-            android:paddingBottom="4dp"
+            android:scaleType="center"
             android:visibility="gone"
             app:srcCompat="@drawable/searchpreference_ic_clear"
-            app:tint="?colorControlNormal" />
+            app:tint="?colorOnSurfaceVariant" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/more"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?selectableItemBackgroundBorderless"
             android:contentDescription="@string/searchpreference_more"
-            android:paddingLeft="4dp"
-            android:paddingTop="4dp"
-            android:paddingRight="4dp"
-            android:paddingBottom="4dp"
+            android:scaleType="center"
             android:visibility="gone"
             app:srcCompat="@drawable/searchpreference_ic_more"
-            app:tint="?colorControlNormal" />
+            app:tint="?colorOnSurfaceVariant" />
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

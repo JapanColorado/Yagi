@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:numberpicker="http://schemas.android.com/apk/dev.russell.yagi">
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -8,7 +9,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch_no_title"
             android:key="pref_auto_download_enable"
-            android:icon="@drawable/ic_auto_download"
             android:title="@string/pref_automatic_download_title"
             android:defaultValue="false"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
@@ -42,7 +42,6 @@
             android:defaultValue="@array/mobile_update_default_value"
             android:entries="@array/mobile_update_entries"
             android:entryValues="@array/mobile_update_values"
-            android:icon="@drawable/ic_round_signal_cellular_alt_24"
             android:key="pref_mobile_update_types"
             android:layout="@layout/list_item_view_no_title"
             android:title="@string/pref_mobileUpdate_sum" />
@@ -52,7 +51,6 @@
         android:layout="@layout/preference_category_title"
         android:title="@string/pref_deleting_episodes_category">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
-            android:icon="@drawable/ic_data_usage"
             android:key="prefStorageUsage"
             android:layout="@layout/list_item_view"
             android:summary="@string/storage_usage_summary_loading"
@@ -60,7 +58,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
             android:enabled="true"
-            android:icon="@drawable/ic_delete_auto"
             android:key="pref_auto_delete"
             android:layout="@layout/list_item_view_switch"
             android:summary="@string/pref_auto_delete_sum"
@@ -75,7 +72,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
             android:enabled="true"
-            android:icon="@drawable/ic_playlist_remove"
             android:key="prefDeleteRemovesFromQueue"
             android:layout="@layout/list_item_view_switch"
             android:summary="@string/pref_delete_removes_from_queue_sum"
@@ -90,17 +86,16 @@
             android:key="pref_parallel_downloads"
             android:layout="@layout/list_item_view"
             android:title="@string/pref_parallel_downloads_title"
+            app:iconSpaceReserved="false"
             numberpicker:maxValue="50"
             numberpicker:minValue="1" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
-            android:icon="@drawable/ic_round_vpn_lock_24"
             android:key="prefProxy"
             android:layout="@layout/list_item_view_no_title"
             android:summary="@string/pref_proxy_sum"
             android:title="@string/pref_proxy_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="prefChooseDataDir"
-            android:icon="@drawable/ic_round_storage_24"
             android:layout="@layout/list_item_view_no_title"
             android:title="@string/choose_data_directory" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>

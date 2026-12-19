@@ -2,7 +2,6 @@ package dev.russell.yagi.dialog
 
 import dev.russell.yagi.common.util.Timber
 import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
-import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.common.views.ItemOffsetDecoration
 import dev.russell.yagi.R
 import dev.russell.yagi.core.pref.SleepTimerPreferences
@@ -14,15 +13,12 @@ import dev.russell.yagi.databinding.TimeDialogBinding
 import dev.russell.yagi.event.playback.SleepTimerMode
 import dev.russell.yagi.event.playback.SleepTimerUpdatedEvent
 import android.app.Activity
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.RecyclerView
 import com.beloo.widget.chipslayoutmanager.ChipsLayoutManager
 import com.google.android.material.chip.Chip
@@ -30,7 +26,11 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
-class SleepTimerDialog : DialogFragment() {
+/**
+ * The sleep timer sheet, opened from the player's Sleep tool and the video player: pick a duration
+ * or a boundary mode and set it, or, while a timer runs, see the time left, extend or disable it.
+ */
+class SleepTimerDialog : PlayerSheetDialogFragment() {
     private var controller: PlaybackController? = null
     private var _binding: TimeDialogBinding? = null
     private lateinit var adapter: TimesAdapter
@@ -121,16 +121,12 @@ class SleepTimerDialog : DialogFragment() {
         _binding = null
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = TimeDialogBinding.inflate(layoutInflater)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = TimeDialogBinding.inflate(inflater, container, false)
         _binding = binding
-        val builder: AlertDialog.Builder = AccentMaterialDialog(
-            requireContext(),
-            R.style.MaterialAlertDialogTheme
-        )
-        builder.setTitle(R.string.sleep_timer_label)
-        builder.setView(binding.root)
-        builder.setPositiveButton(R.string.close_label, null)
         binding.timeDisplay.visibility = View.GONE
         binding.extendSleepFiveMinutesButton.text = getString(R.string.extend_sleep_timer_label, 5)
         binding.extendSleepTenMinutesButton.text = getString(R.string.extend_sleep_timer_label, 10)
@@ -203,7 +199,7 @@ class SleepTimerDialog : DialogFragment() {
                 showSnack(activity, R.string.time_dialog_invalid_input, Toast.LENGTH_LONG)
             }
         }
-        return builder.create()
+        return binding.root
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -248,7 +244,7 @@ class SleepTimerDialog : DialogFragment() {
     internal inner class TimesAdapter : RecyclerView.Adapter<TimesAdapter.ViewHolder>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
-            val entryView = inflater.inflate(R.layout.single_tag_chip, parent, false)
+            val entryView = inflater.inflate(R.layout.yagi_sheet_choice_chip, parent, false)
             return ViewHolder(entryView as Chip)
         }
 
@@ -267,7 +263,6 @@ class SleepTimerDialog : DialogFragment() {
                 }
             }
             holder.chip.isChecked = selected == choice
-            holder.chip.isCheckedIconVisible = holder.chip.isChecked
             holder.chip.setOnClickListener {
                 // the row can be detached by the time the tap lands
                 val pos = holder.bindingAdapterPosition

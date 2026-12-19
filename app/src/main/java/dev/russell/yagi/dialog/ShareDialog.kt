@@ -1,39 +1,32 @@
 package dev.russell.yagi.dialog
 
-import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.R
 import dev.russell.yagi.core.util.ShareUtils
 import dev.russell.yagi.databinding.ShareEpisodeDialogBinding
 import dev.russell.yagi.model.feed.FeedItem
-import android.app.Dialog
 import android.content.Context
-import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.RadioGroup
-import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.DialogFragment
+import android.view.ViewGroup
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-class ShareDialog : DialogFragment() {
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+/** The share sheet: a link to the episode or the downloaded file, optionally at the position. */
+class ShareDialog : BottomSheetDialogFragment() {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val ctx: Context = requireActivity()
+        @Suppress("DEPRECATION") // detekt: getSerializable(String, Class) needs API 33
         val item = checkNotNull(requireArguments().getSerializable(ARGUMENT_FEED_ITEM) as FeedItem?) {
             "ShareDialog was created without a $ARGUMENT_FEED_ITEM argument"
         }
         val prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        val binding = ShareEpisodeDialogBinding.inflate(layoutInflater)
-        val builder: AlertDialog.Builder = AccentMaterialDialog(
-            ctx,
-            R.style.MaterialAlertDialogTheme
-        )
-        builder.setTitle(R.string.share_label)
-        builder.setView(binding.root)
-        binding.shareDialogRadioGroup.setOnCheckedChangeListener { _: RadioGroup?, checkedId: Int ->
-            binding.shareStartAtTimerDialog.isEnabled = checkedId != R.id.share_media_file_radio
+        val binding = ShareEpisodeDialogBinding.inflate(inflater, container, false)
+        binding.shareDialogRadioGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            binding.shareStartAtTimerDialog.isEnabled = R.id.share_media_file_radio !in checkedIds
         }
         setupOptions(binding, item, prefs)
-        builder.setPositiveButton(R.string.share_label) { _: DialogInterface?, _: Int ->
+        binding.shareConfirm.setOnClickListener {
             val includePlaybackPosition = binding.shareStartAtTimerDialog.isChecked
             if (binding.shareLinkToEpisodeRadio.isChecked) {
                 ShareUtils.shareFeedItemLinkWithDownloadLink(ctx, item, includePlaybackPosition)
@@ -43,9 +36,10 @@ class ShareDialog : DialogFragment() {
                 throw IllegalStateException("Unknown share method")
             }
             prefs.edit().putBoolean(PREF_SHARE_EPISODE_START_AT, includePlaybackPosition).apply()
+            dismiss()
         }
-            .setNegativeButton(R.string.cancel_label) { dialog: DialogInterface, _: Int -> dialog.dismiss() }
-        return builder.create()
+        binding.shareCancel.setOnClickListener { dismiss() }
+        return binding.root
     }
 
     private fun setupOptions(

@@ -12,13 +12,11 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
-import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 import dev.russell.yagi.R
 import dev.russell.yagi.core.util.FeedItemUtil
 import dev.russell.yagi.core.util.IntentUtils
 import dev.russell.yagi.model.feed.FeedItem
+import dev.russell.yagi.view.PagerPills
 
 class FeedItemExtraInfoFragment
 /**
@@ -28,7 +26,6 @@ class FeedItemExtraInfoFragment
 
     private lateinit var bottomSheet:  ViewGroup
     private lateinit var bottomSheetBehavior: BottomSheetBehavior<*>
-    private lateinit var tabLayout: TabLayout
     private lateinit var viewPager: ViewPager2
     private var selectedPosition = 0
 
@@ -76,19 +73,13 @@ class FeedItemExtraInfoFragment
             TooltipCompat.setTooltipText(visitWebsite, getString(R.string.visit_website_label))
             visitWebsite.setOnClickListener { IntentUtils.openInBrowser(requireContext(), websiteLink) }
         }
-        tabLayout = root.findViewById(R.id.sliding_tabs)
-        TabLayoutMediator(
-            tabLayout,
-            viewPager,
-            TabConfigurationStrategy { tab: TabLayout.Tab, position: Int ->
-                when (position) {
-                    0 -> tab.setText(R.string.description_label)
-                    1 -> tab.setText(R.string.chapters_label)
-                    BOOKMARKS_POS -> tab.setText(R.string.bookmarks_label)
-                    TRANSCRIPT_POS -> tab.setText(R.string.transcript_label)
-                    else -> {}
-                }
-            }).attach()
+        val pageLabels = mutableListOf(
+            R.string.description_label, R.string.chapters_label, R.string.bookmarks_label
+        )
+        if (showTranscript) {
+            pageLabels.add(R.string.transcript_label)
+        }
+        PagerPills.bind(root.findViewById(R.id.pagePills), viewPager, pageLabels)
 
         return root
     }

@@ -15,10 +15,7 @@ package dev.russell.yagi.common.common.prefs.supportv7
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
 import androidx.preference.ListPreference
-import dev.russell.yagi.theme.ThemeStore
 
 open class ATEListPreference @JvmOverloads constructor(
     context: Context,
@@ -31,8 +28,5 @@ open class ATEListPreference @JvmOverloads constructor(
         if (summary == null || summary.toString().trim { it <= ' ' }.isEmpty()) {
             summary = "%s"
         }
-        icon?.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-            ThemeStore.accentColor(context), BlendModeCompat.SRC_IN
-        )
     }
 }

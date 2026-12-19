@@ -3,7 +3,6 @@
     xmlns:search="http://schemas.android.com/apk/dev.russell.yagi.searchpreference">
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
-        android:icon="@drawable/ic_notifications"
         android:key="prefSystemNotificationSettings"
         android:layout="@layout/list_item_view"
         android:summary="@string/pref_system_notification_settings_sum"

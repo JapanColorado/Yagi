@@ -1,43 +1,31 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright (c) 2019 Hemanth Savarala.
-  ~
-  ~ Licensed under the GNU General Public License v3
-  ~
-  ~ This is free software: you can redistribute it and/or modify it under
-  ~ the terms of the GNU General Public License as published by
-  ~  the Free Software Foundation either version 3 of the License, or (at your option) any later version.
-  ~
-  ~ This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-  ~ without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-  ~ See the GNU General Public License for more details.
-  -->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A settings category: its title in the accent, an optional explanation below it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingStart="@dimen/yagi_screen_margin"
+    android:paddingTop="24dp"
+    android:paddingEnd="@dimen/yagi_screen_margin"
+    android:paddingBottom="8dp">
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@android:id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="@dimen/pref_title_padding"
-        android:paddingTop="16dp"
-        android:paddingEnd="16dp"
-        android:textAppearance="@style/TextViewSubtitle1"
-        tools:text="@tools:sample/full_names" />
+        android:textAppearance="@style/TextAppearance.Yagi.Label"
+        android:textColor="?colorPrimary"
+        android:textSize="14sp"
+        tools:text="@tools:sample/lorem" />
 
     <!-- Optional explanation under the title; Preference hides it when there is no summary. -->
     <com.google.android.material.textview.MaterialTextView
         android:id="@android:id/summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="@dimen/pref_title_padding"
-        android:paddingTop="2dp"
-        android:paddingEnd="16dp"
-        android:textAppearance="@style/TextViewNormal"
-        android:textColor="?android:attr/textColorSecondary"
+        android:layout_marginTop="2dp"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
         android:visibility="gone"
         tools:text="@tools:sample/lorem"
         tools:visibility="visible" />

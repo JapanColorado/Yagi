@@ -13,6 +13,7 @@
  */
 package dev.russell.yagi.common.common.prefs.supportv7.dialogs
 
+import dev.russell.yagi.common.R
 import dev.russell.yagi.common.views.AccentMaterialDialog
 import android.app.Dialog
 import android.content.DialogInterface
@@ -42,10 +43,7 @@ open class ATEPreferenceDialogFragment : DialogFragment(), DialogInterface.OnCli
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val builder = AccentMaterialDialog(
-            requireActivity(),
-            com.google.android.material.R.style.ThemeOverlay_MaterialComponents_Dialog_Alert
-        )
+        val builder = AccentMaterialDialog(requireActivity(), R.style.MaterialAlertDialogTheme)
             .setTitle(if (TextUtils.isEmpty(getTitleStr()))preference?.dialogTitle else getTitleStr())
             .setIcon(preference?.dialogIcon)
             .setMessage(preference?.dialogMessage ?: getContentStr())

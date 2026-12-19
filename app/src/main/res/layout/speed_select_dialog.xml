@@ -1,56 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    The speed sheet (dialog/PlaySpeedDialog), opened from the player's Speed tool and from
+    Settings > Playback: the speed in use, the slider, and the presets as tiles (long press removes
+    one).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="16dp"
-        android:orientation="vertical">
+        android:layout_height="wrap_content" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/speed_dialog_title"
+        style="@style/Widget.Yagi.SheetTitle"
+        android:text="@string/playback_speed" />
 
     <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="@dimen/yagi_screen_margin">
 
         <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/speed_dialog_title"
-                android:text="@string/playback_speed"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                style="@style/Yagi.TextView.ListItemPrimaryTitle"/>
+            android:id="@+id/current_speed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFeatureSettings="tnum"
+            android:textAppearance="@style/TextAppearance.Yagi.Headline"
+            tools:text="1.50×" />
 
-        <com.google.android.material.chip.Chip
-            style="@style/Widget.Material3.Chip.Assist"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:id="@+id/add_current_speed_chip"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/add_preset_button"
+            style="@style/Widget.Yagi.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/speed_save_preset"
+            app:icon="@drawable/ic_add" />
     </LinearLayout>
 
     <dev.russell.yagi.view.PlaybackSpeedSlider
-            android:id="@+id/speed_seek_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp">
-    </dev.russell.yagi.view.PlaybackSpeedSlider>
+        android:id="@+id/speed_seek_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp" />
 
     <include
-            android:id="@+id/own_settings_card"
-            layout="@layout/own_settings_card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone"/>
+        android:id="@+id/own_settings_card"
+        layout="@layout/own_settings_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/yagi_screen_margin"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="@dimen/yagi_screen_margin"
+        android:visibility="gone" />
 
     <com.google.android.material.textview.MaterialTextView
-            android:text="@string/speed_presets"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Yagi.TextView.ListItemPrimaryTitle"
-            android:layout_marginBottom="8dp"/>
+        style="@style/Widget.Yagi.SheetLabel"
+        android:text="@string/speed_presets" />
 
     <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/selected_speeds_grid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+        android:id="@+id/selected_speeds_grid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:nestedScrollingEnabled="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        tools:itemCount="8"
+        tools:listitem="@layout/yagi_sheet_speed_preset" />
 
 </LinearLayout>

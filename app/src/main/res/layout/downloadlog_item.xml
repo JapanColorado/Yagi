@@ -1,76 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    A row of the downloads "Activity" list (DownloadLogAdapter): a status icon (done in the accent,
+    failed in the error colour, running in the variant colour), the title, one meta line
+    ("Episode · 5 minutes ago" or "12 MB / 40 MB"), the reason a download failed, and one round
+    button: retry or cancel (for a running download its ring shows the progress).
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/container"
-    android:background="?attr/selectableItemBackground"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
     android:baselineAligned="false"
     android:descendantFocusability="blocksDescendants"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/yagi_screen_margin">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/txtvIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="16dp"
+        tools:src="@drawable/ic_round_error_outline_24" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginLeft="16dp"
-        android:layout_marginTop="@dimen/listitem_threeline_verticalpadding"
-        android:layout_marginEnd="@dimen/listitem_threeline_textrightpadding"
-        android:layout_marginRight="@dimen/listitem_threeline_textrightpadding"
-        android:layout_marginBottom="@dimen/listitem_threeline_verticalpadding"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/txtvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            tools:text="@sample/episodes.json/data/title" />
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/txtvTitle"
-                style="@style/Yagi.TextView.ListItemPrimaryTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                tools:background="@android:color/holo_blue_light"
-                tools:text="@sample/episodes.json/data/title" />
-
-        </LinearLayout>
-
-        <com.google.android.material.textview.MaterialTextView
+        <TextView
             android:id="@+id/status"
-            style="@style/Yagi.TextView.ListItemSecondaryTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="Media file - 01/01/1970" />
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            tools:text="Episode · 5 minutes ago" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/txtvReason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/txtvIcon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="4dp" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/txtvReason"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?colorControlNormal"
-                android:textSize="13sp"
-                tools:text="@string/design_time_downloaded_log_failure_reason" />
-        </LinearLayout>
-
-
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            android:textColor="?colorError"
+            tools:text="@string/design_time_downloaded_log_failure_reason" />
     </LinearLayout>
 
     <dev.russell.yagi.view.PlayPauseProgressButton
@@ -78,8 +67,7 @@
         style="@style/Widget_PlayerFM_PlayPauseButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_marginLeft="-2dp"
-        android:layout_marginRight="10dp"
+        android:layout_marginEnd="12dp"
         android:background="?roundSelector"
         android:visibility="gone"
         app:circleFillColor="@color/accent_dark"
@@ -87,11 +75,12 @@
         app:circleShadowAlpha="30"
         app:circleShadowRadius="2"
         app:iconSize="20dp"
-        app:innerSize="32dp"
+        app:innerSize="40dp"
         app:pauseIconSrc="@drawable/ic_pause"
         app:playIconSrc="@drawable/ic_play_48dp"
         app:progressColorPaused="@color/md_yellow_A400"
         app:showCircleShadow="false"
         app:showInnerBorder="false"
-        app:showPulsingAnimation="false" />
+        app:showPulsingAnimation="false"
+        tools:visibility="visible" />
 </LinearLayout>

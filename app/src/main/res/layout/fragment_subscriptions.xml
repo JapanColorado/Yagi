@@ -1,59 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    The Library: the top bar, then one scrolling page (the audiobook shelf, then the podcast
+    grid; spacing comes from adapter/CoverGrid.kt) and the "+" that opens the add menu.
+    The bottom padding lets the last row scroll clear of the "+".
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <dev.russell.yagi.core.view.TopAppBarLayout
+        android:id="@+id/appBarLayout"
+        style="?appBarLayoutStyle"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true" />
 
+    <dev.russell.yagi.view.MultiSwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
 
-        <dev.russell.yagi.core.view.TopAppBarLayout
-            android:id="@+id/appBarLayout"
-            style="?appBarLayoutStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fitsSystemWindows="true"
-            android:theme="@style/CenteredCheckBoxTheme" />
-
-        <LinearLayout
+        <dev.russell.yagi.common.views.GridRecyclerView
+            android:id="@+id/subscriptions_grid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_below="@id/coordinatorLayout"
-            android:orientation="vertical"
-            app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
+            android:clipToPadding="false"
+            android:paddingBottom="88dp"
+            tools:itemCount="6"
+            tools:listitem="@layout/subscription_item" />
+    </dev.russell.yagi.view.MultiSwipeRefreshLayout>
 
-            <dev.russell.yagi.view.MultiSwipeRefreshLayout
-                android:id="@+id/swipeRefresh"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/subscriptions_add"
+        style="@style/Widget.Library.Fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/yagi_screen_margin"
+        android:contentDescription="@string/add_to_library"
+        app:srcCompat="@drawable/ic_add" />
 
-                <dev.russell.yagi.common.views.GridRecyclerView
-                    android:id="@+id/subscriptions_grid"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false"
-                    android:paddingLeft="0dp"
-                    android:paddingRight="0dp"
-                    android:paddingBottom="88dp"
-
-                    tools:itemCount="2"
-                    tools:listitem="@layout/subscription_item" />
-            </dev.russell.yagi.view.MultiSwipeRefreshLayout>
-        </LinearLayout>
-
-        <dev.russell.yagi.common.views.AccentFloatingActionButton
-            android:id="@+id/subscriptions_add"
-            style="@style/Widget.Material3.FloatingActionButton.Primary"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="16dp"
-            android:contentDescription="@string/add_to_library"
-            app:srcCompat="@drawable/ic_add" />
-
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-</RelativeLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

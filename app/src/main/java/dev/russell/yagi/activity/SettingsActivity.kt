@@ -12,7 +12,6 @@ import android.view.inputmethod.InputMethodManager
 import androidx.annotation.StringRes
 import androidx.annotation.XmlRes
 import androidx.preference.PreferenceFragmentCompat
-import dev.russell.yagi.common.extensions.applyToolbar
 import dev.russell.yagi.searchpreference.SearchConfiguration
 import dev.russell.yagi.searchpreference.SearchPreferenceResult
 import dev.russell.yagi.searchpreference.SearchPreferenceResultListener
@@ -27,8 +26,18 @@ open class SettingsActivity : SimpleToolbarActivity(), SearchPreferenceResultLis
         super.onCreate(savedInstanceState)
         binding = SettingsActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applyToolbar(binding.toolbar)
-        binding.toolbar.setNavigationOnClickListener { v -> onOptionsItemSelected() }
+        val toolbar = binding.appBarLayout.toolbar
+        toolbar.setNavigationOnClickListener { onOptionsItemSelected() }
+        toolbar.inflateMenu(R.menu.settings_top_bar)
+        toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.settings_search) {
+                (supportFragmentManager.findFragmentById(R.id.settingsContainer) as? MainPrefFragment)?.openSearch()
+                true
+            } else {
+                false
+            }
+        }
+        supportFragmentManager.addOnBackStackChangedListener { updateSearchAction() }
         if (supportFragmentManager.findFragmentByTag(FRAGMENT_TAG) == null) {
             // Opened straight onto Storage usage (from the Downloads screen), back leaves settings.
             val root = if (intent.getBooleanExtra(OPEN_STORAGE, false)) StorageFragment() else MainPrefFragment()
@@ -42,16 +51,25 @@ open class SettingsActivity : SimpleToolbarActivity(), SearchPreferenceResultLis
         }
     }
 
+    /** Every settings page calls this from onStart, so it also refreshes the search action. */
     override fun setTitle(titleId: Int) {
-        binding.collapsingToolbarLayout.title = getString(titleId)
+        binding.appBarLayout.title = getString(titleId)
+        binding.appBarLayout.toolbar.subtitle = null
+        updateSearchAction()
     }
 
     open fun setSubtitle(titleId: Int) {
-        binding.subTitle.text = getString(titleId)
+        binding.appBarLayout.toolbar.subtitle = getString(titleId)
     }
 
     open fun setSubtitle(title: String) {
-        binding.subTitle.text = title
+        binding.appBarLayout.toolbar.subtitle = title.ifEmpty { null }
+    }
+
+    /** Search is offered on the settings home only (not over its own results or a sub-page). */
+    private fun updateSearchAction() {
+        val onHome = supportFragmentManager.findFragmentById(R.id.settingsContainer) is MainPrefFragment
+        binding.appBarLayout.toolbar.menu.findItem(R.id.settings_search)?.isVisible = onHome
     }
 
     fun openScreen(screen: Int): PreferenceFragmentCompat? {

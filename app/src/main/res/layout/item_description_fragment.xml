@@ -1,29 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The show notes of the playing episode (FeedItemDescriptionFragment): the Notes page of the player
+    sheet and the first page of the episode info sheet. The 16dp margins and the colours come from
+    Timeline's stylesheet; the page is transparent, so it takes the colour of what holds it.
+-->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?colorSurface"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:layout_height="match_parent">
+
     <!-- Without this, the second ViewPager item does not show its skeleton placeholder (reason unknown) -->
     <com.faltenreich.skeletonlayout.SkeletonLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/skeletonLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="8dp">
 
-        <include layout="@layout/list_item_recyclerview_skeleton"/>
+        <include layout="@layout/list_item_recyclerview_skeleton" />
 
     </com.faltenreich.skeletonlayout.SkeletonLayout>
+
     <me.zhanghai.android.fastscroll.FastScrollNestedScrollView
         android:id="@+id/nested_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
         android:fillViewport="true"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-    <dev.russell.yagi.view.PodWebView
-        android:id="@+id/webview"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
-    </me.zhanghai.android.fastscroll.FastScrollNestedScrollView>
+        android:paddingBottom="16dp">
 
+        <dev.russell.yagi.view.PodWebView
+            android:id="@+id/webview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </me.zhanghai.android.fastscroll.FastScrollNestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

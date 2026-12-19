@@ -1,199 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Contents of dev.russell.yagi.view.SeriesDetailInfoView, inflated by the view itself. -->
+<!--
+    Contents of dev.russell.yagi.view.SeriesDetailInfoView, inflated by the view itself: what a
+    podcast is about. Collapsed, the description's first lines; expanded (a tap, or "About"), the
+    whole description, the website and feed links, the funding links and the hosts.
+-->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:parentTag="android.widget.FrameLayout">
 
-    <FrameLayout
-        android:id="@+id/series_info_view_container"
+    <LinearLayout
+        android:id="@+id/main_content_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/main_content_container"
+        <!-- Preview of an unsubscribed podcast: plays the newest episode's first highlight -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/playHighlightButton"
+            style="@style/Widget.Yagi.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/yagi_screen_margin"
+            android:layout_marginBottom="8dp"
+            android:text="@string/play_a_highlight"
+            android:visibility="gone"
+            app:icon="@drawable/ic_play_24dp"
+            tools:visibility="visible" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:background="?attr/selectableItemBackground"
+            android:ellipsize="end"
+            android:lineSpacingMultiplier="1.25"
+            android:maxLines="4"
+            android:paddingHorizontal="@dimen/yagi_screen_margin"
+            android:paddingVertical="4dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            android:textColorLink="?colorPrimary"
+            android:visibility="gone"
+            tools:text="@tools:sample/lorem/random"
+            tools:visibility="visible" />
 
-            <!-- Preview of an unsubscribed podcast: plays the newest episode's first highlight -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/playHighlightButton"
-                style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:minHeight="48dp"
-                android:text="@string/play_a_highlight"
-                android:visibility="gone"
-                app:icon="@drawable/ic_play_24dp"
-                tools:visibility="visible" />
-
-            <FrameLayout
-                android:id="@+id/description_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/description"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:autoLink="web"
-                    android:gravity="start"
-                    android:lineSpacingMultiplier="1.3"
-                    android:orientation="vertical"
-                    android:paddingStart="16dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="16dp"
-                    android:textSize="14sp" />
-            </FrameLayout>
+        <!-- Only while expanded. -->
+        <LinearLayout
+            android:id="@+id/links_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/yagi_screen_margin"
+            android:paddingTop="8dp"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <LinearLayout
-                android:id="@+id/podchaser_rating_and_links_container"
+                android:id="@+id/podcast_url_l"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="16dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="2dp">
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
 
-                <RelativeLayout
-                    android:id="@+id/feed_url_l"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <dev.russell.yagi.common.views.AccentImageView
-                        android:id="@+id/feedIcon"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:paddingRight="8dp"
-                        android:src="@drawable/ic_podcast" />
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/txtvFeedUrl"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:layout_toLeftOf="@id/copy_feed_url_item"
-                        android:layout_toRightOf="@id/feedIcon"
-                        android:autoLink="web"
-                        android:background="?rectSelector"
-                        android:paddingLeft="8dp"
-                        android:paddingTop="4dp"
-                        android:paddingRight="8dp"
-                        android:paddingBottom="4dp"
-                        android:singleLine="true"
-                        tools:background="@android:color/holo_green_dark"
-                        tools:text="http://www.example.com/feed" />
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/copy_feed_url_item"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_alignParentRight="true"
-                        android:layout_centerVertical="true"
-                        android:background="?roundSelector"
-                        android:contentDescription="@string/copy_url_label"
-                        android:src="@drawable/ic_round_content_copy_24" />
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:id="@+id/podcast_url_l"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center|left"
-                    android:orientation="horizontal">
-
-                    <dev.russell.yagi.common.views.AccentImageView
-                        android:id="@+id/podcastUrlIcon"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:paddingRight="8dp"
-                        android:src="@drawable/ic_web" />
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:id="@+id/txtvPodcastUrl"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:layout_toLeftOf="@id/copy_podcast_url_item"
-                        android:layout_toRightOf="@id/podcastUrlIcon"
-                        android:autoLink="web"
-                        android:background="?attr/selectableItemBackground"
-                        android:maxLines="4"
-                        android:paddingLeft="8dp"
-                        android:paddingTop="4dp"
-                        android:paddingRight="8dp"
-                        android:paddingBottom="4dp"
-                        tools:background="@android:color/holo_green_dark"
-                        tools:text="http://www.example.com/feed" />
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/copy_podcast_url_item"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_alignParentRight="true"
-                        android:layout_centerVertical="true"
-                        android:background="?roundSelector"
-                        android:contentDescription="@string/copy_url_label"
-                        android:src="@drawable/ic_round_content_copy_24" />
-                </RelativeLayout>
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_web"
+                    app:tint="?colorOnSurfaceVariant" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/lblSupport"
-                    android:layout_width="match_parent"
+                    android:id="@+id/txtvPodcastUrl"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="4dp"
-                    android:text="@string/support_funding_label"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="18sp"
-                    tools:background="@android:color/holo_red_light" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/txtvFundingUrl"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
                     android:autoLink="web"
-                    android:linksClickable="true"
-                    android:maxLines="8"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    tools:background="@android:color/holo_green_dark" />
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Yagi.Item"
+                    android:textColorLink="?colorPrimary"
+                    tools:text="https://www.example.com" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/copy_podcast_url_item"
+                    style="@style/Widget.Yagi.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/copy_url_label"
+                    app:icon="@drawable/ic_round_content_copy_24"
+                    app:iconSize="20dp"
+                    app:iconTint="?colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/feed_url_l"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_podcast"
+                    app:tint="?colorOnSurfaceVariant" />
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/lblHosts"
-                    android:layout_width="match_parent"
+                    android:id="@+id/txtvFeedUrl"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/hosts_label"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="18sp"
-                    android:visibility="gone" />
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:autoLink="web"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textAppearance="@style/TextAppearance.Yagi.Item"
+                    android:textColorLink="?colorPrimary"
+                    tools:text="https://www.example.com/feed" />
 
-                <HorizontalScrollView
-                    android:id="@+id/hostsScroll"
-                    android:layout_width="match_parent"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/copy_feed_url_item"
+                    style="@style/Widget.Yagi.IconButton"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:scrollbars="none"
-                    android:visibility="gone">
-
-                    <LinearLayout
-                        android:id="@+id/hostsRow"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-
+                    android:contentDescription="@string/copy_url_label"
+                    app:icon="@drawable/ic_round_content_copy_24"
+                    app:iconSize="20dp"
+                    app:iconTint="?colorOnSurfaceVariant" />
             </LinearLayout>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/lblSupport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingTop="16dp"
+                android:paddingBottom="4dp"
+                android:text="@string/support_funding_label"
+                android:textAppearance="@style/TextAppearance.Yagi.Section"
+                android:visibility="gone" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvFundingUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autoLink="web"
+                android:lineSpacingMultiplier="1.25"
+                android:linksClickable="true"
+                android:maxLines="8"
+                android:textAppearance="@style/TextAppearance.Yagi.Item"
+                android:textColorLink="?colorPrimary"
+                android:visibility="gone" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/lblHosts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="@string/hosts_label"
+                android:textAppearance="@style/TextAppearance.Yagi.Section"
+                android:visibility="gone" />
+
+            <HorizontalScrollView
+                android:id="@+id/hostsScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/hostsRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
         </LinearLayout>
-    </FrameLayout>
+    </LinearLayout>
 
     <com.faltenreich.skeletonlayout.SkeletonLayout
         android:id="@+id/content_placeholder"
@@ -204,19 +192,4 @@
 
         <include layout="@layout/item_info_content_placeholder" />
     </com.faltenreich.skeletonlayout.SkeletonLayout>
-
-    <FrameLayout
-        android:id="@+id/fade_overlay_container"
-        android:layout_width="match_parent"
-        android:layout_height="118dp"
-        android:layout_gravity="bottom"
-        android:visibility="gone">
-
-        <View
-            android:id="@+id/fade_overlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="bottom"
-            android:background="@drawable/gradient_white" />
-    </FrameLayout>
 </merge>

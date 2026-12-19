@@ -1,51 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    The episode info sheet (FeedItemExtraInfoFragment; the video player's Info and the episode
+    menu's "more"): a drag handle, the pages as pills (Description, Chapters, Bookmarks and,
+    when the episode has one, Transcript) with the website button at the end, then the pages.
+    The sheet itself (colour, 28dp top corners) comes from the theme's bottom sheet style.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <HorizontalScrollView
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingHorizontal="8dp"
+            android:scrollbars="none">
 
-            <!-- Transparent, so the tabs and the website button sit on the sheet's own colour
-                 (colorSurface may be overridden, so painting it here would look wrong). -->
-            <dev.russell.yagi.common.views.AccentTabLayout
-                android:id="@+id/sliding_tabs"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:id="@+id/pagePills"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                app:tabMode="auto" />
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
-            <!-- Opens the episode's web page; gone when it has none (local files). -->
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/visitWebsiteButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="4dp"
-                android:background="?roundSelector"
-                android:contentDescription="@string/visit_website_label"
-                android:scaleType="center"
-                android:src="@drawable/ic_web"
-                android:visibility="gone"
-                app:tint="?android:attr/textColorSecondary" />
-        </LinearLayout>
-
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/viewpager"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
+        <!-- Opens the episode's web page; gone when it has none (local files). -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/visitWebsiteButton"
+            style="@style/Widget.Yagi.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="@string/visit_website_label"
+            android:visibility="gone"
+            app:icon="@drawable/ic_web"
+            app:iconTint="?colorOnSurfaceVariant" />
     </LinearLayout>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewpager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
+</LinearLayout>

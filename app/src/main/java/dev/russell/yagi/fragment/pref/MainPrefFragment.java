@@ -13,7 +13,9 @@ import dev.russell.yagi.activity.SettingsActivity;
 import dev.russell.yagi.activity.SettingsScreen;
 
 /**
- * Top-level settings screen: the search bar and one entry per settings screen.
+ * Top-level settings screen: one entry per settings screen. Search is the top bar's action
+ * ({@link SettingsActivity}), which calls {@link #openSearch()}; the hidden search preference only
+ * carries the search configuration.
  */
 public class MainPrefFragment extends AbsSettingsFragment {
 
@@ -51,6 +53,14 @@ public class MainPrefFragment extends AbsSettingsFragment {
                 ((SettingsActivity) getActivity()).openScreen(screen);
                 return true;
             });
+        }
+    }
+
+    /** Opens the settings search over this screen. */
+    public void openSearch() {
+        SearchPreference searchPreference = findPreference("searchPreference");
+        if (searchPreference != null) {
+            searchPreference.getSearchConfiguration().showSearchFragment();
         }
     }
 

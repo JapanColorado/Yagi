@@ -1,113 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Proxy settings (ProxyDialog): the type, host, port, optional credentials, and the test result. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_height="wrap_content"
-    android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
-    android:padding="16dp">
+    style="@style/Yagi.DialogContent">
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/txtvType"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/proxy_type_label"
-        android:textColor="?android:attr/textColorSecondary" />
+        android:textAppearance="@style/TextAppearance.Yagi.Meta" />
 
     <Spinner
         android:id="@+id/spType"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:minHeight="48dp" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/txtvHost"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="@string/host_label"
-        android:textColor="?android:attr/textColorSecondary" />
-    <dev.russell.yagi.common.views.AccentTextInputLayout
-        style="?attr/textInputOutlinedDenseStyle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:hintEnabled="true">
-    <dev.russell.yagi.common.views.CursorAccentTextInputEditText
-        android:id="@+id/etHost"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:singleLine="true"
-        android:inputType="textUri"
-        android:hint="www.example.com" />
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
+        android:hint="@string/host_label"
+        app:placeholderText="www.example.com">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/txtvPort"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/port_label"
-        android:textColor="?android:attr/textColorSecondary" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etHost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textUri"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-    <dev.russell.yagi.common.views.AccentTextInputLayout
-        style="?attr/textInputOutlinedDenseStyle"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:hintEnabled="true">
-    <dev.russell.yagi.common.views.CursorAccentTextInputEditText
-        android:id="@+id/etPort"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="8080"
-        android:inputType="number" />
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
+        android:layout_marginTop="12dp"
+        android:hint="@string/port_label"
+        app:placeholderText="8080">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/txtvUsername"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:singleLine="true"
-        android:text="@string/username_label"
-        android:textColor="?android:attr/textColorSecondary" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etPort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-    <dev.russell.yagi.common.views.AccentTextInputLayout
-        style="?attr/textInputOutlinedDenseStyle"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:hintEnabled="true">
-    <dev.russell.yagi.common.views.CursorAccentTextInputEditText
-        android:id="@+id/etUsername"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/optional_hint" />
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
+        android:layout_marginTop="12dp"
+        android:hint="@string/username_label"
+        app:helperText="@string/optional_hint">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/txtvPassword"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/password_label"
-        android:textColor="?android:attr/textColorSecondary" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-    <dev.russell.yagi.common.views.AccentTextInputLayout
-        style="?attr/textInputOutlinedDenseStyle"
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:hintEnabled="true">
-    <dev.russell.yagi.common.views.CursorAccentTextInputEditText
-        android:id="@+id/etPassword"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/optional_hint"
-        android:inputType="textPassword" />
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
+        android:layout_marginTop="12dp"
+        android:hint="@string/password_label"
+        app:endIconMode="password_toggle"
+        app:helperText="@string/optional_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <com.joanzapata.iconify.widget.IconTextView
         android:id="@+id/txtvMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:visibility="invisible"
-        android:gravity="center"/>
-
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
+        android:visibility="invisible" />
 </LinearLayout>

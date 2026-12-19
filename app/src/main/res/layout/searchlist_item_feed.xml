@@ -1,23 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A podcast found by search (FeedSearchResultAdapter): the cover with 12dp corners and its
+     title beneath. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:squareImageView="http://schemas.android.com/apk/dev.russell.yagi"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/discovery_item"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:foreground="?attr/selectableItemBackground"
-    android:clipToPadding="false">
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="8dp">
 
-
-    <dev.russell.yagi.ui.common.SquareImageView
-        android:id="@+id/discovery_cover"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
-        android:src="@drawable/ic_podcast_background"
-        android:foreground="?android:attr/selectableItemBackground"
-        android:outlineProvider="bounds"
-        squareImageView:direction="width"
-        tools:src="@android:drawable/sym_def_app_icon" />
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="?colorSurfaceContainerHighest"
+        app:cardCornerRadius="@dimen/yagi_corner_cover"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
 
+        <dev.russell.yagi.ui.common.SquareImageView
+            android:id="@+id/discovery_cover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:direction="width"
+            tools:src="@android:drawable/sym_def_app_icon" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/discovery_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Yagi.Label"
+        tools:text="Podcast title" />
 </LinearLayout>
-

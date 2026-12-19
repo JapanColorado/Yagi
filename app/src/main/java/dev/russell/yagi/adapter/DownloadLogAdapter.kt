@@ -32,9 +32,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
+import androidx.annotation.DrawableRes
+import com.google.android.material.color.MaterialColors
 import androidx.recyclerview.widget.RecyclerView
-import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
 
 /**
  * The downloads "Activity" list: an "In progress" section with the running downloads, then a
@@ -94,18 +94,13 @@ class DownloadLogAdapter(private val context: Activity) :
             holder.title.setText(R.string.download_log_title_unknown)
         }
         if (status.isSuccessful) {
-            holder.icon.setColorFilter(
-                ContextCompat.getColor(
-                    context,
-                    R.color.download_success_green
-                )
-            )
+            holder.icon.setColorFilter(themeColor(holder, androidx.appcompat.R.attr.colorPrimary))
             holder.icon.setImageResource(R.drawable.ic_round_check_circle_outline_24)
             holder.icon.contentDescription = context.getString(R.string.download_successful)
             holder.secondaryActionButton.visibility = View.INVISIBLE
             holder.reason.visibility = View.GONE
         } else {
-            holder.icon.setColorFilter(ContextCompat.getColor(context, R.color.download_failed_red))
+            holder.icon.setColorFilter(themeColor(holder, androidx.appcompat.R.attr.colorError))
             holder.icon.setImageResource(R.drawable.ic_round_error_outline_24)
             holder.icon.contentDescription = context.getString(R.string.error_label)
             holder.reason.setText(DownloadErrorLabel.from(status.reason))
@@ -123,18 +118,7 @@ class DownloadLogAdapter(private val context: Activity) :
                 holder.secondaryActionButton.setOnClickListener(null)
                 holder.secondaryActionButton.tag = null
             } else {
-                holder.secondaryActionButton.setPlayPauseDrawable(
-                    getColoredVectorDrawable(
-                        context,
-                        R.drawable.ic_refresh,
-                        accentColor(context)
-                    ),
-                    getColoredVectorDrawable(
-                        context,
-                        R.drawable.ic_refresh,
-                        accentColor(context)
-                    )
-                )
+                setButtonIcon(holder, R.drawable.ic_refresh)
                 holder.secondaryActionButton.visibility = View.VISIBLE
                 holder.secondaryActionButton.contentDescription = context.getString(R.string.retry_label)
                 if (status.feedfileType == Feed.FEEDFILETYPE_FEED) {
@@ -189,18 +173,7 @@ class DownloadLogAdapter(private val context: Activity) :
         holder.itemView.isClickable = false
         val request = downloader.downloadRequest
         holder.title.text = request.title
-        holder.secondaryActionButton.setPlayPauseDrawable(
-            getColoredVectorDrawable(
-                context,
-                R.drawable.ic_cancel,
-                accentColor(context)
-            ),
-            getColoredVectorDrawable(
-                context,
-                R.drawable.ic_cancel,
-                accentColor(context)
-            )
-        )
+        setButtonIcon(holder, R.drawable.ic_cancel)
         holder.secondaryActionButton.contentDescription =
             context.getString(R.string.cancel_download_label)
         holder.secondaryActionButton.visibility = View.VISIBLE
@@ -222,7 +195,9 @@ class DownloadLogAdapter(private val context: Activity) :
         }
         holder.reason.visibility = View.GONE
         holder.icon.setImageResource(R.drawable.ic_round_arrow_circle_down_24)
-        holder.icon.setColorFilter(accentColor(context))
+        holder.icon.setColorFilter(
+            themeColor(holder, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        )
         holder.icon.contentDescription = context.getString(R.string.status_downloading_label)
         var percentageWasSet = false
         var status: String? = ""
@@ -248,6 +223,18 @@ class DownloadLogAdapter(private val context: Activity) :
             holder.secondaryActionButton.progress = 0
         }
         holder.status.text = status
+    }
+
+    private fun themeColor(holder: RecyclerView.ViewHolder, attr: Int): Int =
+        MaterialColors.getColor(holder.itemView, attr)
+
+    /** The round button's glyph, in the accent like the play button of an episode row. */
+    private fun setButtonIcon(holder: DownloadLogViewHolder, @DrawableRes icon: Int) {
+        val color = themeColor(holder, androidx.appcompat.R.attr.colorPrimary)
+        holder.secondaryActionButton.setPlayPauseDrawable(
+            getColoredVectorDrawable(context, icon, color),
+            getColoredVectorDrawable(context, icon, color)
+        )
     }
 
     private fun newerWasSuccessful(downloadStatusIndex: Int, feedTypeId: Int, id: Long): Boolean {

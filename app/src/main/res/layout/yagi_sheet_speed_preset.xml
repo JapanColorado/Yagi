@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One speed preset of the speed sheet: a tile; the speed in use is filled. -->
+<com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Yagi.SheetPreset"
+    android:layout_width="match_parent"
+    tools:text="1.5" />

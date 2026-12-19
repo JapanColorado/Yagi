@@ -37,15 +37,13 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.RecyclerView
-import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
-import dev.russell.yagi.theme.util.ATHUtil.resolveColor
 import com.airbnb.lottie.LottieAnimationView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
@@ -98,6 +96,9 @@ class ItunesAdapter(
         val podcast = data[viewHolder.bindingAdapterPosition]
         val feedOut = createFeed(podcast)
         viewHolder.dateView.text = podcast.publishDate
+        val hasDate = !podcast.publishDate.isNullOrEmpty()
+        viewHolder.dateView.visibility = if (hasDate) View.VISIBLE else View.GONE
+        viewHolder.separatorView.visibility = if (hasDate) View.VISIBLE else View.GONE
         viewHolder.sumView.text =
             if (!TextUtils.isEmpty(podcast.description)) Html.fromHtml(podcast.description) else ""
         viewHolder.sumView.visibility =
@@ -113,12 +114,8 @@ class ItunesAdapter(
             .load(podcast.imageUrl)
             .apply(
                 RequestOptions()
-                    .placeholder(R.drawable.ic_podcast_background_round)
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
-                    .transforms(
-                        CenterCrop(),
-                        RoundedCorners((4 * context.resources.displayMetrics.density).toInt())
-                    )
+                    .transform(CenterCrop())
                     .dontAnimate()
             )
             .into(viewHolder.coverView)
@@ -159,12 +156,12 @@ class ItunesAdapter(
             getColoredVectorDrawable(
                 context,
                 R.drawable.ic_play_48dp,
-                accentColor(context)
+                primaryColor()
             ),
             getColoredVectorDrawable(
                 context,
                 R.drawable.ic_pause,
-                accentColor(context)
+                primaryColor()
             )
         )
         viewHolder.subscribe_button.setOnClickListener { view: View? ->
@@ -273,19 +270,18 @@ class ItunesAdapter(
             getColoredVectorDrawable(
                 context,
                 R.drawable.ic_add,
-                accentColor(context)
+                primaryColor()
             ),
             getColoredVectorDrawable(
                 context,
                 R.drawable.ic_round_check_24,
-                resolveColor(viewHolder.itemView.context, android.R.attr.windowBackground)
+                MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnPrimary, 0)
             )
         )
         if (isSub) {
             viewHolder.subscribe_button.setPlayingAndPlayed(true, false, false)
-            viewHolder.subscribe_button.setCircleFillAndRingColor(
-                accentColor(context), accentColor(context)
-            )
+            // subscribed: the circle fills with the accent
+            viewHolder.subscribe_button.setCircleFillAndRingColor(primaryColor(), primaryColor())
         } else {
             viewHolder.subscribe_button.setPlayingAndPlayed(false, false, false)
             if (!podcast.itunesFeedId.isNullOrEmpty() && !podcast.feedUrl.isNullOrEmpty()) {
@@ -433,6 +429,9 @@ class ItunesAdapter(
         return feed
     }
 
+    private fun primaryColor(): Int =
+        MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, 0)
+
     override fun getItemCount(): Int {
         return data.size
     }
@@ -453,6 +452,7 @@ class ItunesAdapter(
         val authorView: TextView
         val subscribe_button: PlayPauseProgressButton
         val dateView: TextView
+        val separatorView: View
         val sumView: TextView
         val playing_lottie: LottieAnimationView
         val ivIsVideo: ImageView
@@ -513,6 +513,7 @@ class ItunesAdapter(
             authorView = view.findViewById(R.id.txtvAuthor)
             subscribe_button = view.findViewById(R.id.subscribe_button)
             dateView = view.findViewById(R.id.txtvPubDate)
+            separatorView = view.findViewById(R.id.txtvMetaSeparator)
             sumView = view.findViewById(R.id.txtvSum)
             playing_lottie = view.findViewById(R.id.playing_lottie)
             ivIsVideo = view.findViewById(R.id.ivIsVideo)

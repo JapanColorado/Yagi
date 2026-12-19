@@ -24,11 +24,8 @@ import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.util.AttributeSet
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat.SRC_IN
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
-import dev.russell.yagi.theme.ThemeStore
 import dev.russell.yagi.common.extensions.materialDialog
 
 
@@ -37,14 +34,7 @@ class PodcastSearchEnginePreference @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
     defStyleRes: Int = 0
-) : ATEDialogPreference(context, attrs, defStyleAttr, defStyleRes) {
-    init {
-        icon?.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-            ThemeStore.accentColor(context),
-            SRC_IN
-        )
-    }
-}
+) : ATEDialogPreference(context, attrs, defStyleAttr, defStyleRes)
 
 class PodcastSearchEnginePreferenceDialog : DialogFragment() {
 

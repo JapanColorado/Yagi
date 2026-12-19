@@ -40,20 +40,21 @@
 
     <style name="Yagi.TextView.ListItemPrimaryTitle" parent="@android:style/TextAppearance.Small">
         <item name="android:textSize">16sp</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+        <item name="android:textColor">?colorOnSurface</item>
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Yagi.TextView.ListItemPrimaryTitle2" parent="@android:style/TextAppearance.Small">
         <item name="android:textSize">16sp</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textColor">?colorOnSurface</item>
         <item name="android:ellipsize">end</item>
     </style>
 
     <style name="Yagi.TextView.ListItemSecondaryTitle" parent="@android:style/TextAppearance.Small">
-        <item name="android:textSize">12sp</item>
-        <item name="android:textColor">?android:attr/textColorSecondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
         <item name="android:lines">1</item>
         <item name="android:ellipsize">end</item>
     </style>

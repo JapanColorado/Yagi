@@ -1,28 +1,24 @@
 package dev.russell.yagi.view;
 
-import android.animation.Animator;
-import android.animation.ValueAnimator;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Build;
 import android.text.Html;
 import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.util.Linkify;
 import android.util.AttributeSet;
-import android.util.DisplayMetrics;
 import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.animation.AccelerateDecelerateInterpolator;
-import android.view.animation.ScaleAnimation;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
-
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -30,12 +26,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import dev.russell.yagi.common.util.ImageUtils;
-import dev.russell.yagi.common.util.TopSnackbarUtil;
-import dev.russell.yagi.common.util.Util;
-import dev.russell.yagi.theme.ThemeStore;
-import dev.russell.yagi.theme.util.ATHUtil;
 import dev.russell.yagi.R;
+import dev.russell.yagi.common.util.TopSnackbarUtil;
 import dev.russell.yagi.core.util.BookmarkUtils;
 import dev.russell.yagi.core.util.Converter;
 import dev.russell.yagi.databinding.ViewSeriesDetailInfoBinding;
@@ -43,31 +35,28 @@ import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedFunding;
 import dev.russell.yagi.model.feed.Person;
 import dev.russell.yagi.model.feed.Soundbite;
-import dev.russell.yagi.util.AnimationsUtils;
 import dev.russell.yagi.util.MovementCheck;
 
-
+/**
+ * What a podcast is about, in the header of its page: collapsed, the first lines of the
+ * description; expanded, the whole description with its links, the website and feed addresses
+ * (each with a copy button), the funding links and the hosts. A tap on the description switches
+ * between the two; the page's "About" tile does the same through {@link #setExpanded}. A skeleton
+ * stands in until both the podcast and its episodes have loaded.
+ */
 public class SeriesDetailInfoView extends FrameLayout {
-    private static final int ANIMATION_DURATION_EXPAND_COLLAPSE = 250;
-    private static final int DELAY_UPDATE_TRANSITION_RUNNING = 20;
-    public static final int INFO_EXPANDO_BTN_STYLE_ICON = 0;
-    public static final int INFO_EXPANDO_BTN_STYLE_PILL = 1;
-    private static final String TAG = "SeriesDetailInfoView";
-    private int mCollapsedHeight;
+    private static final int COLLAPSED_LINES = 4;
 
     private ViewSeriesDetailInfoBinding binding;
-    private String mDescription;
-    private String mDescriptionHtmlString;
-    private boolean mEpisodesLoaded;
-    private boolean mIsAllDataLoaded;
-    private boolean mIsChromeCustomTabsSupported;
-    private boolean mIsCollapsed;
-    private boolean mIsSubscribed;
-    private boolean mIsTagsViewCollapsed;
-    private boolean mInfoDataLoaded = false;
-    public FragmentActivity mActivity;
-    private int mScreenWidth;
-    private boolean isLocalFeed = false;
+    @Nullable
+    private String description;
+    private boolean episodesLoaded;
+    private boolean infoLoaded;
+    private boolean expanded;
+    @Nullable
+    private FragmentActivity activity;
+    @Nullable
+    private Runnable onExpandedChanged;
 
     public SeriesDetailInfoView(@NonNull Context context) {
         super(context);
@@ -91,107 +80,84 @@ public class SeriesDetailInfoView extends FrameLayout {
 
     private void inflateContent() {
         binding = ViewSeriesDetailInfoBinding.inflate(LayoutInflater.from(getContext()), this);
-        View.OnClickListener toggleListener = v -> toggleCollapseMode();
-        binding.descriptionContainer.setOnClickListener(toggleListener);
-        binding.description.setOnClickListener(toggleListener);
-        binding.fadeOverlayContainer.setOnClickListener(toggleListener);
+        binding.description.setOnClickListener(v -> setExpanded(!expanded));
+        binding.txtvFeedUrl.setMovementMethod(MovementCheck.getInstance());
+        binding.txtvPodcastUrl.setMovementMethod(MovementCheck.getInstance());
+        binding.txtvFundingUrl.setMovementMethod(MovementCheck.getInstance());
     }
 
-    @Override // android.view.View
-    public void onFinishInflate() {
-        super.onFinishInflate();
-        this.mCollapsedHeight = Util.dp2Px(getContext(), 144);
-        afterViews();
-    }
-
+    /** True once both the podcast and its episodes have loaded. */
     public boolean isAllDataLoaded() {
-        return this.mIsAllDataLoaded;
+        return infoLoaded && episodesLoaded;
     }
 
-    public boolean isCollapsed() {
-        return this.mIsCollapsed;
+    public boolean isExpanded() {
+        return expanded;
     }
 
-    public void setEpisodesLoaded(boolean z) {
-        if (z != this.mEpisodesLoaded) {
-            this.mEpisodesLoaded = z;
-            checkAllLoaded("setEpisodesLoaded");
+    /** Runs after {@link #setExpanded} changed what is shown (also after a tap on the description). */
+    public void setOnExpandedChangedListener(@Nullable Runnable listener) {
+        onExpandedChanged = listener;
+    }
+
+    public void setEpisodesLoaded(boolean loaded) {
+        if (loaded != episodesLoaded) {
+            episodesLoaded = loaded;
+            updateLoadedState();
         }
     }
 
-    private Feed mFeed;
+    public void setData(@NonNull Feed feed, @NonNull FragmentActivity fragmentActivity) {
+        activity = fragmentActivity;
+        description = null;
+        if (!TextUtils.isEmpty(feed.getDescription())) {
+            Spanned fromHtml = Html.fromHtml(feed.getDescription());
+            description = fromHtml.toString().trim();
+        }
 
-    public void setData(Feed feed, FragmentActivity fragmentActivity) {
-        mFeed = feed;
+        String link = feed.getLink();
+        boolean hasLink = !TextUtils.isEmpty(link) && Patterns.WEB_URL.matcher(link).matches();
+        binding.podcastUrlL.setVisibility(hasLink ? View.VISIBLE : View.GONE);
+        binding.txtvPodcastUrl.setText(link);
+        binding.copyPodcastUrlItem.setOnClickListener(new CopyListener(link));
 
-            binding.contentPlaceholder.setVisibility(VISIBLE);
-            binding.contentPlaceholder.showSkeleton();
+        String feedUrl = feed.getDownload_url();
+        boolean hasFeedUrl = !TextUtils.isEmpty(feedUrl) && Patterns.WEB_URL.matcher(feedUrl).matches();
+        binding.feedUrlL.setVisibility(hasFeedUrl ? View.VISIBLE : View.GONE);
+        binding.txtvFeedUrl.setText(feedUrl);
+        binding.copyFeedUrlItem.setOnClickListener(new CopyListener(feedUrl));
 
-            this.mDescription = feed.getDescription();
-            this.mIsSubscribed = feed.isSubscribed();
-            String str10 = null;
-            Spanned fromHtml = !TextUtils.isEmpty(feed.getDescription()) ? Html.fromHtml(feed.getDescription()) : null;
-            if (!TextUtils.isEmpty(feed.getDescription()) && fromHtml != null) {
-                str10 = fromHtml.toString().trim();
+        bindFunding(feed);
+        bindHosts(feed);
+
+        infoLoaded = true;
+        updateLoadedState();
+        showDescription();
+    }
+
+    private void bindFunding(Feed feed) {
+        ArrayList<FeedFunding> fundingList = feed.getPaymentLinks();
+        if (fundingList == null || fundingList.isEmpty()) {
+            binding.lblSupport.setVisibility(View.GONE);
+            binding.txtvFundingUrl.setVisibility(View.GONE);
+            return;
+        }
+        StringBuilder str = new StringBuilder();
+        HashSet<String> seen = new HashSet<>();
+        // When several funding tags point at the same URL, only the first is shown.
+        for (FeedFunding funding : fundingList) {
+            if (seen.contains(funding.url)) {
+                continue;
             }
-            this.mDescriptionHtmlString = str10;
-            this.mActivity = fragmentActivity;
-            setDescription(!this.mIsCollapsed);
-            DisplayMetrics displayMetrics = new DisplayMetrics();
-            fragmentActivity.getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-            this.mScreenWidth = displayMetrics.widthPixels;
-            this.mInfoDataLoaded = true;
-            checkAllLoaded("setData2");
-
-            if (TextUtils.isEmpty(feed.getLink()) || !Patterns.WEB_URL.matcher(feed.getLink()).matches()) {
-                binding.podcastUrlL.setVisibility(GONE);
-            }
-
-            if (TextUtils.isEmpty(feed.getDownload_url()) || !Patterns.WEB_URL.matcher(feed.getDownload_url()).matches()) {
-                binding.feedUrlL.setVisibility(GONE);
-            }
-            binding.txtvPodcastUrl.setText(feed.getLink());
-            binding.txtvFeedUrl.setText(feed.getDownload_url());
-
-            binding.copyFeedUrlItem.setOnClickListener(new CopyListener(feed.getDownload_url()));
-            binding.copyPodcastUrlItem.setOnClickListener(new CopyListener(feed.getLink()));
-
-            this.binding.txtvFeedUrl.setMovementMethod(MovementCheck.getInstance());
-            this.binding.txtvFeedUrl.setLinkTextColor(ThemeStore.accentColor(getContext()));
-
-            this.binding.txtvPodcastUrl.setMovementMethod(MovementCheck.getInstance());
-            this.binding.txtvPodcastUrl.setLinkTextColor(ThemeStore.accentColor(getContext()));
-
-            this.binding.txtvFundingUrl.setMovementMethod(MovementCheck.getInstance());
-            this.binding.txtvFundingUrl.setLinkTextColor(ThemeStore.accentColor(getContext()));
-
-            if (feed.getPaymentLinks() == null || feed.getPaymentLinks().size() == 0) {
-                binding.lblSupport.setVisibility(View.GONE);
-                binding.txtvFundingUrl.setVisibility(View.GONE);
-            } else {
-                binding.lblSupport.setVisibility(View.VISIBLE);
-                binding.txtvFundingUrl.setVisibility(View.VISIBLE);
-                ArrayList<FeedFunding> fundingList = feed.getPaymentLinks();
-                StringBuilder str = new StringBuilder();
-                HashSet<String> seen = new HashSet<String>();
-                //When multiple funding tags reference the same URL, display the one with longer title. AntennaPod made this change; not adopted here as it seems unnecessary.
-                for (FeedFunding funding : fundingList) {
-                    if (seen.contains(funding.url)) {
-                        continue;
-                    }
-                    seen.add(funding.url);
-                    str.append(funding.content.isEmpty()
-                            ? getContext().getResources().getString(R.string.support_podcast)
-                            : funding.content).append(" - ").append(funding.url);
-                    str.append("\n");
-                }
-                str = new StringBuilder(StringUtils.trim(str.toString()));
-                binding.txtvFundingUrl.setText(str.toString());
-            }
-
-            bindHosts(feed);
-
-
+            seen.add(funding.url);
+            str.append(funding.content.isEmpty()
+                    ? getContext().getResources().getString(R.string.support_podcast)
+                    : funding.content).append(" - ").append(funding.url);
+            str.append("\n");
+        }
+        binding.txtvFundingUrl.setText(StringUtils.trim(str.toString()));
+        binding.lblSupport.setVisibility(View.VISIBLE);
+        binding.txtvFundingUrl.setVisibility(View.VISIBLE);
     }
 
     /** The podcast's hosts and co-hosts from its channel-level {@code <podcast:person>} tags. */
@@ -230,192 +196,61 @@ public class SeriesDetailInfoView extends FrameLayout {
         binding.playHighlightButton.setVisibility(View.VISIBLE);
     }
 
-    private void checkAllLoaded(String str) {
-        boolean z = this.mInfoDataLoaded;
-        boolean z4 = this.mEpisodesLoaded;
-        if (z && z4) {
-            this.binding.contentPlaceholder.setVisibility(View.GONE);
-            if (!TextUtils.isEmpty(this.binding.description.getText())) {
-                this.binding.description.setVisibility(View.VISIBLE);
-            }
-            this.binding.podchaserRatingAndLinksContainer.setVisibility(View.VISIBLE);
-            if (this.mIsCollapsed && this.binding.fadeOverlayContainer.getVisibility() != View.VISIBLE) {
-                this.binding.fadeOverlayContainer.setVisibility(View.VISIBLE);
-            }
-            this.mIsAllDataLoaded = true;
+    /** Expanded: the whole description with working links, and the links, funding and hosts. */
+    public void setExpanded(boolean expand) {
+        expanded = expand;
+        showDescription();
+        if (onExpandedChanged != null) {
+            onExpandedChanged.run();
         }
     }
 
-    public void setDescription(boolean z) {
-        this.binding.description.setMovementMethod(z ? MovementCheck.getInstance() : null);
-        this.binding.description.setAutoLinkMask(z ? 1 : 0);
-        if (!TextUtils.isEmpty(this.mDescriptionHtmlString)) {
-            this.binding.description.setText(this.mDescriptionHtmlString);
-            this.binding.description.setLinkTextColor(ThemeStore.accentColor(getContext()));
+    private void updateLoadedState() {
+        boolean loaded = isAllDataLoaded();
+        binding.contentPlaceholder.setVisibility(loaded ? View.GONE : View.VISIBLE);
+        if (loaded) {
+            binding.contentPlaceholder.showOriginal();
+        } else {
+            binding.contentPlaceholder.showSkeleton();
+        }
+        showDescription();
+    }
+
+    private void showDescription() {
+        boolean loaded = isAllDataLoaded();
+        binding.linksContainer.setVisibility(loaded && expanded ? View.VISIBLE : View.GONE);
+        if (!loaded || TextUtils.isEmpty(description)) {
+            binding.description.setVisibility(View.GONE);
             return;
         }
-        this.binding.description.setVisibility(View.GONE);
+        binding.description.setMaxLines(expanded ? Integer.MAX_VALUE : COLLAPSED_LINES);
+        binding.description.setMovementMethod(expanded ? MovementCheck.getInstance() : null);
+        binding.description.setAutoLinkMask(expanded ? Linkify.WEB_URLS : 0);
+        // set again so the link mask applies
+        binding.description.setText(description);
+        binding.description.setVisibility(View.VISIBLE);
     }
 
-    public int getCollapsedHeight() {
-        return this.mCollapsedHeight;
-    }
+    private class CopyListener implements View.OnClickListener {
+        @Nullable
+        private final String copyStr;
 
-    public int getViewHeight(boolean z) {
-        if (this.mIsCollapsed) {
-            return this.mCollapsedHeight;
-        }
-        int measuredHeight = getMeasuredHeight();
-        if (!z) {
-            return measuredHeight;
-        }
-        this.binding.seriesInfoViewContainer.measure(View.MeasureSpec.makeMeasureSpec(this.mScreenWidth, MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-        return this.binding.seriesInfoViewContainer.getMeasuredHeight() > measuredHeight ? this.binding.seriesInfoViewContainer.getMeasuredHeight() : measuredHeight;
-    }
-
-    public void clearDescriptionSelection() {
-        TextView textView = this.binding.description;
-        if (textView != null) {
-            try {
-                textView.clearFocus();
-            } catch (Exception e) {
-                e.getMessage();
-            }
-        }
-    }
-
-    public void animateFadeOverlayExpandButton(boolean z, int i) {
-        if (this.mIsCollapsed) {
-            ScaleAnimation scaleAnimation = new ScaleAnimation(1.0f, 1.0f, z ? 0.0f : 1.0f, z ? 1.0f : 0.0f, 1, 0.0f, 1, 1.0f);
-            scaleAnimation.setDuration(i);
-            this.binding.fadeOverlayContainer.startAnimation(scaleAnimation);
-        }
-    }
-
-    private void afterViews() {
-        binding.fadeOverlay.setBackground(ImageUtils.getColoredDrawable(getContext(), R.drawable.gradient_white, ATHUtil.resolveColor(getContext(), R.attr.colorSurface)));
-        this.binding.description.setVisibility(View.GONE);
-        binding.podchaserRatingAndLinksContainer.setVisibility(View.GONE);
-
-    }
-
-    public void expandCollapseContent(boolean z, boolean z2) {
-        int i = GONE;
-        if (z2) {
-            if (z) {
-                int i3 = this.mScreenWidth;
-                if (i3 > 0) {
-                    this.binding.seriesInfoViewContainer.measure(View.MeasureSpec.makeMeasureSpec(i3, MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                } else {
-                    this.binding.seriesInfoViewContainer.measure(0, 0);
-                }
-                int measuredHeight = this.binding.seriesInfoViewContainer.getMeasuredHeight();
-                ValueAnimator ofInt = ValueAnimator.ofInt(this.mCollapsedHeight, measuredHeight);
-                ofInt.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { // from class: fm.player.ui.customviews.SeriesDetailInfoView.5
-                    @Override // android.animation.ValueAnimator.AnimatorUpdateListener
-                    public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                        SeriesDetailInfoView.this.getLayoutParams().height = ((Integer) valueAnimator.getAnimatedValue()).intValue();
-                        SeriesDetailInfoView.this.requestLayout();
-                    }
-                });
-                ofInt.addListener(new Animator.AnimatorListener() { // from class: fm.player.ui.customviews.SeriesDetailInfoView.6
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationCancel(Animator animator) {
-                    }
-
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationEnd(Animator animator) {
-                        SeriesDetailInfoView.this.getLayoutParams().height = -2;
-                        SeriesDetailInfoView.this.requestLayout();
-                    }
-
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationRepeat(Animator animator) {
-                    }
-
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationStart(Animator animator) {
-                        SeriesDetailInfoView.this.setDescription(true);
-                    }
-                });
-                ofInt.setDuration(250L);
-                ofInt.setInterpolator(new AccelerateDecelerateInterpolator());
-                ofInt.start();
-            } else {
-                ValueAnimator ofInt2 = ValueAnimator.ofInt(this.binding.seriesInfoViewContainer.getMeasuredHeight(), this.mCollapsedHeight);
-                ofInt2.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { // from class: fm.player.ui.customviews.SeriesDetailInfoView.7
-                    @Override // android.animation.ValueAnimator.AnimatorUpdateListener
-                    public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                        SeriesDetailInfoView.this.getLayoutParams().height = ((Integer) valueAnimator.getAnimatedValue()).intValue();
-                        SeriesDetailInfoView.this.requestLayout();
-                    }
-                });
-                ofInt2.addListener(new Animator.AnimatorListener() { // from class: fm.player.ui.customviews.SeriesDetailInfoView.8
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationCancel(Animator animator) {
-                    }
-
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationEnd(Animator animator) {
-                    }
-
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationRepeat(Animator animator) {
-                    }
-
-                    @Override // android.animation.Animator.AnimatorListener
-                    public void onAnimationStart(Animator animator) {
-                        SeriesDetailInfoView.this.setDescription(false);
-                    }
-                });
-                ofInt2.setDuration(250L);
-                ofInt2.setInterpolator(new AccelerateDecelerateInterpolator());
-                ofInt2.start();
-            }
-            if (z) {
-                AnimationsUtils.fadeOut(this.binding.fadeOverlayContainer, 8, 250, 0);
-            } else {
-                AnimationsUtils.fadeIn(this.binding.fadeOverlayContainer, 250);
-            }
-        } else {
-            getLayoutParams().height = z ? -2 : this.mCollapsedHeight;
-            requestLayout();
-            View view = this.binding.fadeOverlayContainer;
-            if (!z && this.mIsAllDataLoaded) {
-                i = VISIBLE;
-            }
-            view.setVisibility(i);
-            setDescription(z);
-        }
-        this.mIsCollapsed = !z;
-        this.mIsTagsViewCollapsed = !z;
-    }
-
-    public void toggleCollapseMode() {
-        if (!this.mIsSubscribed || this.mIsCollapsed) {
-            expandCollapseContent(this.mIsCollapsed, true);
-        }
-    }
-
-
-    class CopyListener implements View.OnClickListener {
-
-        private String copyStr;
-
-        public CopyListener(String str) {
+        CopyListener(@Nullable String str) {
             copyStr = str;
         }
 
         @Override
         public void onClick(View v) {
-            if (copyStr != null) {
-                ClipData clipData = ClipData.newPlainText(copyStr, copyStr);
-                android.content.ClipboardManager cm = (android.content.ClipboardManager) getContext()
-                        .getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(clipData);
-                if (Build.VERSION.SDK_INT <= 32) {
-                    TopSnackbarUtil.showSnack(mActivity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT);
-                }
+            if (copyStr == null) {
+                return;
+            }
+            ClipboardManager cm = ContextCompat.getSystemService(getContext(), ClipboardManager.class);
+            if (cm == null) {
+                return;
+            }
+            cm.setPrimaryClip(ClipData.newPlainText(copyStr, copyStr));
+            if (Build.VERSION.SDK_INT <= 32 && activity != null) {
+                TopSnackbarUtil.showSnack(activity, R.string.copied_to_clipboard, Toast.LENGTH_SHORT);
             }
         }
     }

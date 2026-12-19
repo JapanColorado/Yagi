@@ -1,7 +1,5 @@
 package dev.russell.yagi.fragment
 
-import dev.russell.yagi.common.extensions.accentColor
-import dev.russell.yagi.common.extensions.tint
 import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
 import dev.russell.yagi.R
 import dev.russell.yagi.actionbuttons.*
@@ -12,7 +10,6 @@ import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.service.download.DownloadService
 import dev.russell.yagi.core.service.download.Downloader
 import dev.russell.yagi.core.storage.DBReader
-import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.util.Converter
 import dev.russell.yagi.core.util.DateFormatter
 import dev.russell.yagi.core.util.FeedItemUtil
@@ -41,14 +38,12 @@ import android.view.ViewGroup
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
 import androidx.fragment.app.Fragment
-import dev.russell.yagi.theme.util.VersionUtils.hasMarshmallow
 import dev.russell.yagi.theme.util.scroll.ThemedFastScroller
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.button.MaterialButton
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
@@ -61,7 +56,11 @@ import org.greenrobot.eventbus.ThreadMode
 
 
 /**
- * Displays information about a FeedItem and actions.
+ * Displays information about a FeedItem and actions: the cover, the podcast's name (opens the
+ * podcast), the title and a meta line (date, duration, size, favourite, in the playlist,
+ * transcript); the primary and secondary [ItemActionButton]s as one filled and one tonal button;
+ * the progress; people and highlights; and the show notes. The rest of the episode's actions
+ * (favourite, playlist, played state, share, ...) are in the pager's top bar.
  */
 class FeedItemFragment : Fragment() {
     private var itemsLoaded = false
@@ -79,7 +78,6 @@ class FeedItemFragment : Fragment() {
     /** What the people row and highlights list currently show, so a reload only rebuilds on change. */
     private var boundPersons: List<Person>? = null
     private var boundSoundbites: List<Soundbite>? = null
-    private lateinit var floatingPlayActionButton: ExtendedFloatingActionButton
 
     /** Kept so the pending post can be cancelled when the view goes away. */
     private val hideSkeleton = Runnable {
@@ -107,20 +105,7 @@ class FeedItemFragment : Fragment() {
         if (Build.VERSION.SDK_INT >= 23) {
             binding.txtvTitle.setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_FULL)
         }
-        val scrollView = binding.scrollView
-        ThemedFastScroller.create(scrollView)
-        val playButton = (requireParentFragment() as FeedItemsViewPagerFragment)
-            .extendedFloatingActionButton
-        floatingPlayActionButton = playButton
-        if (hasMarshmallow()) {
-            scrollView.setOnScrollChangeListener { v, scrollX, scrollY, oldScrollX, oldScrollY ->
-                if (scrollY > 0) {
-                    playButton.shrink()
-                } else if (scrollY < 0) {
-                    playButton.extend()
-                }
-            }
-        }
+        ThemedFastScroller.create(binding.scrollView)
         binding.webvDescription.setTimecodeSelectedListener(Consumer { time: Int? ->
             val playbackController = controller
             val itemMedia = item?.media
@@ -135,15 +120,8 @@ class FeedItemFragment : Fragment() {
         })
         registerForContextMenu(binding.webvDescription)
         binding.imgvCover.setOnClickListener(View.OnClickListener { v: View? -> openPodcast() })
-        binding.progbarDownload.accentColor()
-
-        binding.progbarPlayed.accentColor()
-
-        binding.downloadIcon.setOnClickListener(View.OnClickListener { v: View? ->
-            actionButton2?.onClick(
-                activity
-            )
-        })
+        binding.butAction1.setOnClickListener { actionButton1?.onClick(activity) }
+        binding.butAction2.setOnClickListener { actionButton2?.onClick(activity) }
         binding.skeletonLayout.showSkeleton()
 
         binding.webvDescription.webChromeClient = object : WebChromeClient() {
@@ -156,23 +134,6 @@ class FeedItemFragment : Fragment() {
             }
         }
         return layout
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        feedItemListFragmentBinding.addToFavoritesItemIcon.setOnClickListener {
-            DBWriter.addFavoriteItem(item)
-        }
-        feedItemListFragmentBinding.removeFromFavoritesItemIcon.setOnClickListener {
-            DBWriter.removeFavoriteItem(item)
-        }
-        feedItemListFragmentBinding.addToQueueItemIcon.setOnClickListener {
-            DBWriter.addQueueItem(context, item)
-        }
-        feedItemListFragmentBinding.removeFromQueueItemIcon.setOnClickListener {
-            DBWriter.removeQueueItem(context, true, item)
-        }
-
     }
 
     override fun onStart() {
@@ -209,7 +170,7 @@ class FeedItemFragment : Fragment() {
         sizeDisposable?.dispose()
         disposable?.dispose()
         if (binding != null) {
-            binding.contentRoot.removeView(binding.webvDescription)
+            (binding.webvDescription.parent as? ViewGroup)?.removeView(binding.webvDescription)
             binding.webvDescription.destroy()
         }
         _binding = null
@@ -252,7 +213,19 @@ class FeedItemFragment : Fragment() {
                 item.pubDate
             )
         }
-        binding.txtvTranscriptAvailable.visibility = if (item.hasTranscript()) View.VISIBLE else View.GONE
+        val duration = item.media?.duration ?: 0
+        if (duration > 0) {
+            binding.txtvDuration.text = Converter.getDurationStringLong(duration)
+            binding.txtvDuration.contentDescription =
+                Converter.getDurationStringLocalized(context, duration.toLong())
+            binding.txtvDuration.visibility = View.VISIBLE
+            binding.separatorDuration.visibility =
+                if (binding.txtvPublished.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        } else {
+            binding.txtvDuration.visibility = View.GONE
+            binding.separatorDuration.visibility = View.GONE
+        }
+        binding.ivTranscript.visibility = if (item.hasTranscript()) View.VISIBLE else View.GONE
         bindPodcastingExtras(item)
         val options = RequestOptions()
             .error(R.drawable.ic_podcast_background_round)
@@ -295,69 +268,33 @@ class FeedItemFragment : Fragment() {
             ?.let { playDisposables.add(it) }
     }
 
-    private fun updatePlayButton() {
-        //the float button is shared; ViewPager2 does not call onResume for off-screen pages, so use that to decide whether to update it
-        if (!isResumed) {
-            return
-        }
-        val playButton = actionButton1 ?: return
-        val media = item?.media
-        floatingPlayActionButton.icon =
-            ContextCompat.getDrawable(requireContext(), playButton.drawable)
-        floatingPlayActionButton.visibility = playButton.isVisibility
-
-        floatingPlayActionButton.setOnClickListener(View.OnClickListener { v: View? ->
-            actionButton1?.onClick(
-                activity
-            )
-        })
-        if (media != null) {
-            if (media.duration > 0) {
-                floatingPlayActionButton.text =
-                    Converter.getDurationStringLong(media.duration)
-                floatingPlayActionButton.contentDescription =
-                    Converter.getDurationStringLocalized(
-                        context, media.duration.toLong()
-                    )
-                floatingPlayActionButton.extend()
-            } else {
-                floatingPlayActionButton.setText(playButton.label)
-            }
-        } else {
-            //no media info, so no duration is shown; setting the text before shrinking has no effect
-            floatingPlayActionButton.shrink()
-            floatingPlayActionButton.text = ""
-        }
-    }
-
     private var lastPosition: Int = 0
 
     private fun updateButtons() {
         val item = this.item ?: return // load() has not delivered yet
         val binding = feedItemListFragmentBinding
         val media = item.media
-        binding.progbarDownload.visibility = View.INVISIBLE
+        var downloadProgress = -1
         val downloaders = downloaderList
         if (media != null && downloaders != null) {
             for (downloader in downloaders) {
                 if (downloader.downloadRequest.feedfileType == FeedMedia.FEEDFILETYPE_FEEDMEDIA
                     && downloader.downloadRequest.feedfileId == media.id
                 ) {
-                    binding.progbarDownload.visibility = View.VISIBLE
-                    binding.progbarDownload.progress = downloader.downloadRequest.progressPercent
+                    downloadProgress = downloader.downloadRequest.progressPercent
                 }
             }
         }
 
+        sizeDisposable?.dispose()
+        sizeDisposable = EpisodeItemViewHolder.setSizeTextView(
+            media, context, binding.tvItemSize, binding.separatorSize
+        )
         if (media == null) {
             actionButton1 = MarkAsPlayedActionButton(item)
             actionButton2 = VisitWebsiteActionButton(item)
-            binding.downloadLayout.visibility = View.GONE
             binding.progbarPlayed.setVisibility(View.GONE)
         } else {
-            sizeDisposable?.dispose()
-            sizeDisposable =
-                EpisodeItemViewHolder.setSizeTextView(media, context, binding.tvItemSize, null)
             actionButton1 = if (FeedItemUtil.isCurrentlyPlaying(media)) {
                 PauseActionButton(item)
             } else if (item.feed.isLocalFeed) {
@@ -388,48 +325,40 @@ class FeedItemFragment : Fragment() {
             }
         }
 
-        val downloadButton = actionButton2
-        if (downloadButton != null) {
-            //an accent color was set
-            val tintColor = downloadButton.getDrawableTintColor(context)
-            val drawable = ContextCompat.getDrawable(requireContext(), downloadButton.drawable)
-            if (tintColor != -1 && drawable != null) {
-                binding.downloadIcon.setImageDrawable(drawable.tint(tintColor))
+        val secondary = actionButton2
+        bindActionButton(binding.butAction1, actionButton1, -1)
+        bindActionButton(
+            binding.butAction2, secondary,
+            if (secondary is CancelDownloadActionButton) downloadProgress else -1
+        )
+        binding.actions.visibility =
+            if (binding.butAction1.visibility == View.GONE && binding.butAction2.visibility == View.GONE) {
+                View.GONE
             } else {
-                binding.downloadIcon.setImageResource(downloadButton.drawable)
+                View.VISIBLE
             }
-            binding.downloadIcon.contentDescription = getString(downloadButton.label)
 
-            binding.downloadLayout.visibility = downloadButton.isVisibility
+        binding.ivInPlaylist.visibility =
+            if (item.isTagged(FeedItem.TAG_QUEUE)) View.VISIBLE else View.GONE
+        binding.ivFavorite.visibility =
+            if (item.isTagged(FeedItem.TAG_FAVORITE)) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * Shows [action] on [button] (its label and icon), or hides the button when the action does
+     * not apply. [progressPercent] (0 to 100, -1 for none) follows the label of a running download.
+     */
+    private fun bindActionButton(button: MaterialButton, action: ItemActionButton?, progressPercent: Int) {
+        if (action == null || action.isVisibility != View.VISIBLE) {
+            button.visibility = View.GONE
+            return
         }
-
-
-        val isInQueue: Boolean = item.isTagged(FeedItem.TAG_QUEUE)
-        val isFavorite: Boolean = item.isTagged(FeedItem.TAG_FAVORITE)
-
-        binding.addToQueueItem.visibility =
-            if (!isInQueue && media != null)
-                View.VISIBLE
-            else
-                View.GONE
-
-        binding.removeFromQueueItem.visibility =
-            if (isInQueue)
-                View.VISIBLE
-            else
-                View.GONE
-        binding.addToFavoritesItem.visibility =
-            if (!isFavorite)
-                View.VISIBLE
-            else
-                View.GONE
-        binding.removeFromFavoritesItem.visibility =
-            if (isFavorite)
-                View.VISIBLE
-            else
-                View.GONE
-
-        updatePlayButton()
+        val label = getString(action.label)
+        button.text = if (progressPercent >= 0) "$label · $progressPercent%" else label
+        button.contentDescription = label
+        // the delete action's own icon is the "downloaded" tick of the list rows
+        button.setIconResource(if (action is DeleteActionButton) R.drawable.ic_delete else action.drawable)
+        button.visibility = View.VISIBLE
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {

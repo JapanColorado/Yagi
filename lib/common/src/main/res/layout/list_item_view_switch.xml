@@ -1,102 +1,48 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright (c) 2019 Hemanth Savarala.
-  ~
-  ~ Licensed under the GNU General Public License v3
-  ~
-  ~ This is free software: you can redistribute it and/or modify it under
-  ~ the terms of the GNU General Public License as published by
-  ~  the Free Software Foundation either version 3 of the License, or (at your option) any later version.
-  ~
-  ~ This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-  ~ without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-  ~ See the GNU General Public License for more details.
-  -->
-
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A settings row with a switch at the end (ATESwitchPreference). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="?attr/rectSelector"
-    android:minHeight="?attr/listPreferredItemHeightSmall"
-    android:orientation="horizontal"
-    android:paddingStart="?attr/listPreferredItemPaddingStart"
-    android:paddingEnd="?attr/listPreferredItemPaddingEnd"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    tools:ignore="PrivateResource">
+    style="@style/Widget.Yagi.PreferenceRow">
 
     <FrameLayout
-        android:id="@+id/guideline"
-        android:layout_width="@dimen/list_pref_guideline_begin"
-        android:layout_height="@dimen/list_pref_guideline_begin"
-        android:layout_centerVertical="true">
+        android:id="@android:id/icon_frame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/yagi_screen_margin"
+        android:visibility="gone"
+        tools:visibility="visible">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@android:id/icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            tools:srcCompat="@drawable/ic_telegram_white" />
-
+            style="@style/Widget.Yagi.PreferenceRow.Icon"
+            android:layout_marginEnd="0dp"
+            tools:srcCompat="@drawable/ic_info" />
     </FrameLayout>
 
-
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_toRightOf="@+id/guideline"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="vertical">
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@android:id/title"
+            style="@style/Widget.Yagi.PreferenceRow.Title"
+            tools:text="@tools:sample/lorem" />
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@android:id/title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextViewSubtitle1"
-                tools:maxLines="@string/grid_size_1"
-                tools:text="@tools:sample/lorem/random" />
-
-            <dev.russell.yagi.common.views.BaselineGridTextView
-                android:id="@android:id/summary"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textAppearance="@style/TextViewNormal"
-                android:textColor="?android:attr/textColorSecondary"
-                app:layout_constraintTop_toBottomOf="@android:id/title"
-                tools:maxLines="2"
-                tools:text="@tools:sample/lorem/random"
-                tools:visibility="visible" />
-        </LinearLayout>
-
-        <dev.russell.yagi.common.common.views.ATESwitch
-            android:id="@android:id/checkbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="16dp"
-            app:showText="false"
-            app:track="@drawable/switch_track"
-            android:thumb="@drawable/switch_thumb"
-            android:clickable="false"
-            android:focusable="false"/>
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@android:id/summary"
+            style="@style/Widget.Yagi.PreferenceRow.Summary"
+            tools:text="@tools:sample/lorem/random" />
     </LinearLayout>
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline_front_margin"
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@android:id/checkbox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_begin="@dimen/list_pref_guideline_begin" />
+        android:layout_marginStart="@dimen/yagi_screen_margin"
+        android:background="@null"
+        android:clickable="false"
+        android:focusable="false" />
 
-</RelativeLayout>
+</LinearLayout>

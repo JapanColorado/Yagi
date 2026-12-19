@@ -16,30 +16,12 @@ package dev.russell.yagi.common.common.prefs.supportv7
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
 import androidx.preference.Preference
-import dev.russell.yagi.theme.R
-import dev.russell.yagi.theme.ThemeStore
 
+/** A plain settings row; its icon takes the row layout's tint (list_item_view*.xml). */
 class ATEPreference @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
     defStyleRes: Int = 0
-) : Preference(context, attrs, defStyleAttr, defStyleRes) {
-
-    init {
-        val attributes =
-            context.obtainStyledAttributes(attrs, R.styleable.ATEPreference, 0, 0)
-
-        val donotAccentIcon = attributes.getBoolean(R.styleable.ATEPreference_do_not_accent_icon,false)
-
-        if(!donotAccentIcon){
-            icon?.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-                ThemeStore.accentColor(context), BlendModeCompat.SRC_IN
-            )
-        }
-
-    }
-}
+) : Preference(context, attrs, defStyleAttr, defStyleRes)

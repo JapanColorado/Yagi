@@ -1,14 +1,12 @@
 package dev.russell.yagi.view
 
 import dev.russell.yagi.R
-import dev.russell.yagi.common.util.ImageUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.util.BookmarkUtils
 import dev.russell.yagi.core.util.Converter
 import dev.russell.yagi.core.util.IntentUtils
 import dev.russell.yagi.model.feed.Person
 import dev.russell.yagi.model.feed.Soundbite
-import dev.russell.yagi.theme.ThemeStore
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -34,7 +32,6 @@ object PodcastingViews {
         container.removeAllViews()
         val context = container.context
         val inflater = LayoutInflater.from(context)
-        val initialBackground = ThemeStore.accentColor(context)
         for (person in persons) {
             val chip = inflater.inflate(R.layout.person_chip, container, false)
             val role = roleLabel(context, person.role)
@@ -42,7 +39,6 @@ object PodcastingViews {
             chip.findViewById<TextView>(R.id.personRole).text = role
             val initial = chip.findViewById<TextView>(R.id.personInitial)
             initial.text = initialOf(person.name)
-            initial.background = ImageUtils.getColoredDrawable(context, R.drawable.shape_circle, initialBackground)
             val avatar = chip.findViewById<ImageView>(R.id.personAvatar)
             val imageUrl = person.imageUrl
             if (imageUrl == null) {
@@ -69,8 +65,8 @@ object PodcastingViews {
     }
 
     /**
-     * Fills [container] (a vertical LinearLayout) with one row per highlight: its title, or
-     * "Highlight at 12:34" when it has none, and its start and length. [onClick] plays it.
+     * Fills [container] (a vertical LinearLayout) with one row per highlight: a play circle, its
+     * title, or "Highlight at 12:34" when it has none, and its start and length. [onClick] plays it.
      */
     @JvmStatic
     fun bindHighlights(container: ViewGroup, soundbites: List<Soundbite>, onClick: (Soundbite) -> Unit) {

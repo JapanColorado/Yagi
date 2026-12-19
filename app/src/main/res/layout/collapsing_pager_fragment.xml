@@ -1,85 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    A page with sub-pages: the top bar with the pages as pills under it (view/PagerPills), then the
+    pager. Used by Downloads, Statistics and online search; online search also shows its search
+    history (suggestion_layout) in place of the pager until a search runs.
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="?colorSurface">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <dev.russell.yagi.core.view.TopAppBarLayout
+        android:id="@+id/appBarLayout"
+        style="?appBarLayoutStyle"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true">
 
-        <dev.russell.yagi.core.view.TopAppBarLayout
-            android:id="@+id/appBarLayout"
-            style="?appBarLayoutStyle"
+        <HorizontalScrollView
+            android:id="@+id/pagerPillsScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fitsSystemWindows="true"
-            android:theme="@style/CenteredCheckBoxTheme" />
-        <LinearLayout
-            android:id="@+id/tab_viewpager_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"
-            android:orientation="vertical">
-
-            <dev.russell.yagi.common.views.AccentTabLayout
-                android:id="@+id/sliding_tabs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/tablayout_margin_h"
-                android:layout_marginRight="@dimen/tablayout_margin_h"
-                android:background="?colorSurface"
-                app:tabGravity="fill"
-                app:tabMode="fixed" />
-
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/viewpager"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/suggestion_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:clipToPadding="false"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="8dp"
+            android:scrollbars="none">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/pagerPills"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_weight="1"
-                    android:text="@string/search_history"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
-                <androidx.appcompat.widget.AppCompatImageView
-                    style="@style/Widget.Material3.Button.IconButton"
-                    android:id="@+id/clear_history_iv"
-                    android:contentDescription="@string/clear_history_label"
-                    android:src="@drawable/ic_cancel"
-                    android:background="?roundSelector"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"/>
-            </LinearLayout>
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </dev.russell.yagi.core.view.TopAppBarLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewpager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior" />
+
+    <LinearLayout
+        android:id="@+id/suggestion_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="4dp">
+
+            <TextView
+                style="@style/Widget.Yagi.SectionHeader"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/search_history" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/clear_history_iv"
+                style="@style/Widget.Yagi.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/clear_history_label"
+                app:icon="@drawable/ic_cancel"
+                app:iconTint="?colorOnSurfaceVariant" />
         </LinearLayout>
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-
-
-
-
-</LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/yagi_screen_margin"
+            android:paddingBottom="16dp" />
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

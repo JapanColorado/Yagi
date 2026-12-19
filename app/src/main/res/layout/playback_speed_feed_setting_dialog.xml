@@ -1,29 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    A podcast's playback speed (FeedSettingsFragment, FeedMultiSelectActionHandler): the speed as
+    a large value next to its slider, and the own-settings card for a single podcast.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
-    android:padding="16dp">
+    style="@style/Yagi.DialogContent">
 
     <!-- Only the bulk edit of several podcasts shows this; a single podcast's dialog offers
          "Reset to default" in the card below instead. -->
-    <dev.russell.yagi.common.common.views.ATESwitch
-        app:track="@drawable/switch_track"
-        android:thumb="@drawable/switch_thumb"
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/useGlobalCheckbox"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/use_default"
-        android:layout_marginBottom="8dp" />
+        style="@style/Yagi.DialogSwitch"
+        android:layout_marginBottom="8dp"
+        android:text="@string/use_default" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <dev.russell.yagi.view.PlaybackSpeedSlider
             android:id="@+id/seekBar"
@@ -35,9 +30,10 @@
             android:id="@+id/currentSpeedLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginLeft="8dp" />
-
+            android:layout_marginStart="12dp"
+            android:minWidth="56dp"
+            android:gravity="end"
+            android:textAppearance="@style/TextAppearance.Yagi.Headline" />
     </LinearLayout>
 
     <include
@@ -47,5 +43,4 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:visibility="gone" />
-
 </LinearLayout>

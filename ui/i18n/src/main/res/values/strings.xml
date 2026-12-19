@@ -35,7 +35,7 @@
     <string name="subscriptions_label">Subscriptions</string>
     <string name="subscriptions_list_label">Subscriptions List</string>
     <string name="cancel_download_label">Cancel Download</string>
-    <string name="playback_history_label">Playback History</string>
+    <string name="playback_history_label">Playback history</string>
     <string name="gpodnet_main_label">gpodder.net</string>
     <string name="episode_cache_full_title">Episode cache full</string>
     <string name="episode_cache_full_message">The episode cache limit has been reached, you can adjust the limit in the Settings</string>
@@ -46,10 +46,10 @@
     <string name="app_action_not_found">\"%1$s\" not found</string>
 
     <!-- SwipeActions -->
-    <string name="swipeactions_label">Swipe Actions</string>
-    <string name="swipe_right">Swipe Right</string>
-    <string name="swipe_left">Swipe Left</string>
-    <string name="enable_swipeactions">Enable Swipe Actions for this Screen</string>
+    <string name="swipeactions_label">Swipe actions</string>
+    <string name="swipe_right">Swipe right</string>
+    <string name="swipe_left">Swipe left</string>
+    <string name="enable_swipeactions">Enable swipe actions for this screen</string>
     <string name="change_setting">Change</string>
 
     <!-- Statistics fragment -->
@@ -174,7 +174,7 @@
     <string name="removed_all_new_flags_msg">Cleared</string>
     <string name="show_info_label">Show information</string>
     <string name="show_feed_settings_label">Show podcast settings</string>
-    <string name="feed_settings_label">Podcast Settings</string>
+    <string name="feed_settings_label">Podcast settings</string>
     <string name="rename_feed_label">Rename Podcast</string>
     <string name="create_feed_shortcut">Create a shortcut</string>
     <string name="remove_feed_label">Unsubscribe</string>
@@ -374,7 +374,7 @@
     <string name="no_media_label">Item does not contain a media file</string>
 
     <!-- Queue operations -->
-    <string name="lock_queue">Lock Playlist</string>
+    <string name="lock_queue">Lock playlist</string>
     <string name="queue_locked">Playlist locked</string>
     <string name="queue_unlocked">Playlist unlocked</string>
     <string name="queue_lock_warning">If you lock the playlist, you can not swipe or reorder episodes</string>
@@ -485,7 +485,7 @@
     <string name="accent_color_desc">The theme accent color</string>
     <string name="pref_summary_wallpaper_accent">Extract accent color from wallpaper</string>
     <string name="pref_title_wallpaper_accent">Wallpaper accent color</string>
-    <string name="pref_set_theme_title">Select Theme</string>
+    <string name="pref_set_theme_title">Theme</string>
     <string name="pref_nav_drawer_items_title">Set Navigation Drawer items</string>
     <string name="pref_podcast_search_engine_title">Choose a podcast search engine</string>
     <string name="pref_podcast_search_engine_sum">You can choose the podcast search engine that suits you. If you choose more than one, you can search for more results, but this will make the search time longer</string>
@@ -495,7 +495,7 @@
     <string name="pref_nav_drawer_feed_order_title">Set Subscription Order</string>
     <string name="pref_nav_drawer_feed_order_sum">Change the order of your subscriptions</string>
     <string name="pref_nav_drawer_episodes_counter_title">Episodes Counter</string>
-    <string name="pref_homepage_title">Custom Homepage</string>
+    <string name="pref_homepage_title">Start page</string>
     <string name="pref_title_toggle_full_screen">Fullscreen app</string>
     <string name="pref_homepage_sum">Choose app default home page</string>
     <string name="pref_summary_toggle_full_screen">Immersive mode</string>
@@ -571,8 +571,8 @@
     <string name="pref_no_browser_found">No web browser found.</string>
     <string name="pref_enqueue_downloaded_title">Add to playlist when download starts</string>
     <string name="pref_enqueue_downloaded_summary">Automatically add to playlist when downloading episodes</string>
-    <string name="pref_skip_silence_title">Skip Silence in Audio</string>
-    <string name="pref_back_button_behavior_title">Back Button Behavior</string>
+    <string name="pref_skip_silence_title">Skip silence</string>
+    <string name="pref_back_button_behavior_title">Back button behavior</string>
     <string name="pref_back_button_behavior_sum">Change behavior of the back button</string>
     <string name="back_button_default">Default</string>
     <string name="back_button_open_drawer">Open navigation drawer</string>
@@ -582,14 +582,14 @@
     <string name="double_tap_toast">Click the back button again to exit</string>
     <string name="pref_delete_removes_from_queue_title">Remove from Playlist</string>
     <string name="pref_delete_removes_from_queue_sum">Automatically remove the episode from the queue when it is deleted</string>
-    <string name="pref_filter_feed_sum">Filter your subscriptions in navigation drawer and subscriptions screen.</string>
+    <string name="pref_filter_feed_sum">Filter the podcasts shown in the Library.</string>
     <string name="subscriptions_are_filtered">Subscriptions are filtered</string>
     <string name="kept_updated">Kept updated</string>
     <string name="pref_feed_settings_dialog_msg">This setting is unique to each podcast. You can change it by opening the podcast page.</string>
     <string name="pref_contribute">Contribute</string>
     <string name="pref_show_subscription_title">Show Subscription Title</string>
     <string name="pref_column_display_in_landscape_title">Use column display in landscape</string>
-    <string name="pref_column_display_in_landscape_sum">When the phone is in landscape orientation, two columns are displayed, the navigation drawer on the left and the content on the right</string>
+    <string name="pref_column_display_in_landscape_sum">When the phone is in landscape orientation, the navigation is shown at the side and the player next to the content</string>
 
     <!-- About screen -->
     <string name="about_pref">About</string>
@@ -812,7 +812,7 @@
     <!-- Rating dialog -->
 
     <!-- Share episode dialog -->
-    <string name="share_dialog_include_label">Include:</string>
+    <string name="share_dialog_include_label">Include</string>
     <string name="share_playback_position_dialog_label">Playback position</string>
     <string name="share_dialog_episode_website_label">Episode webpage</string>
     <string name="share_dialog_link_to_episode">Link to episode</string>
@@ -821,9 +821,9 @@
 
     <!-- Audio controls -->
     <string name="audio_controls">Audio controls</string>
-    <string name="playback_speed">Playback Speed</string>
-    <string name="audio_effects">Audio Effects</string>
-    <string name="stereo_to_mono">Downmix: Stereo to mono</string>
+    <string name="playback_speed">Playback speed</string>
+    <string name="audio_effects">Audio effects</string>
+    <string name="stereo_to_mono">Stereo to mono</string>
     <string name="player_switch_to_audio_only">Play as audio only</string>
 
 
@@ -1273,8 +1273,4 @@
     <string name="playlist_header">%1$s · %2$d</string>
     <string name="up_next_empty">Nothing else is in this playlist.</string>
     <string name="open_playlist_label">Open playlist</string>
-    <string name="pref_wallpaper_colors_title">Use wallpaper colors</string>
-    <string name="pref_wallpaper_colors_sum">Take the app\'s colors from your wallpaper. Off: from the accent color below.</string>
-    <string name="episode_section_all">All</string>
-    <string name="episode_section_history">History</string>
 </resources>

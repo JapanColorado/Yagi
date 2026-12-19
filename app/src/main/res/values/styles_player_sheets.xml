@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The sheets the player's tool row opens (speed, sleep timer, audio effects, ad segments). They
+    speak the dock's language: presets are tiles, choices are chips, switches are full-width rows.
+-->
+<resources>
+    <!-- A switch row: the label as running text at the start, the switch at the end; the whole
+         row toggles. -->
+    <style name="Widget.Yagi.SheetSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:switchPadding">@dimen/yagi_screen_margin</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Item</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="android:background">?selectableItemBackground</item>
+    </style>
+
+    <!-- A small heading inside a sheet ("Presets"). -->
+    <style name="Widget.Yagi.SheetLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- A setting with a row of choices under it: its name, then one line describing the
+         selected choice. -->
+    <style name="Widget.Yagi.SheetSettingTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Item</item>
+    </style>
+
+    <style name="Widget.Yagi.SheetSettingDescription" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Meta</item>
+    </style>
+
+    <!-- A preset tile (speeds, "+5 min"): the tile of the Playing page, filled when selected. -->
+    <style name="Widget.Yagi.SheetPreset" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/yagi_sheet_tile_background</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Section</item>
+        <item name="android:textColor">@color/yagi_sheet_tile_text</item>
+    </style>
+</resources>

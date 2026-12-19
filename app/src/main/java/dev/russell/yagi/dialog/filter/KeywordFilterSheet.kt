@@ -87,7 +87,7 @@ class KeywordFilterSheet : BottomSheetDialogFragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(STATE_TERMS, ArrayList(terms))
-        _binding?.let { outState.putBoolean(STATE_EXCLUDE, it.keywordModeGroup.checkedButtonId == R.id.keywordExclude) }
+        _binding?.let { outState.putBoolean(STATE_EXCLUDE, it.keywordModeGroup.checkedChipId == R.id.keywordExclude) }
     }
 
     override fun onDestroyView() {
@@ -139,7 +139,7 @@ class KeywordFilterSheet : BottomSheetDialogFragment() {
             -1
         }
         val termString = terms.joinToString("") { "\"$it\" " }
-        val exclude = binding.keywordModeGroup.checkedButtonId == R.id.keywordExclude
+        val exclude = binding.keywordModeGroup.checkedChipId == R.id.keywordExclude
         val filter = FeedFilter(
             if (exclude) "" else termString,
             if (exclude) termString else "",

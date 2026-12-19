@@ -96,7 +96,6 @@ abstract class BaseFeedSortDialog(
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.chip.text = sortItems[position]
             holder.chip.isChecked = selectedIndex == position
-            holder.chip.isCheckedIconVisible = holder.chip.isChecked
             holder.chip.setOnClickListener {
                 selectedIndex = position
                 updateOrderGroupVisibility()

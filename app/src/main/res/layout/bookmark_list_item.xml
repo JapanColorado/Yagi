@@ -1,31 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    One bookmark: the episode's cover and title (only on the Bookmarks screen, gone in the
-    player's per-episode tab), the position (with the podcast on the Bookmarks screen), the note,
-    and the overflow menu.
+    One bookmark, with the metrics of the episode row: the episode's cover and title (only on the
+    Bookmarks screen, gone in the player's per-episode tab), "time · podcast" with the time in the
+    accent, the note, and the overflow menu.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:foreground="?attr/selectableItemBackground"
+    android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingStart="12dp"
+    android:paddingStart="@dimen/yagi_screen_margin"
     android:paddingTop="8dp"
+    android:paddingEnd="4dp"
     android:paddingBottom="8dp">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/bookmarkCover"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginEnd="12dp"
-        android:background="@color/non_square_icon_background"
+        android:layout_width="@dimen/yagi_row_cover"
+        android:layout_height="@dimen/yagi_row_cover"
+        android:layout_marginEnd="16dp"
+        android:background="?colorSurfaceContainerHighest"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/ic_podcast_background"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yagi.CoverSmall"
         tools:src="@tools:sample/avatars" />
 
     <LinearLayout
@@ -37,25 +38,26 @@
 
         <TextView
             android:id="@+id/bookmarkEpisodeTitle"
-            style="@style/Yagi.TextView.ListItemPrimaryTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:importantForAccessibility="no"
             android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
             tools:text="Episode title" />
 
-        <com.google.android.material.textview.MaterialTextView
+        <TextView
             android:id="@+id/bookmarkPosition"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:importantForAccessibility="no"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
             tools:text="12:34 · Podcast" />
 
-        <com.google.android.material.textview.MaterialTextView
+        <TextView
             android:id="@+id/bookmarkNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -63,16 +65,17 @@
             android:ellipsize="end"
             android:importantForAccessibility="no"
             android:maxLines="4"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            android:textColor="?colorOnSurface"
             tools:text="A note about this moment" />
     </LinearLayout>
 
-    <ImageButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/bookmarkMenu"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        style="@style/Widget.Yagi.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:contentDescription="@string/bookmark_options"
-        android:src="@drawable/ic_more_vert"
-        app:tint="?android:attr/textColorSecondary" />
+        app:icon="@drawable/ic_more_vert"
+        app:iconTint="?colorOnSurfaceVariant" />
 </LinearLayout>

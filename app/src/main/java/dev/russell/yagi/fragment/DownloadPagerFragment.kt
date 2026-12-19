@@ -4,6 +4,7 @@ import dev.russell.yagi.core.view.TopAppBarLayout
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.activity.SettingsActivity
+import dev.russell.yagi.view.PagerPills
 import android.content.Intent
 import android.view.MenuItem
 import dev.russell.yagi.ui.common.PagedToolbarFragment
@@ -17,16 +18,13 @@ import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
-import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 
 /**
- * Shows the CompletedDownloadsFragment and the RunningDownloadsFragment.
+ * Downloads: the completed downloads and the download log, switched with the pills under the
+ * top bar.
  */
 class DownloadPagerFragment constructor() : PagedToolbarFragment() {
     private lateinit var viewPager: ViewPager2
-    private lateinit var tabLayout: TabLayout
     private var displayUpArrow: Boolean = false
     public override fun onCreateView(
         inflater: LayoutInflater,
@@ -48,20 +46,10 @@ class DownloadPagerFragment constructor() : PagedToolbarFragment() {
         viewPager.setOffscreenPageLimit(2)
         super.setupPagedToolbar(toolbar, viewPager)
 
-        // Give the TabLayout the ViewPager
-        tabLayout = root.findViewById(R.id.sliding_tabs)
-
-        TabLayoutMediator(
-            tabLayout,
-            viewPager,
-            TabConfigurationStrategy({ tab: TabLayout.Tab, position: Int ->
-                when (position) {
-                    POS_COMPLETED -> tab.setText(R.string.downloads_completed_label)
-                    POS_LOG -> tab.setText(R.string.downloads_activity_label)
-                    else -> {}
-                }
-            })
-        ).attach()
+        PagerPills.bind(
+            root.findViewById(R.id.pagerPills), viewPager,
+            listOf(R.string.downloads_completed_label, R.string.downloads_activity_label)
+        )
 
         // restore our last position
         val prefs: SharedPreferences =
@@ -100,7 +88,7 @@ class DownloadPagerFragment constructor() : PagedToolbarFragment() {
         val prefs: SharedPreferences =
             requireActivity().getSharedPreferences(TAG, Context.MODE_PRIVATE)
         val editor: SharedPreferences.Editor = prefs.edit()
-        editor.putInt(PREF_LAST_TAB_POSITION, tabLayout.getSelectedTabPosition())
+        editor.putInt(PREF_LAST_TAB_POSITION, viewPager.currentItem)
         editor.apply()
     }
 

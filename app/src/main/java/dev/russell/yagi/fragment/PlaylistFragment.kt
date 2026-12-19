@@ -56,7 +56,6 @@ import android.view.*
 import android.view.ContextMenu.ContextMenuInfo
 import android.widget.CheckBox
 import android.widget.CompoundButton
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
@@ -73,7 +72,6 @@ import com.faltenreich.skeletonlayout.applySkeleton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import android.widget.HorizontalScrollView
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
@@ -90,7 +88,6 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
     private lateinit var recyclerView: StorePositionRecyclerView
     private var recyclerAdapter: PlaylistAdapter? = null
     private lateinit var emptyView: EmptyViewHandler
-    private lateinit var progLoading: ProgressBar
     private lateinit var toolbar: Toolbar
     private var displayUpArrow = false
     private var queue: MutableList<FeedItem>? = null
@@ -102,7 +99,6 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
     private lateinit var skeleton: Skeleton
     private lateinit var skeletonRecyclerDelay: SkeletonRecyclerDelay
     private lateinit var playlistChips: ChipGroup
-    private lateinit var playlistChipsScroll: HorizontalScrollView
     private var playlists: List<Playlist> = emptyList()
     private var playlistsDisposable: Disposable? = null
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -141,7 +137,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
     private val activePlaylist: Playlist?
         get() = Playlist.active(playlists)
 
-    /** Reads the playlists and shows them: the title, the chip row and the playlist menu items. */
+    /** Reads the playlists and shows them: the chip row and the playlist menu items. */
     private fun loadPlaylists() {
         playlistsDisposable?.dispose()
         playlistsDisposable = Observable.fromCallable { DBReader.getPlaylists() }
@@ -158,21 +154,31 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             return
         }
         val activity = requireActivity()
-        toolbar.title = activePlaylist?.let { PlaylistDialogs.displayName(activity, it) }
-            ?: getString(R.string.playlist_label)
         toolbar.menu.findItem(R.id.delete_playlist)?.isVisible = playlists.size > 1
-        playlistChipsScroll.visibility = if (playlists.size > 1) View.VISIBLE else View.GONE
         playlistChips.setOnCheckedStateChangeListener(null)
         playlistChips.removeAllViews()
         val inflater = LayoutInflater.from(activity)
         for (playlist in playlists) {
-            val chip = inflater.inflate(R.layout.single_tag_chip, playlistChips, false) as Chip
+            val chip = inflater.inflate(R.layout.playlist_chip, playlistChips, false) as Chip
             chip.id = View.generateViewId()
             chip.text = PlaylistDialogs.displayName(activity, playlist)
             chip.isChecked = playlist.isActive
             chip.tag = playlist.id
             playlistChips.addView(chip)
         }
+        // "+ New" ends the row; it is an action, never the checked chip
+        val newChip = inflater.inflate(R.layout.playlist_chip, playlistChips, false) as Chip
+        newChip.id = View.generateViewId()
+        newChip.isCheckable = false
+        newChip.setText(R.string.new_label)
+        newChip.contentDescription = getString(R.string.playlist_new)
+        newChip.setChipIconResource(R.drawable.ic_add)
+        newChip.isChipIconVisible = true
+        newChip.chipIconTint = newChip.textColors
+        newChip.setOnClickListener {
+            PlaylistDialogs.create(requireActivity(), playlists) { id -> DBWriter.setActivePlaylist(id) }
+        }
+        playlistChips.addView(newChip)
         playlistChips.setOnCheckedStateChangeListener { group, checkedIds ->
             val chip = checkedIds.firstOrNull()?.let { group.findViewById<Chip>(it) } ?: return@setOnCheckedStateChangeListener
             val id = chip.tag as? Long ?: return@setOnCheckedStateChangeListener
@@ -336,9 +342,6 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         if (itemId == R.id.refresh_item) {
             AutoUpdateManager.runImmediate(requireContext())
             return true
-        } else if (itemId == R.id.new_playlist) {
-            PlaylistDialogs.create(requireActivity(), playlists) { id -> DBWriter.setActivePlaylist(id) }
-            return true
         } else if (itemId == R.id.rename_playlist) {
             val active = activePlaylist ?: return true
             PlaylistDialogs.askName(
@@ -498,9 +501,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
                 OnlineSearchFragment.newInstance(CombinedSearcher::class.java, "")
             )
         }
-        progLoading = root.findViewById(R.id.progLoading)
         playlistChips = root.findViewById(R.id.playlistChips)
-        playlistChipsScroll = root.findViewById(R.id.playlistChipsScroll)
         toolbar.setTitle(getString(R.string.playlist_label))
         skeleton = recyclerView.applySkeleton(R.layout.item_small_recyclerview_skeleton, 15)
         skeletonRecyclerDelay = SkeletonRecyclerDelay(skeleton,recyclerView)
@@ -605,10 +606,6 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             //no subtitle when the playlist is empty
             toolbar.subtitle = ""
         }
-        toolbar.setSubtitleTextAppearance(
-            context,
-            R.style.Yagi_TextView_ListItemSecondaryTitle
-        )
     }
 
     private fun loadItems(restoreScrollPosition: Boolean) {

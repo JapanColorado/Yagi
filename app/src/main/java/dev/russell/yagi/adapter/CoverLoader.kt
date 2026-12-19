@@ -76,7 +76,7 @@ class CoverLoader {
             .dontAnimate()
         var builder = Glide.with(coverView)
             .`as`(PaletteBitmap::class.java)
-            .placeholder(R.color.light_gray)
+            
             .load(uri)
             .apply(options)
         if (fallbackUri != null && txtvPlaceholder != null) {

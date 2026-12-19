@@ -16,11 +16,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.faltenreich.skeletonlayout.Skeleton;
-import com.faltenreich.skeletonlayout.SkeletonLayoutUtils;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -41,6 +40,9 @@ import dev.russell.yagi.MyApp;
 import dev.russell.yagi.R;
 import dev.russell.yagi.activity.MainActivity;
 import dev.russell.yagi.adapter.ItunesAdapter;
+import dev.russell.yagi.adapter.PlaceholderRowsAdapter;
+import dev.russell.yagi.adapter.StaticViewAdapter;
+import dev.russell.yagi.dialog.AddFeedByUrlDialog;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.databinding.DiscoverLayoutBinding;
 import dev.russell.yagi.discovery.CombinedSearcher;
@@ -49,7 +51,8 @@ import dev.russell.yagi.discovery.PodcastSearchResult;
 import dev.russell.yagi.event.FeedListUpdateEvent;
 import dev.russell.yagi.event.ItunesCategoryChangeEvent;
 import dev.russell.yagi.common.common.prefs.supportv7.dialogs.PreferenceListDialog;
-import dev.russell.yagi.util.SkeletonRecyclerDelay;
+import dev.russell.yagi.util.LocalFeedImporter;
+import dev.russell.yagi.util.OpmlImportLauncher;
 import dev.russell.yagi.view.TagsSectionView;
 import dev.russell.yagi.theme.util.scroll.ThemedFastScroller;
 import io.reactivex.Observable;
@@ -58,7 +61,8 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 
 /**
- * Provides actions for adding new podcast subscriptions.
+ * Discover: a search field, tiles that add a podcast by URL, from the device or from an OPML file,
+ * the categories as pills and the top podcasts of the chosen category and country.
  */
 public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClickListener , DoubleClickBackToContentTopListener.IBackToContentTopView{
 
@@ -79,6 +83,11 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
     private TextView txtvError;
     private Button butRetry;
     private TextView txtvEmpty;
+    private ConcatAdapter concatAdapter;
+    private final PlaceholderRowsAdapter placeholders =
+            new PlaceholderRowsAdapter(8, R.layout.item_small_recyclerview_skeleton);
+    private final OpmlImportLauncher opmlImportLauncher = new OpmlImportLauncher(this);
+    private final LocalFeedImporter localFeedImporter = new LocalFeedImporter(this);
 
     /**
      * List of podcasts retreived from the search.
@@ -87,8 +96,6 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
     private Disposable disposable;
     private String countryCode = "US";
     private int categoryCode;
-    private Skeleton skeleton;
-    private SkeletonRecyclerDelay skeletonRecyclerDelay;
 
     /**
      * Replace adapter data with provided search results from SearchTask.
@@ -96,14 +103,19 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
      * @param result List of Podcast objects containing search results
      */
     private void updateData(List<PodcastSearchResult> result) {
-        if (result != null && result.size() > 0) {
-            gridView.setVisibility(View.VISIBLE);
-            txtvEmpty.setVisibility(View.GONE);
-        } else {
-            gridView.setVisibility(View.GONE);
-            txtvEmpty.setVisibility(View.VISIBLE);
-        }
+        showPlaceholders(false);
+        txtvEmpty.setVisibility(result != null && result.size() > 0 ? View.GONE : View.VISIBLE);
         adapter.addAll(result);
+    }
+
+    /** While the top list loads, placeholder rows stand in for it under the header. */
+    private void showPlaceholders(boolean show) {
+        boolean shown = concatAdapter.getAdapters().contains(placeholders);
+        if (show && !shown) {
+            concatAdapter.addAdapter(placeholders);
+        } else if (!show && shown) {
+            concatAdapter.removeAdapter(placeholders);
+        }
     }
 
 
@@ -127,27 +139,30 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
         ((MainActivity) getActivity()).setupToolbarToggle(toolbar, displayUpArrow);
         toolbar.inflateMenu(R.menu.discover);
 
-        View root = viewBinding.getRoot();
-        gridView = root.findViewById(R.id.gridView);
+        gridView = viewBinding.gridView;
         gridView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new ItunesAdapter(getActivity(), new ArrayList<>(), true, false);
-        gridView.setAdapter(adapter);
+        View header = inflater.inflate(R.layout.discover_header, gridView, false);
+        concatAdapter = new ConcatAdapter(new StaticViewAdapter(header), adapter);
+        gridView.setAdapter(concatAdapter);
         toolbar.setOnClickListener(new DoubleClickBackToContentTopListener(this));
-        skeleton = SkeletonLayoutUtils.applySkeleton(gridView, R.layout.item_small_recyclerview_skeleton, 15);
-        skeletonRecyclerDelay = new SkeletonRecyclerDelay(skeleton, gridView);
-        skeletonRecyclerDelay.showSkeleton();
 
-        txtvError = root.findViewById(R.id.txtvError);
-        butRetry = root.findViewById(R.id.butRetry);
-        txtvEmpty = root.findViewById(android.R.id.empty);
+        header.findViewById(R.id.discoverSearchField).setOnClickListener(v -> performSearch());
+        header.findViewById(R.id.discoverAddByUrl).setOnClickListener(
+                v -> AddFeedByUrlDialog.show(requireContext()));
+        header.findViewById(R.id.discoverAddFromDevice).setOnClickListener(
+                v -> localFeedImporter.addFromDevice());
+        header.findViewById(R.id.discoverImportOpml).setOnClickListener(
+                v -> opmlImportLauncher.launch());
 
-        TagsSectionView tagsSectionView = root.findViewById(R.id.tags_view);
+        txtvError = header.findViewById(R.id.txtvError);
+        butRetry = header.findViewById(R.id.butRetry);
+        txtvEmpty = header.findViewById(R.id.discoverEmpty);
+
+        TagsSectionView tagsSectionView = header.findViewById(R.id.tags_view);
         tagsSectionView.setCurrentCode(categoryCode);
 
-//        NestedScrollView nestedScrollView = root.findViewById(R.id.nested_scroll);
         ThemedFastScroller.create(gridView);
-        //setting this to false breaks scrolling
-//        nestedScrollView.setNestedScrollingEnabled(false);
 
         getSubedFeedsList();
 
@@ -214,9 +229,8 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
             disposable.dispose();
         }
 
-        skeleton.showSkeleton();
-        //make it visible first: at this point only the skeleton is shown, not the real content
-        gridView.setVisibility(View.VISIBLE);
+        adapter.addAll(new ArrayList<>());
+        showPlaceholders(true);
         txtvError.setVisibility(View.GONE);
         butRetry.setVisibility(View.GONE);
         txtvEmpty.setVisibility(View.GONE);
@@ -224,19 +238,17 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
         ItunesCategoryTopLoader loader = new ItunesCategoryTopLoader(getContext());
         disposable = loader.loadToplist(country, 100, categoryCode).subscribe(
                 podcasts -> {
-                    skeletonRecyclerDelay.showOriginal();
                     topList = podcasts;
                     updateData(topList);
                 }, error -> {
                     Log.e(TAG, Log.getStackTraceString(error));
-                    skeletonRecyclerDelay.showOriginal();
+                    showPlaceholders(false);
                     if (error instanceof SocketTimeoutException
                             || error instanceof UnknownHostException) {
                         txtvError.setText(R.string.download_error_connection_error);
                     } else {
                         txtvError.setText(error.getMessage());
                     }
-                    gridView.setVisibility(View.GONE);
                     txtvError.setVisibility(View.VISIBLE);
                     butRetry.setOnClickListener(v -> loadToplist(country));
                     butRetry.setVisibility(View.VISIBLE);
@@ -295,6 +307,7 @@ public class DiscoverFragment extends Fragment implements Toolbar.OnMenuItemClic
     @Override
     public void onDestroy() {
         super.onDestroy();
+        localFeedImporter.dispose();
         if (disposable != null) {
             disposable.dispose();
         }

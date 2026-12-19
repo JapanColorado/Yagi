@@ -4,28 +4,23 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.material.chip.Chip;
-
 import org.greenrobot.eventbus.EventBus;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import dev.russell.yagi.common.util.LanguagesHelper;
-import dev.russell.yagi.common.util.Util;
 import dev.russell.yagi.R;
 import dev.russell.yagi.databinding.ViewTagsSectionBinding;
 import dev.russell.yagi.discovery.EnumItuneCategory;
 import dev.russell.yagi.discovery.ItunesCategoryTopLoader;
 import dev.russell.yagi.event.ItunesCategoryChangeEvent;
-import dev.russell.yagi.util.BalancedUIHelper;
 
+/** The Discover categories as a row of pills (layout/view_tags_section.xml). */
 public class TagsSectionView extends LinearLayout {
     private static final String TAG = "TagsSectionView";
     private ViewTagsSectionBinding binding;
@@ -44,100 +39,28 @@ public class TagsSectionView extends LinearLayout {
         inflateContent();
     }
 
-    private void inflateTagsViewBalanced(List<EnumItuneCategory> list) {
+    /** One pill per category in a single scrolling row; the selected category is filled. */
+    private void inflateTags(List<EnumItuneCategory> list) {
         if (LanguagesHelper.isCurrentLanguageRtlAndSupported(getContext())) {
             this.binding.scrollView.postDelayed(scrollToEnd, 10L);
         } else {
             this.binding.scrollView.scrollTo(0, 0);
         }
-        this.binding.tagsContainer.removeAllViews();
-        int dpToPx = Util.dp2Px(getContext(), 8);
-        int dpToPx2 = Util.dp2Px(getContext(), -2);
-        ArrayList <FrameLayout> arrayList = new ArrayList();
-        int selectedIndex = 0;
-        for (int index = 0; index < list.size(); index++) {
-            if (categoryCode == list.get(index).getCode()) {
-                selectedIndex = index;
-                break;
-            }
-        }
-        for (int index = 0; index < list.size(); index++) {
-            FrameLayout frameLayout = new FrameLayout(getContext());
-
-            View entryView = LayoutInflater.from(getContext()).inflate(R.layout.single_tag_chip, null, false);
-            Chip chip = entryView.findViewById(R.id.chip);
-
-
-            final int finalIndex = index;
-            chip.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    categoryCode = list.get(finalIndex).getCode();
-                    int count = arrayList.size();
-                    for (int i = 0; i < count; i++) {
-                        if(arrayList.get(i).getChildAt(0) instanceof Chip){
-                            ((Chip)arrayList.get(i).getChildAt(0)).setChecked(i == finalIndex);
-                            ((Chip)arrayList.get(i).getChildAt(0)).setCheckedIconVisible(i == finalIndex);
-                        }
-                    }
-
-                    EventBus.getDefault().post(new ItunesCategoryChangeEvent(categoryCode));
+        binding.tagsContainer.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        for (EnumItuneCategory category : list) {
+            TextView pill = (TextView) inflater.inflate(R.layout.yagi_pager_pill, binding.tagsContainer, false);
+            pill.setText(category.getStrId());
+            pill.setSelected(category.getCode() == categoryCode);
+            pill.setOnClickListener(v -> {
+                categoryCode = category.getCode();
+                for (int i = 0; i < binding.tagsContainer.getChildCount(); i++) {
+                    View child = binding.tagsContainer.getChildAt(i);
+                    child.setSelected(child == v);
                 }
+                EventBus.getDefault().post(new ItunesCategoryChangeEvent(categoryCode));
             });
-
-            if(selectedIndex == index){
-//                binding.tagsContainer.post(chip::performClick);
-                //without this, the chip does not appear selected after a theme switch on this screen (reason unknown)
-                binding.tagsContainer.post(() -> {
-                    chip.setChecked(true);
-                    chip.setCheckedIconVisible(true);
-                });
-            }else {
-                chip.setChecked(false);
-                chip.setCheckedIconVisible(false);
-            }
-
-
-            chip.setText(list.get(index).getStrId());
-            LayoutParams layoutParams = new LayoutParams(-2, -2);
-            layoutParams.setMargins(0, dpToPx2, dpToPx, dpToPx2);
-            layoutParams.setMarginEnd(layoutParams.rightMargin);
-            frameLayout.setLayoutParams(layoutParams);
-            frameLayout.addView(entryView);
-            frameLayout.measure(0, 0);
-            frameLayout.setTag(Integer.valueOf(list.get(index).hashCode()));
-            arrayList.add(frameLayout);
-        }
-
-        ArrayList<ArrayList<FrameLayout>> balanceViewsDiscoveryCarousel = BalancedUIHelper.balanceViewsDiscoveryCarousel(arrayList, 3);
-        int size = balanceViewsDiscoveryCarousel.size();
-        Iterator<ArrayList<FrameLayout>> it2 = balanceViewsDiscoveryCarousel.iterator();
-        int i = 0;
-        while (it2.hasNext()) {
-            ArrayList<FrameLayout> next = it2.next();
-            i++;
-            LinearLayout linearLayout = new LinearLayout(getContext());
-            linearLayout.setLayoutParams(new LayoutParams(-2, -2));
-            int size2 = next.size();
-            Iterator<FrameLayout> it3 = next.iterator();
-            int i2 = 0;
-            while (it3.hasNext()) {
-                View next2 = it3.next();
-                i2++;
-                linearLayout.addView(next2);
-                if (i == size || i2 == size2) {
-                    LayoutParams layoutParams2 = (LayoutParams) next2.getLayoutParams();
-                    if (i == size) {
-                        layoutParams2.bottomMargin = 0;
-                    }
-                    if (i2 == size2) {
-                        layoutParams2.rightMargin = 0;
-                        layoutParams2.setMarginEnd(0);
-                    }
-                    next2.setLayoutParams(layoutParams2);
-                }
-            }
-            this.binding.tagsContainer.addView(linearLayout);
+            binding.tagsContainer.addView(pill);
         }
     }
 
@@ -174,7 +97,7 @@ public class TagsSectionView extends LinearLayout {
 
     public void setData() {
         this.mTags = ItunesCategoryTopLoader.enumItuneCategoryList;
-        inflateTagsViewBalanced(mTags);
+        inflateTags(mTags);
     }
 
     public TagsSectionView(Context context, @Nullable AttributeSet attributeSet) {

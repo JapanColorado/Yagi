@@ -22,7 +22,6 @@ import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
 import dev.russell.yagi.theme.util.ATHUtil.isWindowBackgroundDark
 import dev.russell.yagi.theme.util.ATHUtil.resolveColor
 import dev.russell.yagi.theme.util.ColorUtil.adjustAlpha
-import com.leinardi.android.speeddial.UiUtils
 import dev.russell.yagi.R
 import dev.russell.yagi.actionbuttons.ItemActionButton
 import dev.russell.yagi.core.pref.UsageStatistics
@@ -50,6 +49,9 @@ class PlayPauseProgressButton : View, ItemActionButton {
     private val mCircleRingPaint = Paint()
     private val mCircleRingProgressPaint = Paint()
     private var mCircleRingWidth = 0
+
+    /** Drawn as a filled circle whose ring shows only what was played ([setAccentDefaultTheme]). */
+    private var mTonal = false
     private var mDrawableSize = 0
     private val mInnerPaint = Paint()
     private var mInnerSize = 0
@@ -222,6 +224,16 @@ class PlayPauseProgressButton : View, ItemActionButton {
     }
 
     private fun drawProgress(canvas: Canvas, f: Float) {
+        if (mTonal) {
+            // an arc along the circle's edge for what was played; nothing for unplayed and finished
+            if (f > 5.0f && f < 360.0f) {
+                val inset = mCircleRingWidth / 2.0f
+                mTempRectF.inset(inset, inset)
+                canvas.drawArc(mTempRectF, -90.0f, f, false, mCircleRingPaint)
+                mTempRectF.inset(-inset, -inset)
+            }
+            return
+        }
         if (mIsShowProgressOnRing) {
             if (f > 0.0f) {
                 val iArr = intArrayOf(0, mProgressRingPaint.color)
@@ -600,7 +612,9 @@ class PlayPauseProgressButton : View, ItemActionButton {
             } else {
                 drawPaused(canvas)
             }
-            if (mCircleRingWidth > 0) {
+            if (mTonal) {
+                // the filled circle needs no outline; drawProgress draws the played part
+            } else if (mCircleRingWidth > 0) {
                 if (mCircleProgress < 100.0f) {
                     val rectF3 = mTempRectF
                     val i4 = mInnerSize
@@ -1113,18 +1127,11 @@ class PlayPauseProgressButton : View, ItemActionButton {
     }
     
     fun setAccentDefaultTheme(){
-        setCircleFillAndRingColor(
-            resolveColor(
-                context,
-                R.attr.colorSurface
-            ), accentColor(context)
-        )
-        showShadow(
-            accentColor(context),
-            0.2f,
-            UiUtils.dpToPx(context, 4.0f).toFloat(),
-            UiUtils.dpToPx(context, 3.0f).toFloat(),
-            false
-        )
+        // a filled tonal circle with the accent glyph, like the player's tools; the ring only
+        // shows where the episode has been played
+        val fill = resolveColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest)
+        setCircleFillAndRingColor(fill, accentColor(context))
+        mCircleRingPaint.strokeCap = Paint.Cap.ROUND
+        mTonal = true
     }
 }

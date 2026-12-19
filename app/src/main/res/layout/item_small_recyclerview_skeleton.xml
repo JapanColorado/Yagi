@@ -1,48 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The loading placeholder of a list row (SkeletonLayout masks every leaf view; util/YagiSkeleton
+    colours the masks ?colorSurfaceContainerHighest with 8dp corners): the 56dp cover and two
+    lines, with the metrics of the episode row.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-  android:layout_width="match_parent"
-  android:layout_height="wrap_content"
-  android:layout_marginStart="13dp"
-  android:layout_marginTop="13dp"
-  android:layout_marginEnd="13dp"
-  android:background="?attr/selectableItemBackground"
-  android:orientation="horizontal">
-
-  <androidx.appcompat.widget.AppCompatImageView
-    android:id="@+id/profile"
-    android:layout_width="65dp"
-    android:layout_height="65dp"
-    android:scaleType="centerCrop" />
-
-  <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="10dp"
-    android:layout_marginLeft="10dp"
-    android:layout_marginEnd="10dp"
-    android:layout_marginRight="10dp"
-    android:background="?attr/selectableItemBackground"
-    android:orientation="vertical">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/yagi_screen_margin"
+    android:paddingTop="8dp"
+    android:paddingEnd="@dimen/yagi_screen_margin"
+    android:paddingBottom="8dp">
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/name"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:text="The Little Prince"
-      android:textColor="@android:color/white"
-      android:textSize="17sp"
-      android:textStyle="bold" />
+    <View
+        android:layout_width="@dimen/yagi_row_cover"
+        android:layout_height="@dimen/yagi_row_cover"
+        android:background="@drawable/yagi_skeleton_block" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/content"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="7dp"
-      android:maxLines="2"
-      android:minHeight="35dp"
-      android:textColor="@android:color/white"
-      android:textSize="14sp" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-  </LinearLayout>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:background="@drawable/yagi_skeleton_block" />
+
+        <View
+            android:layout_width="120dp"
+            android:layout_height="12dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/yagi_skeleton_block" />
+    </LinearLayout>
 
 </LinearLayout>

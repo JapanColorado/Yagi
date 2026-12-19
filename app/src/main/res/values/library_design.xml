@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Styles of the Library and Audiobooks pages that the shared design tokens (yagi_design.xml)
+    do not have yet: the add button and the menu it opens.
+-->
+<resources>
+
+    <!--
+        The Library's "+" and the Audiobooks page's add button: a Material 3 FAB in the app's
+        language, primary container fill, 16dp corners, flat (surfaces are told apart by tone).
+    -->
+    <style name="Widget.Library.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="backgroundTint">?colorPrimaryContainer</item>
+        <item name="tint">?colorOnPrimaryContainer</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Library.Fab</item>
+        <item name="elevation">0dp</item>
+        <item name="pressedTranslationZ">0dp</item>
+        <item name="hoveredFocusedTranslationZ">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="ShapeAppearance.Library.Fab" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- The menu the "+" opens: a tonal panel with Label-type entries. -->
+    <style name="ThemeOverlay.Library.AddMenu" parent="">
+        <item name="popupMenuStyle">@style/Widget.Library.AddMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Library.AddMenu</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Library.AddMenu</item>
+        <item name="colorControlNormal">?colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Library.AddMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/library_add_menu_background</item>
+        <item name="android:popupElevation">0dp</item>
+    </style>
+
+    <style name="TextAppearance.Library.AddMenu" parent="TextAppearance.Yagi.Label">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+</resources>

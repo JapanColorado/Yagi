@@ -1,291 +1,172 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    The audio effects sheet (dialog/PlaybackControlsDialog), opened from the player's Effects tool
+    and the video player: Voice and Volume leveling as rows of chips with a line describing the
+    choice, then Skip silence, Stereo to mono and (for a podcast) Detect ads as switch rows, and
+    the podcast's own-settings card.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minWidth="300dp"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="16dp">
 
-        <dev.russell.yagi.common.views.AccentMaterialButton
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/Widget.Yagi.SheetTitle"
+            android:text="@string/audio_effects" />
+
+        <!-- Cycles through the audio tracks when the media has more than one. -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/audio_tracks"
-            style="@style/Widget.Material3.Button"
+            style="@style/Widget.Yagi.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/yagi_screen_margin"
+            android:layout_marginEnd="@dimen/yagi_screen_margin"
             android:layout_marginBottom="8dp"
             android:visibility="gone"
+            tools:text="English"
             tools:visibility="visible" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/Widget.Yagi.SheetSettingTitle"
+            android:text="@string/voice_label" />
 
-            <dev.russell.yagi.common.views.AccentImageView
-                style="@style/Widget.Material3.Button.IconButton"
-                android:importantForAccessibility="no"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_vocal_enhancement" />
+        <!-- describes the selected mode -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/voice_description"
+            style="@style/Widget.Yagi.SheetSettingDescription"
+            tools:text="@string/voice_clear_sum" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/voice_label"
-                    android:textColor="?android:textColorPrimary" />
-
-                <!-- describes the selected mode -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/voice_description"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:textColorSecondary"
-                    tools:text="@string/voice_clear_sum" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Full width rather than indented under the title, so four buttons fit on a phone. -->
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <com.google.android.material.chip.ChipGroup
             android:id="@+id/clear_voice_group"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginTop="8dp"
             android:contentDescription="@string/voice_label"
+            android:paddingStart="@dimen/yagi_screen_margin"
+            android:paddingEnd="@dimen/yagi_screen_margin"
+            app:chipSpacingHorizontal="8dp"
             app:selectionRequired="true"
             app:singleSelection="true">
 
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/voice_original"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/voice_original"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
-
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
-                android:id="@+id/voice_clear"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/voice_clear"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
-
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
-                android:id="@+id/voice_clear_plus"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/voice_clear_plus"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
-
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
-                android:id="@+id/voice_warm"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/voice_warm"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <dev.russell.yagi.common.views.AccentImageView
-                style="@style/Widget.Material3.Button.IconButton"
-                android:importantForAccessibility="no"
+                style="@style/Widget.Yagi.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/ic_volume_leveling" />
+                android:text="@string/voice_original" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.chip.Chip
+                android:id="@+id/voice_clear"
+                style="@style/Widget.Yagi.Chip"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:text="@string/voice_clear" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/volume_leveling_label"
-                    android:textColor="?android:textColorPrimary" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/voice_clear_plus"
+                style="@style/Widget.Yagi.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/voice_clear_plus" />
 
-                <!-- describes the selected mode -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/volume_leveling_description"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:textColorSecondary"
-                    tools:text="@string/volume_leveling_gentle_sum" />
-            </LinearLayout>
-        </LinearLayout>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/voice_warm"
+                style="@style/Widget.Yagi.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/voice_warm" />
+        </com.google.android.material.chip.ChipGroup>
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/Widget.Yagi.SheetSettingTitle"
+            android:layout_marginTop="8dp"
+            android:text="@string/volume_leveling_label" />
+
+        <!-- describes the selected mode -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/volume_leveling_description"
+            style="@style/Widget.Yagi.SheetSettingDescription"
+            tools:text="@string/volume_leveling_gentle_sum" />
+
+        <com.google.android.material.chip.ChipGroup
             android:id="@+id/volume_leveling_group"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginTop="8dp"
             android:contentDescription="@string/volume_leveling_label"
+            android:paddingStart="@dimen/yagi_screen_margin"
+            android:paddingEnd="@dimen/yagi_screen_margin"
+            app:chipSpacingHorizontal="8dp"
             app:selectionRequired="true"
             app:singleSelection="true">
 
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/leveling_off"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
+                style="@style/Widget.Yagi.Chip"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/volume_leveling_off"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
+                android:text="@string/volume_leveling_off" />
 
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/leveling_gentle"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
+                style="@style/Widget.Yagi.Chip"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/volume_leveling_gentle"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
+                android:text="@string/volume_leveling_gentle" />
 
-            <dev.russell.yagi.common.views.AccentMaterialOutlineBackgroundStatusButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/leveling_strong"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:maxLines="1"
-                android:paddingStart="2dp"
-                android:paddingEnd="2dp"
-                android:text="@string/volume_leveling_strong"
-                app:autoSizeMaxTextSize="14sp"
-                app:autoSizeMinTextSize="10sp"
-                app:autoSizeTextType="uniform" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <dev.russell.yagi.common.views.AccentImageView
-                style="@style/Widget.Material3.Button.IconButton"
-                android:importantForAccessibility="no"
+                style="@style/Widget.Yagi.Chip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/ic_trim" />
+                android:text="@string/volume_leveling_strong" />
+        </com.google.android.material.chip.ChipGroup>
 
-            <dev.russell.yagi.common.common.views.ATESwitch
-                android:id="@+id/skipSilence"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/pref_skip_silence_title"
-                android:thumb="@drawable/switch_thumb"
-                app:track="@drawable/switch_track" />
-        </LinearLayout>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/skipSilence"
+            style="@style/Widget.Yagi.SheetSwitch"
+            android:layout_marginTop="8dp"
+            android:text="@string/pref_skip_silence_title" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/stereo_to_mono"
+            style="@style/Widget.Yagi.SheetSwitch"
+            android:text="@string/stereo_to_mono" />
 
-            <dev.russell.yagi.common.views.AccentImageView
-                style="@style/Widget.Material3.Button.IconButton"
-                android:importantForAccessibility="no"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_volume_adaption" />
-
-            <dev.russell.yagi.common.common.views.ATESwitch
-                android:id="@+id/stereo_to_mono"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/stereo_to_mono"
-                android:thumb="@drawable/switch_thumb"
-                app:track="@drawable/switch_track" />
-        </LinearLayout>
-
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/detect_ads_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <dev.russell.yagi.common.views.AccentImageView
-                style="@style/Widget.Material3.Button.IconButton"
-                android:importantForAccessibility="no"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_sound_waves" />
-
-            <dev.russell.yagi.common.common.views.ATESwitch
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/detect_ads"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/detect_ads"
-                android:thumb="@drawable/switch_thumb"
-                app:track="@drawable/switch_track" />
-        </LinearLayout>
+                style="@style/Widget.Yagi.SheetSwitch"
+                android:text="@string/detect_ads" />
+        </FrameLayout>
 
         <include
             android:id="@+id/own_settings_card"
             layout="@layout/own_settings_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginStart="@dimen/yagi_screen_margin"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="@dimen/yagi_screen_margin"
             android:visibility="gone"
             tools:visibility="visible" />
     </LinearLayout>
-
-</ScrollView>
-
+</androidx.core.widget.NestedScrollView>

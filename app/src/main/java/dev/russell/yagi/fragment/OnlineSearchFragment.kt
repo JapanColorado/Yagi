@@ -13,6 +13,7 @@ import dev.russell.yagi.event.SearchOnlineEvent
 import dev.russell.yagi.fragment.onlinesearch.OnlineSearchEpisodesFragment
 import dev.russell.yagi.fragment.onlinesearch.OnlineSearchPodcastFragment
 import dev.russell.yagi.util.ClipboardFeedUrl
+import dev.russell.yagi.view.PagerPills
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -24,7 +25,6 @@ import android.view.View.OnFocusChangeListener
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
-import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
@@ -34,9 +34,6 @@ import androidx.viewpager2.widget.ViewPager2
 import dev.russell.yagi.theme.util.EditTextUtil
 import com.beloo.widget.chipslayoutmanager.ChipsLayoutManager
 import com.google.android.material.chip.Chip
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
-import com.google.android.material.tabs.TabLayoutMediator.TabConfigurationStrategy
 import org.greenrobot.eventbus.EventBus
 
 class OnlineSearchFragment
@@ -44,11 +41,10 @@ class OnlineSearchFragment
  * Constructor
  */
 constructor() : Fragment() {
-    private lateinit var tabLayout: TabLayout
     private lateinit var viewPager: ViewPager2
-    private var tabViewPagerLayout: View? = null
+    private var pagerPills: View? = null
     private var suggestionLayout: View? = null
-    private lateinit var clearHistoryIv: AppCompatImageView
+    private lateinit var clearHistoryIv: View
     private lateinit var recyclerView: RecyclerView
     private lateinit var searchHistoryAdapter: SearchHistoryAdapter
     private var searchKeywordHistory: MutableList<String?> = mutableListOf()
@@ -66,19 +62,11 @@ constructor() : Fragment() {
         viewPager = root.findViewById(R.id.viewpager)
         viewPager.setOffscreenPageLimit(2)
         viewPager.setAdapter(PagerAdapter(this))
-        tabLayout = root.findViewById(R.id.sliding_tabs)
-        TabLayoutMediator(
-            tabLayout,
-            viewPager,
-            TabConfigurationStrategy({ tab: TabLayout.Tab, position: Int ->
-                when (position) {
-                    0 -> tab.setText(R.string.feeds_label)
-                    1 -> tab.setText(R.string.episodes_label)
-                    else -> {}
-                }
-            })
-        ).attach()
-        tabViewPagerLayout = root.findViewById(R.id.tab_viewpager_layout)
+        PagerPills.bind(
+            root.findViewById(R.id.pagerPills), viewPager,
+            listOf(R.string.feeds_label, R.string.episodes_label)
+        )
+        pagerPills = root.findViewById(R.id.pagerPillsScroll)
         suggestionLayout = root.findViewById(R.id.suggestion_layout)
         clearHistoryIv = root.findViewById(R.id.clear_history_iv)
         recyclerView = root.findViewById(R.id.recycler_view)
@@ -181,7 +169,8 @@ constructor() : Fragment() {
 
     private fun showSearchLayout(show: Boolean) {
         suggestionLayout?.visibility = if (show) View.GONE else View.VISIBLE
-        tabViewPagerLayout?.visibility = if (show) View.VISIBLE else View.INVISIBLE
+        viewPager.visibility = if (show) View.VISIBLE else View.INVISIBLE
+        pagerPills?.visibility = if (show) View.VISIBLE else View.GONE
         if (::searchHistoryAdapter.isInitialized) {
             searchHistoryAdapter.notifyDataSetChanged()
         }
@@ -216,7 +205,7 @@ constructor() : Fragment() {
         RecyclerView.Adapter<SearchHistoryAdapter.ViewHolder>() {
         public override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val inflater: LayoutInflater = LayoutInflater.from(parent.getContext())
-            val entryView: View = inflater.inflate(R.layout.single_assist_chip, parent, false)
+            val entryView: View = inflater.inflate(R.layout.yagi_search_history_chip, parent, false)
             return ViewHolder(entryView as Chip)
         }
 

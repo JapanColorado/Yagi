@@ -1,231 +1,260 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    The header of a podcast page (FeedItemListHeader), scrolled away above the episode list: the
+    cover with the title and author, a row of tiles for the page's main actions, the description
+    (shown collapsed for a preview, and in full on "About"), one information banner (last refresh
+    failed, episodes filtered, updates off) and the heading of the list.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/headerContainer"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="8dp">
 
-    <FrameLayout
-        android:id="@+id/logo_overlay"
+    <LinearLayout
+        android:id="@+id/headerTop"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp">
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/yagi_screen_margin">
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/coverHolder"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            app:cardBackgroundColor="?colorSurfaceContainerHighest"
+            app:cardCornerRadius="@dimen/yagi_corner_cover"
+            app:cardElevation="0dp"
+            app:cardPreventCornerOverlap="false"
+            app:strokeWidth="0dp">
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/imgvBackground"
-            android:layout_width="match_parent"
-            android:layout_height="236dp"
-            android:foreground="?attr/selectableItemBackground"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            android:background="@color/swipe_gray" />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgvCover"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/show_info_label"
+                android:foreground="?attr/selectableItemBackground"
+                android:scaleType="centerCrop"
+                tools:src="@tools:sample/avatars" />
+        </com.google.android.material.card.MaterialCardView>
 
-        <FrameLayout
-            android:id="@+id/info_view_toggle_button"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="-12dp"
-            android:background="@drawable/shape_circle"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:textAppearance="@style/TextAppearance.Yagi.Headline"
+                tools:text="Podcast title" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvAuthor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Yagi.Meta"
+                tools:text="Podcast author" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- The page's main actions. Tiles that do not apply are gone (FeedItemListHeader). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/yagi_screen_margin">
+
+        <LinearLayout
+            android:id="@+id/tileSubscribe"
+            style="@style/Widget.Yagi.Tile"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/podcast_tile_background"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgSubscribe"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_add"
+                app:tint="@color/podcast_tile_content" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvSubscribe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:maxLines="1"
+                android:text="@string/subscribe_label"
+                android:textAppearance="@style/TextAppearance.Yagi.Label"
+                android:textColor="@color/podcast_tile_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tileAbout"
+            style="@style/Widget.Yagi.Tile"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/podcast_tile_background"
             android:contentDescription="@string/show_info_label"
             android:visibility="gone"
             tools:visibility="visible">
 
             <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/info_view_toggle_button_icon"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
-                android:adjustViewBounds="true"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no"
-                android:rotation="90"
-                android:scaleType="fitCenter"
-                app:srcCompat="@drawable/ic_round_keyboard_arrow_right_24" />
-        </FrameLayout>
+                app:srcCompat="@drawable/ic_info"
+                app:tint="@color/podcast_tile_content" />
 
-        <ImageView
-            android:layout_width="12dp"
-            android:layout_height="12dp"
-            android:layout_alignParentLeft="true"
-            android:layout_gravity="bottom|left"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/ic_rounded_corner_left" />
-
-        <ImageView
-            android:layout_width="12dp"
-            android:layout_height="12dp"
-            android:layout_gravity="bottom|right"
-            android:importantForAccessibility="no"
-            android:scaleType="fitXY"
-            android:src="@drawable/ic_rounded_corner_right" />
-    </FrameLayout>
-
-    <LinearLayout
-        android:id="@+id/headerContainer"
-        android:layout_width="match_parent"
-        android:layout_height="236dp"
-        android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/additional_horizontal_spacing">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="8"
-            android:gravity="center_horizontal|bottom"
-            android:orientation="horizontal"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp">
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/coverHolder"
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginRight="16dp"
-                android:layout_centerVertical="true"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardPreventCornerOverlap="false">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/imgvCover"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    tools:background="@android:color/holo_green_dark"
-                    android:src="@drawable/ic_podcast_background_round" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_toRightOf="@id/coverHolder"
-                android:gravity="center_vertical"
-                android:layout_centerVertical="true"
-                android:layout_width="match_parent"
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/txtvTitle"
-                    style="@style/Yagi.TextView.Heading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:shadowColor="@color/black"
-                    android:shadowRadius="2"
-                    android:textColor="@color/white"
-                    tools:background="@android:color/holo_green_dark"
-                    tools:text="Podcast title" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/txtvAuthor"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:shadowColor="@color/black"
-                    android:shadowRadius="2"
-                    android:textColor="@android:color/secondary_text_dark"
-                    android:textSize="@dimen/text_size_small"
-                    tools:background="@android:color/holo_green_dark"
-                    tools:text="Podcast author" />
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-
-
-                    <dev.russell.yagi.view.SubscribeButton
-                        android:id="@+id/subscribe_button"
-                        android:visibility="gone"
-                        tools:visibility="visible"
-                        android:layout_centerVertical="true"
-                        android:layout_width="@dimen/series_detail_subscribe_button_size"
-                        android:layout_height="@dimen/series_detail_subscribe_button_size"
-                        android:layout_alignParentRight="true"
-                        android:background="?roundSelector"
-                        app:circleFillColor="@android:color/transparent"
-                        app:circleRingColor="@color/white"
-                        app:circleRingWidth="1.5dp"
-                        app:circleShadowAlpha="0"
-                        app:circleShadowRadius="0"
-                        app:innerSize="@dimen/series_detail_subscribe_button_inner_size"
-                        app:pauseIconSrc="@drawable/ic_round_check_24"
-                        app:playIconSrc="@drawable/ic_add_white"
-                        app:showCircleShadow="false" />
-                </RelativeLayout>
-
-            </LinearLayout>
-            </RelativeLayout>
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/podcast_tile_about"
+                android:textAppearance="@style/TextAppearance.Yagi.Label"
+                android:textColor="@color/podcast_tile_content" />
         </LinearLayout>
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtvFailure"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_weight="2"
-            android:layout_gravity="center"
-            android:drawablePadding="6dp"
-            android:gravity="center"
-            android:paddingBottom="6dp"
-            android:text="@string/refresh_failed_msg"
-            android:textColor="@color/white"
-            android:visibility="invisible"
-            app:drawableLeftCompat="@drawable/ic_round_error_outline_24"
-            app:drawableTint="@color/download_failed_red"
-            tools:text="Last refresh failed"
-            tools:visibility="visible" />
+        <LinearLayout
+            android:id="@+id/tileFilter"
+            style="@style/Widget.Yagi.Tile"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/podcast_tile_background"
+            android:contentDescription="@string/filter">
 
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgFilter"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_filter"
+                app:tint="@color/podcast_tile_content" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/filter"
+                android:textAppearance="@style/TextAppearance.Yagi.Label"
+                android:textColor="@color/podcast_tile_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tileSettings"
+            style="@style/Widget.Yagi.Tile"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/podcast_tile_background"
+            android:contentDescription="@string/feed_settings_label"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_settings"
+                app:tint="@color/podcast_tile_content" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/settings_label"
+                android:textAppearance="@style/TextAppearance.Yagi.Label"
+                android:textColor="@color/podcast_tile_content" />
+        </LinearLayout>
     </LinearLayout>
-
 
     <dev.russell.yagi.view.SeriesDetailInfoView
         android:id="@+id/detailInfoView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/logo_overlay" />
+        android:layout_marginTop="12dp"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
-    <LinearLayout
-        android:id="@+id/info_l"
+    <!-- One notice at a time: the last refresh failed, the episodes are filtered, updates are off. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/infoBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/detailInfoView"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/additional_horizontal_spacing">
+        android:layout_marginHorizontal="@dimen/yagi_screen_margin"
+        android:layout_marginTop="16dp"
+        android:visibility="gone"
+        tools:visibility="visible">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtvInformation"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurface"
-            android:foreground="?android:attr/selectableItemBackground"
-            android:gravity="center"
-            android:padding="2dp"
-            android:textColor="?attr/colorAccent"
-            android:visibility="gone"
-            tools:text="(i) Information"
-            tools:visibility="visible" />
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="8dp">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtvUpdatesDisabled"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/colorSurface"
-            android:gravity="center"
-            android:padding="2dp"
-            android:textColor="?attr/colorAccent"
-            android:visibility="gone"
-            tools:text="Updates disabled"
-            tools:visibility="visible" />
-    </LinearLayout>
-</RelativeLayout>
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/infoBannerIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_round_error_outline_24"
+                app:tint="?colorOnSurfaceVariant" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/infoBannerText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:paddingVertical="12dp"
+                android:textAppearance="@style/TextAppearance.Yagi.Item"
+                tools:text="@string/refresh_failed_msg" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/infoBannerButton"
+                style="@style/Widget.Yagi.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                tools:text="@string/retry_label"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        style="@style/Widget.Yagi.SectionHeader"
+        android:accessibilityHeading="true"
+        android:text="@string/episodes_label" />
+</LinearLayout>

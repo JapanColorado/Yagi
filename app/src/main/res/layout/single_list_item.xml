@@ -1,31 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A podcast to pick for a shortcut (CreateSubscriptionShortcutActivity); a tap picks it. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/title"
     android:layout_width="match_parent"
-    android:layout_height="?android:attr/listPreferredItemHeightSmall"
-    android:background="?android:attr/selectableItemBackground"
-    android:descendantFocusability="blocksDescendants"
-    android:paddingLeft="16dp">
-
-    <dev.russell.yagi.common.views.AccentRadioButton
-        android:id="@+id/cb"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
-        android:layout_centerVertical="true"
-        android:clickable="false"
-        android:focusable="false"
-        android:focusableInTouchMode="false" />
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/title"
-        android:layout_marginLeft="16dp"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_toRightOf="@id/cb"
-        android:textSize="16sp"
-        tools:text="Folder" />
-
-
-</RelativeLayout>
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:maxLines="2"
+    android:minHeight="56dp"
+    android:paddingHorizontal="@dimen/yagi_screen_margin"
+    android:paddingVertical="8dp"
+    android:textAppearance="@style/TextAppearance.Yagi.Item"
+    tools:text="Podcast" />

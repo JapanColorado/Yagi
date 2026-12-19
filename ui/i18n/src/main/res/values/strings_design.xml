@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added by the redesign. New UI strings go here, not at the end of strings.xml. -->
+<resources
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MissingTranslation">
+    <string name="pref_wallpaper_colors_title">Use wallpaper colors</string>
+    <string name="pref_wallpaper_colors_sum">Take the app\'s colors from your wallpaper. Off: from the accent color below.</string>
+    <string name="episode_section_all">All</string>
+    <string name="episode_section_history">History</string>
+    <string name="discover_tile_by_url">Add by URL</string>
+    <string name="discover_tile_from_device">From device</string>
+    <string name="discover_tile_import_opml">Import OPML</string>
+    <string name="podcast_tile_subscribed">Subscribed</string>
+    <string name="podcast_tile_about">About</string>
+    <string name="speed_save_preset">Save as preset</string>
+</resources>

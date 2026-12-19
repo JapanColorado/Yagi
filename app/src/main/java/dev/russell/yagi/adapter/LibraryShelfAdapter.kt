@@ -9,8 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 /**
- * The full-width header of the Library page: a horizontal row of audiobooks with their progress,
- * a "See all" button, and the "Podcasts" title above the subscription grid that follows it.
+ * The full-width head of the Library page: the "Audiobooks" section with "See all", a horizontal
+ * row of audiobooks with their progress, and the "Podcasts" heading above the subscription grid
+ * that follows it.
  * Has no item at all while there are no audiobooks (or while [hidden]), so the page then looks
  * exactly like the plain subscription grid.
  */
@@ -57,6 +58,7 @@ class LibraryShelfAdapter(
         binding.audiobookRow.layoutManager =
             LinearLayoutManager(parent.context, RecyclerView.HORIZONTAL, false)
         binding.audiobookRow.adapter = bookAdapter
+        binding.audiobookRow.addItemDecoration(CoverRowSpacing(parent.context))
         binding.butSeeAll.setOnClickListener { onSeeAll() }
         return Holder(binding)
     }

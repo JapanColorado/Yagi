@@ -7,7 +7,6 @@ import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.R
 import dev.russell.yagi.core.export.opml.OpmlElement
 import dev.russell.yagi.core.export.opml.OpmlReader
-import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.service.download.DownloadRequest
 import dev.russell.yagi.core.service.download.DownloadRequestCreator
 import dev.russell.yagi.core.service.download.DownloadService

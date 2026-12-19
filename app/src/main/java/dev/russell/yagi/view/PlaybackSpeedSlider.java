@@ -35,8 +35,11 @@ public class PlaybackSpeedSlider extends FrameLayout {
     private void setup() {
         View.inflate(getContext(), R.layout.playback_speed_seek_bar, this);
         seekBar = findViewById(R.id.playback_speed);
-        findViewById(R.id.butDecSpeed).setOnClickListener(v -> seekBar.setValue(seekBar.getValue() - 2));
-        findViewById(R.id.butIncSpeed).setOnClickListener(v -> seekBar.setValue(seekBar.getValue() + 2));
+        // kept inside the slider's range: Slider rejects a value beyond it
+        findViewById(R.id.butDecSpeed).setOnClickListener(v ->
+                seekBar.setValue(Math.max(seekBar.getValueFrom(), seekBar.getValue() - 2)));
+        findViewById(R.id.butIncSpeed).setOnClickListener(v ->
+                seekBar.setValue(Math.min(seekBar.getValueTo(), seekBar.getValue() + 2)));
 
         seekBar.addOnChangeListener(new Slider.OnChangeListener() {
             @Override

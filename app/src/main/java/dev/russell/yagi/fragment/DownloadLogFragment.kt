@@ -1,5 +1,6 @@
 package dev.russell.yagi.fragment
 
+import dev.russell.yagi.util.YagiSkeleton
 import dev.russell.yagi.common.util.DoubleClickBackToContentTopListener.IBackToContentTopView
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
@@ -70,7 +71,9 @@ class DownloadLogFragment : Fragment(), IBackToContentTopView {
         emptyView.setTitle(R.string.no_log_downloads_head_label)
         emptyView.attachToRecyclerView(recyclerView)
         EventBus.getDefault().register(this)
-        skeleton = recyclerView.applySkeleton(R.layout.item_small_recyclerview_skeleton, 15)
+        skeleton = YagiSkeleton.style(
+            recyclerView.applySkeleton(R.layout.item_small_recyclerview_skeleton, 15), recyclerView
+        )
         skeleton.showSkeleton()
         return root
     }

@@ -7,7 +7,6 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import android.text.TextUtils;
 import android.util.Log;
-import android.util.TypedValue;
 
 import androidx.annotation.Nullable;
 import org.apache.commons.io.IOUtils;
@@ -22,7 +21,6 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import dev.russell.yagi.theme.ThemeStore;
 import dev.russell.yagi.core.R;
 import dev.russell.yagi.core.util.Converter;
 
@@ -41,6 +39,8 @@ public class Timeline {
     private static final String TIMECODE_LINK = "<a class=\"timecode\" href=\"yagi://timecode/%d\">%s</a>";
     private static final Pattern TIMECODE_REGEX = Pattern.compile("\\b((\\d+):)?(\\d+):(\\d{2})\\b");
     private static final Pattern LINE_BREAK_REGEX = Pattern.compile("<br */?>");
+    private static final int PADDING_HORIZONTAL_CSS_PX = 16;
+    private static final int PADDING_VERTICAL_CSS_PX = 8;
 
     private final String rawShownotes;
     private final String noShownotesLabel;
@@ -52,10 +52,12 @@ public class Timeline {
 
         noShownotesLabel = context.getString(R.string.no_shownotes_label);
         this.playableDuration = playableDuration;
-        final String colorPrimary = colorAttrToHtml(context, android.R.attr.textColorPrimary);
-        final String colorAccent = colorIntToHtml(context, ThemeStore.accentColor(context));
-        final int margin = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8,
-                context.getResources().getDisplayMetrics());
+        // The theme's roles: text ?colorOnSurface, links and timecodes ?colorPrimary, the "no
+        // show notes" line ?colorOnSurfaceVariant. The page itself is transparent (PodWebView), so
+        // it takes the colour of the screen or sheet that holds it.
+        final String colorText = colorAttrToHtml(context, com.google.android.material.R.attr.colorOnSurface);
+        final String colorLink = colorAttrToHtml(context, androidx.appcompat.R.attr.colorPrimary);
+        final String colorMeta = colorAttrToHtml(context, com.google.android.material.R.attr.colorOnSurfaceVariant);
         String styleString = "";
         try {
             InputStream templateStream = context.getAssets().open("shownotesStyle.css");
@@ -65,8 +67,9 @@ public class Timeline {
             // rather than not at all.
             Log.e(TAG, "Could not read shownotesStyle.css from assets", e);
         }
-        webviewStyle = String.format(Locale.US, styleString, colorPrimary, colorAccent,colorAccent,
-                margin, margin, margin, margin);
+        // CSS pixels are density-independent: the screen margin is 16, the same as 16dp.
+        webviewStyle = String.format(Locale.US, styleString, PADDING_VERTICAL_CSS_PX, PADDING_HORIZONTAL_CSS_PX,
+                colorText, colorLink, colorLink, colorMeta);
     }
 
     private String colorAttrToHtml(Context context, int colorAttr) {
@@ -75,10 +78,6 @@ public class Timeline {
         final String color = colorToHtml(context,col);
         res.recycle();
         return color;
-    }
-
-    private String colorIntToHtml(Context context, @ColorInt int colorInt) {
-        return colorToHtml(context, colorInt);
     }
 
     private String colorToHtml(Context context, @ColorInt int colorInt) {

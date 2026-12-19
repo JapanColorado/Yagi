@@ -1,64 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:padding="16dp"
-    android:orientation="vertical"
+<!-- Nextcloud sign-in (NextcloudAuthFragment): the server, then a browser login; an error line. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Yagi.DialogContent"
     android:clipToPadding="false">
 
-    <dev.russell.yagi.common.views.AccentTextInputLayout
+    <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/serverUrlTextInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        style="?attr/textInputOutlinedDenseStyle">
+        android:hint="@string/gpodnetauth_host">
 
-        <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+        <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/serverUrlText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/gpodnetauth_host"
+            android:imeOptions="actionNext|flagNoFullscreen"
             android:inputType="textNoSuggestions"
-            android:lines="1"
-            android:imeOptions="actionNext|flagNoFullscreen" />
-
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:id="@+id/loginProgressContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:layout_gravity="center_vertical">
+        android:visibility="gone">
 
-        <dev.russell.yagi.common.views.AccentProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_marginRight="8dp" />
+            android:layout_marginEnd="12dp"
+            android:indeterminate="true" />
 
         <com.google.android.material.textview.MaterialTextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/synchronization_nextcloud_authenticate_browser" />
-
+            android:layout_weight="1"
+            android:text="@string/synchronization_nextcloud_authenticate_browser"
+            android:textAppearance="@style/TextAppearance.Yagi.Item" />
     </LinearLayout>
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/errorText"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:textColor="@color/download_failed_red"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="16dp"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
+        android:textColor="?colorError"
+        android:visibility="gone" />
 
-    <dev.russell.yagi.common.views.AccentMaterialButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/loginButton"
-        style="@style/Widget.Material3.Button"
+        style="@style/Widget.Yagi.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/gpodnetauth_login_butLabel" />
-
 </LinearLayout>

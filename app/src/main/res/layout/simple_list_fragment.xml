@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- A page that is one list (the download log). The empty state is added by EmptyViewHandler. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:tools="http://schemas.android.com/tools">
-
+    android:layout_height="match_parent">
 
     <dev.russell.yagi.view.StorePositionRecyclerView
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingHorizontal="@dimen/additional_horizontal_spacing" />
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/additional_horizontal_spacing"
+        android:paddingBottom="16dp" />
 
-
-
-</RelativeLayout>
+</FrameLayout>

@@ -12,52 +12,49 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="24dp">
 
-        <TextView
-            style="?attr/materialAlertDialogBodyTextStyle"
+        <com.google.android.material.textview.MaterialTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:paddingHorizontal="4dp"
+            android:layout_marginBottom="16dp"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            android:textColor="?colorOnSurfaceVariant"
             android:text="@string/appsync_dialog_message" />
 
-        <dev.russell.yagi.common.views.AccentTextInputLayout
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/appSyncUrlLayout"
-            style="?attr/textInputOutlinedDenseStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/appsync_url_hint"
-            app:hintEnabled="true"
             app:placeholderText="@string/appsync_url_placeholder">
 
-            <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/appSyncUrl"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
                 android:inputType="textUri"
                 android:maxLines="1" />
-        </dev.russell.yagi.common.views.AccentTextInputLayout>
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <dev.russell.yagi.common.views.AccentTextInputLayout
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/appSyncTokenLayout"
-            style="?attr/textInputOutlinedDenseStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:hint="@string/appsync_token_hint"
             app:endIconMode="password_toggle"
-            app:hintEnabled="true">
+>
 
-            <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/appSyncToken"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
                 android:inputType="textPassword"
                 android:maxLines="1" />
-        </dev.russell.yagi.common.views.AccentTextInputLayout>
+        </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
 </ScrollView>

@@ -1,30 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A podcast of an OPML file (ImportOPMLActivity): its title and a check box at the end. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:descendantFocusability="blocksDescendants"
-    android:background="?rectSelector"
     android:layout_width="match_parent"
-    android:paddingLeft="16dp"
-    android:layout_height="?android:attr/listPreferredItemHeightSmall">
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:descendantFocusability="blocksDescendants"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/yagi_screen_margin"
+    android:paddingEnd="8dp">
 
-    <com.google.android.material.textview.MaterialTextView
+    <TextView
         android:id="@+id/title"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_alignParentLeft="true"
-        android:layout_toLeftOf="@id/cb"
-        android:textSize="16sp"
-        tools:text="Folder name that is long enough to be truncated" />
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:paddingVertical="8dp"
+        android:textAppearance="@style/TextAppearance.Yagi.Item"
+        tools:text="Podcast name that is long enough to be truncated" />
 
-    <dev.russell.yagi.common.common.views.AccentCheckbox
-        android:focusable="false"
-        android:clickable="false"
-        android:focusableInTouchMode="false"
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/cb"
-        android:layout_centerVertical="true"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentRight="true" />
+        android:clickable="false"
+        android:focusable="false"
+        android:focusableInTouchMode="false" />
 
-</RelativeLayout>
+</LinearLayout>

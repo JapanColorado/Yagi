@@ -1,62 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    app:cardCornerRadius="16dp"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-<androidx.constraintlayout.widget.ConstraintLayout
+<!--
+    The loading placeholder of a statistics row, and of an episode description still loading:
+    the same blocks as item_small_recyclerview_skeleton.xml (56dp cover, two lines).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingBottom="16dp">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/yagi_screen_margin"
+    android:paddingTop="8dp"
+    android:paddingEnd="@dimen/yagi_screen_margin"
+    android:paddingBottom="8dp">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/wallpaperView"
-        android:layout_width="0dp"
-        android:layout_height="100dp"
-        android:contentDescription="@null"
-        android:src="@mipmap/ic_launcher"
-        android:scaleType="centerCrop"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+    <View
+        android:layout_width="@dimen/yagi_row_cover"
+        android:layout_height="@dimen/yagi_row_cover"
+        android:background="@drawable/yagi_skeleton_block" />
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/avatarView"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginLeft="12dp"
-        android:contentDescription="@null"
-        app:layout_constraintStart_toStartOf="@id/wallpaperView"
-        app:layout_constraintTop_toBottomOf="@id/wallpaperView"
-        />
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/titleView"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginLeft="8dp"
-        android:textColor="@android:color/black"
-        android:textStyle="bold"
-        app:layout_constraintTop_toTopOf="@id/avatarView"
-        app:layout_constraintStart_toEndOf="@id/avatarView"
-        app:layout_constraintEnd_toEndOf="@id/wallpaperView"
-        tools:text="test"/>
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/descriptionView"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@android:color/black"
-        app:layout_constraintTop_toBottomOf="@id/titleView"
-        app:layout_constraintStart_toStartOf="@id/titleView"
-        app:layout_constraintEnd_toEndOf="@id/titleView"
-        tools:text="test1"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:background="@drawable/yagi_skeleton_block" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+        <View
+            android:layout_width="120dp"
+            android:layout_height="12dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/yagi_skeleton_block" />
+    </LinearLayout>
+
+</LinearLayout>

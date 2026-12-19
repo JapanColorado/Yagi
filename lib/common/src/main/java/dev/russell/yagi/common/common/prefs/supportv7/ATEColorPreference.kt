@@ -18,11 +18,8 @@ import dev.russell.yagi.common.R
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
-import dev.russell.yagi.theme.ThemeStore
 import dev.russell.yagi.common.common.prefs.BorderCircleView
 
 class ATEColorPreference @JvmOverloads constructor(
@@ -38,10 +35,6 @@ class ATEColorPreference @JvmOverloads constructor(
     init {
         widgetLayoutResource = R.layout.ate_preference_color
         isPersistent = false
-
-        icon?.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-            ThemeStore.accentColor(context), BlendModeCompat.SRC_IN
-        )
     }
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {

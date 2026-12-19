@@ -1,5 +1,6 @@
 package dev.russell.yagi.fragment
 
+import dev.russell.yagi.common.extensions.setLightStatusBarAuto
 import dev.russell.yagi.common.util.DoubleClickBackToContentTopListener
 import dev.russell.yagi.common.util.MenuIconUtil.showToolbarMenuIcon
 import dev.russell.yagi.common.util.Timber
@@ -33,19 +34,13 @@ import dev.russell.yagi.menuprocess.FeedMenuProcess
 import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.util.SkeletonRecyclerDelay
 import dev.russell.yagi.view.EmptyViewHandler
-import dev.russell.yagi.view.FeedItemListToolbarIconTintHelper
 import dev.russell.yagi.view.StorePositionRecyclerView
 import dev.russell.yagi.viewholder.EpisodeItemViewHolder
-import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.*
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
 import android.view.ContextMenu.ContextMenuInfo
 import android.widget.*
 import android.widget.AdapterView.OnItemClickListener
@@ -56,6 +51,7 @@ import dev.russell.yagi.theme.util.scroll.ThemedFastScroller.create
 import com.faltenreich.skeletonlayout.Skeleton
 import com.faltenreich.skeletonlayout.applySkeleton
 import com.google.android.material.appbar.AppBarLayout
+import dev.russell.yagi.core.view.TopAppBarLayout
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -64,10 +60,11 @@ import org.greenrobot.eventbus.ThreadMode
  * Displays a list of FeedItems.
  *
  * The screen is assembled from five collaborators in `fragment.feeditemlist`:
- * [FeedItemListLoader] owns the feed and how it is fetched, [FeedItemListHeader] the collapsing
- * header and series-info panel, [FeedItemListMenu] the toolbar plus the filter/sort/search
- * buttons, [FeedItemListPager] the "next page" footer and [FeedItemListMultiSelect] the batch
- * action mode. The fragment keeps the lifecycle, the RecyclerView/adapter and all EventBus
+ * [FeedItemListLoader] owns the feed and how it is fetched, [FeedItemListHeader] the header that
+ * scrolls away above the list (cover, tiles, about panel, information banner), [FeedItemListMenu]
+ * the top bar and the filter/sort/search/settings actions, [FeedItemListPager] the "next page"
+ * footer and [FeedItemListMultiSelect] the batch action mode. The pinned top bar shows the
+ * podcast's name once the header's cover row has scrolled away. The fragment keeps the lifecycle, the RecyclerView/adapter and all EventBus
  * subscribers, which must stay here because this is the object registered with EventBus.
  */
 class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuItemClickListener,
@@ -80,8 +77,9 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
     private var displayUpArrow = false
     private lateinit var skeleton: Skeleton
     private val uiHandler = Handler(Looper.getMainLooper())
-    private var iconTintManager: FeedItemListToolbarIconTintHelper? = null
+    private lateinit var topBar: TopAppBarLayout
     private lateinit var appBar: AppBarLayout
+    private var headerScrolledAway = false
     private lateinit var skeletonRecyclerDelay: SkeletonRecyclerDelay
 
     private lateinit var loader: FeedItemListLoader
@@ -114,10 +112,8 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
     ): View? {
         binding = FeedItemListFragmentBinding.inflate(inflater, container, false)
         val root = binding.root
-        binding.filterItems.setOnClickListener { menuController.filterFeedItems() }
-        binding.sortItems.setOnClickListener { menuController.sortFeedItems() }
-        binding.actionSearch.setOnClickListener { menuController.searchFeedItems() }
-        toolbar = binding.toolbar
+        topBar = binding.topBar
+        toolbar = topBar.toolbar
         toolbar.inflateMenu(R.menu.feedlist)
         showToolbarMenuIcon(toolbar)
         toolbar.setOnMenuItemClickListener(this)
@@ -138,7 +134,9 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
         emptyView = EmptyViewHandler(requireContext())
         emptyView.attachTo(binding.emptyViewContainer)
         header = FeedItemListHeader(
-            this, root, binding.filterItems, { loader.feed }
+            this, root, { loader.feed },
+            { menuController.filterFeedItems() },
+            { menuController.openSettings() }
         ) {
             if (getParentFragmentManager().getBackStackEntryCount() > 0) {
                 getParentFragmentManager().popBackStack()
@@ -150,14 +148,13 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
             }
         }
         appBar = binding.appBar
-        val collapsingToolbar = binding.collapsingToolbar
-
-        applyStatusBarPadding(root, toolbar, header)
-        val tintManager =
-            FeedItemListToolbarIconTintHelper(requireContext(), toolbar, collapsingToolbar)
-        iconTintManager = tintManager
-        tintManager.updateTint()
-        appBar.addOnOffsetChangedListener(tintManager)
+        appBar.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { _, verticalOffset ->
+            val scrolledAway = -verticalOffset >= header.coverRow.bottom
+            if (scrolledAway != headerScrolledAway) {
+                headerScrolledAway = scrolledAway
+                updateTopBarTitle()
+            }
+        })
         pager = FeedItemListPager(
             root.findViewById(R.id.more_content_list_footer),
             recyclerView,
@@ -183,8 +180,18 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
         return root
     }
 
+    /**
+     * Called by [MainActivity.onPanelCollapsed] while this page is shown. The page has the theme's
+     * colours like every other, so the status bar follows the theme too.
+     */
     fun updateTint() {
-        iconTintManager?.updateTint()
+        (activity as? AppCompatActivity)?.setLightStatusBarAuto()
+    }
+
+    /** The podcast's name in the top bar, once the header no longer shows it. */
+    private fun updateTopBarTitle() {
+        topBar.title = if (headerScrolledAway) feed?.title.orEmpty() else ""
+        topBar.setLifted(headerScrolledAway)
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -203,33 +210,9 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
 //            if (!isPageResume && getUserVisibleHint()) {
 //                onPageResume();
 //            }
-            //reset the status bar color when entering the screen
-            iconTintManager?.updateTint()
+            updateTint()
         }
         super.onHiddenChanged(hidden)
-    }
-
-    /**
-     * Offsets the pinned toolbar and the header by the real status bar inset. The toolbar is padded;
-     * the header (a fixed-height block) is padded and grown by the same amount so its content keeps its
-     * full height and stays below the toolbar instead of sliding up underneath it. The insets are read
-     * on the fragment root because CollapsingToolbarLayout consumes them before they reach its
-     * children. When the window is not edge-to-edge the inset is zero and nothing moves.
-     */
-    private fun applyStatusBarPadding(root: View, toolbar: View, header: FeedItemListHeader) {
-        val toolbarPadding = toolbar.paddingTop
-        val headerPadding = header.headerView.paddingTop
-        val headerHeight = header.headerView.layoutParams.height
-        val backgroundHeight = header.backgroundView.layoutParams.height
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
-            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            toolbar.updatePadding(top = toolbarPadding + top)
-            header.headerView.updatePadding(top = headerPadding + top)
-            header.headerView.updateLayoutParams { height = headerHeight + top }
-            header.backgroundView.updateLayoutParams { height = backgroundHeight + top }
-            insets
-        }
-        ViewCompat.requestApplyInsets(root)
     }
 
     override fun onDestroyView() {
@@ -255,13 +238,6 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(KEY_UP_ARROW, displayUpArrow)
         super.onSaveInstanceState(outState)
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        val horizontalSpacing =
-            resources.getDimension(R.dimen.additional_horizontal_spacing).toInt()
-        header.setHorizontalSpacing(horizontalSpacing)
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {
@@ -413,13 +389,13 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
 
     override fun onStartSelectMode() {
         swipeActions?.detach()
-        toolbar.visibility = View.GONE
+        topBar.visibility = View.GONE
         menuController.refreshToolbarState()
     }
 
     override fun onEndSelectMode() {
         swipeActions?.attachTo(recyclerView)
-        toolbar.visibility = View.VISIBLE
+        topBar.visibility = View.VISIBLE
     }
 
     private fun updateUi() {
@@ -515,6 +491,7 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
         loader.loadItems(
             {
                 header.refresh()
+                updateTopBarTitle()
                 if (!loader.isDownloadingFeed) {
                     //while a download is in progress this UI logic is not needed
                     displayList()

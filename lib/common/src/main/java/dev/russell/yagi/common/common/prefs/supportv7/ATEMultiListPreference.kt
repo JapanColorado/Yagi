@@ -15,10 +15,7 @@ package dev.russell.yagi.common.common.prefs.supportv7
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
 import androidx.preference.MultiSelectListPreference
-import dev.russell.yagi.theme.ThemeStore
 
 class ATEMultiListPreference @JvmOverloads constructor(
     context: Context,
@@ -31,11 +28,4 @@ class ATEMultiListPreference @JvmOverloads constructor(
         return super.getSelectedItems()
     }
 
-    init {
-        if (summary == null || summary.toString().trim { it <= ' ' }.isEmpty()) {
-        }
-        icon?.colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
-            ThemeStore.accentColor(context), BlendModeCompat.SRC_IN
-        )
-    }
 }

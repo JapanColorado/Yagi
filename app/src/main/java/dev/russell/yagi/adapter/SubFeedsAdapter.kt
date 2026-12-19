@@ -10,24 +10,16 @@ import dev.russell.yagi.core.storage.NavDrawerData.FeedDrawerItem
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.model.feed.Feed
-import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Rect
 import android.os.Build
-import android.text.TextUtils
 import android.view.*
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.View.OnCreateContextMenuListener
 import android.widget.*
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.RecyclerView.ItemDecoration
-import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
-import jp.shts.android.library.TriangleLabelView
+import com.bumptech.glide.Glide
 import java.lang.ref.WeakReference
 import java.text.NumberFormat
-import java.util.*
 
 /**
  * Adapter for subscriptions
@@ -63,22 +55,13 @@ open class SubFeedsAdapter(mainActivity: MainActivity) :
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubscriptionViewHolder {
         val itemView = LayoutInflater.from(mainActivityRef.get())
             .inflate(R.layout.subscription_item, parent, false)
-        val feedTitle = itemView.findViewById<TextView>(R.id.txtvTitle)
-        val params = feedTitle.layoutParams as RelativeLayout.LayoutParams
-        var topAndBottomItemId = R.id.imgvCover
-        var belowItemId = 0
-        if (viewType == COVER_WITH_TITLE) {
-            topAndBottomItemId = 0
-            belowItemId = R.id.imgvCover
-        }
-        feedTitle.layoutParams = params
         return SubscriptionViewHolder(itemView)
     }
 
     override fun onBindViewHolder(holder: SubscriptionViewHolder, position: Int) {
         val drawerItem = listItems[position]
         val isFeed = drawerItem.type == DrawerItem.Type.FEED
-        holder.bind(drawerItem)
+        holder.bind(drawerItem, getItemViewType(position) == COVER_WITH_TITLE)
         holder.itemView.setOnCreateContextMenuListener(this)
         if (inActionMode()) {
             if (isFeed) {
@@ -202,80 +185,57 @@ open class SubFeedsAdapter(mainActivity: MainActivity) :
     }
 
     inner class SubscriptionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val feedTitle: TextView
-        val imageView: ImageView
-        val count: TriangleLabelView
-        val selectView: FrameLayout
-        val selectCheckbox: CheckBox
-        fun bind(drawerItem: DrawerItem) {
-            val drawable = AppCompatResources.getDrawable(
-                selectView.context,
-                R.drawable.ic_checkbox_background
-            )
-            selectView.background = drawable // Setting this in XML crashes API <= 21
+        private val feedTitle: TextView = itemView.findViewById(R.id.txtvTitle)
+        private val placeholder: TextView = itemView.findViewById(R.id.txtvPlaceholder)
+        val imageView: ImageView = itemView.findViewById(R.id.imgvCover)
+        val count: TextView = itemView.findViewById(R.id.txtvCount)
+        val selectView: View = itemView.findViewById(R.id.selectView)
+        val selectCheckbox: CheckBox = itemView.findViewById(R.id.selectCheckBox)
+
+        /**
+         * @param showTitle "Show podcast titles": the title goes under the cover; otherwise only
+         *     covers without artwork show it, on the placeholder tone
+         */
+        fun bind(drawerItem: DrawerItem, showTitle: Boolean) {
+            itemView.contentDescription = drawerItem.title
             feedTitle.text = drawerItem.title
-            imageView.contentDescription = drawerItem.title
-            feedTitle.visibility = View.VISIBLE
-            if (TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL) {
-                count.corner = TriangleLabelView.Corner.TOP_LEFT
-            }
-            count.setTriangleBackgroundColor(accentColor(count.context))
+            val generated = drawerItem.type == DrawerItem.Type.FEED &&
+                (drawerItem as FeedDrawerItem).feed.imageUrl?.startsWith(Feed.PREFIX_GENERATIVE_COVER) == true
+            // a generated cover says nothing about the podcast, so its name always goes under it
+            feedTitle.visibility = if (showTitle || generated) View.VISIBLE else View.GONE
+            // CoverLoader shows this over a cover that failed to load (and always, empty, while
+            // titles are shown under the covers)
+            placeholder.text = if (showTitle || generated) null else drawerItem.title
             if (drawerItem.counter > 0) {
-                count.primaryText = NumberFormat.getInstance().format(drawerItem.counter.toLong())
+                count.text = NumberFormat.getInstance().format(drawerItem.counter.toLong())
                 count.visibility = View.VISIBLE
             } else {
                 count.visibility = View.GONE
             }
             if (drawerItem.type == DrawerItem.Type.FEED) {
                 val feed = (drawerItem as FeedDrawerItem).feed
-                val textAndImageCombind = (feed.isLocalFeed
-                        && feed.imageUrl != null && feed.imageUrl.startsWith(Feed.PREFIX_GENERATIVE_COVER))
+                placeholder.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
                 CoverLoader()
                     .withUri(feed.imageUrl)
-                    .withPlaceholderView(feedTitle, textAndImageCombind)
+                    .withPlaceholderView(placeholder, false)
                     .withCoverView(imageView)
                     .load()
             } else {
-                CoverLoader()
-                    .withResource(R.drawable.ic_tag)
-                    .withPlaceholderView(feedTitle, true)
-                    .withCoverView(imageView)
-                    .load()
+                // a tag folder: the tag icon over its name
+                placeholder.setCompoundDrawablesRelativeWithIntrinsicBounds(0, R.drawable.ic_tag, 0, 0)
+                showWithoutArtwork()
             }
         }
 
-        init {
-            feedTitle = itemView.findViewById(R.id.txtvTitle)
-            imageView = itemView.findViewById(R.id.imgvCover)
-            count = itemView.findViewById(R.id.triangleCountView)
-            selectView = itemView.findViewById(R.id.selectView)
-            selectCheckbox = itemView.findViewById(R.id.selectCheckBox)
-        }
-    }
-
-    class GridDividerItemDecorator : ItemDecoration() {
-        override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-            super.onDraw(c, parent, state)
-        }
-
-        override fun getItemOffsets(
-            outRect: Rect,
-            view: View,
-            parent: RecyclerView,
-            state: RecyclerView.State
-        ) {
-            super.getItemOffsets(outRect, view, parent, state)
-            val context = parent.context
-            val insetOffset = convertDpToPixel(context, 0f).toInt()
-            outRect[insetOffset, insetOffset, insetOffset] = insetOffset
+        private fun showWithoutArtwork() {
+            Glide.with(imageView).clear(imageView)
+            imageView.setImageDrawable(null)
+            placeholder.visibility = View.VISIBLE
         }
     }
 
     companion object {
         private const val COVER_WITH_TITLE = 1
-        fun convertDpToPixel(context: Context, dp: Float): Float {
-            return dp * context.resources.displayMetrics.density
-        }
     }
 
     init {

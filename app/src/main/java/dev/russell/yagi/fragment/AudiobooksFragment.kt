@@ -4,6 +4,7 @@ import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.adapter.AudiobookAdapter
 import dev.russell.yagi.adapter.AudiobookEntry
+import dev.russell.yagi.adapter.CoverGridSpacing
 import dev.russell.yagi.common.util.DoubleClickBackToContentTopListener
 import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.pref.Prefs
@@ -85,6 +86,7 @@ class AudiobooksFragment : Fragment(), DoubleClickBackToContentTopListener.IBack
             context, resources.getInteger(R.integer.subscriptions_default_num_of_columns)
         )
         binding.audiobooksGrid.adapter = adapter
+        binding.audiobooksGrid.addItemDecoration(CoverGridSpacing(requireContext()))
 
         emptyView = EmptyViewHandler(context)
         showNoAudiobooksEmptyState()

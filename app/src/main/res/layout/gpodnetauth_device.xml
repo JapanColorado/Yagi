@@ -1,50 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:tools="http://schemas.android.com/tools"
+<!-- gpodder.net step 3: a new device (name + Create) or one of the existing devices. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:hint="@string/gpodnetauth_device_name">
 
-    <dev.russell.yagi.common.views.AccentTextInputLayout
-            style="?attr/textInputOutlinedDenseStyle"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/deviceName"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-        <dev.russell.yagi.common.views.CursorAccentTextInputEditText
-                android:id="@+id/deviceName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/gpodnetauth_device_name"
-                android:lines="1"
-                android:imeOptions="actionNext|flagNoFullscreen"/>
-
-    </dev.russell.yagi.common.views.AccentTextInputLayout>
-
-    <dev.russell.yagi.common.views.AccentMaterialButton
-        style="@style/Widget.Material3.Button"
-            android:id="@+id/createDeviceButton"
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="right|end"
-            android:text="@string/gpodnetauth_create_device"/>
+            android:imeOptions="actionNext|flagNoFullscreen"
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/createDeviceButton"
+        style="@style/Widget.Yagi.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp"
+        android:text="@string/gpodnetauth_create_device" />
 
     <com.google.android.material.textview.MaterialTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/Yagi.TextView.Heading"
         android:layout_marginTop="16dp"
-        android:text="@string/gpodnetauth_existing_devices"/>
+        android:text="@string/gpodnetauth_existing_devices"
+        android:textAppearance="@style/TextAppearance.Yagi.Section" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/deviceSelectError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/download_failed_red"
-        android:textSize="@dimen/text_size_small"
+        android:layout_marginTop="4dp"
+        android:textAppearance="@style/TextAppearance.Yagi.Meta"
+        android:textColor="?colorError"
         android:visibility="gone"
-        tools:text="Error message"
-        tools:background="@android:color/holo_green_dark" />
+        tools:text="Error message" />
 
     <LinearLayout
         android:id="@+id/devicesContainer"
@@ -52,11 +52,12 @@
         android:layout_height="wrap_content"
         android:orientation="vertical" />
 
-    <dev.russell.yagi.common.views.AccentProgressBar
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progbarCreateDevice"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/download_failed_red"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:indeterminate="true"
         android:visibility="gone" />
-
 </LinearLayout>

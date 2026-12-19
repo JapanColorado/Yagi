@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dialogs, bottom sheets, menus, switches, sliders and text fields: the floating parts of the
+    design system (yagi_design.xml is the rest). Theme.Yagi.Base points its attributes here, so
+    every MaterialAlertDialogBuilder, BottomSheetDialogFragment, PopupMenu and overflow menu gets
+    this look without code. Colours are Material 3 roles only.
+-->
+<resources>
+
+    <!-- Alert dialogs: a raised panel with 28dp corners, the title as a Headline, the body as
+         running text, text buttons in the accent. -->
+    <style name="MaterialAlertDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/Widget.Yagi.AlertDialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.Yagi.AlertDialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.Yagi.AlertDialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Yagi.AlertDialog.Button</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Yagi.AlertDialog.Button</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Yagi.AlertDialog.Button</item>
+    </style>
+
+    <style name="Widget.Yagi.AlertDialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">?colorSurfaceContainerHigh</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Yagi.Sheet</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+    </style>
+
+    <style name="Widget.Yagi.AlertDialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Headline</item>
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Yagi.AlertDialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Item</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Yagi.AlertDialog.Button" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <!-- A dialog-styled activity (FeedAuthenticationActivity, RssSearchActivity, ...). -->
+    <style name="Theme.Yagi.Dialog" parent="Theme.Material3.DayNight.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@drawable/yagi_dialog_background</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="background">@android:color/transparent</item>
+        <item name="materialAlertDialogTheme">@style/MaterialAlertDialogTheme</item>
+        <item name="textInputStyle">@style/Widget.Yagi.TextInput</item>
+    </style>
+
+    <!-- Bottom sheets: the panel colour, 28dp top corners; layouts start with a drag handle
+         (BottomSheetDragHandleView) and a Section title. -->
+    <style name="ThemeOverlay.Yagi.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Yagi.BottomSheet</item>
+        <item name="bottomSheetDragHandleStyle">@style/Widget.Yagi.BottomSheet.DragHandle</item>
+    </style>
+
+    <style name="Widget.Yagi.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">?colorSurfaceContainer</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Yagi.SheetTop</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Yagi.BottomSheet.DragHandle" parent="Widget.Material3.BottomSheet.DragHandle">
+        <item name="tint">?colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- The title row of a sheet, under its drag handle. -->
+    <style name="Widget.Yagi.SheetTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Section</item>
+    </style>
+
+    <!-- A switch row in a sheet or dialog: title (Item), optional description (Meta), the switch
+         at the end. The switch itself is the MaterialSwitch of the theme. -->
+    <style name="Widget.Yagi.SwitchRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?selectableItemBackground</item>
+    </style>
+
+    <style name="ShapeAppearance.Yagi.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/yagi_corner_sheet</item>
+    </style>
+
+    <style name="ShapeAppearance.Yagi.SheetTop" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/yagi_corner_sheet</item>
+        <item name="cornerSizeTopRight">@dimen/yagi_corner_sheet</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Popup and overflow menus: a raised panel with 16dp corners, items as running text. -->
+    <style name="ThemeOverlay.Yagi.Popup" parent="">
+        <item name="popupMenuStyle">@style/Widget.Yagi.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Yagi.PopupMenu.Overflow</item>
+        <item name="listPopupWindowStyle">@style/Widget.Yagi.PopupMenu.ListPopupWindow</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Yagi.Item</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Yagi.Item</item>
+    </style>
+
+    <style name="Widget.Yagi.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/yagi_popup_background</item>
+        <item name="android:popupElevation">3dp</item>
+    </style>
+
+    <style name="Widget.Yagi.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/yagi_popup_background</item>
+        <item name="android:popupElevation">3dp</item>
+    </style>
+
+    <style name="Widget.Yagi.PopupMenu.ListPopupWindow" parent="Widget.Material3.PopupMenu.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/yagi_popup_background</item>
+        <item name="android:popupElevation">3dp</item>
+    </style>
+
+    <!-- Text fields: one filled style everywhere; a filled control without an underline. -->
+    <style name="Widget.Yagi.TextInput" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">?colorSurfaceContainerHighest</item>
+        <item name="boxCornerRadiusTopStart">@dimen/yagi_corner_tile</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/yagi_corner_tile</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/yagi_corner_tile</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/yagi_corner_tile</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="hintTextColor">?colorPrimary</item>
+    </style>
+
+    <!-- The exposed dropdown variant (an AutoCompleteTextView inside the field). -->
+    <style name="Widget.Yagi.TextInput.Dropdown" parent="Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">?colorSurfaceContainerHighest</item>
+        <item name="boxCornerRadiusTopStart">@dimen/yagi_corner_tile</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/yagi_corner_tile</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/yagi_corner_tile</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/yagi_corner_tile</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="hintTextColor">?colorPrimary</item>
+    </style>
+
+    <!-- Switches and sliders: Material 3, in the accent. -->
+    <style name="Widget.Yagi.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch" />
+
+    <style name="Widget.Yagi.Slider" parent="Widget.Material3.Slider">
+        <item name="labelBehavior">gone</item>
+    </style>
+
+    <!-- Preference rows (lib/common/res/layout/list_item_view*.xml). -->
+    <style name="Widget.Yagi.PreferenceRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?selectableItemBackground</item>
+    </style>
+
+    <style name="Widget.Yagi.PreferenceRow.Icon" parent="">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:layout_marginEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">?colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Yagi.PreferenceRow.Title" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Item</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="Widget.Yagi.PreferenceRow.Summary" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Meta</item>
+    </style>
+</resources>

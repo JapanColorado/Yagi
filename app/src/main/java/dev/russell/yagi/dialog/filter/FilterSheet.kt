@@ -1,11 +1,8 @@
 package dev.russell.yagi.dialog.filter
 
 import dev.russell.yagi.R
-import dev.russell.yagi.common.extensions.accentColor
-import dev.russell.yagi.common.util.BasePreferenceUtil.materialYou
 import dev.russell.yagi.databinding.FilterSheetBinding
 import android.app.Dialog
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -136,7 +133,6 @@ abstract class FilterSheet : BottomSheetDialogFragment() {
             val chip = inflater.inflate(R.layout.filter_sheet_chip, group, false) as Chip
             chip.id = View.generateViewId()
             chip.text = option.label
-            tintChip(chip)
             group.addView(chip)
             optionKeys[chip.id] = option.key
             ids[option.key] = chip.id
@@ -149,18 +145,6 @@ abstract class FilterSheet : BottomSheetDialogFragment() {
         groups[section.key] = group
         chipIds[section.key] = ids
         binding.filterSheetSections.addView(view)
-    }
-
-    /** Checked chips in the accent colour, like the app's other toggles (Material You keeps its own). */
-    private fun tintChip(chip: Chip) {
-        if (materialYou) {
-            return
-        }
-        val accent = chip.context.accentColor()
-        val checkedStates = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        chip.checkedIconTint = ColorStateList.valueOf(accent)
-        val defaultStroke = chip.chipStrokeColor?.defaultColor ?: accent
-        chip.chipStrokeColor = ColorStateList(checkedStates, intArrayOf(accent, defaultStroke))
     }
 
     private fun setChips(selection: FilterSelection) {

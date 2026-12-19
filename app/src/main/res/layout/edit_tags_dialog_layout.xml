@@ -1,47 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The tags dialog (TagEditDialog): every tag as a chip (filled = on), a field to add a new one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
-
+    style="@style/Yagi.DialogContent">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/tagsRecycler"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_marginStart="-4dp"
+        android:layout_marginEnd="-4dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <dev.russell.yagi.common.views.AccentTextInputLayout
-            style="?attr/textInputOutlinedDenseStyle"
+        <com.google.android.material.textfield.TextInputLayout
             android:layout_width="0dp"
-            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:layout_marginRight="8dp"
-            >
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:hint="@string/new_label">
 
-            <dev.russell.yagi.common.views.CursorAccentTextInputEditText
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/newTagEditText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lines="1" />
-        </dev.russell.yagi.common.views.AccentTextInputLayout>
+                android:inputType="text"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <dev.russell.yagi.common.views.AccentMaterialButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/newTagButton"
-            style="@style/Widget.Material3.Button"
+            style="@style/Widget.Yagi.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/new_label"
             android:text="@string/add_action" />
-
     </LinearLayout>
-
 </LinearLayout>

@@ -2,9 +2,11 @@
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:search="http://schemas.android.com/apk/res-auto">
 
-    <!-- 2.0.0 worked; 2.1.0 has a bug with custom strings, so override them by declaring resources with the same names -->
+    <!-- Not shown: it only carries the search configuration; search is the top bar's action
+         (MainPrefFragment.openSearch). -->
     <dev.russell.yagi.searchpreference.SearchPreference
         android:key="searchPreference"
+        search:isPreferenceVisible="false"
         search:textClearHistory="@string/searchpreference_clear_history"
         search:textHint="@string/preference_search_hint"
         search:textNoResults="@string/preference_search_no_results" />

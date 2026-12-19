@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 /**
  * Owns the "load the next page" footer of [dev.russell.yagi.fragment.FeedItemlistFragment]:
  * the [ListFooterUtil] over the `more_content_list_footer` layout, the scroll listener that reveals
- * the footer (and reserves bottom padding for it) once the list is scrolled to the bottom of a
+ * the footer (and adds room for it to the list's bottom padding) once the list is scrolled to the bottom of a
  * paged feed, and the footer's loading spinner, which mirrors whether any feed download is running.
  * The actual page load is delegated to the `onLoadNextPage` callback.
  */
@@ -21,6 +21,9 @@ internal class FeedItemListPager(
     private val onLoadNextPage: (Feed) -> Unit
 ) {
     private val nextPageLoader = ListFooterUtil(footerRoot)
+
+    /** The list's own bottom padding (layout), kept under the footer's room. */
+    private val basePaddingBottom = recyclerView.paddingBottom
 
     init {
         nextPageLoader.setClickListener {
@@ -39,8 +42,8 @@ internal class FeedItemListPager(
                 nextPageLoader.root.visibility =
                     if (pageLoaderVisible) View.VISIBLE else View.GONE
                 recyclerView.setPadding(
-                    recyclerView.getPaddingLeft(), 0, recyclerView.getPaddingRight(),
-                    if (pageLoaderVisible) nextPageLoader.root.measuredHeight else 0
+                    recyclerView.getPaddingLeft(), recyclerView.paddingTop, recyclerView.getPaddingRight(),
+                    basePaddingBottom + if (pageLoaderVisible) nextPageLoader.root.measuredHeight else 0
                 )
             }
         })

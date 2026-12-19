@@ -1,59 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                xmlns:tools="http://schemas.android.com/tools"
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:background="?rectSelector">
+<!-- A podcast in Statistics: the 56dp cover, the podcast's name and the time played. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/yagi_screen_margin"
+    android:paddingVertical="8dp">
 
-    <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/imgvCover"
-            android:importantForAccessibility="no"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_alignParentLeft="true"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:adjustViewBounds="true"
-            android:cropToPadding="true"
-            android:scaleType="fitCenter"
-            tools:src="@tools:sample/avatars"
-            tools:background="@android:color/holo_green_dark"/>
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/imgvCover"
+        android:layout_width="@dimen/yagi_row_cover"
+        android:layout_height="@dimen/yagi_row_cover"
+        android:background="?colorSurfaceContainerHighest"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Yagi.CoverSmall"
+        tools:src="@tools:sample/avatars" />
 
-    <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtvTitle"
-            android:lines="1"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="16sp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="16dp"
-            android:layout_marginStart="16dp"
-            android:layout_toRightOf="@id/imgvCover"
-            android:layout_toEndOf="@id/imgvCover"
-            android:layout_alignTop="@id/imgvCover"
-            android:layout_alignWithParentIfMissing="true"
-            tools:text="Feed title"/>
-
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/txtvValue"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/txtvTitle"
         android:layout_marginStart="16dp"
-        android:layout_marginLeft="16dp"
-        android:layout_toEndOf="@+id/imgvCover"
-        android:layout_toRightOf="@+id/imgvCover"
-        android:lines="1"
-        android:textColor="?android:attr/textColorTertiary"
-        android:textSize="12sp"
-        tools:text="23 hours" />
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-</RelativeLayout>
+        <TextView
+            android:id="@+id/txtvTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Yagi.Item"
+            tools:text="Feed title" />
+
+        <TextView
+            android:id="@+id/txtvValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            tools:text="23 hours" />
+    </LinearLayout>
+
+</LinearLayout>

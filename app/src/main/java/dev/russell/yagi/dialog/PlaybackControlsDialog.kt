@@ -1,6 +1,5 @@
 package dev.russell.yagi.dialog
 
-import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.R
 import dev.russell.yagi.core.feed.util.AdSkipUtils
 import dev.russell.yagi.core.feed.util.AudioEffectUtils
@@ -16,15 +15,16 @@ import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.model.feed.FeedPreferences
 import dev.russell.yagi.model.playback.ClearVoiceLevel
 import dev.russell.yagi.model.playback.VolumeLeveling
-import android.app.Dialog
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.Toast
-import androidx.fragment.app.DialogFragment
+import com.google.android.material.chip.ChipGroup
 import io.reactivex.Maybe
 import io.reactivex.MaybeEmitter
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -33,7 +33,7 @@ import io.reactivex.schedulers.Schedulers
 import org.greenrobot.eventbus.EventBus
 
 /**
- * The player's audio effects dialog: Voice, Volume leveling, Skip silence, Stereo to mono and,
+ * The player's audio effects sheet: Voice, Volume leveling, Skip silence, Stereo to mono and,
  * for a podcast, Detect ads. For an episode of a subscribed podcast every change is stored for that podcast: the
  * first change copies the global defaults into the podcast and then applies the change, so the
  * podcast keeps its own effects from then on. While it has them a card offers "Reset to default"
@@ -41,7 +41,7 @@ import org.greenrobot.eventbus.EventBus
  * Anything else (media without a podcast, a podcast that is only being previewed) changes the
  * global defaults directly, so the card never shows.
  */
-class PlaybackControlsDialog : DialogFragment() {
+class PlaybackControlsDialog : PlayerSheetDialogFragment() {
     private var controller: PlaybackController? = null
     private var _binding: AudioControlsBinding? = null
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -96,16 +96,13 @@ class PlaybackControlsDialog : DialogFragment() {
         controller = null
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = AudioControlsBinding.inflate(layoutInflater)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val binding = AudioControlsBinding.inflate(inflater, container, false)
         _binding = binding
-        return AccentMaterialDialog(
-            requireContext(),
-            R.style.MaterialAlertDialogTheme
-        )
-            .setTitle(R.string.audio_effects)
-            .setView(binding.root)
-            .setPositiveButton(R.string.close_label, null).create()
+        return binding.root
     }
 
     override fun onDestroyView() {
@@ -147,12 +144,12 @@ class PlaybackControlsDialog : DialogFragment() {
     }
 
     /**
-     * Original / Clear / Clear+ / Warm as a single-selection button row, with a line under the
+     * Original / Clear / Clear+ / Warm as a single-selection row of chips, with a line under the
      * title that describes the selected mode.
      */
     private fun bindVoice(binding: AudioControlsBinding, level: Int) {
         val group = binding.clearVoiceGroup
-        group.clearOnButtonCheckedListeners()
+        group.setOnCheckedStateChangeListener(null)
         group.check(
             when (level) {
                 ClearVoiceLevel.WARM -> R.id.voice_warm
@@ -162,10 +159,8 @@ class PlaybackControlsDialog : DialogFragment() {
             }
         )
         binding.voiceDescription.text = ClearVoicePreferences.description(resources, level)
-        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) {
-                return@addOnButtonCheckedListener
-            }
+        group.setOnCheckedStateChangeListener { _: ChipGroup, checkedIds: List<Int> ->
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
             val chosen = when (checkedId) {
                 R.id.voice_warm -> ClearVoiceLevel.WARM
                 R.id.voice_clear_plus -> ClearVoiceLevel.STRONG
@@ -180,7 +175,7 @@ class PlaybackControlsDialog : DialogFragment() {
     /** Off / Gentle / Strong, laid out like the Voice row. */
     private fun bindVolumeLeveling(binding: AudioControlsBinding, mode: Int) {
         val group = binding.volumeLevelingGroup
-        group.clearOnButtonCheckedListeners()
+        group.setOnCheckedStateChangeListener(null)
         group.check(
             when (mode) {
                 VolumeLeveling.STRONG -> R.id.leveling_strong
@@ -189,10 +184,8 @@ class PlaybackControlsDialog : DialogFragment() {
             }
         )
         binding.volumeLevelingDescription.text = VolumeLevelingPreferences.description(resources, mode)
-        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) {
-                return@addOnButtonCheckedListener
-            }
+        group.setOnCheckedStateChangeListener { _: ChipGroup, checkedIds: List<Int> ->
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
             val chosen = when (checkedId) {
                 R.id.leveling_strong -> VolumeLeveling.STRONG
                 R.id.leveling_gentle -> VolumeLeveling.GENTLE

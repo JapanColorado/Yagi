@@ -1,62 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    One podcast (or tag folder) of the Library's grid: a square cover with 12dp corners on the
+    cover placeholder tone, the count of new episodes as an accent badge in its top-end corner,
+    and the title under it when "Show podcast titles" is on. A cover without artwork shows the
+    title on the placeholder tone instead (txtvPlaceholder). Spacing comes from CoverGridSpacing.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:squareImageView="http://schemas.android.com/apk/dev.russell.yagi"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:foreground="?attr/selectableItemBackground">
+    android:orientation="vertical">
 
-    <dev.russell.yagi.ui.common.SquareImageView
-        android:id="@+id/imgvCover"
-        android:importantForAccessibility="no"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/coverCard"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/non_square_icon_background"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_podcast_background"
-        squareImageView:direction="width"
-        tools:src="@tools:sample/avatars" />
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="?colorSurfaceContainerHighest"
+        app:cardCornerRadius="@dimen/yagi_corner_cover"
+        app:cardElevation="0dp"
+        app:cardPreventCornerOverlap="false"
+        app:strokeWidth="0dp">
 
-    <com.joanzapata.iconify.widget.IconTextView
+        <!-- foreground: the press ripple, clipped to the cover's corners (the row is what is clicked) -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:foreground="?attr/selectableItemBackground">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgvCover"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                app:layout_constraintDimensionRatio="1:1"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:src="@tools:sample/avatars" />
+
+            <TextView
+                android:id="@+id/txtvPlaceholder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:drawablePadding="6dp"
+                android:drawableTint="?colorOnSurfaceVariant"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="4"
+                android:padding="10dp"
+                android:textAppearance="@style/TextAppearance.Yagi.Label"
+                android:visibility="invisible"
+                app:layout_constraintBottom_toBottomOf="@id/imgvCover"
+                app:layout_constraintEnd_toEndOf="@id/imgvCover"
+                app:layout_constraintStart_toStartOf="@id/imgvCover"
+                app:layout_constraintTop_toTopOf="@id/imgvCover"
+                tools:text="Podcast without artwork" />
+
+            <TextView
+                android:id="@+id/txtvCount"
+                style="@style/Widget.Yagi.Badge"
+                android:layout_margin="6dp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="3"
+                tools:visibility="visible" />
+
+            <FrameLayout
+                android:id="@+id/selectView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="2dp"
+                android:background="@drawable/ic_checkbox_background"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/selectCheckBox"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+            </FrameLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
         android:id="@+id/txtvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignBottom="@+id/imgvCover"
-        android:background="@drawable/sub_title_background"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
-        android:gravity="center"
-        android:paddingTop="48dp"
-        android:singleLine="true"
-        android:textColor="@color/light_gray"
-        tools:text="Podcast title that is long enough to see how many words fit here" />
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.Yagi.Label"
+        android:visibility="gone"
+        tools:text="Podcast title that is long enough to wrap"
+        tools:visibility="visible" />
 
-    <jp.shts.android.library.TriangleLabelView
-        android:id="@+id/triangleCountView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
-        app:corner="rightTop"
-        app:primaryText="Test"
-        app:primaryTextColor="?attr/colorOnSecondary"
-        app:primaryTextSize="12sp"
-        app:primaryTextStyle="bold" />
-
-    <FrameLayout
-        android:id="@+id/selectView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
-
-        <dev.russell.yagi.common.common.views.AccentCheckbox
-            android:id="@+id/selectCheckBox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:minHeight="0dp"/>
-
-    </FrameLayout>
-
-</RelativeLayout>
+</LinearLayout>
