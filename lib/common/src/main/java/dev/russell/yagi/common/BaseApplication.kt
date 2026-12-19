@@ -3,13 +3,11 @@ package dev.russell.yagi.common
 import dev.russell.yagi.common.error.RxJavaErrorHandlerSetup
 import dev.russell.yagi.common.util.BasePreferenceUtil
 import dev.russell.yagi.common.util.Timber
-import dev.russell.yagi.common.util.WallpaperAccentManager
 import android.app.Activity
 import android.os.Bundle
 import androidx.multidex.MultiDexApplication
 
 open class BaseApplication: MultiDexApplication() {
-    open val wallpaperAccentManager = WallpaperAccentManager(this)
     private fun setLog() {
         Timber.plant(object : Timber.DebugTree() {
             override fun log(priority: Int, tag: String?, message: String?, t: Throwable?) {
@@ -21,10 +19,6 @@ open class BaseApplication: MultiDexApplication() {
         })
     }
 
-    override fun onTerminate() {
-        super.onTerminate()
-        wallpaperAccentManager.release()
-    }
 
     var activityCounter = 0
     var onFront = false
@@ -77,15 +71,6 @@ open class BaseApplication: MultiDexApplication() {
         BasePreferenceUtil.instance(this)
         setLog()
         RxJavaErrorHandlerSetup.setupRxJavaErrorHandler()
-        if(needInitDefaultWallpaperAccent()){
-            // The system wallpaper listener is registered only once; subclasses may register the callback themselves
-            wallpaperAccentManager.init()
-        }
-
         registerActivityLifecycleCallbacks(ActivityLifecycleCallbacksImpl())
-    }
-
-    open fun needInitDefaultWallpaperAccent(): Boolean {
-        return true
     }
 }

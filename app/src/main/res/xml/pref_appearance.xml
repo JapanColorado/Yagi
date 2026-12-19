@@ -24,28 +24,9 @@
             android:defaultValue="@bool/md3_enabled"
             android:disableDependentsState="true"
             android:key="material_you"
-            android:layout="@layout/list_item_view_switch_no_title"
-            android:title="@string/pref_title_md3"
-            app:isPreferenceVisible="@bool/md3_available" />
-        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
-            android:layout="@layout/list_item_view"
-            android:key="custom_launcher_key"
-            android:summary="@string/pref_custom_launcher_summary"
-            android:title="@string/pref_custom_launcher_title"/>
-    </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
-
-    <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
-        android:key="category_color"
-        android:layout="@layout/preference_category_title"
-        android:title="@string/colors">
-        <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
-            android:defaultValue="@bool/wallpaper_accent_enabled"
-            android:key="wallpaper_accent"
             android:layout="@layout/list_item_view_switch"
-            android:dependency="material_you"
-            android:summary="@string/pref_summary_wallpaper_accent"
-            android:title="@string/pref_title_wallpaper_accent"
-            app:isPreferenceVisible="@bool/wallpaper_accent_visible" />
+            android:summary="@string/pref_wallpaper_colors_sum"
+            android:title="@string/pref_wallpaper_colors_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEColorPreference
             android:dependency="material_you"
             android:key="accent_color"
@@ -54,20 +35,6 @@
             android:summary="@string/accent_color_desc"
             android:title="@string/accent_color"
             app:icon="@drawable/ic_colorize" />
-        <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
-            android:defaultValue="false"
-            android:dependency="material_you"
-            android:key="desaturated_color"
-            android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_summary_desaturated_color"
-            android:title="@string/pref_title_desaturated_color" />
-        <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
-            android:defaultValue="false"
-            android:dependency="material_you"
-            android:key="should_color_app_shortcuts"
-            android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_summary_colored_app_shortcuts"
-            android:title="@string/pref_title_app_shortcuts" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -82,21 +49,6 @@
             android:summary="@string/pref_homepage_sum"
             android:title="@string/pref_homepage_title"
             app:icon="@drawable/ic_round_home_24" />
-        <dev.russell.yagi.pref.LibraryPreference
-            android:key="library_categories"
-            android:layout="@layout/list_item_view"
-            android:summary="@string/pref_nav_drawer_items_sum"
-            android:title="@string/pref_nav_drawer_items_title"
-            app:icon="@drawable/ic_round_menu_24" />
-        <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
-            android:defaultValue="1"
-            android:entries="@array/pref_appbar_mode_titles"
-            android:entryValues="@array/pref_appbar_mode_values"
-            android:key="appbar_mode"
-            android:layout="@layout/list_item_view"
-            android:negativeButtonText="@null"
-            android:positiveButtonText="@null"
-            android:title="@string/pref_title_appbar_mode" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
             android:key="toggle_full_screen"
@@ -170,13 +122,6 @@
             android:key="toggle_add_controls"
             android:summary="@string/pref_summary_extra_controls"
             android:title="@string/pref_title_extra_controls"/>
-        <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
-            android:layout="@layout/list_item_view_switch_no_title"
-            android:defaultValue="false"
-            app:isPreferenceVisible="false"
-            android:key="circle_play_button"
-            android:title="@string/pref_title_circle_button"
-            search:ignore="true" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory

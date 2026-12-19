@@ -6,12 +6,8 @@ import android.graphics.Color
 import androidx.annotation.*
 import androidx.annotation.IntRange
 import androidx.core.content.ContextCompat
-import androidx.preference.PreferenceManager
-import dev.russell.yagi.theme.constants.ThemeConstants.DESATURATED_COLOR
-import dev.russell.yagi.theme.util.ATHUtil.isWindowBackgroundDark
 import dev.russell.yagi.theme.util.ATHUtil.resolveColor
 import dev.russell.yagi.theme.util.ColorUtil
-import dev.russell.yagi.theme.util.VersionUtils
 
 
 /**
@@ -57,29 +53,6 @@ private constructor(private val mContext: Context) : ThemeStorePrefKeys, ThemeSt
 
     override fun accentColor(@ColorInt color: Int): ThemeStore {
         mEditor.putInt(ThemeStorePrefKeys.KEY_ACCENT_COLOR, color)
-        return this
-    }
-
-    override fun wallpaperColor(context: Context, color: Int): ThemeStore {
-        if (ColorUtil.isColorLight(color)) {
-            mEditor.putInt(ThemeStorePrefKeys.KEY_WALLPAPER_COLOR_DARK, color)
-            mEditor.putInt(
-                ThemeStorePrefKeys.KEY_WALLPAPER_COLOR_LIGHT,
-                ColorUtil.getReadableColorLight(
-                    color,
-                    Color.WHITE
-                )
-            )
-        } else {
-            mEditor.putInt(ThemeStorePrefKeys.KEY_WALLPAPER_COLOR_LIGHT, color)
-            mEditor.putInt(
-                ThemeStorePrefKeys.KEY_WALLPAPER_COLOR_DARK,
-                ColorUtil.getReadableColorDark(
-                    color,
-                    Color.parseColor("#202124")
-                )
-            )
-        }
         return this
     }
 
@@ -228,51 +201,24 @@ private constructor(private val mContext: Context) : ThemeStorePrefKeys, ThemeSt
             )
         }
 
+        /**
+         * The accent of the theme [context] is showing: Material 3's `colorPrimary`. Whatever
+         * still asks for "the accent colour" gets the theme's, so nothing can drift from it.
+         */
         @CheckResult
         @ColorInt
         @JvmStatic
-        fun accentColor(context: Context): Int {
-            if(ThemeStoreHack.accentColor != 0){
-                return ThemeStoreHack.accentColor
-            }
-            // Set MD3 accent if MD3 is enabled or in-app accent otherwise
-            if (isMD3Enabled(context)) {
-                return if (VersionUtils.hasS()) {
-                    // Monet dynamic colors exist from Android 12 on
-                    ContextCompat.getColor(context, R.color.m3_accent_color)
-                } else {
-                    // colorAccent is black in the MD3 theme, so use colorPrimary
-                    resolveColor(
-                        context,
-                        androidx.appcompat.R.attr.colorPrimary,
-                        Color.parseColor("#263238")
-                    )
-                }
-            }
-            val desaturatedColor = prefs(context).getBoolean(DESATURATED_COLOR, false)
-            val color = if (isWallpaperAccentEnabled(context)) {
-                wallpaperColor(context, isWindowBackgroundDark(context))
-            } else {
-                prefs(context).getInt(
-                    ThemeStorePrefKeys.KEY_ACCENT_COLOR,
-                    resolveColor(context, androidx.appcompat.R.attr.colorAccent, Color.parseColor("#263238"))
-                )
-            }
-            return if (isWindowBackgroundDark(context) && desaturatedColor) ColorUtil.desaturateColor(
-                color,
-                0.4f
-            ) else color
-        }
+        fun accentColor(context: Context): Int =
+            resolveColor(context, androidx.appcompat.R.attr.colorPrimary, DEFAULT_ACCENT)
 
+        /** The accent the user picked in Settings > Appearance; the seed of the palette. */
         @CheckResult
         @ColorInt
         @JvmStatic
-        fun wallpaperColor(context: Context, isDarkMode: Boolean): Int {
-            return prefs(context).getInt(
-                if (isDarkMode) ThemeStorePrefKeys.KEY_WALLPAPER_COLOR_DARK else ThemeStorePrefKeys.KEY_WALLPAPER_COLOR_LIGHT,
-                resolveColor(context, androidx.appcompat.R.attr.colorAccent, Color.parseColor("#263238"))
-            )
-        }
+        fun pickedAccentColor(context: Context): Int =
+            prefs(context).getInt(ThemeStorePrefKeys.KEY_ACCENT_COLOR, DEFAULT_ACCENT)
+
+        private val DEFAULT_ACCENT = Color.parseColor("#6750A4")
 
         @CheckResult
         @ColorInt
@@ -374,17 +320,6 @@ private constructor(private val mContext: Context) : ThemeStorePrefKeys, ThemeSt
         fun setLastAppVersionCode(context: Context,version:Int) {
             val prefs = prefs(context)
             prefs.edit().putInt(ThemeStorePrefKeys.IS_CONFIGURED_VERSION_KEY, version).commit()
-        }
-
-        @JvmStatic
-        fun isMD3Enabled(context: Context): Boolean {
-            return PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean(ThemeStorePrefKeys.KEY_MATERIAL_YOU, VersionUtils.hasS())
-        }
-
-        private fun isWallpaperAccentEnabled(context: Context): Boolean {
-            return PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean("wallpaper_accent", false)
         }
     }
 }

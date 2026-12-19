@@ -3,9 +3,7 @@ package dev.russell.yagi.common.activity
 import dev.russell.yagi.common.util.BasePreferenceUtil
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import dev.russell.yagi.common.theme.ThemeManager
-import com.google.android.material.color.DynamicColors
+import dev.russell.yagi.common.theme.YagiTheme
 
 open class DialogActivity : AppCompatActivity(){
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,14 +13,6 @@ open class DialogActivity : AppCompatActivity(){
     }
 
     private fun updateTheme() {
-        AppCompatDelegate.setDefaultNightMode(ThemeManager.getNightMode(application))
-
-        // Apply dynamic colors to activity if enabled
-        if (BasePreferenceUtil.materialYou) {
-            DynamicColors.applyIfAvailable(
-                this,
-                com.google.android.material.R.style.ThemeOverlay_Material3_DynamicColors_DayNight
-            )
-        }
+        YagiTheme.apply(this)
     }
 }

@@ -1,6 +1,7 @@
 package dev.russell.yagi.fragment
 
 import dev.russell.yagi.R
+import dev.russell.yagi.view.EpisodeSections
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.adapter.BookmarkAdapter
 import dev.russell.yagi.common.util.DoubleClickBackToContentTopListener
@@ -55,6 +56,7 @@ class BookmarksFragment : Fragment(), BookmarkAdapter.Listener,
             displayUpArrow = savedInstanceState.getBoolean(KEY_UP_ARROW)
         }
         (requireActivity() as MainActivity).setupToolbarToggle(toolbar, displayUpArrow)
+        EpisodeSections.bind(binding.root, toolbar, this, !displayUpArrow)
         toolbar.setOnClickListener(DoubleClickBackToContentTopListener(this))
 
         binding.bookmarkList.layoutManager = LinearLayoutManager(requireContext())

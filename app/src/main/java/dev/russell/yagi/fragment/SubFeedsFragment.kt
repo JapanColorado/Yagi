@@ -6,6 +6,8 @@ import dev.russell.yagi.common.util.MenuIconUtil.showToolbarMenuIcon
 import dev.russell.yagi.common.util.Timber
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
+import dev.russell.yagi.activity.SettingsActivity
+import android.content.Intent
 import dev.russell.yagi.adapter.AudiobookEntry
 import dev.russell.yagi.adapter.LibraryShelfAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter
@@ -216,6 +218,9 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             return true
         } else if (itemId == R.id.action_statistics) {
             (requireActivity() as MainActivity).loadChildFragment(StatisticsFragment())
+            return true
+        } else if (itemId == R.id.action_settings) {
+            startActivity(Intent(requireContext(), SettingsActivity::class.java))
             return true
         }
         return false

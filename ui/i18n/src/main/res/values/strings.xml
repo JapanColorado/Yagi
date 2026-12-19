@@ -82,7 +82,7 @@
     <string name="drawer_feed_counter_downloaded_unplayed">Number of downloaded and unplayed episodes</string>
     <string name="drawer_feed_counter_none">None</string>
 
-    <string name="home_page_options_use_first">Show the first drawer item</string>
+    <string name="home_page_options_use_first">Always open the Library</string>
     <string name="home_page_options_use_last">Show the last page opened</string>
 
     <!-- Bug report activity -->
@@ -1273,4 +1273,8 @@
     <string name="playlist_header">%1$s · %2$d</string>
     <string name="up_next_empty">Nothing else is in this playlist.</string>
     <string name="open_playlist_label">Open playlist</string>
+    <string name="pref_wallpaper_colors_title">Use wallpaper colors</string>
+    <string name="pref_wallpaper_colors_sum">Take the app\'s colors from your wallpaper. Off: from the accent color below.</string>
+    <string name="episode_section_all">All</string>
+    <string name="episode_section_history">History</string>
 </resources>

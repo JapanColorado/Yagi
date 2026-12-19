@@ -16,8 +16,6 @@ package dev.russell.yagi.fragment.pref
 
 import dev.russell.yagi.common.activity.ToolbarBaseActivity
 import dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceFragmentCompat
-import dev.russell.yagi.pref.LibraryPreference
-import dev.russell.yagi.pref.LibraryPreferenceDialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -77,10 +75,6 @@ abstract class AbsSettingsFragment : ATEPreferenceFragmentCompat() {
 
     override fun onDisplayPreferenceDialog(preference: Preference) {
         when (preference) {
-            is LibraryPreference -> {
-                val fragment = LibraryPreferenceDialog.newInstance()
-                fragment.show(childFragmentManager, preference.key)
-            }
             is PodcastSearchEnginePreference -> {
                 val fragment = PodcastSearchEnginePreferenceDialog.newInstance()
                 fragment.show(childFragmentManager, preference.key)

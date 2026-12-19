@@ -149,9 +149,10 @@
                 android:layout_gravity="center"
                 android:fontFamily="sans-serif-medium"
                 android:importantForAccessibility="no"
-                android:paddingTop="2dp"
+                android:includeFontPadding="false"
+                android:translationY="4dp"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 tools:text="10" />
         </FrameLayout>
 
@@ -208,9 +209,10 @@
                 android:layout_gravity="center"
                 android:fontFamily="sans-serif-medium"
                 android:importantForAccessibility="no"
-                android:paddingTop="2dp"
+                android:includeFontPadding="false"
+                android:translationY="4dp"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 tools:text="30" />
         </FrameLayout>
 

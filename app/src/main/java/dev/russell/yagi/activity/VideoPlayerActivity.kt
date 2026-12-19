@@ -152,7 +152,9 @@ class VideoPlayerActivity : ToolbarBaseActivity(), OnSeekBarChangeListener, Vide
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.Theme_Yagi_VideoPlayer)
+        // the video player is dark whatever the app's theme is
+        delegate.localNightMode = androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+        dev.russell.yagi.common.theme.YagiTheme.apply(this, R.style.Theme_Yagi_VideoPlayer)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

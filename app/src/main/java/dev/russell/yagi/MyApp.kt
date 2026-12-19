@@ -5,7 +5,6 @@ import dev.russell.yagi.common.util.BasePreferenceUtil
 import dev.russell.yagi.common.util.PodcastSearchPreferenceUtil
 import dev.russell.yagi.activity.SplashActivity
 import dev.russell.yagi.appshortcuts.ShortcutsDefaultList
-import dev.russell.yagi.config.CategoriesDefaultList
 import dev.russell.yagi.config.DownloadServiceCallbacksImpl
 import dev.russell.yagi.config.PodcastSearchDefaultList
 import dev.russell.yagi.core.ApCoreEventBusIndex
@@ -68,7 +67,6 @@ class MyApp : BaseApplication() {
         // default theme
         if (!ThemeStore.isConfigured(this, 1)) {
             ThemeStore.editTheme(this)
-                .accentColorRes(R.color.deault_accent_color)
                 .coloredNavigationBar(true)
                 .commit()
         }
@@ -102,7 +100,6 @@ class MyApp : BaseApplication() {
                 this, ShortcutsDefaultList(this).defaultShortcuts
             ).initDynamicShortcuts()
         }
-        BasePreferenceUtil.defaultCategories = CategoriesDefaultList.defaultList
         PodcastSearchPreferenceUtil.defaultSearchEngine = PodcastSearchDefaultList.defaultList
 
     }

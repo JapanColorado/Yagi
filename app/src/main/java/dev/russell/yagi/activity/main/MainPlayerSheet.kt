@@ -1,6 +1,5 @@
 package dev.russell.yagi.activity.main
 
-import dev.russell.yagi.common.util.BasePreferenceUtil.materialYou
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.fragment.AudioPlayerFragment
@@ -30,9 +29,18 @@ import com.google.android.material.snackbar.Snackbar
  */
 internal class MainPlayerSheet(
     private val activity: AppCompatActivity,
-    /** Unused by the callback, but [BottomSheetCallback] does not accept a null view. */
-    private val anyView: View
+    /**
+     * The navigation bar when it lies along the bottom, null for the landscape rail. The closed
+     * sheet shows the mini player directly above it and slides over it as it opens.
+     */
+    private val bottomBar: View?
 ) {
+    /** Unused by the callback, but [BottomSheetCallback] does not accept a null view. */
+    private val anyView: View = activity.findViewById(R.id.audioplayerFragment)
+    private val miniPlayerHeight =
+        activity.resources.getDimension(R.dimen.external_player_height).toInt()
+    private var playerVisible = false
+
     val bottomSheet: BottomSheetBehavior<View> =
         BottomSheetBehavior.from(activity.findViewById<View>(R.id.audioplayerFragment))
 
@@ -65,6 +73,8 @@ internal class MainPlayerSheet(
          * @param slideOffset
          */
         override fun onSlide(view: View, slideOffset: Float) {
+            // the bar leaves downwards as the sheet comes up over it
+            bottomBar?.let { it.translationY = it.height * slideOffset.coerceIn(0f, 1f) }
             val audioPlayer = activity.supportFragmentManager
                 .findFragmentByTag(AudioPlayerFragment.TAG) as AudioPlayerFragment? ?: return
             audioPlayer.onSheetSlide(slideOffset)
@@ -72,9 +82,13 @@ internal class MainPlayerSheet(
     }
 
     init {
-        bottomSheet.setPeekHeight(
-            activity.resources.getDimension(R.dimen.external_player_height).toInt()
-        )
+        bottomSheet.setPeekHeight(miniPlayerHeight)
+        // The bar's height is only known once it has its insets; everything hangs off it.
+        bottomBar?.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) {
+                layoutAroundBar()
+            }
+        }
         bottomSheet.setHideable(false)
         bottomSheet.setBottomSheetCallback(bottomSheetCallback)
         syncBackCallback()
@@ -129,18 +143,26 @@ internal class MainPlayerSheet(
             syncBackCallback()
         }
 
-        val mainView = activity.findViewById<FragmentContainerView>(R.id.main_view)
-        val params = mainView.layoutParams as MarginLayoutParams
-        params.setMargins(
-            0,
-            0,
-            0,
-            if (visible) activity.resources.getDimension(R.dimen.external_player_height)
-                .toInt() else 0
-        )
-        mainView.layoutParams = params
+        playerVisible = visible
         activity.findViewById<View>(R.id.audioplayerFragment).visibility =
             if (visible) View.VISIBLE else View.GONE
+        layoutAroundBar()
+    }
+
+    /**
+     * The closed sheet peeks out by the mini player plus the bar underneath it, and the page ends
+     * where the lowest of them begins.
+     */
+    private fun layoutAroundBar() {
+        val barHeight = bottomBar?.height ?: 0
+        bottomSheet.setPeekHeight(miniPlayerHeight + barHeight)
+        val mainView = activity.findViewById<FragmentContainerView>(R.id.main_view)
+        val params = mainView.layoutParams as MarginLayoutParams
+        val margin = barHeight + if (playerVisible) miniPlayerHeight else 0
+        if (params.bottomMargin != margin) {
+            params.bottomMargin = margin
+            mainView.layoutParams = params
+        }
     }
 
     /**
@@ -156,12 +178,11 @@ internal class MainPlayerSheet(
             s = Snackbar.make(activity.findViewById(R.id.main_view), message, duration)
             if (activity.findViewById<View>(R.id.audioplayerFragment).visibility == View.VISIBLE) {
                 s.anchorView = activity.findViewById(R.id.audioplayerFragment)
+            } else if (bottomBar != null) {
+                s.anchorView = bottomBar
             }
         } else {
             s = Snackbar.make(activity.findViewById(android.R.id.content), message, duration)
-        }
-        if (!materialYou) {
-            s.setActionTextColor(accentColor(activity))
         }
         s.show()
         return s

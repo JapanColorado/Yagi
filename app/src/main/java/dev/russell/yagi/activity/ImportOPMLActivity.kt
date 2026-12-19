@@ -63,7 +63,6 @@ class ImportOPMLActivity : SimpleToolbarActivity() {
         super.onDestroy()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(Prefs.theme)
         super.onCreate(savedInstanceState)
         viewBinding = OpmlSelectionBinding.inflate(layoutInflater)
         setContentView(viewBinding.root)

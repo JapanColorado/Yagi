@@ -1,99 +1,35 @@
 package dev.russell.yagi.core.view
 
-import dev.russell.yagi.common.databinding.CollapsingAppbarLayoutBinding
-import dev.russell.yagi.common.databinding.SimpleAppbarLayoutBinding
-import dev.russell.yagi.common.databinding.SimpleFixedAppbarLayoutBinding
 import android.content.Context
-import android.content.res.Configuration
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.appcompat.widget.Toolbar
-import androidx.core.view.updateLayoutParams
 import com.google.android.material.appbar.AppBarLayout
-import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL
 import com.google.android.material.shape.MaterialShapeDrawable
-import dev.russell.yagi.core.pref.Prefs
+import dev.russell.yagi.common.databinding.YagiTopBarBinding
 
+/**
+ * The top bar of every screen: one pinned toolbar with the screen's name at the start. It has the
+ * page's colour and takes the panel colour once the content scrolls under it.
+ */
 class TopAppBarLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = -1,
+    defStyleAttr: Int = com.google.android.material.R.attr.appBarLayoutStyle,
 ) : AppBarLayout(context, attrs, defStyleAttr) {
-    private var simpleAppbarBinding: SimpleAppbarLayoutBinding? = null
-    private var collapsingAppbarBinding: CollapsingAppbarLayoutBinding? = null
-    private var fixedAppbarBinding: SimpleFixedAppbarLayoutBinding? = null
-
-    val mode: AppBarMode = Prefs.appBarMode
+    private val binding = YagiTopBarBinding.inflate(LayoutInflater.from(context), this, true)
 
     init {
-        if (mode == AppBarMode.COLLAPSING) {
-            collapsingAppbarBinding =
-                CollapsingAppbarLayoutBinding.inflate(LayoutInflater.from(context), this, true)
-            val isLandscape =
-                context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-            if (isLandscape) {
-                fitsSystemWindows = false
-            }
-
-        } else if(mode == AppBarMode.FIXED){
-            fixedAppbarBinding =
-                SimpleFixedAppbarLayoutBinding.inflate(LayoutInflater.from(context), this, true)
-            /*fixedAppbarBinding?.root?.applyInsetter {
-                type(navigationBars = true) {
-                    padding(horizontal = true)
-                }
-            }*/
-        } else {
-            simpleAppbarBinding =
-                SimpleAppbarLayoutBinding.inflate(LayoutInflater.from(context), this, true)
-            /*simpleAppbarBinding?.root?.applyInsetter {
-                type(navigationBars = true) {
-                    padding(horizontal = true)
-                }
-            }*/
-            statusBarForeground = MaterialShapeDrawable.createWithElevationOverlay(context)
-        }
-    }
-
-    fun pinWhenScrolled() {
-        simpleAppbarBinding?.root?.updateLayoutParams<LayoutParams> {
-            scrollFlags = SCROLL_FLAG_NO_SCROLL
-        }
+        isLiftOnScroll = true
+        statusBarForeground = MaterialShapeDrawable.createWithElevationOverlay(context)
     }
 
     val toolbar: Toolbar
-        get() {
-            val toolbar = if (mode == AppBarMode.COLLAPSING) {
-                collapsingAppbarBinding?.toolbar
-            } else if (mode == AppBarMode.FIXED) {
-                fixedAppbarBinding?.toolbar
-            } else {
-                simpleAppbarBinding?.toolbar
-            }
-            return checkNotNull(toolbar) { "appbar layout for mode $mode was not inflated" }
-        }
+        get() = binding.toolbar
 
     var title: String
-        get() = if (mode == AppBarMode.COLLAPSING) {
-            collapsingAppbarBinding?.collapsingToolbarLayout?.title.toString()
-        } else if(mode == AppBarMode.FIXED){
-            fixedAppbarBinding?.appNameText?.text.toString()
-        } else {
-            simpleAppbarBinding?.appNameText?.text.toString()
-        }
+        get() = binding.toolbar.title?.toString().orEmpty()
         set(value) {
-            if (mode == AppBarMode.COLLAPSING) {
-                collapsingAppbarBinding?.collapsingToolbarLayout?.title = value
-            }else if(mode == AppBarMode.FIXED){
-                fixedAppbarBinding?.appNameText?.text = value
-            }  else {
-                simpleAppbarBinding?.appNameText?.text = value
-            }
+            binding.toolbar.title = value
         }
-
-    enum class AppBarMode {
-        COLLAPSING,
-        SIMPLE,
-        FIXED
-    }
 }

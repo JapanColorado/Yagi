@@ -6,12 +6,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
-import dev.russell.yagi.theme.ThemeStoreHack
 import dev.russell.yagi.theme.constants.ThemeConstants.APP_OPEN_COUNT
 import dev.russell.yagi.theme.constants.ThemeConstants.BLACK_THEME
-import dev.russell.yagi.theme.constants.ThemeConstants.CIRCLE_PLAY_BUTTON
-import dev.russell.yagi.theme.constants.ThemeConstants.COLORED_APP_SHORTCUTS
-import dev.russell.yagi.theme.constants.ThemeConstants.DESATURATED_COLOR
 import dev.russell.yagi.theme.constants.ThemeConstants.FIRST_INSTALL_AND_LAUNCH
 import dev.russell.yagi.theme.constants.ThemeConstants.GENERAL_THEME
 import dev.russell.yagi.theme.constants.ThemeConstants.INTERSTITIAL_AD_TIME
@@ -23,11 +19,9 @@ import dev.russell.yagi.theme.constants.ThemeConstants.THEME_AUTO_VALUE
 import dev.russell.yagi.theme.constants.ThemeConstants.THEME_DARK_VALUE
 import dev.russell.yagi.theme.constants.ThemeConstants.THEME_LIGHT_VALUE
 import dev.russell.yagi.theme.constants.ThemeConstants.TOGGLE_FULL_SCREEN
-import dev.russell.yagi.theme.constants.ThemeConstants.WALLPAPER_ACCENT
 import dev.russell.yagi.theme.constants.ThemeConstants.WEBDEV_SERVER_PASS
 import dev.russell.yagi.theme.constants.ThemeConstants.WEBDEV_SERVER_URL
 import dev.russell.yagi.theme.constants.ThemeConstants.WEBDEV_SERVER_USER
-import dev.russell.yagi.theme.util.VersionUtils
 import dev.russell.yagi.common.theme.ThemeMode
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.gson.Gson
@@ -38,8 +32,6 @@ import com.google.gson.reflect.TypeToken
 object BasePreferenceUtil {
     var sharedPreferences: SharedPreferences? = null
 
-    var defaultCategories: List<CategoryInfo> = emptyList()
-
     /**
      * The shared preferences, which [instance] installs from the Application's onCreate before any
      * other code in the app can read a preference.
@@ -47,32 +39,6 @@ object BasePreferenceUtil {
     private val prefs: SharedPreferences
         get() = checkNotNull(sharedPreferences) {
             "BasePreferenceUtil.instance(context) has not been called yet"
-        }
-
-    @JvmStatic
-    var libraryCategory: List<CategoryInfo>
-        get() {
-            val gson = Gson()
-            val collectionType = object : TypeToken<List<CategoryInfo>>() {}.type
-
-            val data = prefs.getStringOrDefault(
-                LIBRARY_CATEGORIES,
-                gson.toJson(defaultCategories, collectionType)
-            )
-            return try {
-                Gson().fromJson(data, collectionType)
-            } catch (e: JsonSyntaxException) {
-                // Stored categories are from an older/incompatible build: fall back to the
-                // defaults rather than leaving the library screen empty.
-                Timber.e(e, "could not read the stored library categories")
-                return defaultCategories
-            }
-        }
-        set(value) {
-            val collectionType = object : TypeToken<List<CategoryInfo?>?>() {}.type
-            prefs.edit {
-                putString(LIBRARY_CATEGORIES, Gson().toJson(value, collectionType))
-            }
         }
 
     @JvmStatic
@@ -98,19 +64,21 @@ object BasePreferenceUtil {
             TOGGLE_FULL_SCREEN, false
         )
 
+    /**
+     * Always true: every colour comes from the Material 3 theme (see YagiTheme), so nothing tints
+     * a view by hand any more. The tint helpers that ask this do nothing.
+     */
     @JvmStatic
     val materialYou
-        get() = ThemeStoreHack.isMaterialYou && prefs.getBoolean(MATERIAL_YOU, VersionUtils.hasS())
+        get() = true
 
+    /**
+     * "Use wallpaper colours" (Android 12 and later): off means the palette grows from the accent
+     * the user picked instead.
+     */
     @JvmStatic
-    var wallpaperAccent
-        get() = prefs.getBoolean(
-            WALLPAPER_ACCENT,
-            VersionUtils.hasOreoMR1() && !VersionUtils.hasS()
-        )
-        set(value) = prefs.edit {
-            putBoolean(WALLPAPER_ACCENT, value)
-        }
+    val useWallpaperColors
+        get() = prefs.getBoolean(MATERIAL_YOU, true)
 
     @JvmStatic
     var appOpenCount
@@ -121,27 +89,6 @@ object BasePreferenceUtil {
         set(value) = prefs.edit {
             putInt(APP_OPEN_COUNT, value)
         }
-
-    var isColoredAppShortcuts
-        get() = prefs.getBoolean(
-            COLORED_APP_SHORTCUTS, true
-        )
-        set(value) = prefs.edit {
-            putBoolean(COLORED_APP_SHORTCUTS, value)
-        }
-
-    @JvmStatic
-    var isDesaturatedColor
-        get() = prefs.getBoolean(
-            DESATURATED_COLOR, false
-        )
-        set(value) = prefs.edit {
-            putBoolean(DESATURATED_COLOR, value)
-        }
-
-    @JvmStatic
-    val circlePlayButton
-        get() = prefs.getBoolean(CIRCLE_PLAY_BUTTON, false)
 
     @JvmStatic
     fun getGeneralThemeValue(isSystemDark: Boolean): ThemeMode {

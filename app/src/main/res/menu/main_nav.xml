@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The four top-level pages of the app (activity/main/MainNavBar). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_library"
+        android:icon="@drawable/ic_my_subs"
+        android:title="@string/library_label" />
+    <item
+        android:id="@+id/nav_episodes"
+        android:icon="@drawable/ic_episodes"
+        android:title="@string/episodes_label" />
+    <item
+        android:id="@+id/nav_playlist"
+        android:icon="@drawable/ic_playlist"
+        android:title="@string/playlist_label" />
+    <item
+        android:id="@+id/nav_downloads"
+        android:icon="@drawable/ic_download"
+        android:title="@string/downloads_label" />
+</menu>

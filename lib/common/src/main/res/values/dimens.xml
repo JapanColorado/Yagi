@@ -44,4 +44,14 @@
     <dimen name="settings_main_screen_button_icon_rounded_corners_radius">12dp</dimen>
     <dimen name="settings_main_screen_button_icon_padding">8dp</dimen>
     <dimen name="seekbar_padding">16dp</dimen>
+
+    <!-- The shape scale every screen shares (see "Design system" in CLAUDE.md). -->
+    <dimen name="yagi_corner_cover">12dp</dimen>
+    <dimen name="yagi_corner_cover_small">8dp</dimen>
+    <dimen name="yagi_corner_card">16dp</dimen>
+    <dimen name="yagi_corner_tile">14dp</dimen>
+    <dimen name="yagi_corner_sheet">28dp</dimen>
+    <dimen name="yagi_screen_margin">16dp</dimen>
+    <dimen name="yagi_top_bar_height">64dp</dimen>
+    <dimen name="yagi_row_cover">56dp</dimen>
 </resources>

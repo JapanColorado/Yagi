@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The design system: the type scale, shapes and components every screen is built from. It is
+    the language of the player, written down so the rest of the app speaks it too; "Design
+    system" in CLAUDE.md is the prose version. Colours are always Material 3 roles of the theme:
+      ?colorSurface                    the page
+      ?colorSurfaceContainer           a panel on it: bars, docks, cards, sheets
+      ?colorSurfaceContainerHighest    a filled control: tiles, tonal buttons, unselected chips
+      ?colorSecondaryContainer         what is selected (with ?colorOnSecondaryContainer)
+      ?colorPrimary                    the accent: the one primary action, links, progress
+      ?colorOnSurface / ?colorOnSurfaceVariant   text and icons / secondary text and icons
+      ?colorOutlineVariant             hairlines, where a boundary is needed at all
+-->
+<resources>
+
+    <!-- Type: five steps. -->
+    <style name="TextAppearance.Yagi" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <!-- A screen's name in its top bar. -->
+    <style name="TextAppearance.Yagi.ScreenTitle">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- The name of the thing a page is about: an episode, a podcast, a book. -->
+    <style name="TextAppearance.Yagi.Headline">
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- A section heading inside a page. -->
+    <style name="TextAppearance.Yagi.Section">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- The first line of a list row; running text. -->
+    <style name="TextAppearance.Yagi.Item">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- The second line of a list row, dates, sizes, counts. -->
+    <style name="TextAppearance.Yagi.Meta">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- The label of a tile, tool, chip or tab. -->
+    <style name="TextAppearance.Yagi.Label">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Shapes. -->
+    <style name="ShapeAppearance.Yagi.Cover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/yagi_corner_cover</item>
+    </style>
+
+    <style name="ShapeAppearance.Yagi.CoverSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/yagi_corner_cover_small</item>
+    </style>
+
+    <style name="ShapeAppearance.Yagi.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Navigation. -->
+    <style name="Widget.Yagi.NavigationBar" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">?colorSurfaceContainer</item>
+        <item name="backgroundTint">@null</item>
+        <item name="elevation">0dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="itemPaddingTop">8dp</item>
+        <item name="itemPaddingBottom">10dp</item>
+    </style>
+
+    <style name="Widget.Yagi.NavigationRail" parent="Widget.Material3.NavigationRailView">
+        <item name="android:background">?colorSurfaceContainer</item>
+        <item name="backgroundTint">@null</item>
+        <item name="elevation">0dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="menuGravity">center</item>
+    </style>
+
+    <!-- A pill: one of a row of choices (page tabs, sections, filters). Selected = filled. -->
+    <style name="Widget.Yagi.Pill" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:background">@drawable/yagi_pill_background</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/yagi_pill_text</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- A tile: a labelled one-tap action, icon over label (the Playing page's row of four). -->
+    <style name="Widget.Yagi.Tile" parent="">
+        <item name="android:layout_height">58dp</item>
+        <item name="android:background">@drawable/yagi_tile_background</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- Buttons: one filled primary action per screen; everything else tonal or text. -->
+    <style name="Widget.Yagi.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="Widget.Yagi.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="backgroundTint">?colorSurfaceContainerHighest</item>
+        <item name="android:textColor">?colorOnSurface</item>
+        <item name="iconTint">?colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Yagi.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- A round icon button filled with the control colour: the play button of a list row. -->
+    <style name="Widget.Yagi.IconButton.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="backgroundTint">?colorSurfaceContainerHighest</item>
+        <item name="iconTint">?colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Yagi.IconButton" parent="Widget.Material3.Button.IconButton" />
+
+    <!-- Chips are pills too. -->
+    <style name="Widget.Yagi.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">18dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipBackgroundColor">@color/yagi_chip_background</item>
+        <item name="android:textColor">@color/yagi_pill_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textSize">14sp</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+
+    <!-- A count on a cover (new episodes): a small accent pill. -->
+    <style name="Widget.Yagi.Badge" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:minWidth">22dp</item>
+        <item name="android:background">@drawable/yagi_badge_background</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Label</item>
+        <item name="android:textColor">?colorOnPrimary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- A section heading row: 16dp from the edge, room above. -->
+    <style name="Widget.Yagi.SectionHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingEnd">@dimen/yagi_screen_margin</item>
+        <item name="android:paddingTop">20dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Yagi.Section</item>
+    </style>
+</resources>

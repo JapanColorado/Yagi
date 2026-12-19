@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The sections of the Episodes page, as pills under its top bar: All, Favorites, History and
+    Bookmarks (view/EpisodeSections). Hidden where one of these lists is opened from elsewhere.
+-->
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/episodeSections"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipToPadding="false"
+    android:paddingHorizontal="8dp"
+    android:paddingBottom="8dp"
+    android:scrollbars="none"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/sectionAll"
+            style="@style/Widget.Yagi.Pill"
+            android:text="@string/episode_section_all" />
+
+        <TextView
+            android:id="@+id/sectionFavorites"
+            style="@style/Widget.Yagi.Pill"
+            android:text="@string/favorite_episodes_label" />
+
+        <TextView
+            android:id="@+id/sectionHistory"
+            style="@style/Widget.Yagi.Pill"
+            android:text="@string/episode_section_history" />
+
+        <TextView
+            android:id="@+id/sectionBookmarks"
+            style="@style/Widget.Yagi.Pill"
+            android:text="@string/bookmarks_label" />
+    </LinearLayout>
+</HorizontalScrollView>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The one app theme. Every colour on every screen is a Material 3 colour role of this theme
+        (?colorSurface, ?colorSurfaceContainer, ?colorSecondaryContainer, ?colorPrimary, ...); no
+        screen blends or stores colours of its own. Below Android 12 the roles are Material's
+        baseline palette. From Android 12 on (values-v31) they are the wallpaper's palette, or a
+        palette grown from the accent the user picked (YagiTheme installs that per activity).
+    -->
+    <style name="Theme.Yagi.Platform" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <style name="Theme.Yagi.Base" parent="Theme.Yagi.Platform">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:splitMotionEvents">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">?colorSurface</item>
+        <item name="android:actionOverflowButtonStyle">@style/Widget.ActionButton.Overflow</item>
+        <item name="roundSelector">@drawable/round_selector</item>
+        <item name="rectSelector">@drawable/rect_selector</item>
+        <item name="toolbarPopupTheme">@style/ThemeOverlay.AppCompat.DayNight</item>
+        <item name="materialAlertDialogTheme">@style/MaterialAlertDialogTheme</item>
+        <item name="materialButtonStyle">@style/MaterialButtonTheme</item>
+        <item name="materialCardViewStyle">@style/Widget.Yagi.Card</item>
+        <item name="popupMenuStyle">@style/MaterialPopupMenuStyle</item>
+        <item name="popupWindowStyle">@style/MaterialPopupMenuStyle</item>
+        <item name="popupMenuBackground">@drawable/popup_background</item>
+    </style>
+
+    <!-- "Black (AMOLED)": the dark theme with its surfaces taken down to black. -->
+    <style name="ThemeOverlay.Yagi.Black" parent="">
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceDim">#000000</item>
+        <item name="colorSurfaceBright">#2A2A2E</item>
+        <item name="colorSurfaceContainerLowest">#000000</item>
+        <item name="colorSurfaceContainerLow">#0C0C0E</item>
+        <item name="colorSurfaceContainer">#121214</item>
+        <item name="colorSurfaceContainerHigh">#1B1B1E</item>
+        <item name="colorSurfaceContainerHighest">#242428</item>
+    </style>
+
+    <!-- A card is a filled, flat panel: the player dock's colour and corner. -->
+    <style name="Widget.Yagi.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?colorSurfaceContainer</item>
+        <item name="cardCornerRadius">@dimen/yagi_corner_card</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+</resources>

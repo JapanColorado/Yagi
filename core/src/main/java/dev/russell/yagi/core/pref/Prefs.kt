@@ -5,7 +5,6 @@ import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.SubscriptionsFilter
 import dev.russell.yagi.core.service.playback.NotificationCustomAction
 import dev.russell.yagi.core.storage.EpisodeCleanupAlgorithm
-import dev.russell.yagi.core.view.TopAppBarLayout.AppBarMode
 import dev.russell.yagi.model.download.ProxyConfig
 import dev.russell.yagi.model.feed.EpisodeSearchOptions
 import dev.russell.yagi.model.feed.FeedCounter
@@ -51,7 +50,6 @@ object Prefs {
     const val PREF_SHOW_EPISODE_COVER_IN_FEED = "pref_show_episode_cover_in_feed"
     const val PREF_FILTER_FEED = "prefSubscriptionsFilter"
     const val PREF_SUBSCRIPTION_TITLE = "pref_show_sub_title"
-    const val APPBAR_MODE = "appbar_mode"
 
     //playlist sort order
     const val PREF_QUEUE_KEEP_SORTED_ORDER = "pref_playlist_keep_order"
@@ -605,10 +603,6 @@ object Prefs {
     val isFullLockScreen: Boolean
         get() = UiPrefs.isFullLockScreen
 
-    @JvmStatic
-    val appBarMode: AppBarMode
-        get() = UiPrefs.appBarMode
-
     /**
      * The default for ad detection and skipping, used by every feed without a choice of its own
      * (see `AdSkipUtils`). Off on a fresh install.
@@ -709,6 +703,6 @@ object Prefs {
     }
 
     enum class BackButtonBehavior {
-        DEFAULT, OPEN_DRAWER, DOUBLE_TAP, SHOW_PROMPT
+        DEFAULT, DOUBLE_TAP, SHOW_PROMPT
     }
 }

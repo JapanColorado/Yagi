@@ -16,7 +16,6 @@ package dev.russell.yagi.theme.shortcut
 
 import dev.russell.yagi.common.R
 import dev.russell.yagi.common.util.RetroUtil
-import dev.russell.yagi.common.util.BasePreferenceUtil
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -24,19 +23,11 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
-import android.util.TypedValue
 import androidx.annotation.RequiresApi
-import dev.russell.yagi.theme.ThemeStore
 
 @RequiresApi(Build.VERSION_CODES.N_MR1)
 object AppShortcutIconGenerator {
-    fun generateThemedIcon(context: Context, iconId: Int): Icon {
-        return if (BasePreferenceUtil.isColoredAppShortcuts) {
-            generateUserThemedIcon(context, iconId)
-        } else {
-            generateDefaultThemedIcon(context, iconId)
-        }
-    }
+    fun generateThemedIcon(context: Context, iconId: Int): Icon = generateDefaultThemedIcon(context, iconId)
 
     private fun generateDefaultThemedIcon(context: Context, iconId: Int): Icon {
         // Return an Icon of iconId with default colors
@@ -45,17 +36,6 @@ object AppShortcutIconGenerator {
             iconId,
             context.getColor(dev.russell.yagi.theme.R.color.app_shortcut_default_foreground),
             context.getColor(dev.russell.yagi.theme.R.color.app_shortcut_default_background)
-        )
-    }
-
-    private fun generateUserThemedIcon(context: Context, iconId: Int): Icon {
-        // Get background color from context's theme
-        val typedColorBackground = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.colorBackground, typedColorBackground, true)
-
-        // Return an Icon of iconId with those colors
-        return generateThemedIcon(
-            context, iconId, ThemeStore.accentColor(context), typedColorBackground.data
         )
     }
 

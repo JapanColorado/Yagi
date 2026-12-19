@@ -1,16 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.Yagi.FollowSystem" parent="Theme.Yagi.Base.Adaptive">
-        <item name="android:statusBarColor">@android:color/transparent</item>
-    </style>
 
 
-    <style name="Theme.Yagi.MD3" parent="@style/Theme.Material3.DayNight.NoActionBar">
-        <item name="roundSelector">@drawable/round_selector</item>
-        <item name="rectSelector">@drawable/rect_selector</item>
-        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Elevated</item>
-        <item name="materialButtonStyle">@style/MaterialButtonTheme</item>
-    </style>
 
     <style name="Theme.Yagi.Notification" parent="@android:style/TextAppearance.StatusBar.EventContent" />
 
@@ -33,13 +24,14 @@
     <style name="Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/yagi_top_bar_height</item>
         <item name="popupTheme">?toolbarPopupTheme</item>
         <item name="android:transitionName" tools:ignore="NewApi">toolbar</item>
         <item name="layout_collapseMode">pin</item>
-        <item name="contentInsetStartWithNavigation">0dp</item>
         <item name="navigationIcon">@drawable/ic_keyboard_backspace_black</item>
-        <item name="contentInsetStart">0dp</item>
-        <item name="titleMarginStart">16dp</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Yagi.ScreenTitle</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.Yagi.Meta</item>
+        <item name="titleCentered">false</item>
     </style>
 
     <style name="mcab_theme" parent="@style/ThemeOverlay.MaterialComponents.Light">
@@ -280,7 +272,7 @@
         </item>
     </style>
 
-    <style name="Theme.AppWidget" parent="Theme.Yagi.FollowSystem" />
+    <style name="Theme.AppWidget" parent="Theme.Yagi.Base" />
 
     <style name="aboutSettingsContainer">
         <item name="android:background">?attr/rectSelector</item>

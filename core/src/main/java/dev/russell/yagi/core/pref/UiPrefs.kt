@@ -1,7 +1,5 @@
 package dev.russell.yagi.core.pref
 
-import dev.russell.yagi.common.util.BasePreferenceUtil.materialYou
-import dev.russell.yagi.common.util.ThemeUtils.generalThemeValue
 import dev.russell.yagi.core.R
 import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.EpisodeFilterOptions
@@ -10,7 +8,6 @@ import dev.russell.yagi.core.pref.PrefsStore.context
 import dev.russell.yagi.core.pref.PrefsStore.getString
 import dev.russell.yagi.core.pref.PrefsStore.prefs
 import dev.russell.yagi.core.service.playback.NotificationCustomAction
-import dev.russell.yagi.core.view.TopAppBarLayout.AppBarMode
 import dev.russell.yagi.model.feed.EpisodeSearchOptions
 import dev.russell.yagi.model.feed.FeedCounter
 import dev.russell.yagi.model.feed.FeedItemFilter
@@ -18,7 +15,6 @@ import android.os.Build
 import android.text.TextUtils
 import androidx.annotation.StyleRes
 import androidx.core.app.NotificationCompat
-import dev.russell.yagi.common.theme.ThemeMode
 
 /**
  * Owns everything the user sees: the app theme and now-playing skin, the subscription list
@@ -48,29 +44,10 @@ internal object UiPrefs {
     private const val NOTIFICATION_BUTTON_FAST_FORWARD = 1
     private const val NOTIFICATION_BUTTON_SKIP = 2
 
-    /**
-     * Returns the current theme.
-     *
-     * @return R.style.Theme_Yagi_Light or R.style.Theme_Yagi_Dark
-     */
+    /** The app theme; `YagiTheme.apply` adds what the user chose in Settings > Appearance. */
     @get:StyleRes
     val theme: Int
-        get() = if (materialYou) {
-            if (generalThemeValue(context) === ThemeMode.BLACK) R.style.Theme_Yagi_MD3_Base_Black else R.style.Theme_Yagi_MD3_Base
-        } else {
-            val themeMode = generalThemeValue(
-                context
-            )
-            if (themeMode === ThemeMode.LIGHT) {
-                R.style.Theme_Yagi_Light
-            } else if (themeMode === ThemeMode.DARK) {
-                R.style.Theme_Yagi_Dark
-            } else if (themeMode === ThemeMode.BLACK) {
-                R.style.Theme_Yagi_TrueBlack
-            } else {
-                R.style.Theme_Yagi_Light
-            }
-        }
+        get() = R.style.Theme_Yagi
 
     var compactNotificationButtons: List<Int>
         get() {
@@ -172,10 +149,7 @@ internal object UiPrefs {
         return prefs.getBoolean(Prefs.PREF_SHOW_TIME_LEFT, false)
     }
 
-    /**
-     * Whether to show the most recently opened page: "1" is the first item, "0" is the most recent one.
-     * @return
-     */
+    /** Whether the app opens on the page that was open last ("0") or always on the Library ("1"). */
     fun shouldShowLastPageOfHome(): Boolean {
         return prefs.getString(Prefs.PREF_HOME_PAGE, "0") == "0"
     }
@@ -262,7 +236,6 @@ internal object UiPrefs {
 
     val backButtonBehavior: Prefs.BackButtonBehavior
         get() = when (prefs.getString(Prefs.PREF_BACK_BUTTON_BEHAVIOR, "default")) {
-            "drawer" -> Prefs.BackButtonBehavior.OPEN_DRAWER
             "doubletap" -> Prefs.BackButtonBehavior.DOUBLE_TAP
             "prompt" -> Prefs.BackButtonBehavior.SHOW_PROMPT
             "default" -> Prefs.BackButtonBehavior.DEFAULT
@@ -342,18 +315,6 @@ internal object UiPrefs {
 
     val isFullLockScreen: Boolean
         get() = prefs.getBoolean(Prefs.PREF_FULL_LOCK_SCREEN, false)
-
-    val appBarMode: AppBarMode
-        get() {
-            val value = prefs.getString(Prefs.APPBAR_MODE, "1")
-            return if (value == "0") {
-                AppBarMode.COLLAPSING
-            } else if (value == "2") {
-                AppBarMode.FIXED
-            } else {
-                AppBarMode.SIMPLE
-            }
-        }
 
     /**
      * Whether to show two columns in landscape orientation.

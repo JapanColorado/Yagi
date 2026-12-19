@@ -6,7 +6,6 @@ import dev.russell.yagi.core.appsync.AppSync
 import dev.russell.yagi.common.extensions.setLightStatusBarAuto
 import dev.russell.yagi.common.extensions.setNavigationBarColor
 import dev.russell.yagi.common.extensions.surfaceColor
-import dev.russell.yagi.common.util.BasePreferenceUtil.libraryCategory
 import dev.russell.yagi.common.util.RetroUtil
 import dev.russell.yagi.common.util.Timber
 import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
@@ -16,7 +15,7 @@ import dev.russell.yagi.R
 import dev.russell.yagi.activity.main.MainFragmentNavigator
 import dev.russell.yagi.activity.main.MainHardwareKeys
 import dev.russell.yagi.activity.main.MainIntentHandler
-import dev.russell.yagi.activity.main.MainNavDrawer
+import dev.russell.yagi.activity.main.MainNavBar
 import dev.russell.yagi.activity.main.MainPlayerSheet
 import dev.russell.yagi.activity.main.NotificationPermissionPrompter
 import dev.russell.yagi.core.event.DownloadEvent
@@ -29,8 +28,6 @@ import dev.russell.yagi.event.MessageEvent
 import dev.russell.yagi.fragment.AudioPlayerFragment
 import dev.russell.yagi.fragment.DiscoverFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
-import dev.russell.yagi.fragment.NavigationDrawerFragment
-import dev.russell.yagi.fragment.NavigationDrawerFragment.Companion.getLastNavFragment
 import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.fragment.TransitionEffect
@@ -68,7 +65,6 @@ import dev.russell.yagi.core.storage.DBReader
 import io.reactivex.Maybe
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
-import org.apache.commons.lang3.ArrayUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -77,15 +73,15 @@ import org.greenrobot.eventbus.ThreadMode
 /**
  * The activity that is shown when the user launches the app.
  *
- * The heavy lifting lives in four collaborators created in [onCreate]: [MainNavDrawer] (drawer +
- * per-fragment toolbar toggle), [MainFragmentNavigator] (top-level and child fragment
+ * The heavy lifting lives in four collaborators created in [onCreate]: [MainNavBar] (the
+ * navigation bar and each fragment's toolbar icon), [MainFragmentNavigator] (top-level and child fragment
  * transactions), [MainPlayerSheet] (mini/full player bottom sheet, palette colour, anchored
  * snackbars) and [MainIntentHandler] (launch intents and deep links). The activity keeps the
  * lifecycle callbacks, the EventBus subscriber and the hardware-key handling, and forwards its
  * public API to the collaborators.
  */
 class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
-    private lateinit var navDrawerController: MainNavDrawer
+    private lateinit var navBar: MainNavBar
     private lateinit var fragmentNavigator: MainFragmentNavigator
     private lateinit var playerSheet: MainPlayerSheet
     private lateinit var intentHandler: MainIntentHandler
@@ -121,41 +117,23 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         recycledViewPool.setMaxRecycledViews(R.id.view_type_episode_item, 25)
         PreferenceManager.getDefaultSharedPreferences(this)
             .registerOnSharedPreferenceChangeListener(this)
-        navDrawerController = MainNavDrawer(this) { fragmentNavigator.openPendingFragment() }
-        fragmentNavigator = MainFragmentNavigator(
-            this,
-            { navDrawerController.isDrawerOpen },
-            { navDrawerController.closeDrawerNow() }
-        )
+        navBar = MainNavBar(this) { tag ->
+            loadFragment(tag, null)
+            playerSheet.collapse()
+        }
+        fragmentNavigator = MainFragmentNavigator(this) { tag -> navBar.select(tag) }
         Timber.d("app version %s , %s", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
         Timber.d("Android: " + Build.VERSION.RELEASE + " " + Build.MANUFACTURER + " " + Build.MODEL)
         val fm = supportFragmentManager
         if (fm.findFragmentByTag(MAIN_FRAGMENT_TAG) == null) {
-            //first look up the tag saved last time
-            var lastFragment = getLastNavFragment(this)
-            if (!Prefs.shouldShowLastPageOfHome()) {
-                //if configured to open the first item, iterate to find it
-                val categoryInfoList = libraryCategory
-                for ((tag, visible) in categoryInfoList) {
-                    if (visible) {
-                        lastFragment = tag
-                        break
-                    }
-                }
-            }
-            if (ArrayUtils.contains(NavigationDrawerFragment.NAV_DRAWER_TAGS, lastFragment)) {
-                //draw tag
-                loadFragment(lastFragment, null)
+            val lastPage = if (Prefs.shouldShowLastPageOfHome()) MainNavBar.getLastPage(this) else SubFeedsFragment.TAG
+            val feedId = lastPage?.toLongOrNull()
+            if (feedId != null) {
+                // the page open last was a podcast
+                loadFeedFragmentById(feedId, null)
             } else {
-                try {
-                    //feed
-                    loadFeedFragmentById(lastFragment.orEmpty().toInt().toLong(), null)
-                } catch (e: NumberFormatException) {
-                    // it's not a number, this happens if we removed
-                    // a label from the NAV_DRAWER_TAGS
-                    // give them a nice default...
-                    loadFragment(PlaylistFragment.TAG, null)
-                }
+                // an unknown tag (a page that no longer exists) opens the Library
+                loadFragment(lastPage, null)
             }
         }
 
@@ -168,11 +146,9 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         )
         transaction.commit()
 
-        navDrawerController.scheduleAttach()
-
         checkFirstLaunch()
         PreferenceUpgrader.checkUpgrades(this)
-        playerSheet = MainPlayerSheet(this, navDrawerController.navDrawerView)
+        playerSheet = MainPlayerSheet(this, navBar.view.takeIf { navBar.isBottomBar })
         intentHandler = MainIntentHandler(this, fragmentNavigator, playerSheet)
         registerBackCallbacks()
 
@@ -204,7 +180,7 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
      * @param displayUpArrow
      */
     fun setupToolbarToggle(toolbar: Toolbar, displayUpArrow: Boolean) {
-        navDrawerController.setupToolbarToggle(toolbar, displayUpArrow)
+        navBar.setupToolbar(toolbar, displayUpArrow)
     }
 
     private fun checkFirstLaunch() {
@@ -222,9 +198,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
             edit.apply()
         }
     }
-
-    val isDrawerOpen: Boolean
-        get() = navDrawerController.isDrawerOpen
 
     fun setPlayerVisible(visible: Boolean) {
         playerSheet.setPlayerVisible(visible)
@@ -261,16 +234,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         fragmentNavigator.loadChildFragment(fragment, transition)
     }
 
-    override fun onPostCreate(savedInstanceState: Bundle?) {
-        super.onPostCreate(savedInstanceState)
-        navDrawerController.onPostCreate()
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        navDrawerController.onConfigurationChanged(newConfig)
-    }
-
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
         playerSheet.onRestoreInstanceState()
@@ -297,7 +260,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     override fun onDestroy() {
         Timber.d("onDestroy")
         super.onDestroy()
-        navDrawerController.onDestroy()
         EventBus.getDefault().unregister(this)
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(this)
@@ -313,9 +275,7 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return if (navDrawerController.onOptionsItemSelected(item)) { // Tablet layout does not have a drawer
-            true
-        } else if (item.itemId == android.R.id.home) {
+        return if (item.itemId == android.R.id.home) {
             if (supportFragmentManager.backStackEntryCount > 0) {
                 supportFragmentManager.popBackStack()
             }
@@ -325,20 +285,10 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         }
     }
 
-    var drawerCloseCallback: (() -> Unit)?
-        get() = navDrawerController.drawerCloseCallback
-        set(value) {
-            navDrawerController.drawerCloseCallback = value
-        }
-
-    fun closeDrawer(callback: (() -> Unit)?) {
-        navDrawerController.closeDrawer(callback)
-    }
-
     /**
      * Back is split over [OnBackPressedCallback]s so predictive back knows in advance whether the
      * app will handle it. The dispatcher asks the most recently added enabled callback first, so
-     * the order is: drawer (enabled while open), player sheet (enabled while expanded), the
+     * the order is: player sheet (enabled while expanded), the
      * FragmentManager's own back-stack callback (registered in super.onCreate), [homeCallback]
      * (back from any other top-level page goes to Library, i.e. [SubFeedsFragment]), and finally [exitCallback] for
      * the configured root behaviour on Library. At most one of the last three is enabled.
@@ -347,7 +297,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         onBackPressedDispatcher.addCallback(this, exitCallback)
         onBackPressedDispatcher.addCallback(this, homeCallback)
         onBackPressedDispatcher.addCallback(this, playerSheet.backCallback)
-        onBackPressedDispatcher.addCallback(this, navDrawerController.backCallback)
         supportFragmentManager.addOnBackStackChangedListener { updateExitCallback() }
         // Switching top-level pages replaces the main fragment without touching the back stack
         supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
@@ -379,8 +328,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         homeCallback.isEnabled = awayFromHome
         exitCallback.isEnabled = !awayFromHome && supportFragmentManager.backStackEntryCount == 0 &&
             when (Prefs.backButtonBehavior) {
-                // Tablet layout does not have a drawer, so there is nothing to open
-                BackButtonBehavior.OPEN_DRAWER -> navDrawerController.hasDrawer
                 BackButtonBehavior.SHOW_PROMPT, BackButtonBehavior.DOUBLE_TAP -> true
                 else -> false
             }
@@ -389,7 +336,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     private val exitCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             when (Prefs.backButtonBehavior) {
-                BackButtonBehavior.OPEN_DRAWER -> navDrawerController.openDrawer()
                 BackButtonBehavior.SHOW_PROMPT -> AccentMaterialDialog(
                     this@MainActivity,
                     R.style.MaterialAlertDialogTheme
@@ -475,9 +421,7 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        if (key == Prefs.PREF_TOGGLE_ADD_CONTROLS
-            || key == Prefs.APPBAR_MODE
-            || key == Prefs.PREF_COLUMN_IN_LANDSCAPE) {
+        if (key == Prefs.PREF_TOGGLE_ADD_CONTROLS || key == Prefs.PREF_COLUMN_IN_LANDSCAPE) {
             postRecreate()
         } else if(key == ThemeConstants.TOGGLE_FULL_SCREEN){
             clearAllAppcompactActivities(true)

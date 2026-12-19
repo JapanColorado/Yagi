@@ -1,5 +1,4 @@
 <resources>
-
-    <style name="Theme.Yagi.Splash" parent="Theme.Yagi.FollowSystem">
+    <style name="Theme.Yagi.Splash" parent="Theme.Yagi">
     </style>
 </resources>

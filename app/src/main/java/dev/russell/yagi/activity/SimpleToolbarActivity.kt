@@ -1,11 +1,9 @@
 package dev.russell.yagi.activity
 
 import dev.russell.yagi.common.extensions.*
-import dev.russell.yagi.common.util.BasePreferenceUtil
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatDelegate
 import dev.russell.yagi.theme.util.VersionUtils
-import dev.russell.yagi.common.theme.ThemeManager
+import dev.russell.yagi.common.theme.YagiTheme
 import dev.russell.yagi.R
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.common.activity.ToolbarBaseActivity
@@ -29,12 +27,6 @@ abstract class SimpleToolbarActivity : ToolbarBaseActivity() {
     }
 
     private fun updateTheme() {
-        setTheme(Prefs.theme)
-        AppCompatDelegate.setDefaultNightMode(ThemeManager.getNightMode(application))
-
-        if (BasePreferenceUtil.circlePlayButton) {
-            //enabling this breaks the context menu background and icons, so it stays off
-            setTheme(R.style.CircleFABOverlay)
-        }
+        YagiTheme.apply(this, Prefs.theme)
     }
 }

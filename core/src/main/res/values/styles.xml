@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.Yagi.Splash" parent="Theme.Yagi.FollowSystem">
+    <style name="Theme.Yagi.Splash" parent="Theme.Yagi">
         <item name="android:windowBackground">@drawable/splash</item>
     </style>
 
-    <!-- Note: if an activity does not declare a theme in the manifest first, the text of item popups does not change color when switching themes with MD3. Reason unknown. -->
     <style name="MainTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
     </style>
 
-    <style name="Theme.Yagi.MD3.Base" parent="Theme.Yagi.MD3">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:splitMotionEvents">false</item>
-        <item name="background_elevated">@color/background_elevated</item>
+    <!-- The app theme: lib/common's Theme.Yagi.Base plus the app's own attributes. -->
+    <style name="Theme.Yagi" parent="Theme.Yagi.Base">
+        <item name="background_elevated">?colorSurfaceContainerHigh</item>
         <item name="third_text_color">@color/highlight</item>
 
         <item name="icon_red">@color/swipe_red</item>
@@ -20,59 +18,7 @@
         <item name="icon_green">@color/md_green_500</item>
         <item name="icon_purple">@color/swipe_purple</item>
         <item name="icon_gray">@color/swipe_gray</item>
-        <item name="icon_blue">@color/md_blue_A400</item>
-    </style>
-
-    <style name="Theme.Yagi.MD3.Base.Black" parent="Theme.Yagi.MD3.Base"/>
-
-    <style name="Theme.Yagi.Light" parent="Theme.Base.Yagi.Light">
-        <!-- Room for API dependent attributes -->
-    </style>
-
-    <style name="Theme.Base.Yagi.Light" parent="Theme.Yagi.Base.Light">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:splitMotionEvents">false</item>
-
-        <item name="background_elevated">@color/background_elevated</item>
-        <item name="third_text_color">@color/highlight</item>
-
-        <item name="icon_red">@color/md_red_A400</item>
-        <item name="icon_yellow">@color/md_yellow_A800</item>
-        <item name="icon_green">@color/md_green_500</item>
-        <item name="icon_purple">@color/md_deep_purple_500</item>
-        <item name="icon_gray">@color/md_grey_800</item>
-        <item name="icon_blue">@color/md_blue_A400</item>
-    </style>
-
-    <style name="Theme.Yagi.Dark" parent="Theme.Yagi.Base">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:splitMotionEvents">false</item>
-
-        <item name="background_elevated">@color/background_elevated</item>
-        <item name="third_text_color">@color/highlight</item>
-
-        <item name="icon_red">@color/swipe_dark_red</item>
-        <item name="icon_yellow">@color/md_yellow_A800</item>
-        <item name="icon_green">@color/md_green_500</item>
-        <item name="icon_purple">@color/md_deep_purple_300</item>
-        <item name="icon_gray">@color/swipe_dark_gray</item>
-        <item name="icon_blue">@color/md_blue_500</item>
-    </style>
-
-
-    <style name="Theme.Yagi.TrueBlack" parent="Theme.Yagi.Base.Black">
-        <item name="android:textAllCaps">false</item>
-        <item name="android:splitMotionEvents">false</item>
-
-        <item name="background_elevated">@color/black</item>
-        <item name="third_text_color">@color/highlight_trueblack</item>
-
-        <item name="icon_red">@color/swipe_dark_red</item>
-        <item name="icon_yellow">@color/md_yellow_A800</item>
-        <item name="icon_green">@color/md_green_500</item>
-        <item name="icon_purple">@color/md_deep_purple_300</item>
-        <item name="icon_gray">@color/swipe_dark_gray</item>
-        <item name="icon_blue">@color/md_blue_500</item>
+        <item name="icon_blue">@color/swipe_blue</item>
     </style>
 
 
@@ -82,7 +28,7 @@
     </style>
 
 
-    <style name="Theme.Yagi.VideoPlayer" parent="@style/Theme.Yagi.Dark">
+    <style name="Theme.Yagi.VideoPlayer" parent="@style/Theme.Yagi">
         <item name="windowActionBarOverlay">true</item>
     </style>
 

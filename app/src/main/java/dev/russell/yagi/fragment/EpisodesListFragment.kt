@@ -6,6 +6,7 @@ import dev.russell.yagi.common.util.MenuIconUtil.showToolbarMenuIcon
 import dev.russell.yagi.common.util.TopSnackbarUtil.showSnack
 import dev.russell.yagi.BuildConfig
 import dev.russell.yagi.R
+import dev.russell.yagi.view.EpisodeSections
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.adapter.EpisodeItemListAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter
@@ -173,6 +174,12 @@ abstract class EpisodesListFragment : Fragment(), OnSelectModeListener, DoubleCl
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         retainInstance = true
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // after the subclass named its toolbar: as a section of Episodes the page is "Episodes"
+        EpisodeSections.bind(view, toolbar, this, !displayUpArrow)
     }
 
     override fun onCreateView(

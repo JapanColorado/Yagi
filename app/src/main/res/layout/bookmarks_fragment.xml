@@ -11,7 +11,10 @@
         style="?appBarLayoutStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true" />
+        android:fitsSystemWindows="true">
+
+        <include layout="@layout/episode_sections" />
+    </dev.russell.yagi.core.view.TopAppBarLayout>
 
     <FrameLayout
         android:id="@+id/content"

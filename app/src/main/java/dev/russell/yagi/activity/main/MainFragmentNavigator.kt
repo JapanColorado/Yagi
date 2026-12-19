@@ -7,7 +7,7 @@ import dev.russell.yagi.fragment.DownloadPagerFragment
 import dev.russell.yagi.fragment.EpisodesFragment
 import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
-import dev.russell.yagi.fragment.NavigationDrawerFragment.Companion.saveLastNavFragment
+import dev.russell.yagi.fragment.PlaybackHistoryFragment
 import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.fragment.TransitionEffect
@@ -18,20 +18,15 @@ import androidx.fragment.app.Fragment
 import org.apache.commons.lang3.Validate
 
 /**
- * Owns MainActivity's top-level fragment navigation: turning a nav-drawer tag or a feed id into a
- * fragment, replacing the single "main" fragment (clearing the back stack on the way), and pushing
- * child fragments with their transition animations. Because a replace made while the drawer is open
- * looks broken, a requested fragment is parked in [openPendingFragment]'s slot and the drawer is
- * asked to close; the drawer owner calls [openPendingFragment] once it finished closing. It never
- * touches the drawer directly - it only asks through the two callbacks given at construction.
+ * Owns MainActivity's fragment navigation: turning a page tag or a feed id into a fragment,
+ * replacing the single "main" fragment (clearing the back stack on the way), and pushing child
+ * fragments with their transition animations. [onPageShown] hears the tag of every top-level
+ * page it opens, so the navigation bar can follow.
  */
 internal class MainFragmentNavigator(
     private val activity: AppCompatActivity,
-    private val isDrawerOpen: () -> Boolean,
-    private val closeDrawer: () -> Unit
+    private val onPageShown: (tag: String?) -> Unit
 ) {
-    private var needtoOpenFragmentLater: Fragment? = null
-
     /**
      * Load a fragment by tag. This replaces, so the stack only ever holds one fragment.
      * @param tag
@@ -49,19 +44,21 @@ internal class MainFragmentNavigator(
             SubFeedsFragment.TAG -> fragment =
                 SubFeedsFragment()
             FavoriteEpisodesFragment.TAG -> fragment = FavoriteEpisodesFragment()
+            PlaybackHistoryFragment.TAG -> fragment = PlaybackHistoryFragment()
             BookmarksFragment.TAG -> fragment = BookmarksFragment()
             else -> {
-                // default to the queue
-                fragment = PlaylistFragment()
-                tag = PlaylistFragment.TAG
+                // default to the Library
+                fragment = SubFeedsFragment()
+                tag = SubFeedsFragment.TAG
                 args = null
             }
         }
         if (args != null) {
             fragment.arguments = args
         }
-        saveLastNavFragment(activity, tag)
-        loadFragment(fragment)
+        MainNavBar.saveLastPage(activity, tag)
+        onPageShown(tag)
+        loadFragmentInner(fragment)
     }
 
     /**
@@ -74,27 +71,9 @@ internal class MainFragmentNavigator(
         if (args != null) {
             fragment.arguments = args
         }
-        saveLastNavFragment(activity, feedId.toString())
-        loadFragment(fragment)
-    }
-
-    private fun loadFragment(fragment: Fragment) {
-        if (isDrawerOpen()) {
-            needtoOpenFragmentLater = fragment
-            closeDrawer()
-        } else {
-            loadFragmentInner(fragment)
-        }
-    }
-
-    /**
-     * Called by the drawer once it finished closing.
-     * @return true when a parked fragment was waiting and has now been committed.
-     */
-    fun openPendingFragment(): Boolean {
-        val pendingFragment = needtoOpenFragmentLater ?: return false
-        loadFragmentInner(pendingFragment)
-        return true
+        MainNavBar.saveLastPage(activity, feedId.toString())
+        onPageShown(SubFeedsFragment.TAG)
+        loadFragmentInner(fragment)
     }
 
     private fun loadFragmentInner(fragment: Fragment) {
@@ -119,7 +98,6 @@ internal class MainFragmentNavigator(
         // not commit anything in an AsyncTask, but that's a bigger
         // change than we want now.
         t.commitAllowingStateLoss()
-        needtoOpenFragmentLater = null
     }
 
     /**
@@ -159,10 +137,6 @@ internal class MainFragmentNavigator(
             .add(R.id.main_view, fragment, MainActivity.MAIN_FRAGMENT_TAG)
             .addToBackStack(null)
             .commit()
-
-        /*if (drawerLayout != null) { // Tablet layout does not have a drawer
-            drawerLayout.closeDrawer(navDrawer);
-        }*/
     }
 
     private companion object {
