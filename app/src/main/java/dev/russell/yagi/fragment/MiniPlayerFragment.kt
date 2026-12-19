@@ -16,6 +16,7 @@ import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.common.util.RetroUtil
 import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
+import dev.russell.yagi.core.pref.PlaybackPreferences
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.service.playback.PlaybackService
 import dev.russell.yagi.core.util.TimeSpeedConverter
@@ -25,6 +26,7 @@ import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.event.playback.PlaybackServiceEvent
 import dev.russell.yagi.event.playback.SpeedChangedEvent
 import dev.russell.yagi.fragment.player.PlayerColors
+import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.model.playback.Playable
 import dev.russell.yagi.playback.base.PlayerStatus
 import io.reactivex.Maybe
@@ -207,9 +209,19 @@ class MiniPlayerFragment : Fragment() {
             )
             .apply(options)
             .into(binding.imgvCover)
-        if (controller?.isShowingVideo == true) {
+        if (controller?.isShowingVideo == true && isEpisodePlaying(media)) {
             (activity as? MainActivity)?.bottomSheet?.setState(BottomSheetBehavior.STATE_COLLAPSED)
         }
+    }
+
+    /**
+     * While another episode starts, the controller can still hold the one played before, until it
+     * is bound to the service again. If that one was a video switched to audio only, the service
+     * has already forgotten the switch, so it would look like a video being watched and close the
+     * sheet. Only the episode recorded as playing can do that.
+     */
+    private fun isEpisodePlaying(media: Playable): Boolean {
+        return media !is FeedMedia || media.id == PlaybackPreferences.getCurrentlyPlayingFeedMediaId()
     }
 
     /** Moves the progress line and rewrites "podcast · time left" when its minute changed. */
