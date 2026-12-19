@@ -6,8 +6,6 @@ import dev.russell.yagi.core.R
 import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.EpisodeFilterOptions
 import dev.russell.yagi.core.feed.SubscriptionsFilter
-import dev.russell.yagi.core.playback.AlbumCoverStyle
-import dev.russell.yagi.core.playback.NowPlayingScreen
 import dev.russell.yagi.core.pref.PrefsStore.context
 import dev.russell.yagi.core.pref.PrefsStore.getString
 import dev.russell.yagi.core.pref.PrefsStore.prefs
@@ -258,57 +256,9 @@ internal object UiPrefs {
     val showAutoDownloadReportRaw: Boolean
         get() = prefs.getBoolean(PREF_SHOW_AUTO_DOWNLOAD_REPORT, false)
 
-    fun showSnowFall(): Boolean {
-        return prefs.getBoolean(Prefs.PREF_SNOWFALL, false)
-    }
-
     fun showExtraMiniButtons(): Boolean {
         return prefs.getBoolean(Prefs.PREF_TOGGLE_ADD_CONTROLS, false)
     }
-
-    val isAdapterColor: Boolean
-        get() = prefs.getBoolean(Prefs.PREF_ADAPTIVE_COLOR_APP, true)
-
-    // Also set a cover theme for that now playing
-    var nowPlayingScreen: NowPlayingScreen
-        get() {
-            val id = prefs.getInt(Prefs.NOW_PLAYING_SCREEN_ID, 0)
-            for (nowPlayingScreen in NowPlayingScreen.values()) {
-                if (nowPlayingScreen.id == id) {
-                    return nowPlayingScreen
-                }
-            }
-            return NowPlayingScreen.Normal
-        }
-        set(nowPlayingScreen) {
-            prefs.edit()
-                .putInt(Prefs.NOW_PLAYING_SCREEN_ID, nowPlayingScreen.id)
-                .apply()
-            // Also set a cover theme for that now playing
-            albumCoverStyle = nowPlayingScreen.defaultCoverTheme
-        }
-
-    var ALBUM_COVER_STYLE = "album_cover_style_id"
-
-    var albumCoverStyle: AlbumCoverStyle?
-        get() {
-            val id = prefs.getInt(ALBUM_COVER_STYLE, 0)
-            for (albumCoverStyle in AlbumCoverStyle.values()) {
-                if (albumCoverStyle.id == id) {
-                    return albumCoverStyle
-                }
-            }
-            return AlbumCoverStyle.Normal
-        }
-        set(albumCoverStyle) {
-            val style = checkNotNull(albumCoverStyle) { "albumCoverStyle must not be null" }
-            prefs.edit()
-                .putInt(ALBUM_COVER_STYLE, style.id)
-                .apply()
-        }
-
-    val blurAmount: Int
-        get() = prefs.getInt(Prefs.NEW_BLUR_AMOUNT, 12)
 
     val backButtonBehavior: Prefs.BackButtonBehavior
         get() = when (prefs.getString(Prefs.PREF_BACK_BUTTON_BEHAVIOR, "default")) {

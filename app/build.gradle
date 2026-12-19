@@ -143,7 +143,6 @@ dependencies {
 //    implementation 'com.github.ByteHamster:SearchPreference:v2.1.0'
     implementation 'com.github.xabaras:RecyclerViewSwipeDecorator:1.4'
     implementation 'com.annimon:stream:1.2.2'
-    implementation 'com.github.jetradarmobile:android-snowfall:1.2.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
     implementation 'com.r0adkll:slidableactivity:2.1.0'
     implementation 'com.faltenreich:skeletonlayout:6.0.0'

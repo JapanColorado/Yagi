@@ -441,8 +441,6 @@
     <string name="pref_title_extra_controls">Extra controls</string>
     <string name="pref_summary_extra_controls">Add extra controls for mini player</string>
     <string name="pref_title_circle_button">Circular play button</string>
-    <string name="pref_snow_fall_title">Snow fall effect</string>
-    <string name="pref_snow_fall_sum">It will only be displayed in dark mode</string>
     <string name="pref_auto_delete_sum">Delete episodes after playback is complete</string>
     <string name="pref_auto_delete_title">Auto Delete</string>
     <string name="pref_smart_mark_as_played_sum">Mark an episode as played when the remaining unplayed time is less than the set value</string>
@@ -482,11 +480,7 @@
     <string name="accent_color">Accent color</string>
     <string name="pref_summary_desaturated_color">As per Material Design guide lines in dark mode colors should be desaturated</string>
     <string name="pref_title_desaturated_color">Desaturated color</string>
-    <string name="pref_summary_colored_app">The background and control button colors change according to the album art from the now playing screen</string>
     <string name="pref_summary_colored_app_shortcuts">Colors the app shortcuts in the accent color. Every time you change the color please toggle this to take effect</string>
-    <string name="pref_title_colored_app">Adaptive color</string>
-    <string name="pref_blur_amount_summary">Amount of blur applied for blur themes, lower is faster</string>
-    <string name="pref_blur_amount_title">Blur amount</string>
     <string name="pref_title_app_shortcuts">Colored app shortcuts</string>
     <string name="accent_color_desc">The theme accent color</string>
     <string name="pref_summary_wallpaper_accent">Extract accent color from wallpaper</string>
@@ -594,7 +588,6 @@
     <string name="pref_feed_settings_dialog_msg">This setting is unique to each podcast. You can change it by opening the podcast page.</string>
     <string name="pref_contribute">Contribute</string>
     <string name="pref_show_subscription_title">Show Subscription Title</string>
-    <string name="pref_title_now_playing_screen_appearance">Now playing theme</string>
     <string name="pref_column_display_in_landscape_title">Use column display in landscape</string>
     <string name="pref_column_display_in_landscape_sum">When the phone is in landscape orientation, two columns are displayed, the navigation drawer on the left and the content on the right</string>
 
@@ -918,16 +911,7 @@
 
 
     <string name="sent_from">Sent from</string>
-    <string name="normal">Normal</string>
-    <string name="blur">Blur</string>
-    <string name="color">Color</string>
-    <string name="circular">Circular</string>
-    <string name="vinyl">Vinyl</string>
     <string name="swipe_to_unlock">Swipe to unlock</string>
-    <string name="adaptive">Adaptive</string>
-    <string name="full_card">Full card</string>
-    <string name="blur_card">Blur Card</string>
-    <string name="full">Full</string>
 
     <string name="limit_subs_notify">The maximum number of subscriptions for the free version has been reached</string>
     <string name="opml_title">Select desired shows for subscription</string>
@@ -1158,6 +1142,7 @@
     <string name="transcript_error">Couldn\'t load transcript</string>
     <string name="transcript_empty">This transcript is empty</string>
     <string name="transcript_none">No transcript for this episode</string>
+    <string name="chapters_none">No chapters in this episode</string>
     <string name="transcript_seek_action">Play from here</string>
     <string name="transcript_line_description">%1$s, %2$s</string>
     <string name="transcript_speaker_line">%1$s: %2$s</string>
@@ -1262,4 +1247,30 @@
     <string name="appsync_turn_off">Turn off</string>
     <string name="appsync_turned_on">Claude sync is on</string>
     <string name="appsync_turned_off">Claude sync is off</string>
+
+    <!-- The player sheet -->
+    <string name="close_player_label">Close player</string>
+    <string name="player_tab_playing">Playing</string>
+    <string name="player_tab_notes">Notes</string>
+    <string name="player_tab_up_next">Up next</string>
+    <string name="player_tile_like">Like</string>
+    <string name="player_tile_dislike">Dislike</string>
+    <string name="player_tile_done_next">Done, next</string>
+    <string name="player_tool_speed">Speed</string>
+    <string name="player_tool_sleep">Sleep</string>
+    <string name="player_tool_effects">Effects</string>
+    <string name="player_tool_bookmark">Bookmark</string>
+    <string name="player_tool_ads">Ads</string>
+    <string name="player_tool_ads_count">Ads · %1$d</string>
+    <string name="player_tool_end_ad">End ad</string>
+    <string name="player_chapter_label">%1$d · %2$s</string>
+    <string name="player_seek_bubble_chapter" translatable="false">%1$s\n%2$s</string>
+    <string name="player_speed_value" translatable="false">%1$sx</string>
+    <string name="player_dot_separated">%1$s · %2$s</string>
+    <string name="time_left_minutes">%1$d min left</string>
+    <string name="time_left_hours_minutes">%1$d h %2$d min left</string>
+    <string name="up_next_header">Up next in %1$s · %2$d</string>
+    <string name="playlist_header">%1$s · %2$d</string>
+    <string name="up_next_empty">Nothing else is in this playlist.</string>
+    <string name="open_playlist_label">Open playlist</string>
 </resources>

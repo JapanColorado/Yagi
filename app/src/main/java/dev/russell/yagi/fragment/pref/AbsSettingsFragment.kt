@@ -18,8 +18,6 @@ import dev.russell.yagi.common.activity.ToolbarBaseActivity
 import dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceFragmentCompat
 import dev.russell.yagi.pref.LibraryPreference
 import dev.russell.yagi.pref.LibraryPreferenceDialog
-import dev.russell.yagi.pref.NowPlayingScreenPreference
-import dev.russell.yagi.pref.NowPlayingScreenPreferenceDialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -81,10 +79,6 @@ abstract class AbsSettingsFragment : ATEPreferenceFragmentCompat() {
         when (preference) {
             is LibraryPreference -> {
                 val fragment = LibraryPreferenceDialog.newInstance()
-                fragment.show(childFragmentManager, preference.key)
-            }
-            is NowPlayingScreenPreference -> {
-                val fragment = NowPlayingScreenPreferenceDialog.newInstance()
                 fragment.show(childFragmentManager, preference.key)
             }
             is PodcastSearchEnginePreference -> {

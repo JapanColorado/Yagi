@@ -365,8 +365,6 @@
     <string name="pref_title_extra_controls">Ekstra kontroller</string>
     <string name="pref_summary_extra_controls">Mini oynatıcı için ekstra kontroller ekle</string>
     <string name="pref_title_circle_button">Dairesel oynat düğmesi</string>
-    <string name="pref_snow_fall_title">Kar Yağışı Efekti</string>
-    <string name="pref_snow_fall_sum">Sadece karanlık modda görüntülenecek</string>
     <string name="pref_auto_delete_sum">Oynatma tamamlandıktan sonra bölümleri sil</string>
     <string name="pref_auto_delete_title">Otomatik Sil</string>
     <string name="pref_smart_mark_as_played_sum">Kalan oynanmamış süre ayarlanan değerden az olduğunda bir bölümü oynandı olarak işaretle</string>
@@ -405,11 +403,7 @@
     <string name="accent_color">Vurgu rengi</string>
     <string name="pref_summary_desaturated_color">Material Design yönergelerine göre, koyu modda renkler doygun olmamalıdır</string>
     <string name="pref_title_desaturated_color">Doygunluğu azaltılmış renk</string>
-    <string name="pref_summary_colored_app">Arka plan ve kontrol düğmesi renkleri, şimdi çalınan ekranından albüm kapağına göre değişir</string>
     <string name="pref_summary_colored_app_shortcuts">Uygulama kısayollarının renklerini vurgu rengi ile renklendirir. Rengi değiştirdiğinizde bu işlevin etkili olması için lütfen tekrar etkinleştirin</string>
-    <string name="pref_title_colored_app">Uyarlanabilir renk</string>
-    <string name="pref_blur_amount_summary">Bulanıklık temaları için uygulanan bulanıklık miktarı, düşük değer daha hızlıdır</string>
-    <string name="pref_blur_amount_title">Bulanıklık miktarı</string>
     <string name="pref_title_app_shortcuts">Renklendirilmiş uygulama kısayolları</string>
     <string name="accent_color_desc">Tema vurgu rengi</string>
     <string name="pref_summary_wallpaper_accent">Duvar kağıdından vurgu rengini çıkar</string>
@@ -517,7 +511,6 @@
     <string name="pref_feed_settings_dialog_msg">Bu ayar her podcast\'e özeldir. Podcast sayfasını açarak değiştirebilirsiniz.</string>
     <string name="pref_contribute">Katkıda Bulunun</string>
     <string name="pref_show_subscription_title">Abonelik Başlığını Göster</string>
-    <string name="pref_title_now_playing_screen_appearance">Şimdi Çalan Teması</string>
     <string name="pref_column_display_in_landscape_title">Yatayda Sütun Görünümü Kullanın</string>
     <string name="pref_column_display_in_landscape_sum">Telefon yatay konumda olduğunda, solda navigasyon çekmecesi ve sağda içerik olacak şekilde iki sütun gösterilir</string>
 
@@ -800,16 +793,7 @@
 
 
     <string name="sent_from">Gönderilen</string>
-    <string name="normal">Normal</string>
-    <string name="blur">Bulanık</string>
-    <string name="color">Renk</string>
-    <string name="circular">Dairesel</string>
-    <string name="vinyl">Vinil</string>
     <string name="swipe_to_unlock">Kilidi açmak için kaydırın</string>
-    <string name="adaptive">Uyarlanabilir</string>
-    <string name="full_card">Tam kart</string>
-    <string name="blur_card">Bulanık Kart</string>
-    <string name="full">Tam</string>
 
     <string name="limit_subs_notify">Ücretsiz sürüm için maksimum abonelik sayısına ulaşıldı</string>
     <string name="opml_title">Abonelik için istenen programları seçin</string>

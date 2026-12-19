@@ -352,10 +352,6 @@
   <string name="pref_summary_desaturated_color">根据质感设计规范，深色模式下应使用低饱和度颜色</string>
   <string name="pref_title_app_shortcuts">着色应用快捷方式</string>
   <string name="pref_summary_colored_app_shortcuts">将快捷方式颜色更改为强调色，每次颜色更改后需要切换一下该设置才能生效</string>
-  <string name="pref_summary_colored_app">背景及控件颜色跟随专辑封面变化</string>
-  <string name="pref_title_colored_app">自适应颜色</string>
-  <string name="pref_blur_amount_summary">应用于模糊主题，数值越低加载越快</string>
-  <string name="pref_blur_amount_title">模糊程度</string>
   <string name="pref_auto_delete_title">自动删除</string>
   <string name="pref_smart_mark_as_played_sum">当单集的剩余未播放时长小于设定值时将其标记为已播放</string>
   <string name="pref_smart_mark_as_played_title">智能标记为已播放</string>
@@ -378,8 +374,6 @@
   <string name="pref_title_extra_controls">额外控件</string>
   <string name="pref_summary_extra_controls">给迷你播放器添加额外控件</string>
   <string name="pref_title_circle_button">圆形播放按钮</string>
-  <string name="pref_snow_fall_title">降雪效果</string>
-  <string name="pref_snow_fall_sum">只会在深色模式下显示</string>
   <string name="pref_pauseOnHeadsetDisconnect_title">有线耳机或蓝牙断开</string>
   <string name="pref_unpauseOnHeadsetReconnect_title">有线耳机重新连接</string>
   <string name="pref_unpauseOnBluetoothReconnect_title">蓝牙重新连接</string>
@@ -495,7 +489,6 @@
   <string name="pref_feed_settings_dialog_msg">您可以为每个播客设置不同的间隔或时间，可以通过打开播客页面来改变它</string>
   <string name="pref_contribute">贡献</string>
   <string name="pref_show_subscription_title">显示订阅标题</string>
-  <string name="pref_title_now_playing_screen_appearance">正在播放主题</string>
   <string name="pref_column_display_in_landscape_title">横屏时使用分栏显示</string>
   <string name="pref_column_display_in_landscape_sum">当手机横屏时，显示两栏，左侧是抽屉栏，右侧是内容</string>
 
@@ -778,16 +771,7 @@
   <string name="true_crime">真实案件</string>
 
   <string name="sent_from">来自</string>
-  <string name="normal">正常</string>
-  <string name="blur">模糊</string>
-  <string name="color">颜色</string>
-  <string name="circular">圆形</string>
-  <string name="vinyl">黑胶</string>
   <string name="swipe_to_unlock">滑动以解锁</string>
-  <string name="adaptive">自适应</string>
-  <string name="full_card">填充卡片</string>
-  <string name="blur_card">模糊卡片</string>
-  <string name="full">全屏</string>
 
 
 

@@ -50,7 +50,6 @@ import dev.russell.yagi.MyApp
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.SettingsActivity
 import dev.russell.yagi.appshortcuts.ShortcutsDefaultList
-import dev.russell.yagi.core.playback.NowPlayingScreen
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.dialog.SwipeActionsDialog
 import dev.russell.yagi.event.PlayerStatusEvent
@@ -90,9 +89,6 @@ class AppearancePrefFragment : AbsSettingsFragment(),
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (Prefs.NOW_PLAYING_SCREEN_ID == key) {
-            updateAdaptiveColorEnabled()
-        }
     }
 
     /** Preferences declared in `pref_appearance.xml`; a missing key is a programming error. */
@@ -128,13 +124,6 @@ class AppearancePrefFragment : AbsSettingsFragment(),
         //lock screen backgrounds are not supported from Android 11 on
         requirePreference(Prefs.PREF_LOCKSCREEN_BACKGROUND).isVisible =
             BuildConfig.DEBUG || !VersionUtils.hasR()
-        updateAdaptiveColorEnabled()
-    }
-
-    /** Only the now-playing screens that tint themselves from the cover can color the app. */
-    private fun updateAdaptiveColorEnabled() {
-        requirePreference(Prefs.PREF_ADAPTIVE_COLOR_APP).isEnabled =
-            Prefs.nowPlayingScreen in ADAPTIVE_COLOR_SCREENS
     }
 
     private fun setupSwipeActions() {
@@ -280,7 +269,5 @@ class AppearancePrefFragment : AbsSettingsFragment(),
         private const val PREF_SWIPE_QUEUE = "prefSwipeQueue"
         private const val PREF_SWIPE_EPISODES = "pref_swipe_episodes"
         private const val PREF_SWIPE_FAVORITE = "pref_swipe_favorite"
-        private val ADAPTIVE_COLOR_SCREENS =
-            listOf(NowPlayingScreen.Normal, NowPlayingScreen.Adaptive, NowPlayingScreen.Circle)
     }
 }

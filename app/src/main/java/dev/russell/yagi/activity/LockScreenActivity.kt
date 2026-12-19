@@ -17,15 +17,11 @@ package dev.russell.yagi.activity
 import dev.russell.yagi.R
 import dev.russell.yagi.databinding.ActivityLockScreenBinding
 import dev.russell.yagi.fragment.AudioPlayerFragment
-import dev.russell.yagi.playback.LibraryViewModel
-import dev.russell.yagi.playback.getSelectedAudioPlayerFragment
-import dev.russell.yagi.playback.onPaletteColorChanged
 import android.app.KeyguardManager
 import android.graphics.Color
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.content.getSystemService
-import androidx.lifecycle.ViewModelProvider
 import dev.russell.yagi.theme.util.VersionUtils
 import dev.russell.yagi.common.extensions.setEdgeToEdgeOrImmersive
 import dev.russell.yagi.common.extensions.setStatusBarColor
@@ -37,7 +33,6 @@ import com.r0adkll.slidr.model.SlidrPosition
 
 class LockScreenActivity : SimpleToolbarActivity() {
     private lateinit var binding: ActivityLockScreenBinding
-    private lateinit var libraryViewModel: LibraryViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,12 +42,6 @@ class LockScreenActivity : SimpleToolbarActivity() {
         setTaskDescriptionColorAuto()
         setEdgeToEdgeOrImmersive(R.id.status_bar, true)
         setStatusBarColor(Color.TRANSPARENT, R.id.status_bar)
-
-        libraryViewModel = ViewModelProvider(this).get(
-            LibraryViewModel::class.java
-        )
-
-        updateColor()
 
         val config = SlidrConfig.Builder().listener(object : SlidrListener {
             override fun onSlideStateChanged(state: Int) {
@@ -81,20 +70,12 @@ class LockScreenActivity : SimpleToolbarActivity() {
             val transaction = getSupportFragmentManager().beginTransaction()
             transaction.replace(
                 R.id.audioplayerFragment,
-                getSelectedAudioPlayerFragment(),
+                AudioPlayerFragment(),
                 AudioPlayerFragment.TAG
             )
             transaction.commit()
         }
 
-    }
-
-    private var paletteColor = Color.WHITE
-    private fun updateColor() {
-        libraryViewModel.paletteColor.observe(this) { color: Int ->
-            paletteColor = color
-            onPaletteColorChanged(paletteColor)
-        }
     }
 
     @Suppress("Deprecation")

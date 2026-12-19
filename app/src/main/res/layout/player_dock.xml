@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The player's control dock (fragment/player/PlayerDock): the current chapter, the position bar
+    with its times, the transport row and the labelled tool row. It sits at the bottom of the
+    player in portrait and fills the right half in landscape, so everything in it stays within
+    reach of a thumb whatever page is shown above it. Transport controls keep their left-to-right
+    order in RTL locales.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/player_dock"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/player_dock_background"
+    android:clipChildren="false"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:id="@+id/chapterRow"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/butPrevChapter"
+            style="@style/PlayerRoundButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/prev_chapter"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_round_navigate_before_24" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/txtvChapter"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="13sp"
+            tools:text="3 · The sleeper car problem" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/butNextChapter"
+            style="@style/PlayerRoundButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/next_chapter"
+            android:padding="8dp"
+            app:srcCompat="@drawable/ic_round_navigate_next_24" />
+    </LinearLayout>
+
+    <dev.russell.yagi.view.AdMarkerSeekBar
+        android:id="@+id/sbPosition"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="6dp"
+        android:layout_marginTop="4dp"
+        android:max="500"
+        tools:progress="180" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-4dp"
+        android:layoutDirection="ltr"
+        android:paddingHorizontal="22dp">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/txtvPosition"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:fontFeatureSettings="tnum"
+            android:text="@string/position_default_label"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/txtvLength"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:background="?attr/selectableItemBackground"
+            android:fontFeatureSettings="tnum"
+            android:paddingVertical="6dp"
+            android:paddingStart="12dp"
+            android:text="@string/position_default_label"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="12sp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/player_control"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:clipChildren="false"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/butPrev"
+                style="@style/PlayerRoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/previous_episode_label"
+                android:padding="10dp"
+                app:srcCompat="@drawable/ic_skip_previous_24dp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/butRev"
+                style="@style/PlayerRoundButton"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/rewind_label"
+                android:padding="8dp"
+                app:srcCompat="@drawable/mini_player_skip_back" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvRev"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:fontFamily="sans-serif-medium"
+                android:importantForAccessibility="no"
+                android:paddingTop="2dp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="11sp"
+                tools:text="10" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:clipChildren="false">
+
+            <View
+                android:id="@+id/playCircle"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center"
+                android:background="@drawable/player_play_circle" />
+
+            <dev.russell.yagi.view.PlayButton
+                android:id="@+id/butPlay"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pause_label"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                app:srcCompat="@drawable/ic_play_48dp" />
+
+            <dev.russell.yagi.common.views.AccentProgressBar
+                android:id="@+id/progLoading"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/butFF"
+                style="@style/PlayerRoundButton"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/fast_forward_label"
+                android:padding="8dp"
+                app:srcCompat="@drawable/mini_player_skip_forward" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvFF"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:fontFamily="sans-serif-medium"
+                android:importantForAccessibility="no"
+                android:paddingTop="2dp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="11sp"
+                tools:text="30" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/butSkip"
+                style="@style/PlayerRoundButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/skip_episode_label"
+                android:padding="10dp"
+                app:srcCompat="@drawable/ic_skip_24dp" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/player_tools"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="2dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <LinearLayout
+            android:id="@+id/toolSpeed"
+            style="@style/PlayerTool"
+            android:contentDescription="@string/playback_speed">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvPlaybackSpeed"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                tools:text="1.2x" />
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/PlayerToolLabel"
+                android:text="@string/player_tool_speed" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/toolSleep"
+            style="@style/PlayerTool"
+            android:contentDescription="@string/sleep_timer_label">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgSleep"
+                style="@style/PlayerToolIcon"
+                app:srcCompat="@drawable/ic_sleep" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvSleep"
+                style="@style/PlayerToolLabel"
+                android:fontFeatureSettings="tnum"
+                android:text="@string/player_tool_sleep" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/toolEffects"
+            style="@style/PlayerTool"
+            android:contentDescription="@string/audio_effects">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/PlayerToolIcon"
+                app:srcCompat="@drawable/ic_sliders" />
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/PlayerToolLabel"
+                android:text="@string/player_tool_effects" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/toolBookmark"
+            style="@style/PlayerTool"
+            android:contentDescription="@string/bookmark_add">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/PlayerToolIcon"
+                app:srcCompat="@drawable/ic_bookmark_add" />
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/PlayerToolLabel"
+                android:text="@string/player_tool_bookmark" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/toolAds"
+            style="@style/PlayerTool"
+            android:contentDescription="@string/ad_segments_title">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgAds"
+                style="@style/PlayerToolIcon"
+                app:srcCompat="@drawable/ic_sound_waves" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/txtvAds"
+                style="@style/PlayerToolLabel"
+                android:text="@string/player_tool_ads" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

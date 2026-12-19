@@ -20,7 +20,6 @@ Customization
 - Support lock screen player
 - Custom home page
 - Customize the order and visibility of the navigation drawer
-- Multiple Now Playing Themes
 
 Subscribe/Discover
 - Search by podcast name or keyword
@@ -34,7 +33,6 @@ Play/Audio Effects
 - Support online or offline playback
 - Support for Bluetooth devices
 - Sleep settings
-- Drive mode for your convenience
 - Built-in audio effects such as playback speed, volume boost and skip mute, down mix (mono)
 - Variable playback speed for video podcasts
 - Skip the beginning and end

@@ -308,15 +308,10 @@
   <string name="button_action_skip_episode">跳過這集</string>
   <string name="button_action_restart_episode">重新播放</string>
   <string name="pref_audio_play_custom_title">正在播放界面</string>
-  <string name="pref_title_colored_app">自適應顏色</string>
-  <string name="pref_blur_amount_summary">模糊程度用於「模糊風」主題。數值越低，載入越快</string>
-  <string name="pref_blur_amount_title">模糊程度</string>
   <string name="pref_summary_wallpaper_accent">從桌布上擷取主題色彩</string>
   <string name="pref_title_wallpaper_accent">桌布主題色彩</string>
   <string name="pref_title_extra_controls">額外控制項</string>
   <string name="pref_summary_extra_controls">在迷你播放器增加控制項</string>
-  <string name="pref_snow_fall_title">雪花效果</string>
-  <string name="pref_snow_fall_sum">只會在深色模式下顯示</string>
   <string name="pref_followQueue_sum">當播放完畢時自動跳至待播清單中的下一集</string>
   <string name="pref_auto_delete_sum">播放完畢後刪除該集</string>
   <string name="pref_auto_delete_title">自動刪除</string>
@@ -330,7 +325,6 @@
   <string name="accent_color_desc">主题重點色調</string>
   <string name="pref_title_desaturated_color">低飽和顏色</string>
   <string name="pref_title_app_shortcuts">彩色的應用快捷方式</string>
-  <string name="pref_summary_colored_app">在播放面板上，背景與控制按鈕的顏色將根據的專輯封面顏色而改變</string>
   <string name="pref_summary_colored_app_shortcuts">將重點色調設為應用快捷方式的顏色。每次更改重點色調後，請切換此功能以生效。</string>
   <string name="playback_pref">播放</string>
   <string name="pref_followQueue_title">連續播放</string>
@@ -433,7 +427,6 @@
   <string name="pref_filter_feed_sum">篩選側邊選單及訂閱畫面中顯示的訂閱清單</string>
   <string name="subscriptions_are_filtered">此為篩選過的訂閱清單</string>
   <string name="kept_updated">已設定維持更新</string>
-  <string name="pref_title_now_playing_screen_appearance">現正播放佈景主題</string>
   <string name="pref_column_display_in_landscape_title">橫屏時使用分欄顯示</string>
   <string name="pref_column_display_in_landscape_sum">當手機橫屏時，顯示兩欄，左側是抽屜欄，右側是內容</string>
   <string name="synchronization_episodes_sync">劇集和訂閱同步</string>
@@ -711,16 +704,7 @@
   </plurals>
 
   <string name="sent_from">來自</string>
-  <string name="normal">正常</string>
-  <string name="blur">模糊風</string>
-  <string name="color">彩色風</string>
-  <string name="circular">環形風</string>
-  <string name="vinyl">黑胶</string>
   <string name="swipe_to_unlock">滑動螢幕以解鎖</string>
-  <string name="adaptive">適應風</string>
-  <string name="full_card">全景卡牌風</string>
-  <string name="blur_card">模糊卡牌風</string>
-  <string name="full">全景風</string>
 
   <string name="app_widget_classic_name">經典模式</string>
   <string name="app_widget_md_name">MD</string>

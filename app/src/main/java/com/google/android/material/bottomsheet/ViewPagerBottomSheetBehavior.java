@@ -36,7 +36,11 @@ public class ViewPagerBottomSheetBehavior<V extends View> extends BottomSheetBeh
         if (view instanceof ViewPager2) {
             ViewPager2 viewPager = (ViewPager2) view;
             RecyclerView recycler = (RecyclerView) viewPager.getChildAt(0);
-            View currentViewPagerChild = recycler.getChildAt(viewPager.getCurrentItem());
+            // The pager only keeps the pages around the current one attached, so the child index
+            // is not the page position.
+            RecyclerView.LayoutManager layoutManager = recycler.getLayoutManager();
+            View currentViewPagerChild = layoutManager == null ? null
+                    : layoutManager.findViewByPosition(viewPager.getCurrentItem());
             if (currentViewPagerChild != null) {
                 return findScrollingChild(currentViewPagerChild);
             }

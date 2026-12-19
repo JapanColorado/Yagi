@@ -18,11 +18,11 @@ Yagi started as FocusPodcast: this repository is an independent, F-Droid-style f
 ## Features
 
 - **No ads, no tracking.** No server of its own, no analytics, no crash reporting; [PRIVACY.md](PRIVACY.md) lists everything the app connects to.
-- **Material Design 3** with custom theme colours, a pure-black theme, multiple Now Playing themes, a customisable home page and navigation drawer, and a choice of home-screen widgets.
+- **Material Design 3** with custom theme colours, a pure-black theme, a customisable home page and navigation drawer, and a choice of home-screen widgets.
 - **Offline listening** with downloads to internal storage or SD card, and automatic clean-up of played episodes.
 - **Podcast groups** to organise subscriptions by genre or mood.
 - **Discovery:** search by name or keyword, browse latest/hot/popular podcasts by category, trending lists, or paste an RSS/Atom, iTunes or YouTube channel URL. OPML import and password-protected feeds are supported.
-- **Playback:** audio and video podcasts, online or offline, Bluetooth, lock-screen player, drive mode, sleep timer, chapters and remembered playback position.
+- **Playback:** audio and video podcasts, online or offline, Bluetooth, lock-screen player, sleep timer, chapters and remembered playback position.
 - **Audio effects:** variable speed (audio and video), volume boost, skip silence, mono down-mix, custom fast-forward/rewind lengths, and skipping intros and outros.
 - **Automation:** scheduled feed refresh at a chosen frequency or time of day, automatic download of new episodes, automatic deletion after playback, low-storage clean-up, and Intent-based control from other apps.
 - **Other:** multi-language UI, tablet layout, full backup/restore of app data, playback history, full-text search over titles and show notes, and an Android 13 monochrome icon.

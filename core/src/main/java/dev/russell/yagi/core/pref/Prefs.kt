@@ -3,8 +3,6 @@ package dev.russell.yagi.core.pref
 import dev.russell.yagi.common.model.CategoryInfo
 import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.SubscriptionsFilter
-import dev.russell.yagi.core.playback.AlbumCoverStyle
-import dev.russell.yagi.core.playback.NowPlayingScreen
 import dev.russell.yagi.core.service.playback.NotificationCustomAction
 import dev.russell.yagi.core.storage.EpisodeCleanupAlgorithm
 import dev.russell.yagi.core.view.TopAppBarLayout.AppBarMode
@@ -70,7 +68,6 @@ object Prefs {
 
     // Playback
     const val PREF_PAUSE_ON_HEADSET_DISCONNECT = "pref_pause_when_headset_disconnect"
-    const val NEW_BLUR_AMOUNT = "new_blur_amount"
     const val PREF_UNPAUSE_ON_HEADSET_RECONNECT = "pref_play_when_headset_reconnect"
     const val PREF_HARDWARE_FORWARD_BUTTON = "pref_hardware_forward_button"
     const val PREF_FOLLOW_QUEUE = "pref_follow_playlist"
@@ -78,10 +75,7 @@ object Prefs {
     const val PREF_STREAM_OVER_DOWNLOAD = "pref_allow_stream_over_download"
     const val PREF_HARDWARE_PREVIOUS_BUTTON = "pref_hardware_previous_button"
     const val PREF_PAUSE_PLAYBACK_FOR_FOCUS_LOSS = "pref_pause_when_loss_focus"
-    const val PREF_SNOWFALL = "pre_show_snow_fall"
     const val PREF_TOGGLE_ADD_CONTROLS = "toggle_add_controls"
-    const val PREF_ADAPTIVE_COLOR_APP = "pref_adaptive_color_app"
-    const val NOW_PLAYING_SCREEN_ID = "now_playing_screen_id"
     const val PREF_SMART_MARK_AS_PLAYED_SECS = "pref_smart_mark_as_played_secs"
 
     /** "video" or "audio": how video episodes play by default (see `VideoModeUtils`). */
@@ -445,39 +439,7 @@ object Prefs {
     fun shouldResumeAfterCall(): Boolean = PlaybackPrefs.shouldResumeAfterCall()
 
     @JvmStatic
-    fun showSnowFall(): Boolean = UiPrefs.showSnowFall()
-
-    @JvmStatic
     fun showExtraMiniButtons(): Boolean = UiPrefs.showExtraMiniButtons()
-
-    @JvmStatic
-    val isAdapterColor: Boolean
-        get() = UiPrefs.isAdapterColor
-
-    @JvmStatic
-    var nowPlayingScreen: NowPlayingScreen
-        get() = UiPrefs.nowPlayingScreen
-        set(nowPlayingScreen) {
-            UiPrefs.nowPlayingScreen = nowPlayingScreen
-        }
-
-    @JvmStatic
-    var ALBUM_COVER_STYLE: String
-        get() = UiPrefs.ALBUM_COVER_STYLE
-        set(value) {
-            UiPrefs.ALBUM_COVER_STYLE = value
-        }
-
-    @JvmStatic
-    var albumCoverStyle: AlbumCoverStyle?
-        get() = UiPrefs.albumCoverStyle
-        set(albumCoverStyle) {
-            UiPrefs.albumCoverStyle = albumCoverStyle
-        }
-
-    @JvmStatic
-    val blurAmount: Int
-        get() = UiPrefs.blurAmount
 
     @JvmStatic
     var isPlaylistLocked: Boolean

@@ -35,7 +35,6 @@ import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.fragment.TransitionEffect
 import dev.russell.yagi.model.feed.Feed
-import dev.russell.yagi.playback.getSelectedAudioPlayerFragment
 import dev.russell.yagi.pref.PreferenceUpgrader
 import android.content.Context
 import android.content.DialogInterface
@@ -164,7 +163,7 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         val transaction = fm.beginTransaction()
         transaction.replace(
             R.id.audioplayerFragment,
-            this.getSelectedAudioPlayerFragment(),
+            AudioPlayerFragment(),
             AudioPlayerFragment.TAG
         )
         transaction.commit()
@@ -175,7 +174,6 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         PreferenceUpgrader.checkUpgrades(this)
         playerSheet = MainPlayerSheet(this, navDrawerController.navDrawerView)
         intentHandler = MainIntentHandler(this, fragmentNavigator, playerSheet)
-        playerSheet.observePaletteColor()
         registerBackCallbacks()
 
         if (Prefs.shouldSyncOnStart()) {
@@ -477,10 +475,9 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        if (key == Prefs.NOW_PLAYING_SCREEN_ID || key == Prefs.PREF_TOGGLE_ADD_CONTROLS
-            || key == Prefs.PREF_ADAPTIVE_COLOR_APP
+        if (key == Prefs.PREF_TOGGLE_ADD_CONTROLS
             || key == Prefs.APPBAR_MODE
-            || key == Prefs.PREF_COLUMN_IN_LANDSCAPE /*|| Objects.equals(key, UserPreferences.PREF_SNOWFALL)*/) {
+            || key == Prefs.PREF_COLUMN_IN_LANDSCAPE) {
             postRecreate()
         } else if(key == ThemeConstants.TOGGLE_FULL_SCREEN){
             clearAllAppcompactActivities(true)

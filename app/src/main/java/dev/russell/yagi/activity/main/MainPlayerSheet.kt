@@ -4,15 +4,14 @@ import dev.russell.yagi.common.util.BasePreferenceUtil.materialYou
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.fragment.AudioPlayerFragment
-import dev.russell.yagi.playback.LibraryViewModel
-import dev.russell.yagi.playback.onPaletteColorChanged
-import android.graphics.Color
+import dev.russell.yagi.common.extensions.setLightStatusBarAuto
+import dev.russell.yagi.common.extensions.setNavigationBarColor
+import dev.russell.yagi.fragment.player.PlayerColors
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentContainerView
-import androidx.lifecycle.ViewModelProvider
 import dev.russell.yagi.theme.ThemeStore.Companion.accentColor
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
@@ -20,10 +19,10 @@ import com.google.android.material.snackbar.Snackbar
 
 /**
  * Owns the mini/full player bottom sheet of MainActivity: the [BottomSheetBehavior] over the
- * audio player fragment, its [BottomSheetCallback] (which cross-fades the mini player and pushes
- * the collapsed/expanded system-bar colours), the margin bookkeeping that keeps the main content
- * clear of the mini player, the palette colour observed from [LibraryViewModel], and the snackbars
- * that have to be anchored above the sheet. Everything here is view/state manipulation on the
+ * audio player fragment, its [BottomSheetCallback] (which tells the player how far the sheet is
+ * open and pushes the collapsed/expanded system-bar colours), the margin bookkeeping that keeps
+ * the main content clear of the mini player, and the snackbars that have to be anchored above
+ * the sheet. Everything here is view/state manipulation on the
  * activity it is constructed with; it owns no fragments and starts no work of its own.
  *
  * [backCallback] collapses the sheet on back and is enabled only while the sheet is expanded.
@@ -36,10 +35,6 @@ internal class MainPlayerSheet(
 ) {
     val bottomSheet: BottomSheetBehavior<View> =
         BottomSheetBehavior.from(activity.findViewById<View>(R.id.audioplayerFragment))
-
-    private var paletteColor = Color.WHITE
-
-    private lateinit var libraryViewModel: LibraryViewModel
 
     val backCallback: OnBackPressedCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -60,7 +55,7 @@ internal class MainPlayerSheet(
                 MainActivity.onPanelCollapsed(activity)
             } else if (state == BottomSheetBehavior.STATE_EXPANDED) {
                 onSlide(view, 1.0f)
-                onPaletteColorChanged()
+                onPanelExpanded()
             }
         }
 
@@ -72,14 +67,7 @@ internal class MainPlayerSheet(
         override fun onSlide(view: View, slideOffset: Float) {
             val audioPlayer = activity.supportFragmentManager
                 .findFragmentByTag(AudioPlayerFragment.TAG) as AudioPlayerFragment? ?: return
-            if (slideOffset == 0.0f) { //STATE_COLLAPSED
-                audioPlayer.scrollToPage(AudioPlayerFragment.POS_COVER)
-            }
-            audioPlayer.setGradientBackgroundVisible(slideOffset > 0.0f)
-            val condensedSlideOffset = Math.max(0.0f, Math.min(0.2f, slideOffset - 0.2f)) / 0.2f
-            audioPlayer.externalPlayerHolder.alpha = 1 - condensedSlideOffset
-            audioPlayer.externalPlayerHolder.visibility =
-                if (condensedSlideOffset > 0.99f) View.GONE else View.VISIBLE
+            audioPlayer.onSheetSlide(slideOffset)
         }
     }
 
@@ -101,23 +89,14 @@ internal class MainPlayerSheet(
         backCallback.isEnabled = bottomSheet.state == BottomSheetBehavior.STATE_EXPANDED
     }
 
-    fun observePaletteColor() {
-        libraryViewModel = ViewModelProvider(activity).get(
-            LibraryViewModel::class.java
-        )
-        libraryViewModel.paletteColor.observe(activity) { color: Int ->
-            paletteColor = color
-            onPaletteColorChanged()
-        }
-    }
-
     /**
-     * Album cover color changed
+     * The open player covers the screen: the status bar icons follow its surface colour and the
+     * navigation bar takes the colour of its control dock. [MainActivity.onPanelCollapsed] puts
+     * the screen underneath back in charge.
      */
-    private fun onPaletteColorChanged() {
-        if (bottomSheet.state == BottomSheetBehavior.STATE_EXPANDED) {
-            activity.onPaletteColorChanged(paletteColor)
-        }
+    private fun onPanelExpanded() {
+        activity.setLightStatusBarAuto()
+        activity.setNavigationBarColor(PlayerColors.panel(activity))
     }
 
     /** Re-run the expanded layout after a configuration change restored an expanded sheet. */

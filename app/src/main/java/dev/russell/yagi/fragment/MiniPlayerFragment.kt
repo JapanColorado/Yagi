@@ -1,36 +1,32 @@
 package dev.russell.yagi.fragment
 
-import dev.russell.yagi.common.util.RetroUtil
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.appcompat.widget.AppCompatImageView
 import androidx.fragment.app.Fragment
-import dev.russell.yagi.common.extensions.accentBackgroundColor
-import dev.russell.yagi.common.extensions.accentColor
-import dev.russell.yagi.common.extensions.applyAccentColor
-import dev.russell.yagi.common.extensions.show
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.card.MaterialCardView
-import com.google.android.material.progressindicator.CircularProgressIndicator
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
+import dev.russell.yagi.common.util.RetroUtil
 import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.service.playback.PlaybackService
+import dev.russell.yagi.core.util.TimeSpeedConverter
 import dev.russell.yagi.core.util.playback.PlaybackController
+import dev.russell.yagi.databinding.ExternalPlayerFragmentBinding
 import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.event.playback.PlaybackServiceEvent
+import dev.russell.yagi.event.playback.SpeedChangedEvent
+import dev.russell.yagi.fragment.player.PlayerColors
 import dev.russell.yagi.model.playback.Playable
 import dev.russell.yagi.playback.base.PlayerStatus
-import dev.russell.yagi.view.PlayButton
 import io.reactivex.Maybe
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
@@ -38,103 +34,77 @@ import io.reactivex.schedulers.Schedulers
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import java.text.NumberFormat
 
 /**
- * Fragment which is supposed to be displayed outside of the MediaplayerActivity.
+ * The mini player: the bar at the top edge of the collapsed player sheet, so at the bottom of
+ * every screen while something is loaded. A thin line along its top edge shows the progress; the
+ * bar itself holds the cover, the episode title over "podcast · time left", rewind and play (and
+ * fast forward on tablets or with the "Extra controls" setting). A tap anywhere else opens the
+ * player, or the video player for an episode that is being watched.
  */
 class MiniPlayerFragment : Fragment() {
-    private lateinit var imgvCover: ImageView
-    private lateinit var txtvTitle: TextView
-    private lateinit var butPlay: PlayButton
-    private lateinit var feedName: TextView
-    private lateinit var progressBar: CircularProgressIndicator
+    private var binding: ExternalPlayerFragmentBinding? = null
     private var controller: PlaybackController? = null
     private var disposable: Disposable? = null
-    private lateinit var queueIv: AppCompatImageView
-    private lateinit var rewIv: AppCompatImageView
-    private lateinit var forwardIv: AppCompatImageView
+    private var feedTitle: String? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val root = inflater.inflate(R.layout.external_player_fragment, container, false)
-        imgvCover = root.findViewById(R.id.imgvCover)
-        txtvTitle = root.findViewById(R.id.txtvTitle)
-        butPlay = root.findViewById(R.id.butPlay)
-        feedName = root.findViewById(R.id.txtvAuthor)
-        queueIv = root.findViewById(R.id.queue_iv)
-        rewIv = root.findViewById(R.id.butRev)
-        forwardIv = root.findViewById(R.id.butFF)
-        progressBar = root.findViewById(R.id.episodeProgress)
-        progressBar.accentColor()
-        butPlay.applyAccentColor()
-        (root.rootView as? MaterialCardView)?.accentBackgroundColor()
+    ): View {
+        val binding = ExternalPlayerFragmentBinding.inflate(inflater, container, false)
+        this.binding = binding
+        val context = requireContext()
+        binding.root.setBackgroundColor(PlayerColors.panel(context))
+        binding.episodeProgress.setIndicatorColor(PlayerColors.accent(context))
+        binding.episodeProgress.trackColor = PlayerColors.container(context)
+        binding.episodeProgress.max = PROGRESS_MAX
 
-        root.findViewById<View>(R.id.fragmentLayout).setOnClickListener { v: View? ->
-            val controller = this.controller ?: return@setOnClickListener
-            val media = controller.media
-            if (media != null) {
-                if (controller.isShowingVideo) {
-                    startActivity(PlaybackService.getPlayerActivityIntent(activity, media))
-                } else {
-                    // Audio, and video episodes listened to as audio only, use the player sheet.
-                    (requireActivity() as MainActivity).bottomSheet.setState(BottomSheetBehavior.STATE_EXPANDED)
-                }
-            }
+        binding.root.setOnClickListener { openPlayer() }
+        binding.butPlay.setOnClickListener { playPause() }
+        binding.butRev.setOnClickListener {
+            controller?.let { it.seekTo(it.position - Prefs.rewindSecs * 1000) }
         }
-        queueIv.setOnClickListener{
-            (requireActivity() as MainActivity).loadChildFragment(PlaylistFragment())
+        binding.butFF.setOnClickListener {
+            controller?.let { it.seekTo(it.position + Prefs.fastForwardSecs * 1000) }
         }
-        return root
+        binding.butFFFrame.visibility =
+            if (RetroUtil.isTablet(context) || Prefs.showExtraMiniButtons()) View.VISIBLE else View.GONE
+        return binding.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        butPlay.setOnClickListener { v: View? ->
-            val controller = this.controller ?: return@setOnClickListener
-            val media = controller.media
-            if (media != null && controller.isShowingVideo && controller.status != PlayerStatus.PLAYING) {
-                controller.playPause()
-                requireContext().startActivity(
-                    PlaybackService
-                        .getPlayerActivityIntent(context, media)
-                )
-            } else {
-                controller.playPause()
-            }
-        }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding = null
+    }
 
-        rewIv.setOnClickListener {
-            controller?.let { controller ->
-                val curr = controller.position
-                controller.seekTo(curr - Prefs.rewindSecs * 1000)
-            }
-        }
-
-        forwardIv.setOnClickListener {
-            controller?.let { controller ->
-                val curr = controller.position
-                controller.seekTo(curr + Prefs.fastForwardSecs * 1000)
-            }
-        }
-
-        if (RetroUtil.isTablet(context)) {
-            forwardIv.show()
-            rewIv.show()
+    private fun openPlayer() {
+        val controller = this.controller ?: return
+        val media = controller.media ?: return
+        if (controller.isShowingVideo) {
+            startActivity(PlaybackService.getPlayerActivityIntent(activity, media))
         } else {
-            forwardIv.visibility =
-                if (Prefs.showExtraMiniButtons()) View.VISIBLE else View.GONE
-            rewIv.visibility =
-                if (Prefs.showExtraMiniButtons()) View.VISIBLE else View.GONE
+            // Audio, and video episodes listened to as audio only, use the player sheet.
+            (activity as? MainActivity)?.bottomSheet?.setState(BottomSheetBehavior.STATE_EXPANDED)
         }
+    }
 
-        loadMediaInfo()
+    private fun playPause() {
+        val controller = this.controller ?: return
+        val media = controller.media
+        if (media != null && controller.isShowingVideo && controller.status != PlayerStatus.PLAYING) {
+            controller.playPause()
+            startActivity(PlaybackService.getPlayerActivityIntent(context, media))
+        } else {
+            controller.playPause()
+        }
     }
 
     private fun setupPlaybackController(): PlaybackController {
         return object : PlaybackController(requireActivity()) {
             override fun updatePlayButtonShowsPlay(showPlay: Boolean) {
-                butPlay.setIsShowPlay(showPlay)
+                binding?.butPlay?.setIsShowPlay(showPlay)
             }
 
             override fun loadMediaInfo() {
@@ -154,6 +124,11 @@ class MiniPlayerFragment : Fragment() {
         controller.init()
         loadMediaInfo()
         EventBus.getDefault().register(this)
+        binding?.let {
+            val numbers = NumberFormat.getInstance()
+            it.txtvRev.text = numbers.format(Prefs.rewindSecs.toLong())
+            it.txtvFF.text = numbers.format(Prefs.fastForwardSecs.toLong())
+        }
     }
 
     override fun onStop() {
@@ -164,15 +139,15 @@ class MiniPlayerFragment : Fragment() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onPositionObserverUpdate(event: PlaybackPositionEvent?) {
+    fun onPositionObserverUpdate(event: PlaybackPositionEvent) {
+        showProgress(event.position, event.duration)
+    }
+
+    /** The time left is shown in listening time, so it changes with the speed. */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onSpeedChanged(@Suppress("UNUSED_PARAMETER") event: SpeedChangedEvent) {
         val controller = this.controller ?: return
-        if (controller.position == PlaybackService.INVALID_TIME
-            || controller.duration == PlaybackService.INVALID_TIME
-        ) {
-            return
-        }
-        progressBar.progress =
-            (controller.position.toDouble() / controller.duration * 100).toInt()
+        showProgress(controller.position, controller.duration)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -209,18 +184,19 @@ class MiniPlayerFragment : Fragment() {
     }
 
     private fun updateUi(media: Playable?) {
-        if (media == null) {
+        val binding = this.binding
+        if (media == null || binding == null) {
             return
         }
         (activity as? MainActivity)?.setPlayerVisible(true)
-        txtvTitle.text = media.episodeTitle
-        feedName.text = media.feedTitle
-        onPositionObserverUpdate(PlaybackPositionEvent(media.position, media.duration))
+        binding.txtvTitle.text = media.episodeTitle
+        feedTitle = media.feedTitle
+        showProgress(media.position, media.duration)
         val options = RequestOptions()
             .placeholder(R.drawable.ic_podcast_background_round)
             .error(R.drawable.ic_podcast_background_round)
             .diskCacheStrategy(ApGlideSettings.AP_DISK_CACHE_STRATEGY)
-            .centerCrop()
+            .transform(CenterCrop(), RoundedCorners((COVER_RADIUS_DP * resources.displayMetrics.density).toInt()))
             .dontAnimate()
         Glide.with(this)
             .load(ImageResourceUtils.getEpisodeListImageLocation(media))
@@ -230,17 +206,52 @@ class MiniPlayerFragment : Fragment() {
                     .apply(options)
             )
             .apply(options)
-            .into(imgvCover)
+            .into(binding.imgvCover)
         if (controller?.isShowingVideo == true) {
-            (activity as? MainActivity)?.let {
-                it.bottomSheet.setState(BottomSheetBehavior.STATE_COLLAPSED)
-            }
+            (activity as? MainActivity)?.bottomSheet?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+        }
+    }
+
+    /** Moves the progress line and rewrites "podcast · time left" when its minute changed. */
+    private fun showProgress(position: Int, duration: Int) {
+        val binding = this.binding ?: return
+        if (position == PlaybackService.INVALID_TIME || duration == PlaybackService.INVALID_TIME || duration <= 0) {
+            binding.txtvAuthor.text = feedTitle
+            return
+        }
+        binding.episodeProgress.progress =
+            (position.toLong() * PROGRESS_MAX / duration).toInt().coerceIn(0, PROGRESS_MAX)
+        val speed = controller?.currentPlaybackSpeedMultiplier ?: 1f
+        val leftMs = TimeSpeedConverter(speed).convert((duration - position).coerceAtLeast(0))
+        val timeLeft = timeLeftText(leftMs)
+        val title = feedTitle
+        val subtitle = when {
+            timeLeft == null -> title.orEmpty()
+            title.isNullOrBlank() -> timeLeft
+            else -> getString(R.string.player_dot_separated, title, timeLeft)
+        }
+        if (binding.txtvAuthor.text?.toString() != subtitle) {
+            binding.txtvAuthor.text = subtitle
+        }
+    }
+
+    /** "12 min left" / "1 h 5 min left", rounded up to the minute; null at the very end. */
+    private fun timeLeftText(leftMs: Int): String? {
+        if (leftMs <= 0) {
+            return null
+        }
+        val minutes = (leftMs + MINUTE_MS - 1) / MINUTE_MS
+        return if (minutes >= 60) {
+            getString(R.string.time_left_hours_minutes, minutes / 60, minutes % 60)
         } else {
-            butPlay.visibility = View.VISIBLE
+            getString(R.string.time_left_minutes, minutes)
         }
     }
 
     companion object {
         const val TAG = "MiniPlayerFragment"
+        private const val PROGRESS_MAX = 1000
+        private const val MINUTE_MS = 60_000
+        private const val COVER_RADIUS_DP = 10
     }
 }

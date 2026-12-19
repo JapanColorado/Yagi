@@ -37,6 +37,7 @@ class ChaptersFragment constructor() : Fragment() {
     private var media: Playable? = null
     private lateinit var layoutManager: LinearLayoutManager
     private lateinit var progressBar: ProgressBar
+    private lateinit var emptyView: View
     private lateinit var skeleton: Skeleton
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -45,6 +46,7 @@ class ChaptersFragment constructor() : Fragment() {
         val root: View = inflater.inflate(R.layout.chapters_list_fragment, null, false)
         val recyclerView: RecyclerView = root.findViewById(R.id.recyclerView)
         progressBar = root.findViewById(R.id.progLoading)
+        emptyView = root.findViewById(R.id.chaptersEmpty)
         layoutManager = LinearLayoutManager(activity)
         recyclerView.layoutManager = layoutManager
         create(recyclerView)
@@ -127,13 +129,9 @@ class ChaptersFragment constructor() : Fragment() {
         this.media = media
         focusedChapter = -1
         val adapter = this.adapter ?: return
-        if (media.chapters != null && media.chapters.size <= 0) {
-            progressBar.visibility = View.GONE
-            skeleton.showOriginal()
-        } else {
-            progressBar.visibility = View.GONE
-            skeleton.showOriginal()
-        }
+        progressBar.visibility = View.GONE
+        skeleton.showOriginal()
+        emptyView.visibility = if (media.chapters.isNullOrEmpty()) View.VISIBLE else View.GONE
         adapter.setMedia(media)
         val positionOfCurrentChapter: Int = getCurrentChapter(media)
         updateChapterSelection(positionOfCurrentChapter, true)

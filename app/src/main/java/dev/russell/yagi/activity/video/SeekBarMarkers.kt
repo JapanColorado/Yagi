@@ -13,12 +13,16 @@ import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 
 /**
- * Paints the video player's position bar: the episode's ad segments (only while ad skipping is on
- * for its podcast and only those that clear the sensitivity threshold, as in the audio player), its
- * bookmarks and its chapter starts. Loads run off the
- * main thread; [dispose] cancels them.
+ * Paints a player's position bar (the video player's and the player sheet's): the episode's ad
+ * segments (only while ad skipping is on for its podcast and only those that clear the sensitivity
+ * threshold, so the bands never claim a skip that will not happen), its bookmarks and its chapter
+ * starts. Loads run off the main thread; [dispose] cancels them.
  */
-internal class SeekBarMarkers(private val seekBar: AdMarkerSeekBar) {
+internal class SeekBarMarkers(
+    private val seekBar: AdMarkerSeekBar,
+    /** Told how many ad segments are painted, every time they were loaded. */
+    private val onAdSegmentsShown: ((Int) -> Unit)? = null,
+) {
 
     private var adSegmentsDisposable: Disposable? = null
     private var bookmarksDisposable: Disposable? = null
@@ -47,6 +51,7 @@ internal class SeekBarMarkers(private val seekBar: AdMarkerSeekBar) {
         if (item == null) {
             adSegmentsItemId = 0
             seekBar.setAdSegments(emptyList(), 0)
+            onAdSegmentsShown?.invoke(0)
             return
         }
         val itemId = item.id
@@ -62,7 +67,10 @@ internal class SeekBarMarkers(private val seekBar: AdMarkerSeekBar) {
         }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe({ segments -> seekBar.setAdSegments(segments, duration) },
+            .subscribe({ segments ->
+                seekBar.setAdSegments(segments, duration)
+                onAdSegmentsShown?.invoke(segments.size)
+            },
                 { error -> Log.e(TAG, "could not load the ad segments of item $itemId", error) })
     }
 

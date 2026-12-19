@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The one-tap episode actions of the Playing page: thumbs up, thumbs down, add to playlist, and
+    "mark played and play next". Tiles that do not apply are dimmed, never hidden.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/tileRateUp"
+        style="@style/PlayerTile"
+        android:contentDescription="@string/rate_up_label">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/imgRateUp"
+            style="@style/PlayerToolIcon"
+            app:srcCompat="@drawable/ic_thumb_up_outline" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/txtvRateUp"
+            style="@style/PlayerTileLabel"
+            android:text="@string/player_tile_like" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tileRateDown"
+        style="@style/PlayerTile"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/rate_down_label">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/imgRateDown"
+            style="@style/PlayerToolIcon"
+            app:srcCompat="@drawable/ic_thumb_down_outline" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/txtvRateDown"
+            style="@style/PlayerTileLabel"
+            android:text="@string/player_tile_dislike" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tilePlaylist"
+        style="@style/PlayerTile"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/add_to_playlist_label">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            style="@style/PlayerToolIcon"
+            app:srcCompat="@drawable/ic_round_playlist_add_24" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/PlayerTileLabel"
+            android:text="@string/playlist_label" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tileDone"
+        style="@style/PlayerTile"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/mark_played_and_next_label">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            style="@style/PlayerToolIcon"
+            app:srcCompat="@drawable/ic_round_check_circle_outline_24" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/PlayerTileLabel"
+            android:text="@string/player_tile_done_next" />
+    </LinearLayout>
+</LinearLayout>

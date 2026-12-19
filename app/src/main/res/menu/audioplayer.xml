@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The player sheet's top bar. "Watch video" (video episodes only) and the favourite star are
+    always shown; the rest is in the overflow. FeedItemMenuProcess.onPrepareMenu sets what applies.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/watch_video_item"
+        android:icon="@drawable/ic_round_videocam_24"
+        android:title="@string/watch_video"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/add_to_favorites_item"
+        android:icon="@drawable/ic_star_border"
+        android:title="@string/add_to_favorite_label"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/remove_from_favorites_item"
+        android:icon="@drawable/ic_star"
+        android:title="@string/remove_from_favorite_label"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/mark_ad_item"
+        android:icon="@drawable/ic_flag_outline"
+        android:title="@string/mark_ad_start_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/download"
+        android:icon="@drawable/ic_download_18"
+        android:title="@string/download_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/remove_item"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/delete_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/hide_item"
+        android:icon="@drawable/ic_visibility_off"
+        android:title="@string/hide_episode_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/unhide_item"
+        android:icon="@drawable/ic_visibility"
+        android:title="@string/unhide_episode_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/visit_website_item"
+        android:icon="@drawable/ic_web"
+        android:title="@string/visit_website_label"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/share_item"
+        android:icon="@drawable/ic_share"
+        android:title="@string/share_label_with_ellipses"
+        app:showAsAction="never" />
+</menu>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown above the dock while the position bar is dragged: the time and chapter under the thumb. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardViewSeek"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|center_horizontal"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginBottom="12dp"
+    android:alpha="0"
+    app:cardBackgroundColor="?attr/colorControlNormal"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp"
+    tools:alpha="1">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/txtvSeek"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="4dp"
+        android:textColor="?android:textColorPrimaryInverse"
+        android:textSize="16sp"
+        tools:text="1:06:29" />
+</com.google.android.material.card.MaterialCardView>
