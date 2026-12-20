@@ -68,6 +68,15 @@ public class AdAnalysisWorker extends Worker {
 
     private static final String WORK_NAME_PREFIX = "ad-analysis-";
 
+    /** Progress key: what the running analysis is doing, one of the {@code STAGE_*} values. */
+    public static final String PROGRESS_STAGE = "stage";
+    /** Reading the chapters and the transcript (seconds; a request to Claude at most). */
+    public static final String STAGE_READING = "reading";
+    /** Decoding the downloaded audio for the music-bed detector (minutes for a long episode). */
+    public static final String STAGE_LISTENING = "listening";
+    /** As {@link #STAGE_LISTENING}, with the phone also transcribing the words. */
+    public static final String STAGE_TRANSCRIBING = "transcribing";
+
     /** Id of the foreground notification shown while an episode is being analysed. */
     private static final int NOTIFICATION_ID = 0xAD5C1F;
 
@@ -93,6 +102,14 @@ public class AdAnalysisWorker extends Worker {
         }
         String filePath = media.getFile_url();
         boolean downloaded = media.isDownloaded() && filePath != null && new File(filePath).exists();
+        setStage(STAGE_READING);
+        if (downloaded) {
+            // Decoding a two hour episode takes minutes of CPU. A plain background job is stopped
+            // by the system after about ten minutes, and sooner on some devices when the app is
+            // not in front, so promote the run to a foreground service for its duration; from the
+            // start, so the notification shows that it runs while the transcript is read too.
+            promoteToForeground(media);
+        }
 
         // Publish whatever the chapters already say before spending minutes on the audio, so that
         // an episode played right after its download can skip labelled breaks immediately.
@@ -132,11 +149,6 @@ public class AdAnalysisWorker extends Worker {
             return Result.success();
         }
 
-        // Decoding a two hour episode takes minutes of CPU. A plain background job is stopped by
-        // the system after about ten minutes, and sooner on some devices when the app is not in
-        // front, so promote the run to a foreground service for its duration.
-        promoteToForeground(media);
-
         long started = System.currentTimeMillis();
         // The phone listens for the words itself while the audio is decoded for the music-bed
         // detector anyway.
@@ -155,6 +167,7 @@ public class AdAnalysisWorker extends Worker {
                 Prefs.setAdSkipOnDeviceTranscripts(false);
             }
         }
+        setStage(transcriber != null ? STAGE_TRANSCRIBING : STAGE_LISTENING);
         List<AdSegment> detected;
         try {
             detected = new AdAnalyzer().detectAudio(filePath, item.getId(), media.getDuration(),
@@ -502,8 +515,9 @@ public class AdAnalysisWorker extends Worker {
         }
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(AdAnalysisWorker.class)
                 .setInputData(new Data.Builder().putLong(PARAM_MEDIA_ID, mediaId).build())
+                // the user's own tap runs now; automatic runs wait while the battery is low
                 .setConstraints(new Constraints.Builder()
-                        .setRequiresBatteryNotLow(true)
+                        .setRequiresBatteryNotLow(!force)
                         .build())
                 .addTag(WORK_TAG)
                 .build();
@@ -517,6 +531,11 @@ public class AdAnalysisWorker extends Worker {
         }
     }
 
+    /** Publishes what the run is doing, for the Ad segments sheet. Best effort. */
+    private void setStage(@NonNull String stage) {
+        setProgressAsync(new Data.Builder().putString(PROGRESS_STAGE, stage).build());
+    }
+
     /** Cancels the analysis of one episode, if any is queued or running. */
     public static void cancel(@NonNull Context context, long mediaId) {
         try {
@@ -526,7 +545,9 @@ public class AdAnalysisWorker extends Worker {
         }
     }
 
-    private static String workName(long mediaId) {
+    /** The unique work name of one episode's analysis, for observing it. */
+    @NonNull
+    public static String workName(long mediaId) {
         return WORK_NAME_PREFIX + mediaId;
     }
 

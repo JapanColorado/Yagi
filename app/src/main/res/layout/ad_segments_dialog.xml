@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The ad segments sheet (dialog/AdSegmentsDialog), opened from the player's Ads tool: the title
-    with "Detect ads now", then one row per stored segment (tap: play from its start; switch: skip
+    with "Detect ads now", what a running detection is doing, then one row per stored segment (tap: play from its start; switch: skip
     it or not; delete).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -36,6 +36,32 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/analyze_ads_label" />
+    </LinearLayout>
+
+    <!-- What "Detect ads now" (or a run started by a download) is doing; gone when nothing runs. -->
+    <LinearLayout
+        android:id="@+id/statusRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/yagi_screen_margin"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/statusProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:indeterminate="true" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Yagi.Meta"
+            tools:text="@string/ad_detection_listening" />
     </LinearLayout>
 
     <FrameLayout

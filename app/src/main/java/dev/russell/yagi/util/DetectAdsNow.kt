@@ -13,17 +13,29 @@ import dev.russell.yagi.model.feed.FeedItem
  */
 object DetectAdsNow {
 
+    /** What a tap started. */
+    enum class Started {
+        /** The analysis job, whose progress can be followed under [AdAnalysisWorker.workName]. */
+        ANALYSIS,
+        /** Only the chapter titles were matched (a streamed episode without a transcript). */
+        CHAPTERS_ONLY,
+        /** Nothing: the episode has no media. */
+        NOTHING,
+    }
+
     /** Touches the database, so call it off the main thread. */
     @JvmStatic
     @WorkerThread
-    fun start(context: Context, item: FeedItem) {
-        val media = item.media ?: return
-        if (media.isDownloaded
+    fun start(context: Context, item: FeedItem): Started {
+        val media = item.media ?: return Started.NOTHING
+        return if (media.isDownloaded
             || (item.hasTranscript() && TranscriptAdAnalysis.wantedMethod() != null)
         ) {
             AdAnalysisWorker.enqueue(context.applicationContext, media.id, true)
+            Started.ANALYSIS
         } else {
             AdAnalysisWorker.applyChapterSegments(item)
+            Started.CHAPTERS_ONLY
         }
     }
 }

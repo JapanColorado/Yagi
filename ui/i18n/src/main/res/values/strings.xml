@@ -952,7 +952,6 @@
     <string name="ad_mark_too_short">That range is shorter than two seconds, so nothing was saved</string>
     <string name="ad_mark_saved">Ad segment saved</string>
     <string name="ad_mark_start_discarded">The pending ad start was discarded</string>
-    <string name="analyze_ads_started">Looking for ads in this episode\u2026</string>
     <string name="ad_skipped_snackbar">Skipped a %1$s ad</string>
     <string name="ad_segments_title">Ad segments</string>
     <string name="ad_segments_empty">No ad segments yet. When ad skipping is on, downloaded episodes and episodes with a transcript are analysed automatically.</string>

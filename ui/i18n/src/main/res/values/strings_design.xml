@@ -14,4 +14,15 @@
     <string name="podcast_tile_about">About</string>
     <string name="speed_save_preset">Save as preset</string>
     <string name="playback_failed">Couldn\'t play the episode: %1$s</string>
+    <string name="ad_detection_waiting">Waiting to start…</string>
+    <string name="ad_detection_reading">Reading the chapters and the transcript…</string>
+    <string name="ad_detection_listening">Listening to the episode for ad breaks. This can take a few minutes.</string>
+    <string name="ad_detection_transcribing">Transcribing the episode and listening for ad breaks. This can take several minutes.</string>
+    <plurals name="ad_detection_done">
+        <item quantity="one">Done: %d ad segment</item>
+        <item quantity="other">Done: %d ad segments</item>
+    </plurals>
+    <string name="ad_detection_done_none">Done: no ads found</string>
+    <string name="ad_detection_failed">Detection stopped before it finished. Try again.</string>
+    <string name="ad_detection_chapters_only">This episode is streamed and has no transcript, so only its chapter titles were checked. Download it to analyse the audio.</string>
 </resources>
