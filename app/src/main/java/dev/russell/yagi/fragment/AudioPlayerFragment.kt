@@ -83,7 +83,8 @@ import org.greenrobot.eventbus.ThreadMode
  * ([PlayerColors]); there is one player, not a choice of styles.
  *
  * [LockScreenActivity] shows the same fragment as the lock screen player: only the Playing page
- * and the dock, with a "swipe to unlock" hint.
+ * and the dock without the tools that change the library or settings (see [setupLockScreen]),
+ * with a "swipe to unlock" hint.
  */
 class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     private var binding: AudioplayerFragmentBinding? = null
@@ -134,7 +135,7 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
         setupPages(binding)
         applyColorsAndInsets(binding, dockBinding.root)
         if (isLockScreen) {
-            setupLockScreen(binding, root)
+            setupLockScreen(binding, dockBinding, root)
         } else {
             childFragmentManager.beginTransaction()
                 .replace(R.id.playerFragment, MiniPlayerFragment(), MiniPlayerFragment.TAG)
@@ -268,9 +269,19 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
         (activity as? MainActivity)?.bottomSheet?.setState(BottomSheetBehavior.STATE_COLLAPSED)
     }
 
-    private fun setupLockScreen(binding: AudioplayerFragmentBinding, root: View) {
+    private fun setupLockScreen(binding: AudioplayerFragmentBinding, dock: PlayerDockBinding, root: View) {
         binding.toolbar.visibility = View.GONE
         binding.playerFragment.visibility = View.GONE
+        // Behind the lock nothing changes the library or the settings: no episode switching
+        // (invisible, so the transport row stays centred), no effects, bookmarks or ad marking.
+        // Speed and the sleep timer stay; the chapter name does not open the (absent) Chapters page.
+        dock.butPrev.visibility = View.INVISIBLE
+        dock.butSkip.visibility = View.INVISIBLE
+        dock.toolEffects.visibility = View.GONE
+        dock.toolBookmark.visibility = View.GONE
+        dock.toolAds.visibility = View.GONE
+        dock.txtvChapter.setOnClickListener(null)
+        dock.txtvChapter.isClickable = false
         val hint = root.findViewById<View>(R.id.slide)
         hint.visibility = View.VISIBLE
         hint.translationY = UNLOCK_HINT_OFFSET
