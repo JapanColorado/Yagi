@@ -39,9 +39,11 @@ class LocalPSMPSeeker {
             t = 0;
         }
 
-        if (t >= player.getDuration()) {
-            Log.d(TAG, "Seek reached end of file, skipping to next episode");
-            player.skip();
+        if (isPastEnd(t, player.getPlayerDuration())) {
+            // Ends the episode as if it had played out (marked played, an "end of episode" sleep
+            // timer stops here), not as a skip by the user.
+            Log.d(TAG, "Seek reached end of file, ending the episode");
+            player.onPlaybackCompletedByPlayer();
             return;
         }
 
@@ -81,6 +83,15 @@ class LocalPSMPSeeker {
             player.prepare();
         }
         player.playerLock.unlock();
+    }
+
+    /**
+     * Whether a seek to {@code t} goes past the end of the media. Only a duration the player has
+     * actually read counts: while it is unknown ({@code playerDuration <= 0}, e.g. a stream being
+     * prepared again after a pause) the seek is never treated as past the end.
+     */
+    static boolean isPastEnd(int t, int playerDuration) {
+        return playerDuration > 0 && t >= playerDuration;
     }
 
     /**

@@ -319,6 +319,10 @@ class PlaybackServiceMediaSession {
             } else if (status == PlayerStatus.INITIALIZED) {
                 service.setStartWhenPrepared(true);
                 service.prepare();
+            } else if (service.mediaPlayer.getPlayable() == null) {
+                // a fresh service with nothing loaded (e.g. play from a Bluetooth device or the
+                // system media controls): start the last episode, as the media buttons do
+                service.startPlayingFromPreferences();
             }
         }
 

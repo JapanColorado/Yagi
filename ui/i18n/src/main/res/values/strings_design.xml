@@ -13,4 +13,5 @@
     <string name="podcast_tile_subscribed">Subscribed</string>
     <string name="podcast_tile_about">About</string>
     <string name="speed_save_preset">Save as preset</string>
+    <string name="playback_failed">Couldn\'t play the episode: %1$s</string>
 </resources>

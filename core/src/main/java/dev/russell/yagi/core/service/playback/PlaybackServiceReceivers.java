@@ -35,6 +35,14 @@ class PlaybackServiceReceivers {
      */
     private static boolean transientPause = false;
 
+    /**
+     * Forgets a pause caused by a disconnect once playback runs again, however it was started, so
+     * that reconnecting later cannot resume an episode the user has paused since.
+     */
+    static void clearTransientPause() {
+        transientPause = false;
+    }
+
     private final PlaybackService service;
 
     PlaybackServiceReceivers(PlaybackService service) {
@@ -180,11 +188,12 @@ class PlaybackServiceReceivers {
      */
     private void pauseIfPauseOnDisconnect() {
         Log.d(TAG, "pauseIfPauseOnDisconnect");
-        if (service.mediaPlayer.getPlayerStatus() == PlayerStatus.PLAYING) {
-            transientPause = true;
-        }
         Log.d(TAG, "transientPause playing status " + service.mediaPlayer.getPlayerStatus());
         if (Prefs.isPauseOnHeadsetDisconnect() && !PlaybackService.isCasting()) {
+            // only a pause made here may be undone by reconnecting
+            if (service.mediaPlayer.getPlayerStatus() == PlayerStatus.PLAYING) {
+                transientPause = true;
+            }
             service.mediaPlayer.pause(!Prefs.isPersistNotify(), false);
         }
     }

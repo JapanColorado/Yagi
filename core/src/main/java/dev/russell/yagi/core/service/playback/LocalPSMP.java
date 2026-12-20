@@ -357,8 +357,11 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
             seeker.seekToSync(media.getPosition());
         }
 
-        if (media.getDuration() <= 0) {
-            media.setDuration(mediaPlayer.getDuration());
+        // ExoPlayer often does not know the duration yet (prepare() is asynchronous): keep the
+        // feed's value then rather than storing INVALID_TIME
+        int playerDuration = mediaPlayer.getDuration();
+        if (media.getDuration() <= 0 && playerDuration > 0) {
+            media.setDuration(playerDuration);
         }
         setPlayerStatus(PlayerStatus.PREPARED, media);
 
@@ -739,6 +742,22 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
 
     void releaseWifiLock() {
         releaseWifiLockIfNecessary();
+    }
+
+    /**
+     * The duration the player itself reports for the prepared media, or {@code INVALID_TIME} while
+     * it is not known (not prepared yet, or ExoPlayer has not read it yet). Unlike
+     * {@link #getDuration()} it never falls back to the feed's duration, which may be missing or
+     * wrong, so it is safe for deciding that a seek is past the end.
+     */
+    int getPlayerDuration() {
+        PlayerStatus status = playerStatus;
+        if (mediaPlayer == null || !(status == PlayerStatus.PLAYING || status == PlayerStatus.PAUSED
+                || status == PlayerStatus.PREPARED || status == PlayerStatus.SEEKING)) {
+            return INVALID_TIME;
+        }
+        int duration = mediaPlayer.getDuration();
+        return duration > 0 ? duration : INVALID_TIME;
     }
 
     void abandonAudioFocus() {

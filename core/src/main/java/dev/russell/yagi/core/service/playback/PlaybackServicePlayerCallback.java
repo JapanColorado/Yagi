@@ -99,6 +99,7 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
             case STOPPED:
                 break;
             case PLAYING:
+                PlaybackServiceReceivers.clearTransientPause();
                 PlaybackPreferences.writePlayerStatus(service.mediaPlayer.getPlayerStatus());
                 service.saveCurrentPosition(true, null, Playable.INVALID_TIME);
                 service.recreateMediaSessionIfNeeded();

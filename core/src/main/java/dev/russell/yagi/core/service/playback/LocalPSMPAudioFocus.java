@@ -32,6 +32,11 @@ class LocalPSMPAudioFocus {
     private volatile boolean pausedBecauseOfTransientAudiofocusLoss;
     /** Whether the transient loss that paused playback was a phone or VoIP call (ringing counts). */
     private volatile boolean lostFocusToCall;
+    /**
+     * Set when a call outlasted the transient-loss timeout, so playback was really paused, but
+     * "Resume after call" is on: the focus request is kept and playback resumes on AUDIOFOCUS_GAIN.
+     */
+    private volatile boolean resumeWhenCallEnds;
 
     LocalPSMPAudioFocus(LocalPSMP player, Context context) {
         this.player = player;
@@ -77,6 +82,7 @@ class LocalPSMPAudioFocus {
 
     void clearTransientLossFlag() {
         pausedBecauseOfTransientAudiofocusLoss = false;
+        resumeWhenCallEnds = false;
     }
 
     /**
@@ -127,14 +133,27 @@ class LocalPSMPAudioFocus {
                         audioFocusCanceller.postDelayed(() -> {
                             if (pausedBecauseOfTransientAudiofocusLoss) {
                                 // Still did not get back the audio focus. Now actually pause.
-                                player.pause(true, false);
+                                // A call can last much longer than this: then keep the focus
+                                // request, so that its end is still announced (AUDIOFOCUS_GAIN)
+                                // and playback resumes, as "Resume after call" promises.
+                                boolean waitForCall = lostFocusToCall && Prefs.shouldResumeAfterCall();
+                                player.pause(!waitForCall, false);
+                                if (waitForCall) {
+                                    // queued after the pause, which clears the flags
+                                    player.executor.submit(() -> resumeWhenCallEnds = true);
+                                }
                             }
                         }, 30000);
                     }
                 } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
                     Log.d(TAG, "Gained audio focus");
                     audioFocusCanceller.removeCallbacksAndMessages(null);
-                    if (pausedBecauseOfTransientAudiofocusLoss) { // we paused => play now
+                    if (resumeWhenCallEnds) { // a long call ended => resume the real pause
+                        resumeWhenCallEnds = false;
+                        if (player.status() == PlayerStatus.PAUSED) {
+                            player.resume();
+                        }
+                    } else if (pausedBecauseOfTransientAudiofocusLoss) { // we paused => play now
                         if (player.status() == PlayerStatus.PLAYING) {
                             if (shouldResume(lostFocusToCall, Prefs.shouldResumeAfterCall())) {
                                 player.mediaPlayer.start();

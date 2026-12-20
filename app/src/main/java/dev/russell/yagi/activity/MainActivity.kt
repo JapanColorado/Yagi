@@ -57,6 +57,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.snackbar.Snackbar
 import io.reactivex.Completable
 import dev.russell.yagi.event.AudioOnlyDownloadUnavailableEvent
+import dev.russell.yagi.event.PlayerErrorEvent
 import dev.russell.yagi.dialog.FullVideoDownloadDialog
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.core.storage.DBReader
@@ -369,6 +370,17 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         if (action != null) {
             snackbar.setAction(getString(R.string.undo)) { v: View? -> action.run() }
         }
+    }
+
+    /**
+     * The player failed (file unreadable, stream unreachable, unsupported format). The service
+     * stops itself; say why, or the player would just vanish.
+     */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onPlayerError(event: PlayerErrorEvent) {
+        Timber.e("media player error %s", event.message)
+        val reason = event.message?.takeIf { it.isNotBlank() } ?: getString(R.string.playback_error_unknown)
+        showSnackbarAbovePlayer(getString(R.string.playback_failed, reason), Snackbar.LENGTH_LONG)
     }
 
     /** An audio-only download found no audio it could fetch on its own: offer the full video. */
