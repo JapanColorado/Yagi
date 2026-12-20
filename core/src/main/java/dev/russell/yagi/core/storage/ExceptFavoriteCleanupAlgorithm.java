@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
+import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.core.pref.Prefs;
 
@@ -80,9 +81,12 @@ public class ExceptFavoriteCleanupAlgorithm extends EpisodeCleanupAlgorithm {
     private List<FeedItem> getCandidates() {
         List<FeedItem> candidates = new ArrayList<>();
         List<FeedItem> downloadedItems = DBReader.getDownloadedItems();
+        // the episode loaded in the player keeps its file
+        long playingMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
         for (FeedItem item : downloadedItems) {
             if (item.hasMedia()
                     && item.getMedia().isDownloaded()
+                    && item.getMedia().getId() != playingMediaId
                     && !item.isTagged(FeedItem.TAG_FAVORITE)) {
                 candidates.add(item);
             }

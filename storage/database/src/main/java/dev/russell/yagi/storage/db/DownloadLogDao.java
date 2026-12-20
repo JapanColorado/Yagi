@@ -22,7 +22,8 @@ import dev.russell.yagi.model.download.DownloadStatus;
 
 /**
  * Owns every statement against the {@code download_log} table: recording a download status (a
- * successful download deletes its row, because only running and failed downloads interest the user,
+ * successful download deletes its row and the earlier failures of the same feed or episode,
+ * because only running and failed downloads interest the user,
  * and a repeated duplicate-episode warning replaces its previous row instead of accumulating), and
  * the cursors that read the log back for one feed file or as a limited recent list. A warning the
  * user dismissed for good (see {@link DismissedWarningDao}) is not stored at all.
@@ -46,9 +47,18 @@ class DownloadLogDao extends Dao {
             return 0;
         }
         if (status.isSuccessful()) {
-            // On success, drop the record: the user only cares about downloads that are running or failed
-            db.delete(TABLE_NAME_DOWNLOAD_LOG, KEY_ID + "=?",
-                    new String[]{String.valueOf(status.getId())});
+            // On success, drop the record: the user only cares about downloads that are running or
+            // failed. The earlier failures of the same feed or episode are over now too. A new
+            // status has no id yet, so they are found by what was downloaded. Duplicate-episode
+            // warnings stay: they are reported by refreshes that succeed.
+            if (status.getId() != 0) {
+                db.delete(TABLE_NAME_DOWNLOAD_LOG, KEY_ID + "=?",
+                        new String[]{String.valueOf(status.getId())});
+            }
+            db.delete(TABLE_NAME_DOWNLOAD_LOG, KEY_FEEDFILE + "=? AND " + KEY_FEEDFILETYPE + "=? AND "
+                            + KEY_REASON + "!=?",
+                    new String[]{String.valueOf(status.getFeedfileId()), String.valueOf(status.getFeedfileType()),
+                            String.valueOf(DownloadError.ERROR_PARSER_EXCEPTION_DUPLICATE.getCode())});
             return status.getId();
         }
         final String warningKey = status.getWarningKey();

@@ -165,6 +165,40 @@ public class PreferencesBackupTest {
         assertEquals("applied once", 1, feedCount());
     }
 
+    @Test
+    public void importForgetsTranscriptsAndAnalysisOfTheReplacedDatabase() throws Exception {
+        defaults().edit()
+                .putStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, new HashSet<>(Arrays.asList("1")))
+                .putStringSet(Prefs.PREF_AD_SKIP_TRANSCRIPT_ANALYZED, new HashSet<>(Arrays.asList("1:offline")))
+                .commit();
+        try (FileOutputStream out = new FileOutputStream(backup)) {
+            DatabaseExporter.exportToStream(out, context);
+        }
+        defaults().edit()
+                .putStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, new HashSet<>(Arrays.asList("1", "2")))
+                .commit();
+        File transcripts = new File(context.getNoBackupFilesDir(), "transcripts");
+        assertTrue(transcripts.mkdirs() || transcripts.isDirectory());
+        File transcript = new File(transcripts, "2.vtt");
+        assertTrue(transcript.createNewFile());
+
+        DatabaseExporter.importBackup(Uri.fromFile(backup), context);
+        Db.tearDownTests();
+        DatabaseExporter.applyPendingImport(context);
+        assertFalse("transcripts are named by the replaced database's ids", transcript.exists());
+        assertFalse(defaults().contains(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA));
+        assertFalse(defaults().contains(Prefs.PREF_AD_SKIP_TRANSCRIPT_ANALYZED));
+
+        // the export carried its own bookkeeping, which matches the imported database
+        PreferencesBackup.applyPendingRestore(context);
+        assertEquals(new HashSet<>(Arrays.asList("1")),
+                defaults().getStringSet(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA, null));
+        assertEquals(new HashSet<>(Arrays.asList("1:offline")),
+                defaults().getStringSet(Prefs.PREF_AD_SKIP_TRANSCRIPT_ANALYZED, null));
+        Db.init(context);
+        Db.getInstance().open();
+    }
+
     private static int feedCount() {
         try (Cursor cursor = Db.getInstance().getDb().rawQuery(
                 "SELECT COUNT(*) FROM " + Db.TABLE_NAME_FEEDS, null)) {

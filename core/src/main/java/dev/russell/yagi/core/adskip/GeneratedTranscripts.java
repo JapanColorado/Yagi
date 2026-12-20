@@ -87,6 +87,14 @@ public final class GeneratedTranscripts {
         }
     }
 
+    /**
+     * Forgets every transcript. For a database import: the files are named by episode id, and
+     * the ids of the imported database belong to other episodes.
+     */
+    public static void deleteAll(@NonNull Context context) {
+        FileUtils.deleteQuietly(dir(context));
+    }
+
     /** Forgets the transcripts of episodes that were removed. */
     @WorkerThread
     public static void delete(@NonNull Context context, @NonNull Collection<Long> feedItemIds) {

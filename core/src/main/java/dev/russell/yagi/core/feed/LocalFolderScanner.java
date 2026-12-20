@@ -91,7 +91,7 @@ public final class LocalFolderScanner {
          * books inside a library folder from these.
          */
         public final Map<String, String> folderIds = new LinkedHashMap<>();
-        /** True if a limit was hit, so the lists may be incomplete. */
+        /** True if a limit was hit or a subfolder could not be read, so the lists may be incomplete. */
         public boolean truncated;
     }
 
@@ -142,6 +142,9 @@ public final class LocalFolderScanner {
                     if (root) {
                         throw new IOException("Unable to list the folder " + treeUri);
                     }
+                    // its files are missing from the result, which is therefore not complete
+                    Log.w(TAG, "Unable to list " + childrenUri);
+                    result.truncated = true;
                     continue;
                 }
                 while (cursor.moveToNext()) {
@@ -184,7 +187,10 @@ public final class LocalFolderScanner {
                     throw new IOException("Unable to list the folder " + treeUri + ": " + e.getMessage(), e);
                 }
                 // A subfolder that cannot be read is skipped; the rest of the book still loads.
+                // Its files are missing, so the result must not be taken as the whole folder:
+                // a refresh would delete their episodes with their played state and bookmarks.
                 Log.w(TAG, "Unable to list " + childrenUri + ": " + e.getMessage());
+                result.truncated = true;
             }
             root = false;
             // push in reverse so the first subfolder is walked first

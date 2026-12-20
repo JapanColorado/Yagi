@@ -7,7 +7,11 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.text.format.Formatter;
 import android.util.Log;
+import androidx.preference.PreferenceManager;
+
 import dev.russell.yagi.core.R;
+import dev.russell.yagi.core.adskip.GeneratedTranscripts;
+import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.storage.db.Db;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -176,6 +180,26 @@ public class DatabaseExporter {
         } catch (IOException e) {
             // Keep the pending file: the next start tries again.
             Log.e(TAG, "Could not put the imported database in place", e);
+            return;
+        }
+        forgetWhatBelongsToTheOldDatabase(context);
+    }
+
+    /**
+     * Drops what is kept outside the database under its episode and media ids, which in the
+     * imported database name other episodes: the transcripts made on the phone, and which
+     * episodes were analysed for ads and how. The analysis bookkeeping is cleared here and comes
+     * back with the imported settings when the export carried them ({@link PreferencesBackup}
+     * restores them right after this, from the device that wrote the imported database).
+     */
+    private static void forgetWhatBelongsToTheOldDatabase(Context context) {
+        GeneratedTranscripts.deleteAll(context);
+        boolean cleared = PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .remove(Prefs.PREF_AD_SKIP_ANALYZED_MEDIA)
+                .remove(Prefs.PREF_AD_SKIP_TRANSCRIPT_ANALYZED)
+                .commit();
+        if (!cleared) {
+            Log.e(TAG, "Could not forget the ad analysis of the replaced database");
         }
     }
 

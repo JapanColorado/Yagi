@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 
+import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
 
 /**
@@ -55,5 +56,40 @@ public class DBTasksPureLogicTest {
     public void mostFilesMissingLooksLikeAnOutage() {
         assertTrue(DBTasks.looksLikeStorageOutage(6, 10));
         assertTrue(DBTasks.looksLikeStorageOutage(200, 200));
+    }
+
+    private static Feed feed(String url, String itunesId, boolean subscribed) {
+        Feed feed = new Feed(url, null);
+        feed.setItunesId(itunesId);
+        feed.setSubscribed(subscribed);
+        return feed;
+    }
+
+    @Test
+    public void knownFeedMatchesByUrlWhenTheStoredOneHasAnItunesId() {
+        Feed stored = feed("https://example.com/feed.xml", "12345", true);
+        Feed imported = feed("https://example.com/feed.xml", null, true);
+        assertSame(stored, DBTasks.findKnownFeed(Collections.singletonList(stored), imported));
+    }
+
+    @Test
+    public void knownFeedFindsAPreviewAndPrefersTheSubscription() {
+        Feed preview = feed("https://example.com/feed.xml", null, false);
+        assertSame(preview, DBTasks.findKnownFeed(Collections.singletonList(preview),
+                feed("https://example.com/feed.xml", null, true)));
+
+        Feed subscribed = feed("https://example.com/feed.xml", "1", true);
+        assertSame(subscribed, DBTasks.findKnownFeed(Arrays.asList(preview, subscribed),
+                feed("https://example.com/feed.xml", null, true)));
+    }
+
+    @Test
+    public void knownFeedPrefersTheIdentifyingValueAndOtherwiseFindsNothing() {
+        Feed byItunes = feed("https://old.example.com/feed.xml", "777", true);
+        Feed byUrl = feed("https://example.com/feed.xml", null, true);
+        assertSame(byItunes, DBTasks.findKnownFeed(Arrays.asList(byUrl, byItunes),
+                feed("https://example.com/feed.xml", "777", true)));
+        assertNull(DBTasks.findKnownFeed(Arrays.asList(byUrl, byItunes),
+                feed("https://other.example.com/feed.xml", null, true)));
     }
 }

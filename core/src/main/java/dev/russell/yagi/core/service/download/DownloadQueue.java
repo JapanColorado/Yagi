@@ -20,6 +20,7 @@ import dev.russell.yagi.core.storage.DBWriter;
 import dev.russell.yagi.event.FeedItemEvent;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.FeedMedia;
 
 /**
  * Owns the downloads that are enqueued or running: the list itself, the thread pool that executes
@@ -189,6 +190,10 @@ class DownloadQueue {
             }
             downloader.cancel();
             DownloadRequest request = downloader.getDownloadRequest();
+            if (request.getFeedfileType() != FeedMedia.FEEDFILETYPE_FEEDMEDIA) {
+                // a feed refresh: its id is a feed id, not the media id looked up below
+                continue;
+            }
             FeedItem item = DownloadService.getFeedItemFromId(request.getFeedfileId());
             if (item != null) {
                 EventBus.getDefault().post(FeedItemEvent.updated(item));

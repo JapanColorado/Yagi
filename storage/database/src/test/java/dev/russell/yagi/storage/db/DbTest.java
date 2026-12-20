@@ -656,6 +656,36 @@ public class DbTest {
     }
 
     @Test
+    public void successClearsEarlierFailuresButKeepsWarnings() {
+        Db db = Db.getInstance();
+        Feed feed = newFeed("Flaky");
+        db.setCompleteFeed(feed);
+        Feed other = newFeed("Other");
+        db.setCompleteFeed(other);
+
+        db.setDownloadStatus(new DownloadStatus(feed, "Flaky", DownloadError.ERROR_CONNECTION_ERROR,
+                false, "offline", false));
+        db.setDownloadStatus(new DownloadStatus(feed, "Flaky", DownloadError.ERROR_HTTP_DATA_ERROR,
+                false, "500", false));
+        db.setDownloadStatus(duplicateWarning(feed, "Episode", "dup2:a|b"));
+        db.setDownloadStatus(new DownloadStatus(other, "Other", DownloadError.ERROR_CONNECTION_ERROR,
+                false, "offline", false));
+        assertEquals(4, rowCount(db.getDb(), Db.TABLE_NAME_DOWNLOAD_LOG));
+
+        DownloadStatus success = new DownloadStatus(feed, "Flaky", DownloadError.SUCCESS, true, null, false);
+        assertEquals("a new status has no id", 0, success.getId());
+        db.setDownloadStatus(success);
+
+        assertEquals("the warning and the other feed's failure stay",
+                2, rowCount(db.getDb(), Db.TABLE_NAME_DOWNLOAD_LOG));
+        try (Cursor cursor = db.getDownloadLog(Feed.FEEDFILETYPE_FEED, feed.getId())) {
+            assertTrue(cursor.moveToFirst());
+            assertEquals(DownloadError.ERROR_PARSER_EXCEPTION_DUPLICATE,
+                    DownloadStatusCursorMapper.convert(cursor).getReason());
+        }
+    }
+
+    @Test
     public void anotherWarningOfTheSameFeedStillShows() {
         Db db = Db.getInstance();
         Feed feed = newFeed("Warned");

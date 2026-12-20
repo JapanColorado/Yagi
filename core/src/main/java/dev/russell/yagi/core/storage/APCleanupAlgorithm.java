@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
 import dev.russell.yagi.core.util.LongList;
+import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 
@@ -99,9 +100,12 @@ public class APCleanupAlgorithm extends EpisodeCleanupAlgorithm {
         LongList inPlaylists = DBReader.getItemIdsInAnyPlaylist();
 
         Date mostRecentDateForDeletion = calcMostRecentDateForDeletion(new Date());
+        // the episode loaded in the player keeps its file, also when it is played again
+        long playingMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
         for (FeedItem item : downloadedItems) {
             if (item.hasMedia()
                     && item.getMedia().isDownloaded()
+                    && item.getMedia().getId() != playingMediaId
                     && !inPlaylists.contains(item.getId())
                     && item.isPlayed()
                     && !item.isTagged(FeedItem.TAG_FAVORITE)) {

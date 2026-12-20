@@ -153,6 +153,9 @@ public class DownloadService extends Service {
     @VisibleForTesting
     static final int MAX_REQUESTS_PER_INTENT = DownloadQueue.MAX_REQUESTS_PER_INTENT;
 
+    /** The most requests one {@link #download} call takes; callers with more send them in batches. */
+    public static final int MAX_REQUESTS_PER_CALL = DownloadQueue.MAX_REQUESTS_PER_INTENT;
+
     /** Tells whether a download for the given URL is already in flight. */
     @VisibleForTesting
     interface InFlightCheck extends DownloadQueue.InFlightCheck {

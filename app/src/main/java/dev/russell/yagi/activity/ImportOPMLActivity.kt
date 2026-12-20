@@ -81,8 +81,9 @@ class ImportOPMLActivity : SimpleToolbarActivity() {
                     feed.isNeedAutoSubscribe = true
                     toAdd.add(DownloadRequestCreator.create(feed).build())
                 }
-                if (toAdd.size > 0) {
-                    DownloadService.download(this, false, *toAdd.toTypedArray())
+                // the service takes a limited number of requests per call
+                for (batch in toAdd.chunked(DownloadService.MAX_REQUESTS_PER_CALL)) {
+                    DownloadService.download(this, false, *batch.toTypedArray())
                 }
             }
                 .subscribeOn(Schedulers.io())

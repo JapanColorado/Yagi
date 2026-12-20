@@ -146,7 +146,8 @@ public final class LocalFeedCreator {
     /**
      * Looks into every watched library folder and adds the books that appeared since the last
      * look. Books the user removed from the app are not added again. Called before all feeds are
-     * refreshed, which then scans the new books' files; a folder that cannot be read is skipped.
+     * refreshed, which then scans the files of new podcasts; refreshing all feeds leaves
+     * audiobooks out, so new books are scanned here. A folder that cannot be read is skipped.
      *
      * @return the number of books added
      */
@@ -167,6 +168,12 @@ public final class LocalFeedCreator {
                 ImportResult result = new ImportResult(true);
                 addParts(context, treeUri, scan, newParts, library.audiobooks ? Boolean.TRUE : null,
                         false, result);
+                for (Feed feed : result.added) {
+                    if (feed.isAudiobook()) {
+                        // refreshing all feeds leaves audiobooks out, so scan a new book's tracks now
+                        DBTasks.forceRefreshFeed(context, feed, false);
+                    }
+                }
                 added += result.added.size();
                 Set<String> known = new LinkedHashSet<>(library.knownParts);
                 known.addAll(keys(parts));

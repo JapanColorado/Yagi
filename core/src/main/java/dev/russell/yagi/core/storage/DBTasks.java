@@ -10,6 +10,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.documentfile.provider.DocumentFile;
 
@@ -396,11 +397,36 @@ public final class DBTasks {
     private static Feed searchFeedByIdentifyingValueOrID(Feed feed) {
         if (feed.getId() != 0) {
             return DBReader.getFeed(feed.getId());
-        } else {
-            List<Feed> feeds = DBReader.getFeedList();
-            for (Feed f : feeds) {
-                if (f.getIdentifyingValue().equals(feed.getIdentifyingValue())) {
-                    f.setItems(DBReader.getFeedItemList(f));
+        }
+        Feed found = findKnownFeed(DBReader.getAllFeedList(), feed);
+        if (found != null) {
+            found.setItems(DBReader.getFeedItemList(found));
+        }
+        return found;
+    }
+
+    /**
+     * The stored feed that a feed without an id (an OPML import, a subscription by URL, a
+     * preview) is the same podcast as: one with the same identifying value, else one with the
+     * same download URL (the identifying value prefers the iTunes id, which a feed added by URL
+     * does not have). Subscribed feeds win over previewed ones, so that a preview never steals a
+     * refresh from the subscription.
+     */
+    @Nullable
+    @VisibleForTesting
+    static Feed findKnownFeed(@NonNull List<Feed> known, @NonNull Feed feed) {
+        String identifyingValue = feed.getIdentifyingValue();
+        String url = feed.getDownload_url();
+        boolean hasUrl = url != null && !url.isEmpty();
+        for (boolean subscribed : new boolean[]{true, false}) {
+            for (Feed f : known) {
+                if (f.isSubscribed() == subscribed && identifyingValue != null
+                        && identifyingValue.equals(f.getIdentifyingValue())) {
+                    return f;
+                }
+            }
+            for (Feed f : known) {
+                if (f.isSubscribed() == subscribed && hasUrl && url.equals(f.getDownload_url())) {
                     return f;
                 }
             }
@@ -501,7 +527,13 @@ public final class DBTasks {
                 Log.d(TAG, "New feed has a higher page number.");
                 savedFeed.setNextPageLink(newFeed.getNextPageLink());
             }
-            if (savedFeed.getPreferences().compareWithOther(newFeed.getPreferences())) {
+            // a feed added without an id (OPML import, subscribing by URL) carries no
+            // credentials of its own: keep the ones stored with the podcast
+            boolean keepStoredCredentials = newFeed.getId() == 0 && newFeed.getPreferences() != null
+                    && newFeed.getPreferences().getUsername() == null
+                    && newFeed.getPreferences().getPassword() == null;
+            if (!keepStoredCredentials
+                    && savedFeed.getPreferences().compareWithOther(newFeed.getPreferences())) {
                 Log.d(TAG, "Feed has updated preferences. Updating old feed's preferences");
                 savedFeed.getPreferences().updateFromOther(newFeed.getPreferences());
                 credentialsChanged = newFeed.getPreferences() != null;
@@ -638,6 +670,12 @@ public final class DBTasks {
                 resultFeed = searchFeedByIdentifyingValueOrID(newFeed);
             } else {
                 DBWriter.setRefreshedFeed(savedFeed, credentialsChanged).get();
+                if (newFeed.getId() == 0 && newFeed.isSubscribed() && !savedFeed.isSubscribed()) {
+                    // subscribing to a podcast that was only previewed: its episodes are already
+                    // stored, only the flag is missing (a refresh does not write it)
+                    savedFeed.setSubscribed(true);
+                    DBWriter.subscribeFeed(savedFeed, context).get();
+                }
             }
             if (removeUnlistedItems) {
                 DBWriter.deleteFeedItems(context, unlistedItems).get();

@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
 import dev.russell.yagi.core.util.LongList;
+import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.model.feed.FeedItem;
 
 /**
@@ -84,9 +85,12 @@ public class APQueueCleanupAlgorithm extends EpisodeCleanupAlgorithm {
         List<FeedItem> downloadedItems = DBReader.getDownloadedItems();
         // an episode waiting in any playlist is kept, not only one in the active playlist
         LongList inPlaylists = DBReader.getItemIdsInAnyPlaylist();
+        // the episode loaded in the player keeps its file
+        long playingMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
         for (FeedItem item : downloadedItems) {
             if (item.hasMedia()
                     && item.getMedia().isDownloaded()
+                    && item.getMedia().getId() != playingMediaId
                     && !inPlaylists.contains(item.getId())
                     && !item.isTagged(FeedItem.TAG_FAVORITE)) {
                 candidates.add(item);
