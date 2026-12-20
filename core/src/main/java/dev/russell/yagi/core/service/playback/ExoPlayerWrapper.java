@@ -89,6 +89,9 @@ public class ExoPlayerWrapper implements IPlayer {
     /** Kept here so that a player rebuilt by {@link #reset()} starts with the same level. */
     private volatile int clearVoiceLevel = ClearVoiceLevel.OFF;
     private volatile int volumeLeveling = VolumeLeveling.OFF;
+    /** Kept so that a player made again by {@link #reset()} holds the same wake lock. */
+    @C.WakeMode
+    private int wakeMode = C.WAKE_MODE_NONE;
 
 
     ExoPlayerWrapper(Context context) {
@@ -130,6 +133,7 @@ public class ExoPlayerWrapper implements IPlayer {
                 .setLoadControl(loadControl.build())
                 .build();
         exoPlayer.setSeekParameters(SeekParameters.EXACT);
+        exoPlayer.setWakeMode(wakeMode);
         exoPlayer.addListener(new Player.Listener() {
             @Override
             public void onPlaybackStateChanged(@Player.State int playbackState) {
@@ -352,7 +356,12 @@ public class ExoPlayerWrapper implements IPlayer {
 
     @Override
     public void setWakeMode(Context context, int i) {
-
+        // Without a wake lock the CPU sleeps once the screen is off and playback stops after a
+        // while ("Optimized" battery use makes that quick). ExoPlayer holds a partial wake lock
+        // only while it is playing. Streams also need the Wi-Fi awake, which LocalPSMP's own
+        // Wi-Fi lock (acquireWifiLockIfNecessary) already covers.
+        wakeMode = C.WAKE_MODE_LOCAL;
+        exoPlayer.setWakeMode(wakeMode);
     }
 
     @Override
