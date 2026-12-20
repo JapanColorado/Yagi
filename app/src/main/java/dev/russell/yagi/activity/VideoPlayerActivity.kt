@@ -69,6 +69,8 @@ import dev.russell.yagi.event.PlayerErrorEvent
 import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent
 import dev.russell.yagi.event.adskip.AdSkipUndoEvent
 import dev.russell.yagi.event.adskip.AdSkippedEvent
+import dev.russell.yagi.event.adskip.AdSkipUndoneEvent
+import dev.russell.yagi.fragment.player.PlayerTools
 import dev.russell.yagi.event.playback.BufferUpdateEvent
 import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.event.playback.PlaybackServiceEvent
@@ -111,6 +113,7 @@ class VideoPlayerActivity : ToolbarBaseActivity(), OnSeekBarChangeListener, Vide
     private lateinit var layout: VideoPlayerLayout
     private lateinit var markers: SeekBarMarkers
     private var controller: PlaybackController? = null
+    private var adSkippedSnackbar: Snackbar? = null
     private val handler = Handler(Looper.getMainLooper())
     private val disposables = CompositeDisposable()
 
@@ -708,11 +711,19 @@ class VideoPlayerActivity : ToolbarBaseActivity(), OnSeekBarChangeListener, Vide
             return
         }
         val skipped = Converter.getDurationStringShort(event.skippedMs.toInt(), false)
-        Snackbar.make(binding.root, getString(R.string.ad_skipped_snackbar, skipped), Snackbar.LENGTH_LONG)
+        adSkippedSnackbar = Snackbar.make(binding.root, getString(R.string.ad_skipped_snackbar, skipped),
+            PlayerTools.AD_SKIPPED_SNACKBAR_MS)
             .setAction(R.string.undo) {
                 EventBus.getDefault().post(AdSkipUndoEvent(event.feedItemId, event.segmentId, event.fromMs))
             }
-            .show()
+            .also { it.show() }
+    }
+
+    /** The listener undid the skip by rewinding; the Undo offer is moot. */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onAdSkipUndone(event: AdSkipUndoneEvent) {
+        adSkippedSnackbar?.dismiss()
+        adSkippedSnackbar = null
     }
 
     // ------------------------------------------------------------------ position and seeking

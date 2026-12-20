@@ -159,7 +159,7 @@ Buttons that do not apply are dimmed, never hidden. `layout-land` puts the dock 
 
 ### Ad auto-skip
 
-Ad skipping is opt-in and has no on-device ML runtime. It is a per-feed setting whose default is global:
+Ad skipping is opt-in. Its one on-device ML runtime is the Vosk speech recogniser (see below). It is a per-feed setting whose default is global:
 `Prefs.isAdSkipEnabled` (default off, shown as "Detect ads" in Settings > Ad skipping) is only the default,
 and `FeedPreferences.getAdSkipOverride()` is a tri-state `Boolean` (null = follow the default, TRUE/FALSE
 = the user's choice for that feed, stored in `feeds.feed_ad_skip_override` as NULL/1/0). Never read the
@@ -200,8 +200,15 @@ ticker next to the intro/ending skipper: it plays the first and last 3 s of ever
 (`SKIP_BUFFER_MS`: the skip happens 3 s in and lands 3 s before the end, so boundaries that are a little
 off cost ad rather than show; segments too short to leave a 3 s jump just play), only skips when
 playback *entered* the segment within a 3 s window after that lead-in, treats a seek into the middle
-as "let it play", posts `AdSkippedEvent` (the app shows the Undo
-snackbar and answers with `AdSkipUndoEvent`), and never shows UI itself. The detector's honest limits:
+as "let it play", and jumps over a whole break at once (`chainEnd`: segments that would be skipped and
+start within 6 s of the previous one's end). It posts `AdSkippedEvent` (the app shows a 10 s Undo
+snackbar and answers with `AdSkipUndoEvent`) and never shows UI itself. Undo works on time ranges
+(`SuppressedRanges`), not segment ids, so overlapping segments of other sources and re-analysis
+cannot skip an undone break again. Rewinding into the stretch that was just skipped (within 30 s of
+the skip, any rewind path: buttons, notification, headset, seek bar; `PlaybackService.seekTo` and
+`seekDelta` ask `redirectSeek`) is also an Undo: playback goes back to where the skip happened and
+`AdSkipUndoneEvent` dismisses the snackbar. A skip that was not undone is not remembered: playing
+into the break again skips it again. The detector's honest limits:
 host-read ads with no music bed (ATP-style) are invisible to it, and intro/outro theme music and
 in-show music segments are the likely false positives, which is why segments are drawn on
 the seek bar and can be disabled or deleted per episode.
@@ -210,21 +217,44 @@ Transcripts are a third source, and the strongest. When an episode has a timed `
 (`TranscriptLines`; untimed HTML/plain text and transcripts whose length does not match the audio are
 skipped), `TranscriptAdAnalysis` reads it for ads: by Claude Haiku 5.5 when the user has stored their
 own Anthropic API key (`ClaudeAdClient` is a plain OkHttp POST to the Messages API, no SDK;
-`ClaudeAdPrompt` builds the structured-output request and places each ad by line number plus quoted
-words), otherwise on the phone by `TranscriptAdHeuristic` (phrase scoring anchored on calls to action
-and the advertiser's name). A failed Claude call falls back to the phone. Results are
+`ClaudeAdPrompt` builds the structured-output request with the episode's show notes, at most 2500
+characters as plain text, and places each ad by line number plus quoted words; `TranscriptAdAnalysis`
+asks twice, `ClaudeAdClient.READS`, and keeps every ad either reading found), otherwise on the
+phone by `TranscriptAdHeuristic` (phrase scoring anchored on calls to action and the advertiser's
+name; a sponsor opener reaches a call to action up to 4 minutes later, for hosts who banter first). A failed Claude call falls back to the phone. Results are
 `AdSegment.Source.TRANSCRIPT` and, for the show promoting itself, `SELF_PROMO` (skipped only with
 "Skip the show's own promotions", `Prefs.isAdSkipSelfPromo`); both are gated by the sensitivity
 threshold like `DETECTED`. `TranscriptAdFusion` then overrules the audio: a detection inside the
 transcript that no transcript ad supports is discounted (×0.3 after Claude, ×0.85 after the phone's
-reading). Merge ranking is MANUAL > CHAPTER > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
+reading, ×0.4 after the phone's reading when the words under it do not sound like an ad: `AdTalk`
+counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
 reads the transcript before decoding audio and stores its findings at once; a streamed episode gets
 the chapter and transcript passes only (enqueued on playback start, and by "Detect ads now"). Which
 reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `offline` /
 `none`), so adding a key later re-reads it. The key lives in its own SharedPreferences file
 `anthropic`, excluded from the settings export and from Auto Backup; `PRIVACY.md` says what is sent.
-Measured numbers, cost (about a third of a US cent per hour of audio) and the bench are in
-`docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
+Measured numbers, cost (about 0.75 US cents per hour of audio for the two readings) and the bench
+(`bench/adskip/`, 109 hours of 14 shows) are in `docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
+
+Most podcasts publish no transcript, so the phone makes one ("Transcribe on the phone",
+`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts"). It uses Vosk
+(`com.alphacephei:vosk-android` + JNA, native `libvosk.so` for arm64-v8a, armeabi-v7a and x86_64 only,
+see `abiFilters`) with the 40 MB `vosk-model-small-en-us-0.15`, which `SpeechModelWorker` downloads
+from alphacephei.com into `noBackupFilesDir/speech/` (`SpeechModel`: SHA-256 checked, unzipped with a
+zip-slip guard, `.installed` marker; on Wi-Fi when ad analysis needs it, on any network when the user
+switches the setting on; switching it off deletes the model). `AdAnalysisWorker` tees the decoded PCM
+it already makes for the music-bed detector into `OnDeviceTranscriber` (2-minute pieces with 3 s of
+overlap, recognised on up to three threads, joined by the pure-Java `RecognizedSpeech`), saves the
+result as WebVTT in `noBackupFilesDir/transcripts/<feedItemId>.vtt` (`GeneratedTranscripts`, deleted
+with the episode, and with the old file when an episode is downloaded again) and reads it like a
+published transcript, by Claude or the phone. For a downloaded English episode (`SpeechModel.understands`,
+by the feed's language) the phone's transcript is used *instead of* a published one: hosts insert
+ads into each download that the published text does not have, and every time after the first
+insertion is off by its length (on Odd Lots and Money Stuff the published text found 4 of 20 breaks,
+the phone's 17). The published transcript is then read only when listening fails or hears nothing;
+streamed episodes still use it. An episode whose transcription heard nothing is recorded as
+`TranscriptReading.METHOD_NOTHING_HEARD`. Episodes analysed before the model arrived are transcribed
+the next time they are played.
 
 ### Claude sync
 

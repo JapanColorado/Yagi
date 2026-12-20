@@ -59,7 +59,7 @@ project.ext {
     // Every push to main publishes a release (.github/workflows/ci.yml), so the version tracks the
     // commit count (already past upstream's last versionCode, 79). Bump the base name by hand.
     versionCode = gitCommitCount
-    versionName = "2.10.0.$gitCommitCount"
+    versionName = "2.11.0.$gitCommitCount"
 
     // AndroidX
     annotationVersion = "1.11.0"
@@ -87,6 +87,9 @@ project.ext {
     jsoupVersion = "1.23.2"
     glideVersion = "4.16.0"
     okhttpVersion = "5.5.0"
+    // On-device speech recognition for ad detection (vosk-android ships libvosk; JNA binds it).
+    voskVersion = "0.3.75"
+    jnaVersion = "5.18.1"
     okioVersion = "3.18.2"
     eventbusVersion = "3.3.1"
     rxAndroidVersion = "2.1.1"

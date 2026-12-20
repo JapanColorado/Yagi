@@ -68,6 +68,9 @@ dependencies {
     kapt "com.github.bumptech.glide:compiler:$glideVersion"
     implementation "com.github.bumptech.glide:okhttp3-integration:$glideVersion@aar"
     implementation "com.squareup.okhttp3:okhttp:$okhttpVersion"
+    // @aar on both: vosk's POM would pull the desktop JNA jar instead of the Android one.
+    implementation "com.alphacephei:vosk-android:$voskVersion@aar"
+    implementation "net.java.dev.jna:jna:$jnaVersion@aar"
     implementation "com.squareup.okhttp3:okhttp-urlconnection:$okhttpVersion"
     implementation "com.squareup.okio:okio:$okioVersion"
     implementation "org.greenrobot:eventbus:$eventbusVersion"

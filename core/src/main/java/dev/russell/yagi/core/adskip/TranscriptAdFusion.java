@@ -38,6 +38,11 @@ public final class TranscriptAdFusion {
     public static final class Config {
         /** Confidence factor for audio detections the transcript does not support. */
         public final float unsupportedFactor;
+        /**
+         * Confidence factor instead of {@link #unsupportedFactor} for an unsupported detection
+         * whose words hold no ad talk ({@link AdTalk}), when the reading kept it.
+         */
+        public final float quietFactor;
         /** Weight of the audio's confidence when it supports a transcript ad. */
         public final float supportWeight;
         /**
@@ -47,7 +52,13 @@ public final class TranscriptAdFusion {
         public final long keepOverhangMs;
 
         public Config(float unsupportedFactor, float supportWeight, long keepOverhangMs) {
+            this(unsupportedFactor, unsupportedFactor, supportWeight, keepOverhangMs);
+        }
+
+        public Config(float unsupportedFactor, float quietFactor, float supportWeight,
+                      long keepOverhangMs) {
             this.unsupportedFactor = unsupportedFactor;
+            this.quietFactor = quietFactor;
             this.supportWeight = supportWeight;
             this.keepOverhangMs = keepOverhangMs;
         }
@@ -64,12 +75,15 @@ public final class TranscriptAdFusion {
 
         /**
          * For ads found by {@link TranscriptAdHeuristic}, which misses more: unsupported audio
-         * detections are only discounted.
+         * detections are only discounted, unless no ad talk is heard in them either.
          */
         @NonNull
         public static Config offline() {
-            return new Config(0.85f, 0.5f, 45_000);
+            return new Config(0.85f, OFFLINE_QUIET_FACTOR, 0.5f, 45_000);
         }
+
+        /** Measured on the 2026-12 bench; see docs/AD_SKIP_TUNING.md. */
+        static final float OFFLINE_QUIET_FACTOR = 0.4f;
     }
 
     /**
@@ -96,6 +110,18 @@ public final class TranscriptAdFusion {
     public static List<AdSegment> fuse(@NonNull List<AdSegment> detected,
                                        @NonNull List<AdSegment> transcript,
                                        @Nullable long[] span, @NonNull Config config) {
+        return fuse(detected, transcript, span, null, config);
+    }
+
+    /**
+     * Like {@link #fuse(List, List, long[], Config)}, also vetting unsupported detections by the
+     * ad talk heard in them ({@link Config#quietFactor}) when {@code adTalk} is given.
+     */
+    @NonNull
+    public static List<AdSegment> fuse(@NonNull List<AdSegment> detected,
+                                       @NonNull List<AdSegment> transcript,
+                                       @Nullable long[] span, @Nullable AdTalk adTalk,
+                                       @NonNull Config config) {
         List<AdSegment> out = new ArrayList<>(detected.size() + transcript.size());
         if (span == null) {
             out.addAll(transcript);
@@ -150,10 +176,15 @@ public final class TranscriptAdFusion {
                 long inside = Math.min(piece.getEndMs(), spanEnd)
                         - Math.max(piece.getStartMs(), spanStart);
                 boolean covered = inside * 2 >= piece.getDurationMs();
-                out.add(covered
-                        ? withConfidence(piece, piece.getConfidence() * config.unsupportedFactor,
-                                piece.getStartMs(), piece.getEndMs())
-                        : piece);
+                if (!covered) {
+                    out.add(piece);
+                    continue;
+                }
+                boolean quiet = adTalk != null
+                        && !adTalk.isAdTalk(piece.getStartMs(), piece.getEndMs());
+                float factor = quiet ? config.quietFactor : config.unsupportedFactor;
+                out.add(withConfidence(piece, piece.getConfidence() * factor,
+                        piece.getStartMs(), piece.getEndMs()));
             }
         }
         return out;

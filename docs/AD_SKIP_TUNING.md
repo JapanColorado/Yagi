@@ -214,3 +214,123 @@ type, podcast title, website host), knobs as `-D` properties (`-Dc.unsup`, `-Dh.
 free, `-Dclaude=true -Dkeyfile=...` to fill the cache. It compiles the module sources plus Gson,
 OkHttp, okio, kotlin-stdlib, jsoup, org.json and androidx.annotation with plain `javac`, and
 stubs `android.util.Log`.
+
+## The 2026-12 bench: fourteen shows, transcripts made on the phone
+
+The sets above are small, chapter-labelled and mostly host-read tech shows. This bench covers what
+a listener actually hears: shows with platform-inserted spots (Megaphone, Omny, Simplecast,
+Libsyn), network cross-promotions, comedy with music beds, and shows with no ads at all. It is
+in the repository under `bench/adskip/` (its own pixi workspace) and runs the real `core/adskip`
+classes on the JVM.
+
+### Data and ground truth
+
+- `fetch.py` downloads ten recent episodes (fewer where the feed is short) from each show:
+  Distractible, Pivot, Freakonomics Radio, Planet Money, Odd Lots, Money Stuff, Hard Fork,
+  Complex Systems, Clearer Thinking, Conversations with Tyler, Astral Codex Ten (audio),
+  LessWrong Curated (audio), Don't Worry About the Vase, Dwarkesh Podcast. 2026-12 fetch,
+  109 hours of audio. The ads are whatever the hosts inserted for that download.
+- `transcribe.py vosk` transcribes every episode with the model the app downloads
+  (`vosk-model-small-en-us-0.15`) and the same 2-minute pieces as `OnDeviceTranscriber`, so the
+  transcripts are the ones a phone would make.
+- `label.py` has Claude Opus 5.5 (Message Batches API) read each transcript with its show notes
+  and mark every ad, self-promotion and neutral stretch (credits, theme music) by line, with a
+  certainty. `truth.py` turns that into `truth/<id>.json`. The labels were not adjudicated by
+  hand; the misses and false skips of the Claude column were read against the transcripts, and
+  the labels held up.
+- `score.py` simulates the player rather than counting overlaps: a segment above the threshold is
+  skipped from 3 s after its start to 3 s before its end, a break (spots less than 5 s apart) is
+  hit when 70 % of its skippable part is skipped, and "lost" is show content (not ad, self-promo
+  or neutral) that would be skipped.
+
+### Results at medium sensitivity (0.60)
+
+Breaks hit, then minutes of show content skipped:
+
+| show | episodes | breaks | audio only | audio + phone reading | audio + Claude |
+|---|---|---|---|---|---|
+| Distractible | 10 | 12 | 2, 39.5 min | 5, 2.6 min | 9, 0.0 min |
+| Pivot | 10 | 37 | 28, 9.0 min | 24, 7.1 min | 37, 1.0 min |
+| Freakonomics Radio | 10 | 39 | 0, 58.4 min | 0, 5.6 min | 39, 0.0 min |
+| Planet Money | 10 | 22 | 7, 10.5 min | 5, 2.3 min | 17, 0.1 min |
+| Odd Lots | 10 | 29 | 17, 14.3 min | 6, 7.6 min | 28, 0.5 min |
+| Money Stuff | 10 | 29 | 14, 20.3 min | 6, 4.6 min | 29, 1.1 min |
+| Hard Fork | 3 | 13 | 1, 4.5 min | 9, 0.7 min | 12, 0.4 min |
+| Complex Systems | 10 | 12 | 3, 2.6 min | 6, 0.5 min | 11, 0.0 min |
+| Clearer Thinking | 10 | 4 | 0, 20.1 min | 4, 3.6 min | 4, 0.5 min |
+| Dwarkesh Podcast | 10 | 18 | 4, 4.5 min | 6, 0.7 min | 14, 0.6 min |
+| Conversations with Tyler | 10 | 0 | 0, 0.6 min | 0, 0.4 min | 0, 0.0 min |
+| Astral Codex Ten | 10 | 0 | 0, 3.8 min | 0, 1.8 min | 0, 0.0 min |
+| LessWrong Curated | 5 | 0 | 0, 0.0 min | 0, 0.0 min | 0, 0.0 min |
+| Don't Worry About the Vase | 5 | 1 | 1, 2.1 min | 0, 0.2 min | 0, 0.0 min |
+| **all** | 123 | 216 | 77, 190.1 min | 71, 37.8 min | **200, 4.2 min** |
+
+The thresholds barely matter once Claude has read the transcript (200 breaks at 0.45, 0.60 and
+0.75; 4.2, 4.2 and 3.7 minutes lost); without Claude they trade lost content for missed breaks
+(phone reading: 72, 71 and 53 breaks; 40.8, 37.8 and 31.8 minutes).
+
+What is left after Claude: short inserted spots that Haiku does not mark on a given run (it is not
+deterministic; the same episode can come back with or without a 20 s spot), a Venmo read that
+Distractible weaves into a bit, and 4 s "support for NPR comes from" lead-ins whose spots are not
+in the download. The phone's own reading finds about a third of the breaks: it needs calls to
+action that survive Vosk ("dot com slash", "promo code"), and inserted UK spots for British Gas or
+Direct Line have none it can read.
+
+### Choices the measurements made
+
+- **Transcribe on the phone even when a transcript is published.** On Odd Lots and Money Stuff
+  (Omny) the published transcript is of the show as recorded: the inserted spots are not in it, and
+  every time after the first insertion is late by its length. Claude reading it hit 9 of 46 breaks;
+  reading the phone's transcript of the same downloads hit 48 of 50. `AdAnalysisWorker` therefore
+  uses the generated transcript for every downloaded English episode and reads the published one
+  only for streams and when listening fails.
+- **The audio detector cannot be trusted alone on these shows.** It skipped 190 minutes of content
+  in 109 hours, mostly Distractible's music-backed bits and Freakonomics' scored segments.
+  After the phone's reading, unsupported music under talk with no ad vocabulary (`AdTalk`: at
+  least 2 ad words, and 1.5 a minute) is multiplied by 0.4 instead of 0.85. On the first 30 hours
+  the factor alone took the lost content from 41.9 to 13.2 minutes at the same breaks; on the first
+  50 hours the rate took it from 49.1 to 25.3 minutes for one break fewer (2.5 a minute: 15.5
+  minutes but 7 breaks fewer; 4 a minute: 10.4 minutes, 16 fewer).
+- **A sponsor opener reaches up to 4 minutes** (`TranscriptAdHeuristic`, `maxLeadMs`) to its call
+  to action when it is the read's only anchor: Distractible's hosts banter between "this episode
+  is sponsored by" and the offer.
+- **Show notes go to Claude** (at most 2500 characters, head and tail): 83 → 85 breaks and less
+  lost content on the first 42 hours; they name the sponsors, which helps with garbled brand names.
+- **Prompt paragraph on cross-promotions and short inserted spots** (promos for other podcasts
+  have no transition and end with "wherever you get your podcasts"; inserted spots are 15 to 60 s
+  in another voice): 112 → 116 of 126 breaks, mostly Planet Money's NPR promos, at 0.6 minutes more
+  lost content. A variant that only described pre-rolls was no better than the original.
+- **Haiku, not Sonnet.** Sonnet 5.5 on Pivot, Odd Lots, Money Stuff and Distractible hit the same
+  58 of 66 breaks with 0.4 instead of 0.8 minutes lost, at several times the price.
+- Tried and dropped: widening a transcript ad to the edges of a supporting audio detection within
+  10 or 20 s (one more break, three to six times the lost content); raising the unsupported-audio
+  factor after Claude when the words sound like an ad (0.8: 13.9 minutes lost for one break);
+  marking passages repeated across episodes as ads (finds inserted spots, but also every show's
+  intro and network ident).
+- **Two readings, every ad either finds** (`ClaudeAdClient.READS`). Haiku's answers vary from
+  call to call (the prompt variants above moved by ±2 breaks between runs of the same prompt), so
+  each transcript is read twice and both readings go into the fusion: 194 → 200 of 216 breaks for
+  3.2 → 4.2 minutes of content over the 109 hours.
+- **Cost**: per reading about 28k input and 1.8k output tokens an hour of audio (show notes
+  included), so about 0.4 US cents, and 0.75 cents an hour for the two readings at Haiku 5.5's
+  $0.10 / $0.50 per million tokens. Vosk on the bench laptop runs at about real time per thread;
+  the x86_64 emulator, sharing the CPU with the bench, needed 15 minutes for a 31-minute episode
+  with two analyses running at once.
+
+### Re-running it
+
+```sh
+cd bench/adskip
+pixi run python -I fetch.py                       # episodes, show notes, published transcripts
+WORKERS=4 pixi run python -I transcribe.py vosk   # DATA/<show>/<id>.vosk.vtt (slow: real time per worker)
+pixi run bash java/build.sh                       # compiles core/adskip + Bench against the module jars
+JOPTS=-Dthreads=4 ./pixi-java.sh extract          # features once per episode (needs ffmpeg on PATH)
+ANTHROPIC_API_KEY=... pixi run python -I label.py submit; ... label.py collect; pixi run python -I truth.py
+ANTHROPIC_API_KEY=... JOPTS="-Dclaude=true" ./pixi-java.sh run   # all methods, Claude replies cached by request
+pixi run python -I score.py --by-show --thresholds 0.45,0.6,0.75 --detail
+```
+
+Knobs are `-D` properties of `Bench` (`-Dc.unsup`, `-Dh.quiet`, `-Dsystem=<prompt file>`,
+`-Dmodel`, `-Dnotes=false`, `-Dtag=<output dir>`); data lives in `~/.cache/yagi-adbench`. Any
+change to the fusion factors, `AdTalk`, the heuristic or the prompt has to keep the Claude column
+and lower or keep the lost minutes of both columns.

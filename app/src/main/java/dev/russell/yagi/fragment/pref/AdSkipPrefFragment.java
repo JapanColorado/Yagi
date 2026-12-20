@@ -1,5 +1,7 @@
 package dev.russell.yagi.fragment.pref;
 
+import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Bundle;
@@ -19,9 +21,13 @@ import androidx.collection.ArrayMap;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
+import androidx.preference.TwoStatePreference;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import org.greenrobot.eventbus.EventBus;
 
+import java.util.List;
 import java.util.Map;
 
 import dev.russell.yagi.R;
@@ -30,6 +36,8 @@ import dev.russell.yagi.common.util.TopSnackbarUtil;
 import dev.russell.yagi.common.views.AccentMaterialDialog;
 import dev.russell.yagi.core.adskip.ClaudeAdClient;
 import dev.russell.yagi.core.adskip.ClaudeException;
+import dev.russell.yagi.core.adskip.SpeechModel;
+import dev.russell.yagi.core.adskip.SpeechModelWorker;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.service.download.PodcastHttpClient;
 import dev.russell.yagi.databinding.ClaudeApiKeyDialogBinding;
@@ -67,6 +75,60 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
             });
         }
         updateClaudeKeySummary();
+        setUpOnDeviceTranscripts();
+    }
+
+    /**
+     * Switching on-device transcription on downloads the speech model (the summary follows the
+     * download); switching it off removes the model again.
+     */
+    @SuppressLint("CheckResult") // fire-and-forget: app-scoped file removal with its own onError; must outlive the screen
+    private void setUpOnDeviceTranscripts() {
+        TwoStatePreference pref = findPreference(Prefs.PREF_AD_SKIP_ON_DEVICE_TRANSCRIPTS);
+        if (pref == null) {
+            return;
+        }
+        pref.setOnPreferenceChangeListener((preference, newValue) -> {
+            if (Boolean.TRUE.equals(newValue)) {
+                SpeechModelWorker.enqueue(requireContext().getApplicationContext());
+            } else {
+                Context context = requireContext().getApplicationContext();
+                Completable.fromAction(() -> SpeechModelWorker.cancelAndDelete(context))
+                        .subscribeOn(Schedulers.io())
+                        .subscribe(() -> { },
+                                error -> Log.e(TAG, "Could not remove the speech model", error));
+            }
+            return true;
+        });
+        Context context = requireContext().getApplicationContext();
+        if (pref.isChecked() && !SpeechModel.isInstalled(context)) {
+            // On (the default) but not downloaded yet: fetch it on the next Wi-Fi.
+            SpeechModelWorker.enqueueOnWifi(context);
+        }
+        WorkManager.getInstance(context)
+                .getWorkInfosForUniqueWorkLiveData(SpeechModelWorker.WORK_NAME)
+                .observe(this, infos -> updateOnDeviceSummary(pref, infos));
+    }
+
+    private void updateOnDeviceSummary(@NonNull TwoStatePreference pref,
+                                       @Nullable List<WorkInfo> infos) {
+        WorkInfo info = infos == null || infos.isEmpty() ? null : infos.get(infos.size() - 1);
+        boolean installed = SpeechModel.isInstalled(requireContext());
+        if (info != null && info.getState() == WorkInfo.State.RUNNING) {
+            float progress = info.getProgress().getFloat(SpeechModelWorker.KEY_PROGRESS, 0f);
+            pref.setSummary(getString(R.string.pref_ad_skip_on_device_downloading,
+                    Math.round(progress * 100)));
+        } else if (info != null && (info.getState() == WorkInfo.State.ENQUEUED
+                || info.getState() == WorkInfo.State.BLOCKED)) {
+            pref.setSummary(R.string.pref_ad_skip_on_device_waiting);
+        } else if (info != null && info.getState() == WorkInfo.State.FAILED && !installed) {
+            pref.setChecked(false);
+            pref.setSummary(R.string.pref_ad_skip_on_device_failed);
+        } else if (pref.isChecked() && installed) {
+            pref.setSummary(R.string.pref_ad_skip_on_device_ready);
+        } else {
+            pref.setSummary(R.string.pref_ad_skip_on_device_sum);
+        }
     }
 
     @Override
@@ -268,7 +330,8 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
                 || Prefs.PREF_AD_SKIP_ANALYZE_ON_DOWNLOAD.equals(key)
                 || Prefs.PREF_AD_SKIP_SHOW_SNACKBAR.equals(key)
                 || Prefs.PREF_AD_SKIP_USE_TRANSCRIPTS.equals(key)
-                || Prefs.PREF_AD_SKIP_SELF_PROMO.equals(key)) {
+                || Prefs.PREF_AD_SKIP_SELF_PROMO.equals(key)
+                || Prefs.PREF_AD_SKIP_ON_DEVICE_TRANSCRIPTS.equals(key)) {
             // 0 means "the global settings changed", not one feed's switch
             EventBus.getDefault().post(new AdSkipChangedEvent(0));
         }

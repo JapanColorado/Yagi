@@ -285,4 +285,36 @@ public class TranscriptAdHeuristicTest {
                 TranscriptAdHeuristic.isSelf("become a member today",
                         Collections.<String>emptySet()));
     }
+    @Test
+    public void aSponsorOpenerReachesACallToActionAfterLongBanter() {
+        // A host read: the opener, then two minutes of chat that never says the brand the way
+        // the address spells it (speech recognition garbles it), then the call to action.
+        List<TranscriptLine> lines = lines(concat(CONVERSATION_BEFORE, new String[]{
+                "this episode is brought to you by quits",
+                "they make really nice sweaters out of mongolian cashmere",
+                "i got the gray one and i have worn it every day this week",
+                "you wore it on the stream too people noticed",
+                "honestly the price is the surprising part for that quality",
+                "and the socks are great i bought like ten pairs",
+                "it all arrived in two days which was nice",
+                "they also do bedding and luggage now apparently",
+                "my partner stole half of what i ordered",
+                "go to quince dot com slash show for free shipping and three hundred sixty five day returns",
+        }, CONVERSATION_AFTER));
+
+        List<AdSegment> found = ofSource(new TranscriptAdHeuristic().detect(lines, ITEM),
+                AdSegment.Source.TRANSCRIPT);
+
+        assertOneSegment(found, AdSegment.Source.TRANSCRIPT, 3 * LINE_MS, 13 * LINE_MS);
+    }
+
+    @Test
+    public void aSponsorMentionWithoutACallToActionIsNotARead() {
+        List<TranscriptLine> lines = lines(concat(CONVERSATION_BEFORE, new String[]{
+                "remember when that video was sponsored by a mattress company",
+                "that was so long ago we were kids",
+                "anyway the tomatoes",
+        }, CONVERSATION_AFTER));
+        assertTrue(new TranscriptAdHeuristic().detect(lines, ITEM).isEmpty());
+    }
 }

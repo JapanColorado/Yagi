@@ -511,6 +511,12 @@
   <string name="claude_api_key_saved">API キーを保存しました</string>
   <string name="claude_api_key_saved_unchecked">API キーを保存しましたが、確認できませんでした。接続を確認してください。</string>
   <string name="claude_api_key_removed">API キーを削除しました</string>
+  <string name="pref_ad_skip_on_device_title">端末で文字起こし</string>
+  <string name="pref_ad_skip_on_device_sum">文字起こしが公開されていないエピソードは、分析中に端末上で音声を文字にして、その中からもスポンサーの読み上げ広告を探します。初回に 40 MB の音声モデルをダウンロードします。文字起こしには音声 1 時間あたり数分の処理がかかります。</string>
+  <string name="pref_ad_skip_on_device_downloading">音声モデルをダウンロード中\u2026 %1$d%%</string>
+  <string name="pref_ad_skip_on_device_waiting">音声モデルをダウンロードするためネットワーク（ここでオンにした場合以外は Wi-Fi）を待っています</string>
+  <string name="pref_ad_skip_on_device_ready">オン。文字起こしのないダウンロード済みエピソードは、分析中に文字起こしされます。</string>
+  <string name="pref_ad_skip_on_device_failed">音声モデルをダウンロードできませんでした。後でもう一度お試しください。</string>
   <string name="pref_ad_skip_self_promo_title">番組自身の宣伝をスキップ</string>
   <string name="pref_ad_skip_self_promo_sum">番組が自身への支援を呼びかける部分（メンバーシップ、Patreon、グッズ、ニュースレター）もスキップします。文字起こしが必要です。</string>
   <string name="ad_segment_source_transcript_confidence">文字起こし %1$d%%</string>

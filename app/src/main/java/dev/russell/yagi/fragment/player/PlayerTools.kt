@@ -328,16 +328,23 @@ internal class PlayerTools(
          * A long snackbar from the player: above the player sheet in the main activity, on the
          * fragment's own view elsewhere (the lock screen). Null when the fragment has no view.
          */
-        fun showPlayerSnackbar(fragment: Fragment, text: String): Snackbar? {
+        fun showPlayerSnackbar(fragment: Fragment, text: String, duration: Int = Snackbar.LENGTH_LONG): Snackbar? {
             if (!fragment.isAdded) {
                 return null
             }
             val activity = fragment.activity
             if (activity is MainActivity) {
-                return activity.showSnackbarAbovePlayer(text, Snackbar.LENGTH_LONG)
+                return activity.showSnackbarAbovePlayer(text, duration)
             }
             val root = fragment.view ?: return null
-            return Snackbar.make(root, text, Snackbar.LENGTH_LONG).also { it.show() }
+            return Snackbar.make(root, text, duration).also { it.show() }
         }
+
+        /**
+         * How long the "Skipped an ad" snackbar offers Undo. Long enough to notice and reach;
+         * rewinding into the skipped stretch undoes the skip too, for as long as the service
+         * allows (PlaybackServiceAdSkipper.UNDO_WINDOW_MS).
+         */
+        const val AD_SKIPPED_SNACKBAR_MS = 10_000
     }
 }

@@ -90,6 +90,7 @@ object Prefs {
     const val PREF_AD_SKIP_USE_TRANSCRIPTS = "pref_ad_skip_use_transcripts"
     const val PREF_AD_SKIP_SELF_PROMO = "pref_ad_skip_self_promo"
     const val PREF_AD_SKIP_TRANSCRIPT_ANALYZED = "pref_ad_skip_transcript_analyzed"
+    const val PREF_AD_SKIP_ON_DEVICE_TRANSCRIPTS = "pref_ad_skip_on_device_transcripts"
 
     // Network
     const val PREF_UPDATE_INTERVAL = "pref_auto_refresh_interval"
@@ -664,6 +665,14 @@ object Prefs {
         get() = AdSkipPrefs.isAdSkipUseTranscripts
         set(use) {
             AdSkipPrefs.isAdSkipUseTranscripts = use
+        }
+
+    /** Whether episodes without a transcript are transcribed on the phone; see [AdSkipPrefs]. */
+    @JvmStatic
+    var isAdSkipOnDeviceTranscripts: Boolean
+        get() = AdSkipPrefs.isAdSkipOnDeviceTranscripts
+        set(transcribe) {
+            AdSkipPrefs.isAdSkipOnDeviceTranscripts = transcribe
         }
 
     /** Whether the show's promotions of itself are skipped too (default off). */

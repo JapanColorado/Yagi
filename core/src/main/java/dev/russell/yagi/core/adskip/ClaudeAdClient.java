@@ -36,6 +36,12 @@ public final class ClaudeAdClient {
      * tenth of a cent more per episode (docs/AD_SKIP_TUNING.md).
      */
     static final String DEFAULT_EFFORT = "medium";
+    /**
+     * Each transcript is read this many times and every ad any reading found is kept: Haiku's
+     * answers vary from call to call, and a short inserted spot that one reading passes over the
+     * other usually marks (docs/AD_SKIP_TUNING.md). {@link TranscriptAdAnalysis} makes the calls.
+     */
+    static final int READS = 2;
 
     private static final MediaType JSON = MediaType.get("application/json");
     private static final int MAX_ATTEMPTS = 3;
@@ -74,9 +80,23 @@ public final class ClaudeAdClient {
     public List<AdSegment> findAds(@NonNull List<TranscriptLine> lines,
                                    @Nullable String podcastTitle, @Nullable String episodeTitle,
                                    long feedItemId) throws ClaudeException {
+        return findAds(lines, podcastTitle, episodeTitle, null, feedItemId);
+    }
+
+    /**
+     * Like {@link #findAds(List, String, String, long)}, with the episode's show notes (plain
+     * text), which often list its sponsors.
+     */
+    @WorkerThread
+    @NonNull
+    public List<AdSegment> findAds(@NonNull List<TranscriptLine> lines,
+                                   @Nullable String podcastTitle, @Nullable String episodeTitle,
+                                   @Nullable String showNotes, long feedItemId)
+            throws ClaudeException {
         List<AdSegment> out = new ArrayList<>();
         for (List<TranscriptLine> chunk : ClaudeAdPrompt.chunks(lines)) {
-            String body = ClaudeAdPrompt.requestBody(chunk, podcastTitle, episodeTitle, effort);
+            String body = ClaudeAdPrompt.requestBody(chunk, podcastTitle, episodeTitle, showNotes,
+                    effort);
             String response = post(body);
             long[] usage = ClaudeAdPrompt.usage(response);
             inputTokens += usage[0];

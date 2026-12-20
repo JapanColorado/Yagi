@@ -10,10 +10,12 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.concurrent.ExecutionException;
 
 import dev.russell.yagi.common.util.Timber;
 import dev.russell.yagi.core.adskip.AdAnalysisWorker;
+import dev.russell.yagi.core.adskip.GeneratedTranscripts;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.event.UnreadItemsUpdateEvent;
 import dev.russell.yagi.core.service.download.DownloadRequest;
@@ -124,6 +126,10 @@ public class MediaDownloadedHandler implements Runnable {
         // Best effort, never fails the download: the transcript is fetched again when opened.
         TranscriptUtils.cacheQuietly(item);
 
+        if (item != null) {
+            // Heard in the previous download: a new one may carry other inserted ads.
+            GeneratedTranscripts.delete(context, Collections.singletonList(item.getId()));
+        }
         if (item != null && Prefs.isAdSkipAnalyzeOnDownload()) {
             // Best effort: enqueue is a no-op when ad skipping is off for the app or this feed.
             AdAnalysisWorker.enqueue(context, media.getId(), false);

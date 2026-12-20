@@ -1,0 +1,15 @@
+[workspace]
+name = "yagi-adbench"
+description = "Ad detection bench for Yagi: fetch episodes, transcribe, label, score the detector"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.12.*"
+openjdk = "25.*"
+requests = "*"
+numpy = "*"
+
+[pypi-dependencies]
+faster-whisper = "*"
+vosk = "*"

@@ -11,9 +11,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import dev.russell.yagi.model.feed.AdSegment;
 
@@ -26,7 +24,7 @@ public class PlaybackServiceAdSkipperTest {
     private static final float MEDIUM_CONFIDENCE = 0.60f;
     private static final long ITEM_ID = 42;
 
-    private final Set<Long> suppressed = new HashSet<>();
+    private final SuppressedRanges suppressed = new SuppressedRanges();
 
     private static AdSegment segment(long id, long startMs, long endMs, AdSegment.Source source,
                                      float confidence) {
@@ -69,9 +67,9 @@ public class PlaybackServiceAdSkipperTest {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
         // 4.5 s after the skip was due: outside the window at 1x, inside it at 2x.
         assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
-                list(ad), new HashSet<>(), 67_500, 1f, MEDIUM_CONFIDENCE));
+                list(ad), new SuppressedRanges(), 67_500, 1f, MEDIUM_CONFIDENCE));
         assertSame(ad, PlaybackServiceAdSkipper.findSegmentToSkip(
-                list(ad), new HashSet<>(), 67_500, 2f, MEDIUM_CONFIDENCE));
+                list(ad), new SuppressedRanges(), 67_500, 2f, MEDIUM_CONFIDENCE));
     }
 
     @Test
@@ -88,7 +86,7 @@ public class PlaybackServiceAdSkipperTest {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
         assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
                 list(ad), suppressed, 90_000, 1f, MEDIUM_CONFIDENCE));
-        assertTrue(suppressed.contains(1L));
+        assertTrue(suppressed.covers(ad));
 
         // ... and it stays suppressed even once playback reaches its start window again.
         assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
@@ -98,7 +96,7 @@ public class PlaybackServiceAdSkipperTest {
     @Test
     public void anAlreadySuppressedSegmentIsNeverSkipped() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        suppressed.add(1L);
+        suppressed.add(ad);
         assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
                 list(ad), suppressed, 63_500, 1f, MEDIUM_CONFIDENCE));
     }
@@ -113,7 +111,7 @@ public class PlaybackServiceAdSkipperTest {
                 list(ad), suppressed, 63_500, 1f, MEDIUM_CONFIDENCE));
         assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
                 list(ad), suppressed, 90_000, 1f, MEDIUM_CONFIDENCE));
-        assertFalse(suppressed.contains(1L));
+        assertFalse(suppressed.covers(ad));
     }
 
     @Test
@@ -121,7 +119,7 @@ public class PlaybackServiceAdSkipperTest {
         AdSegment ad = detected(1, 60_000, 120_000, 0.5f);
         assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
                 list(ad), suppressed, 63_500, 1f, MEDIUM_CONFIDENCE));
-        assertFalse(suppressed.contains(1L));
+        assertFalse(suppressed.covers(ad));
 
         // The same segment skips once the user raises the sensitivity.
         assertSame(ad, PlaybackServiceAdSkipper.findSegmentToSkip(
@@ -132,11 +130,11 @@ public class PlaybackServiceAdSkipperTest {
     public void chapterAndManualSegmentsSkipRegardlessOfTheThreshold() {
         AdSegment chapter = segment(1, 60_000, 120_000, AdSegment.Source.CHAPTER, 0f);
         assertSame(chapter, PlaybackServiceAdSkipper.findSegmentToSkip(
-                list(chapter), new HashSet<>(), 63_500, 1f, 0.99f));
+                list(chapter), new SuppressedRanges(), 63_500, 1f, 0.99f));
 
         AdSegment manual = segment(2, 60_000, 120_000, AdSegment.Source.MANUAL, 0f);
         assertSame(manual, PlaybackServiceAdSkipper.findSegmentToSkip(
-                list(manual), new HashSet<>(), 63_500, 1f, 0.99f));
+                list(manual), new SuppressedRanges(), 63_500, 1f, 0.99f));
     }
 
     @Test
@@ -173,45 +171,45 @@ public class PlaybackServiceAdSkipperTest {
     @Test
     public void theTargetLandsTheBufferBeforeTheEndOfTheSegment() {
         assertEquals(117_000,
-                PlaybackServiceAdSkipper.skipTarget(detected(1, 60_000, 120_000, 0.9f), 3_600_000));
+                PlaybackServiceAdSkipper.skipTarget(120_000, 3_600_000));
     }
 
     @Test
     public void theTargetNeverGetsWithinASecondOfTheEndOfTheEpisode() {
         assertEquals(119_000,
-                PlaybackServiceAdSkipper.skipTarget(detected(1, 60_000, 125_000, 0.9f), 120_000));
+                PlaybackServiceAdSkipper.skipTarget(125_000, 120_000));
     }
 
     @Test
     public void anUnknownDurationDoesNotClampTheTarget() {
         assertEquals(117_000,
-                PlaybackServiceAdSkipper.skipTarget(detected(1, 60_000, 120_000, 0.9f), 0));
+                PlaybackServiceAdSkipper.skipTarget(120_000, 0));
     }
 
     @Test
     public void theSkipButtonLandsTheBufferBeforeTheEnd() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        assertEquals(117_000, PlaybackServiceAdSkipper.manualSkipTarget(ad, 60_500, 3_600_000));
+        assertEquals(117_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 60_500, 3_600_000));
     }
 
     @Test
     public void theSkipButtonInsideTheClosingMarginGoesToTheEnd() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        assertEquals(120_000, PlaybackServiceAdSkipper.manualSkipTarget(ad, 118_000, 3_600_000));
-        assertEquals(119_000, PlaybackServiceAdSkipper.manualSkipTarget(ad, 118_000, 120_000));
+        assertEquals(120_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 118_000, 3_600_000));
+        assertEquals(119_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 118_000, 120_000));
     }
 
     @Test
     public void aSegmentReachingTheEndOfTheEpisodeIsRecognised() {
         assertTrue(PlaybackServiceAdSkipper.runsToEndOfEpisode(
-                detected(1, 60_000, 120_000, 0.9f), 120_000));
+                120_000, 120_000));
         assertTrue(PlaybackServiceAdSkipper.runsToEndOfEpisode(
-                detected(1, 60_000, 119_500, 0.9f), 120_000));
+                119_500, 120_000));
         assertFalse(PlaybackServiceAdSkipper.runsToEndOfEpisode(
-                detected(1, 60_000, 110_000, 0.9f), 120_000));
+                110_000, 120_000));
         // An unknown duration can never be "the end".
         assertFalse(PlaybackServiceAdSkipper.runsToEndOfEpisode(
-                detected(1, 60_000, 120_000, 0.9f), 0));
+                120_000, 0));
     }
 
     // ------------------------------------------------------------ implausible segments
@@ -237,5 +235,81 @@ public class PlaybackServiceAdSkipperTest {
                 segment(4, 0, hour, AdSegment.Source.CHAPTER, 1f), hour));
         // an unknown duration proves nothing
         assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(detected(5, 0, hour, 1f), 0));
+    }
+
+    // ------------------------------------------------------------- breaks of several segments
+
+    @Test
+    public void overlappingAndBackToBackSegmentsAreSkippedAsOneBreak() {
+        AdSegment first = detected(1, 60_000, 120_000, 0.9f);
+        AdSegment overlapping = segment(2, 100_000, 150_000, AdSegment.Source.TRANSCRIPT, 0.9f);
+        AdSegment next = segment(3, 154_000, 190_000, AdSegment.Source.CHAPTER, 1f);
+        AdSegment later = detected(4, 300_000, 360_000, 0.9f);
+        assertEquals(190_000, PlaybackServiceAdSkipper.chainEnd(
+                list(first, overlapping, next, later), first, MEDIUM_CONFIDENCE));
+    }
+
+    @Test
+    public void aBreakIsNotExtendedBySegmentsThatWouldNotBeSkipped() {
+        AdSegment first = detected(1, 60_000, 120_000, 0.9f);
+        AdSegment unsure = detected(2, 110_000, 200_000, 0.3f);
+        AdSegment off = new AdSegment(3, ITEM_ID, 115_000, 220_000, AdSegment.Source.DETECTED,
+                0.9f, false);
+        assertEquals(120_000, PlaybackServiceAdSkipper.chainEnd(
+                list(first, unsure, off), first, MEDIUM_CONFIDENCE));
+    }
+
+    @Test
+    public void undoingOneSegmentOfABreakKeepsTheOthersFromSkippingAgain() {
+        AdSegment detectedAd = detected(1, 60_000, 120_000, 0.9f);
+        AdSegment transcriptAd = segment(2, 62_000, 118_000, AdSegment.Source.TRANSCRIPT, 0.9f);
+        // The break was skipped from 63.5 s and then undone: its whole stretch is suppressed.
+        suppressed.add(60_000, 120_000);
+        assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
+                list(detectedAd, transcriptAd), suppressed, 65_500, 1f, MEDIUM_CONFIDENCE));
+    }
+
+    @Test
+    public void suppressionSurvivesSegmentsBeingReplacedWithNewIds() {
+        suppressed.add(detected(1, 60_000, 120_000, 0.9f));
+        AdSegment reanalysed = detected(77, 61_000, 121_000, 0.9f);
+        assertNull(PlaybackServiceAdSkipper.findSegmentToSkip(
+                list(reanalysed), suppressed, 64_500, 1f, MEDIUM_CONFIDENCE));
+    }
+
+    // ----------------------------------------------------------------- rewind as undo
+
+    private static PlaybackServiceAdSkipper.Skip skip() {
+        // Skipped at 63.5 s to 117 s, ten seconds of uptime in.
+        return new PlaybackServiceAdSkipper.Skip(ITEM_ID, 63_500, 117_000, 60_000, 120_000, 10_000);
+    }
+
+    @Test
+    public void rewindingIntoTheSkippedStretchGoesBackToWhereTheSkipHappened() {
+        assertEquals(63_500, PlaybackServiceAdSkipper.undoTarget(
+                skip(), ITEM_ID, 125_000, 110_000, 20_000));
+    }
+
+    @Test
+    public void rewindingLongAfterTheSkipIsAnOrdinaryRewind() {
+        assertEquals(110_000, PlaybackServiceAdSkipper.undoTarget(
+                skip(), ITEM_ID, 125_000, 110_000,
+                10_000 + PlaybackServiceAdSkipper.UNDO_WINDOW_MS + 1));
+    }
+
+    @Test
+    public void seekingBehindTheAdOrForwardIsLeftAlone() {
+        // to before the ad: the listener wants that, not the ad
+        assertEquals(30_000, PlaybackServiceAdSkipper.undoTarget(
+                skip(), ITEM_ID, 125_000, 30_000, 20_000));
+        // forward
+        assertEquals(140_000, PlaybackServiceAdSkipper.undoTarget(
+                skip(), ITEM_ID, 125_000, 140_000, 20_000));
+        // another episode
+        assertEquals(110_000, PlaybackServiceAdSkipper.undoTarget(
+                skip(), ITEM_ID + 1, 125_000, 110_000, 20_000));
+        // nothing to undo
+        assertEquals(110_000, PlaybackServiceAdSkipper.undoTarget(
+                null, ITEM_ID, 125_000, 110_000, 20_000));
     }
 }

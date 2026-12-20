@@ -32,6 +32,13 @@
         android:title="@string/pref_ad_skip_claude_key_title" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:layout="@layout/list_item_view_switch"
+        android:defaultValue="true"
+        android:dependency="pref_ad_skip_use_transcripts"
+        android:key="pref_ad_skip_on_device_transcripts"
+        android:summary="@string/pref_ad_skip_on_device_sum"
+        android:title="@string/pref_ad_skip_on_device_title" />
+    <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
+        android:layout="@layout/list_item_view_switch"
         android:defaultValue="false"
         android:dependency="pref_ad_skip_use_transcripts"
         android:key="pref_ad_skip_self_promo"

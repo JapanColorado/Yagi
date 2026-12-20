@@ -755,6 +755,12 @@
   <string name="claude_api_key_saved">已儲存 API 金鑰</string>
   <string name="claude_api_key_saved_unchecked">已儲存 API 金鑰，但無法驗證。請檢查網路連線。</string>
   <string name="claude_api_key_removed">已移除 API 金鑰</string>
+  <string name="pref_ad_skip_on_device_title">在手機上轉寫</string>
+  <string name="pref_ad_skip_on_device_sum">對於沒有公開逐字稿的單集，在分析時於手機上把語音轉成文字，以便也能從中找出贊助商口播廣告。首次需下載 40 MB 的語音模型；每小時音訊的轉寫需要幾分鐘處理時間。</string>
+  <string name="pref_ad_skip_on_device_downloading">正在下載語音模型\u2026 %1$d%%</string>
+  <string name="pref_ad_skip_on_device_waiting">正在等待網路（未在此處開啟時為 Wi-Fi）以下載語音模型</string>
+  <string name="pref_ad_skip_on_device_ready">已開啟。沒有逐字稿的已下載單集會在分析時轉寫。</string>
+  <string name="pref_ad_skip_on_device_failed">無法下載語音模型，請稍後再試。</string>
   <string name="pref_ad_skip_self_promo_title">跳過節目自身的宣傳</string>
   <string name="pref_ad_skip_self_promo_sum">同時跳過節目為自己尋求支持的部分：會員、Patreon、周邊商品、電子報。需要逐字稿。</string>
   <string name="ad_segment_source_transcript_confidence">逐字稿 %1$d%%</string>

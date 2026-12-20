@@ -148,6 +148,25 @@ public class ClaudeAdPromptTest {
     }
 
     @Test
+    public void showNotesGoBeforeTheTranscriptOnOneLineAndLongOnesAreCut() {
+        StringBuilder longNotes = new StringBuilder("Sponsors: Acme, Initech.\n\n");
+        while (longNotes.length() < 6_000) {
+            longNotes.append("Links and more links. ");
+        }
+        longNotes.append("Promo code PODCAST at the end.");
+        String content = JsonParser.parseString(ClaudeAdPrompt.requestBody(shortTranscript(),
+                        "Show", "Ep", longNotes.toString(), "medium")).getAsJsonObject()
+                .getAsJsonArray("messages").get(0).getAsJsonObject().get("content").getAsString();
+        String notesLine = content.substring(content.indexOf("Show notes: "),
+                content.indexOf('\n', content.indexOf("Show notes: ")));
+        assertTrue(notesLine.contains("Sponsors: Acme, Initech. Links"));
+        assertTrue("the end is kept too", notesLine.endsWith("Promo code PODCAST at the end."));
+        assertTrue(notesLine.contains(" [...] "));
+        assertTrue(notesLine.length() < ClaudeAdPrompt.MAX_NOTES_CHARS + 40);
+        assertTrue(content.indexOf("Show notes: ") < content.indexOf("<transcript>"));
+    }
+
+    @Test
     public void formatLineUsesMinutesBelowAnHourAndHoursAbove() {
         assertEquals("L7 [59:59] x", ClaudeAdPrompt.formatLine(
                 new TranscriptLine(7, 3_599_999, 3_600_000, null, "x")));

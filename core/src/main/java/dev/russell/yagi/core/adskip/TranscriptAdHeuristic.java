@@ -324,7 +324,11 @@ public final class TranscriptAdHeuristic {
             int mentions = 0;
             for (int k = i + 1; k < scored.size(); k++) {
                 Scored next = scored.get(k);
-                if (next.line.getStartMs() - scored.get(last).line.getEndMs() > config.closeReachMs
+                // A sponsor opener promises a read: its call to action may come after minutes
+                // of banter (host reads), so it is looked for as far as a read may lead to it.
+                long reach = sponsorOpener && last == i && calls == 0
+                        ? config.maxLeadMs : config.closeReachMs;
+                if (next.line.getStartMs() - scored.get(last).line.getEndMs() > reach
                         || covered(found, next.line)) {
                     break;
                 }

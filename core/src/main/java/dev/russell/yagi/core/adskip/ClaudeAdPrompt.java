@@ -56,6 +56,12 @@ public final class ClaudeAdPrompt {
                     + "reads them or a produced spot plays; ads the hosting platform inserted, which "
                     + "often have nothing to do with the show; and promotions for other podcasts or "
                     + "shows (kind cross_promotion).\n\n"
+                    + "A promotion for another podcast often has no transition at all: a different "
+                    + "voice says what is on that show this week and ends with its name, its "
+                    + "network or \"wherever you get your podcasts\". Mark it even when the podcast "
+                    + "is from the same network, and even when it is the very first or last thing "
+                    + "in the episode. Inserted ads are often short (15 to 60 seconds), in a voice "
+                    + "that is not the hosts', and can cut into the conversation mid-sentence.\n\n"
                     + "Do not mark the show's own intro, outro, theme or housekeeping, or "
                     + "conversation about companies and products that is part of the show, "
                     + "including guests talking about their own work, unless it turns into a paid "
@@ -130,16 +136,38 @@ public final class ClaudeAdPrompt {
         return chunks;
     }
 
+    /** Show notes longer than this are cut; sponsor lists sit at the start or the end. */
+    static final int MAX_NOTES_CHARS = 2_500;
+
     /** The JSON body of one Messages API request for {@code lines}. */
     @NonNull
     static String requestBody(@NonNull List<TranscriptLine> lines, @Nullable String podcastTitle,
                               @Nullable String episodeTitle, @NonNull String effort) {
+        return requestBody(lines, podcastTitle, episodeTitle, null, effort);
+    }
+
+    /**
+     * The JSON body of one Messages API request for {@code lines}, with the episode's show notes
+     * (plain text) when given: they often list the episode's sponsors.
+     */
+    @NonNull
+    static String requestBody(@NonNull List<TranscriptLine> lines, @Nullable String podcastTitle,
+                              @Nullable String episodeTitle, @Nullable String showNotes,
+                              @NonNull String effort) {
         StringBuilder user = new StringBuilder();
         if (podcastTitle != null && !podcastTitle.trim().isEmpty()) {
             user.append("Podcast: ").append(podcastTitle.trim()).append('\n');
         }
         if (episodeTitle != null && !episodeTitle.trim().isEmpty()) {
             user.append("Episode: ").append(episodeTitle.trim()).append('\n');
+        }
+        if (showNotes != null && !showNotes.trim().isEmpty()) {
+            String notes = showNotes.trim().replaceAll("\\s+", " ");
+            if (notes.length() > MAX_NOTES_CHARS) {
+                int half = MAX_NOTES_CHARS / 2;
+                notes = notes.substring(0, half) + " [...] " + notes.substring(notes.length() - half);
+            }
+            user.append("Show notes: ").append(notes).append('\n');
         }
         user.append("\n<transcript>\n");
         for (TranscriptLine line : lines) {

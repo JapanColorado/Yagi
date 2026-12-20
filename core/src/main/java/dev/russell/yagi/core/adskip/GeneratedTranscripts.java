@@ -1,0 +1,98 @@
+package dev.russell.yagi.core.adskip;
+
+import android.content.Context;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
+
+import org.apache.commons.io.FileUtils;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Collection;
+import java.util.List;
+
+import dev.russell.yagi.parser.feed.transcript.TranscriptParser;
+
+/**
+ * The transcripts made on the phone ({@link OnDeviceTranscriber}), one WebVTT file per episode in
+ * the app's no-backup storage. They are kept so that a later reading (after an API key was added,
+ * or the episode was analysed again) does not have to listen to the whole episode again.
+ */
+public final class GeneratedTranscripts {
+
+    private static final String TAG = "GeneratedTranscripts";
+    private static final String MIME = "text/vtt";
+
+    private GeneratedTranscripts() {
+    }
+
+    @NonNull
+    private static File dir(@NonNull Context context) {
+        return new File(context.getNoBackupFilesDir(), "transcripts");
+    }
+
+    @NonNull
+    private static File file(@NonNull Context context, long feedItemId) {
+        return new File(dir(context), feedItemId + ".vtt");
+    }
+
+    public static boolean exists(@NonNull Context context, long feedItemId) {
+        return file(context, feedItemId).isFile();
+    }
+
+    /** The stored transcript's lines, or null when there is none (or it cannot be read). */
+    @WorkerThread
+    @Nullable
+    public static List<TranscriptLine> load(@NonNull Context context, long feedItemId) {
+        File file = file(context, feedItemId);
+        if (!file.isFile()) {
+            return null;
+        }
+        try {
+            String text = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            List<TranscriptLine> lines = TranscriptLines.of(TranscriptParser.parse(text, MIME));
+            return lines.isEmpty() ? null : lines;
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "Could not read the transcript made for episode " + feedItemId + ": " + e);
+            return null;
+        }
+    }
+
+    @WorkerThread
+    public static void save(@NonNull Context context, long feedItemId, @NonNull String vtt) {
+        File dir = dir(context);
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            Log.w(TAG, "Cannot create " + dir);
+            return;
+        }
+        File part = new File(dir, feedItemId + ".vtt.part");
+        try (OutputStream out = new FileOutputStream(part)) {
+            out.write(vtt.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Log.w(TAG, "Could not keep the transcript made for episode " + feedItemId + ": " + e);
+            //noinspection ResultOfMethodCallIgnored
+            part.delete();
+            return;
+        }
+        if (!part.renameTo(file(context, feedItemId))) {
+            Log.w(TAG, "Could not keep the transcript made for episode " + feedItemId);
+            //noinspection ResultOfMethodCallIgnored
+            part.delete();
+        }
+    }
+
+    /** Forgets the transcripts of episodes that were removed. */
+    @WorkerThread
+    public static void delete(@NonNull Context context, @NonNull Collection<Long> feedItemIds) {
+        for (long id : feedItemIds) {
+            //noinspection ResultOfMethodCallIgnored
+            file(context, id).delete();
+        }
+    }
+}

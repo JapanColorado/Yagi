@@ -135,6 +135,18 @@ internal object AdSkipPrefs {
         }
 
     /**
+     * Whether episodes without a usable published transcript are transcribed on the phone (with
+     * a speech model downloaded on first use) so that their words can be read for ads too.
+     * On by default: most podcasts publish no transcript, and their ads are mostly host reads
+     * without music that only the words give away.
+     */
+    var isAdSkipOnDeviceTranscripts: Boolean
+        get() = prefs.getBoolean(Prefs.PREF_AD_SKIP_ON_DEVICE_TRANSCRIPTS, true)
+        set(transcribe) {
+            prefs.edit().putBoolean(Prefs.PREF_AD_SKIP_ON_DEVICE_TRANSCRIPTS, transcribe).apply()
+        }
+
+    /**
      * Whether the show's promotions of itself (memberships, merchandise, newsletters) are
      * skipped too. Off by default: unlike third-party ads, many listeners want to hear them.
      */

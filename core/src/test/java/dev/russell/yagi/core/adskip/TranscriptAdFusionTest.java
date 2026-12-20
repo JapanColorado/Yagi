@@ -223,4 +223,38 @@ public class TranscriptAdFusionTest {
         assertTrue("Claude's reading overrules the audio more than the phone's",
                 CLAUDE.unsupportedFactor < OFFLINE.unsupportedFactor);
     }
+    private static List<TranscriptLine> talk(String... texts) {
+        List<TranscriptLine> out = new ArrayList<>();
+        for (String text : texts) {
+            int i = out.size();
+            out.add(new TranscriptLine(i, i * 60_000L, (i + 1) * 60_000L, null, text));
+        }
+        return out;
+    }
+
+    @Test
+    public void afterThePhonesReadingMusicUnderPlainConversationIsDiscountedFurther() {
+        // Minute 0: a game with music under it; minute 1: an ad the heuristic did not place.
+        AdTalk adTalk = AdTalk.of(talk(
+                "okay round two you have to guess the song before the beat drops",
+                "support for the show comes from acme visit acme dot com slash show"));
+        List<AdSegment> fused = TranscriptAdFusion.fuse(
+                Arrays.asList(detected(5_000, 55_000, 0.9f), detected(65_000, 115_000, 0.9f)),
+                Collections.<AdSegment>emptyList(), SPAN, adTalk, OFFLINE);
+
+        assertEquals(2, fused.size());
+        assertEquals("no ad talk", 0.9f * OFFLINE.quietFactor, fused.get(0).getConfidence(), 1e-5);
+        assertEquals("ad talk", 0.9f * OFFLINE.unsupportedFactor, fused.get(1).getConfidence(),
+                1e-5);
+        assertTrue(fused.get(0).getConfidence() < 0.45f);
+        assertTrue(fused.get(1).getConfidence() >= 0.75f);
+    }
+
+    @Test
+    public void withoutTheTranscriptsWordsTheUnsupportedFactorApplies() {
+        List<AdSegment> fused = TranscriptAdFusion.fuse(
+                Collections.singletonList(detected(5_000, 55_000, 0.9f)),
+                Collections.<AdSegment>emptyList(), SPAN, null, OFFLINE);
+        assertEquals(0.9f * OFFLINE.unsupportedFactor, fused.get(0).getConfidence(), 1e-5);
+    }
 }

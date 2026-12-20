@@ -20,6 +20,7 @@ import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.ViewPagerBottomSheetBehavior
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayoutMediator
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.LockScreenActivity
@@ -41,6 +42,7 @@ import dev.russell.yagi.event.UnreadItemsUpdateEvent
 import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent
 import dev.russell.yagi.event.adskip.AdSkipUndoEvent
 import dev.russell.yagi.event.adskip.AdSkippedEvent
+import dev.russell.yagi.event.adskip.AdSkipUndoneEvent
 import dev.russell.yagi.event.playback.BufferUpdateEvent
 import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.event.playback.PlaybackServiceEvent
@@ -89,6 +91,7 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     private var tools: PlayerTools? = null
     private var watchVideo: WatchVideoAction? = null
     private var controller: PlaybackController? = null
+    private var adSkippedSnackbar: Snackbar? = null
     private var disposable: Disposable? = null
     private var media: Playable? = null
     private var pages: List<PlayerPage> = emptyList()
@@ -494,11 +497,19 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
             return
         }
         val skipped = Converter.getDurationStringShort(event.skippedMs.toInt(), false)
-        val snackbar = PlayerTools.showPlayerSnackbar(this, getString(R.string.ad_skipped_snackbar, skipped))
-            ?: return
+        val snackbar = PlayerTools.showPlayerSnackbar(this, getString(R.string.ad_skipped_snackbar, skipped),
+            PlayerTools.AD_SKIPPED_SNACKBAR_MS) ?: return
         snackbar.setAction(getString(R.string.undo)) {
             EventBus.getDefault().post(AdSkipUndoEvent(event.feedItemId, event.segmentId, event.fromMs))
         }
+        adSkippedSnackbar = snackbar
+    }
+
+    /** The listener undid the skip by rewinding; the Undo offer is moot. */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onAdSkipUndone(event: AdSkipUndoneEvent) {
+        adSkippedSnackbar?.dismiss()
+        adSkippedSnackbar = null
     }
 
     companion object {

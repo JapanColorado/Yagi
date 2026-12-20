@@ -511,7 +511,7 @@ public class PlaybackService extends MediaBrowserServiceCompat {
                 return false;
             case KeyEvent.KEYCODE_MEDIA_REWIND:
                 if (getStatus() == PlayerStatus.PLAYING || getStatus() == PlayerStatus.PAUSED) {
-                    mediaPlayer.seekDelta(-Prefs.getRewindSecs() * 1000);
+                    seekDelta(-Prefs.getRewindSecs() * 1000);
                     return true;
                 }
                 return false;
@@ -1009,8 +1009,14 @@ public class PlaybackService extends MediaBrowserServiceCompat {
     }
 
     public void seekTo(final int t) {
-        mediaPlayer.seekTo(t);
-        EventBus.getDefault().post(new PlaybackPositionEvent(t, getDuration()));
+        int target = t;
+        int position = getCurrentPosition();
+        if (position != INVALID_TIME) {
+            // Rewinding into an ad that was just skipped undoes the skip.
+            target = (int) adSkipper.redirectSeek(position, t);
+        }
+        mediaPlayer.seekTo(target);
+        EventBus.getDefault().post(new PlaybackPositionEvent(target, getDuration()));
     }
 
     /**
@@ -1052,6 +1058,14 @@ public class PlaybackService extends MediaBrowserServiceCompat {
     }
 
     void seekDelta(final int d) {
+        int position = getCurrentPosition();
+        if (d < 0 && position != INVALID_TIME) {
+            long target = adSkipper.redirectSeek(position, (long) position + d);
+            if (target != (long) position + d) {
+                seekTo((int) target);
+                return;
+            }
+        }
         mediaPlayer.seekDelta(d);
     }
 

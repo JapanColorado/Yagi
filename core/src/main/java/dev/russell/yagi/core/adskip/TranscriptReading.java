@@ -21,6 +21,11 @@ public final class TranscriptReading {
     public static final String METHOD_OFFLINE = "offline";
     /** The episode has no transcript that can place an ad (none, untimed, or another cut). */
     public static final String METHOD_NONE = "none";
+    /**
+     * The episode had no transcript and the phone listened for one but heard no words (music, or
+     * a recognizer that failed). Like {@link #METHOD_NONE}, except that it is not tried again.
+     */
+    public static final String METHOD_NOTHING_HEARD = "unheard";
 
     @NonNull
     private final String method;
@@ -28,12 +33,20 @@ public final class TranscriptReading {
     private final List<AdSegment> segments;
     @Nullable
     private final long[] span;
+    @Nullable
+    private final AdTalk adTalk;
 
     public TranscriptReading(@NonNull String method, @NonNull List<AdSegment> segments,
                              @Nullable long[] span) {
+        this(method, segments, span, null);
+    }
+
+    public TranscriptReading(@NonNull String method, @NonNull List<AdSegment> segments,
+                             @Nullable long[] span, @Nullable AdTalk adTalk) {
         this.method = method;
         this.segments = Collections.unmodifiableList(segments);
         this.span = span;
+        this.adTalk = adTalk;
     }
 
     /** No usable transcript: nothing found, and the audio analysis stands alone. */
@@ -59,6 +72,12 @@ public final class TranscriptReading {
         return span == null ? null : span.clone();
     }
 
+    /** The transcript's ad vocabulary, to vet audio detections with; null when not kept. */
+    @Nullable
+    public AdTalk getAdTalk() {
+        return adTalk;
+    }
+
     /** How the audio analysis is combined with this reading. */
     @NonNull
     public TranscriptAdFusion.Config fusionConfig() {
@@ -79,7 +98,7 @@ public final class TranscriptReading {
         if (done == null) {
             return false;
         }
-        return done.equals(wanted) || METHOD_NONE.equals(done)
+        return done.equals(wanted) || METHOD_NONE.equals(done) || METHOD_NOTHING_HEARD.equals(done)
                 || (METHOD_OFFLINE.equals(wanted) && METHOD_CLAUDE.equals(done));
     }
 }

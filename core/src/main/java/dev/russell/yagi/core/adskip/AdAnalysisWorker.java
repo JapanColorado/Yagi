@@ -19,6 +19,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -101,7 +102,21 @@ public class AdAnalysisWorker extends Worker {
 
         // The transcript is quick to read (a download and at most one request to Claude), and for
         // a streamed episode it is all there is; its findings are published before the audio's.
-        TranscriptReading transcript = TranscriptAdAnalysis.read(item, media.getDuration());
+        Context context = getApplicationContext();
+        boolean wantsWords = TranscriptAdAnalysis.wantedMethod() != null;
+        // What the phone heard in this very file beats a published transcript: the published
+        // text never has the ads the host inserts into each download, and its times are off by
+        // their length after the first of them (docs/AD_SKIP_TUNING.md).
+        List<TranscriptLine> heard = wantsWords && downloaded
+                ? GeneratedTranscripts.load(context, item.getId()) : null;
+        boolean hearWords = wantsWords && downloaded && heard == null
+                && Prefs.isAdSkipOnDeviceTranscripts() && SpeechModel.understands(item.getFeed());
+        boolean canHear = hearWords && SpeechModel.isInstalled(context);
+        // When the phone is about to listen, the published text is read only if that fails:
+        // its mistimed findings would otherwise be skipped until the listening is done.
+        TranscriptReading transcript = heard != null
+                ? TranscriptAdAnalysis.readLines(heard, item)
+                : canHear ? null : TranscriptAdAnalysis.read(item, media.getDuration());
         if (transcript != null && !storeTranscriptSegments(item, transcript, chapters, media)) {
             return Result.failure();
         }
@@ -123,17 +138,54 @@ public class AdAnalysisWorker extends Worker {
         promoteToForeground(media);
 
         long started = System.currentTimeMillis();
-        List<AdSegment> segments;
+        // The phone listens for the words itself while the audio is decoded for the music-bed
+        // detector anyway.
+        OnDeviceTranscriber transcriber = null;
+        if (hearWords && !canHear) {
+            // On by default, but the model is fetched on Wi-Fi only; until it is there the
+            // episode gets the audio pass, and its next playback hears the words.
+            SpeechModelWorker.enqueueOnWifi(context);
+        } else if (hearWords) {
+            try {
+                transcriber = OnDeviceTranscriber.open(SpeechModel.dir(context).getPath());
+            } catch (IOException e) {
+                // Not going to work next time either (no recognizer for this ABI, a broken
+                // model): switch it off rather than fail the same way on every episode.
+                Log.e(TAG, "Cannot transcribe on this phone, switching it off: " + e.getMessage());
+                Prefs.setAdSkipOnDeviceTranscripts(false);
+            }
+        }
+        List<AdSegment> detected;
         try {
-            segments = new AdAnalyzer().analyze(filePath, item.getId(), media.getDuration(),
-                    chapters, transcript, this::isStopped);
+            detected = new AdAnalyzer().detectAudio(filePath, item.getId(), media.getDuration(),
+                    transcriber, this::isStopped);
         } catch (DecodeException e) {
             Log.e(TAG, "Could not analyse " + media.getEpisodeTitle(), e);
+            if (transcriber != null) {
+                transcriber.close();
+            }
             return Result.failure();
+        }
+        boolean nothingHeard = false;
+        if (transcriber != null) {
+            RecognizedSpeech speech = detected != null ? transcriber.finish() : null;
+            transcriber.close();
+            nothingHeard = detected != null && !isStopped() && (speech == null || speech.isEmpty());
+            if (speech != null && !speech.isEmpty() && !isStopped()) {
+                GeneratedTranscripts.save(context, item.getId(), speech.toVtt());
+                Log.i(TAG, "Transcribed " + media.getEpisodeTitle() + " on the phone in "
+                        + (System.currentTimeMillis() - started) / 1000 + " s");
+                transcript = TranscriptAdAnalysis.readLines(
+                        TranscriptLines.of(speech.toTranscript()), item);
+            }
+        }
+        if (canHear && transcript == null && !isStopped() && detected != null) {
+            // Listening failed or heard nothing: the published transcript is better than none.
+            transcript = TranscriptAdAnalysis.read(item, media.getDuration());
         }
         long elapsedMs = System.currentTimeMillis() - started;
 
-        if (isStopped()) {
+        if (isStopped() || detected == null) {
             // Half the file was decoded at best. Dropping the run is better than storing segments
             // derived from a truncated episode; the next download or a manual request re-enqueues.
             Log.w(TAG, "Analysis of " + media.getEpisodeTitle() + " was stopped after "
@@ -141,6 +193,8 @@ public class AdAnalysisWorker extends Worker {
             return Result.failure();
         }
 
+        List<AdSegment> segments = AdAnalyzer.combine(detected, transcript,
+                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()));
         AdSegment.Source[] stored = transcript != null ? ALL_ANALYSED_SOURCES : AUDIO_SOURCES;
         if (!hasChapters) {
             // Chapters this run could not see (read from a streamed file by the player) keep
@@ -153,7 +207,9 @@ public class AdAnalysisWorker extends Worker {
         Prefs.markAdAnalyzed(mediaId);
         // A transcript that could not be fetched is not tried again for this download: playing
         // the episode would otherwise repeat the whole audio analysis each time.
-        if (transcript != null) {
+        if (nothingHeard) {
+            Prefs.setTranscriptAdMethod(mediaId, TranscriptReading.METHOD_NOTHING_HEARD);
+        } else if (transcript != null) {
             Prefs.setTranscriptAdMethod(mediaId, transcript.getMethod());
         } else if (TranscriptAdAnalysis.wantedMethod() != null) {
             Prefs.setTranscriptAdMethod(mediaId, TranscriptReading.METHOD_NONE);
@@ -281,12 +337,33 @@ public class AdAnalysisWorker extends Worker {
             return null;
         }
         boolean audioPending = media.isDownloaded() && !Prefs.isAdAnalyzed(media.getId());
-        if (!audioPending && !TranscriptAdAnalysis.needsReading(media.getItem(), media.getId())) {
+        boolean readingPending = TranscriptAdAnalysis.needsReading(media.getItem(), media.getId());
+        FeedItem item = media.getItem();
+        // A transcript made on the phone earlier may need reading again (a key was added since);
+        // whether there is one is a file check, done off the main thread below.
+        String done = Prefs.getTranscriptAdMethod(media.getId());
+        String wanted = TranscriptAdAnalysis.wantedMethod();
+        boolean maybeHeard = item != null && !TranscriptReading.satisfies(done, wanted);
+        // A download analysed before on-device transcription was on (or before the model was
+        // there) is listened to now, unless listening found nothing before.
+        final boolean wantsHearing = wanted != null && media.isDownloaded()
+                && Prefs.isAdSkipOnDeviceTranscripts()
+                && !TranscriptReading.METHOD_NOTHING_HEARD.equals(done)
+                && item != null && SpeechModel.understands(item.getFeed());
+        if (!audioPending && !readingPending && !maybeHeard && !wantsHearing) {
             return null;
         }
         final Context applicationContext = context.getApplicationContext();
         final long mediaId = media.getId();
-        return Completable.fromAction(() -> enqueue(applicationContext, mediaId, false))
+        final long itemId = item != null ? item.getId() : 0;
+        final boolean pending = audioPending || readingPending;
+        return Completable.fromAction(() -> {
+                    if (pending || (maybeHeard && GeneratedTranscripts.exists(applicationContext, itemId))
+                            || (wantsHearing && SpeechModel.isInstalled(applicationContext)
+                                    && !GeneratedTranscripts.exists(applicationContext, itemId))) {
+                        enqueue(applicationContext, mediaId, false);
+                    }
+                })
                 .subscribeOn(Schedulers.io())
                 .subscribe(() -> { },
                         error -> Log.e(TAG, "Could not queue the ad analysis of media "

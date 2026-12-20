@@ -96,9 +96,41 @@ public final class AdAnalyzer {
         return combine(detected, transcript, fromChapters);
     }
 
+    /**
+     * Decodes a downloaded episode once and runs the audio detector over it, handing the same PCM
+     * to {@code also} (the on-device transcriber) when given.
+     *
+     * @return the detected segments, or null when {@code cancelled} fired during decoding
+     * @throws DecodeException if the media file cannot be decoded at all
+     */
+    @Nullable
+    public List<AdSegment> detectAudio(@Nullable String filePath, long feedItemId, long durationMs,
+                                       @Nullable final PcmDecoder.Sink also,
+                                       @Nullable Cancellation cancelled) throws DecodeException {
+        Cancellation cancel = cancelled != null ? cancelled : Cancellation.NEVER;
+        final AudioFeatureExtractor extractor = new AudioFeatureExtractor();
+        PcmDecoder.decode(filePath, new PcmDecoder.Sink() {
+            @Override
+            public void onPcm(@NonNull float[] samples, int offset, int length) {
+                extractor.accept(samples, offset, length);
+                if (also != null) {
+                    also.onPcm(samples, offset, length);
+                }
+            }
+        }, cancel);
+        if (cancel.isCancelled()) {
+            return null;
+        }
+        List<FeatureFrame> frames = extractor.finish();
+        long effectiveDuration = durationMs > 0
+                ? durationMs
+                : (long) frames.size() * AudioFeatureExtractor.HOP_MS;
+        return detector.detect(frames, effectiveDuration, feedItemId);
+    }
+
     /** Fuses the audio's segments with the transcript's and merges in the chapters. */
     @NonNull
-    static List<AdSegment> combine(@NonNull List<AdSegment> detected,
+    public static List<AdSegment> combine(@NonNull List<AdSegment> detected,
                                    @Nullable TranscriptReading transcript,
                                    @NonNull List<AdSegment> fromChapters) {
         List<AdSegment> all = new ArrayList<>(fromChapters);
@@ -106,7 +138,7 @@ public final class AdAnalyzer {
             all.addAll(detected);
         } else {
             all.addAll(TranscriptAdFusion.fuse(detected, transcript.getSegments(),
-                    transcript.getSpan(), transcript.fusionConfig()));
+                    transcript.getSpan(), transcript.getAdTalk(), transcript.fusionConfig()));
         }
         return AdSegmentMerger.merge(all);
     }

@@ -976,6 +976,12 @@
     <string name="claude_api_key_saved">API key saved</string>
     <string name="claude_api_key_saved_unchecked">API key saved, but it could not be checked. Check your connection.</string>
     <string name="claude_api_key_removed">API key removed</string>
+    <string name="pref_ad_skip_on_device_title">Transcribe on the phone</string>
+    <string name="pref_ad_skip_on_device_sum">For episodes without a published transcript, listen for the words while the episode is analysed, so that sponsor reads can be found in them too. Downloads a 40 MB speech model once; transcribing takes a few minutes of processing per hour of audio.</string>
+    <string name="pref_ad_skip_on_device_downloading">Downloading the speech model\u2026 %1$d%%</string>
+    <string name="pref_ad_skip_on_device_waiting">Waiting for a network (Wi-Fi unless switched on here) to download the speech model</string>
+    <string name="pref_ad_skip_on_device_ready">On. Downloaded episodes without a transcript are transcribed while they are analysed.</string>
+    <string name="pref_ad_skip_on_device_failed">The speech model could not be downloaded. Try again later.</string>
     <string name="pref_ad_skip_self_promo_title">Skip the show\'s own promotions</string>
     <string name="pref_ad_skip_self_promo_sum">Also skip the parts where the show asks for support for itself: memberships, Patreon, merchandise, newsletters. Needs a transcript.</string>
     <string name="ad_segment_source_transcript_confidence">Transcript %1$d%%</string>

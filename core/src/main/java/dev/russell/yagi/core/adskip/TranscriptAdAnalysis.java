@@ -8,11 +8,15 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import org.jsoup.Jsoup;
+
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.service.download.PodcastHttpClient;
+import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.util.TranscriptUtils;
 import dev.russell.yagi.model.feed.AdSegment;
 import dev.russell.yagi.model.feed.Feed;
@@ -87,6 +91,22 @@ public final class TranscriptAdAnalysis {
                     + " not reading it for ads");
             return TranscriptReading.none();
         }
+        return readLines(lines, item);
+    }
+
+    /**
+     * Reads already timed transcript lines of {@code item} for ads, by Claude when the settings
+     * ask for it and a key is stored, else (or when Claude fails) on the phone. Blocks on the
+     * network. Used for published transcripts and for those made on the phone.
+     */
+    @WorkerThread
+    @NonNull
+    public static TranscriptReading readLines(@NonNull List<TranscriptLine> lines,
+                                              @NonNull FeedItem item) {
+        String wanted = wantedMethod();
+        if (lines.isEmpty()) {
+            return TranscriptReading.none();
+        }
         long[] span = TranscriptLines.span(lines);
         Feed feed = item.getFeed();
         String podcastTitle = feed != null ? feed.getTitle() : null;
@@ -95,12 +115,25 @@ public final class TranscriptAdAnalysis {
         if (TranscriptReading.METHOD_CLAUDE.equals(wanted) && key != null) {
             try {
                 ClaudeAdClient client = new ClaudeAdClient(PodcastHttpClient.getHttpClient(), key);
-                List<AdSegment> found = client.findAds(lines, podcastTitle, item.getTitle(),
-                        item.getId());
+                String notes = showNotes(item);
+                List<AdSegment> found = new ArrayList<>(client.findAds(lines, podcastTitle,
+                        item.getTitle(), notes, item.getId()));
+                for (int read = 2; read <= ClaudeAdClient.READS; read++) {
+                    try {
+                        found.addAll(client.findAds(lines, podcastTitle, item.getTitle(), notes,
+                                item.getId()));
+                    } catch (ClaudeException e) {
+                        // The first reading stands on its own.
+                        Log.w(TAG, "Claude's reading " + read + " of " + item.getTitle()
+                                + " failed: " + e.getMessage());
+                        break;
+                    }
+                }
                 Log.i(TAG, "Claude found " + found.size() + " segments in " + item.getTitle()
                         + " (" + client.getInputTokens() + " input, " + client.getOutputTokens()
                         + " output tokens)");
-                return new TranscriptReading(TranscriptReading.METHOD_CLAUDE, found, span);
+                return new TranscriptReading(TranscriptReading.METHOD_CLAUDE, found, span,
+                        AdTalk.of(lines));
             } catch (ClaudeException e) {
                 Log.w(TAG, "Claude could not read the transcript of " + item.getTitle()
                         + (e.isKeyRejected() ? " (the API key was rejected)" : "")
@@ -114,7 +147,31 @@ public final class TranscriptAdAnalysis {
         Set<String> selfNames = TranscriptAdHeuristic.selfNames(podcastTitle,
                 feed != null ? hostOf(feed.getLink()) : null);
         List<AdSegment> found = new TranscriptAdHeuristic().detect(lines, selfNames, item.getId());
-        return new TranscriptReading(TranscriptReading.METHOD_OFFLINE, found, span);
+        return new TranscriptReading(TranscriptReading.METHOD_OFFLINE, found, span,
+                AdTalk.of(lines));
+    }
+
+    /**
+     * The episode's show notes as plain text, for Claude: they often name the episode's sponsors
+     * and the shows it promotes. Null when there are none.
+     */
+    @WorkerThread
+    @Nullable
+    static String showNotes(@NonNull FeedItem item) {
+        try {
+            if (item.getDescription() == null) {
+                DBReader.loadDescriptionOfFeedItem(item);
+            }
+            String html = item.getDescription();
+            if (html == null || html.trim().isEmpty()) {
+                return null;
+            }
+            String text = Jsoup.parse(html).text().trim();
+            return text.isEmpty() ? null : text;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not read the show notes of " + item.getTitle() + ": " + e);
+            return null;
+        }
     }
 
     @Nullable

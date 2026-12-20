@@ -10,9 +10,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import dev.russell.yagi.core.adskip.AdAnalysisWorker;
 import dev.russell.yagi.core.adskip.ChapterAdMatcher;
@@ -20,6 +18,7 @@ import dev.russell.yagi.core.feed.util.AdSkipUtils;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.event.adskip.AdSkipUndoEvent;
+import dev.russell.yagi.event.adskip.AdSkipUndoneEvent;
 import dev.russell.yagi.event.adskip.AdSkippedEvent;
 import dev.russell.yagi.model.feed.AdSegment;
 import dev.russell.yagi.model.feed.FeedItem;
@@ -45,11 +44,18 @@ import io.reactivex.schedulers.Schedulers;
  * rather than a little show. A segment too short to leave {@link #MIN_SKIP_MS} between the two
  * margins plays.
  *
- * <p>Two rules keep the feature from fighting the listener. A segment is only skipped when
+ * <p>Segments that overlap or follow each other within {@link #CHAIN_GAP_MS} (one break found by
+ * several sources, or spots back to back) are skipped as one, so a break costs one jump.
+ *
+ * <p>Three rules keep the feature from fighting the listener. A segment is only skipped when
  * playback <em>ran into</em> it, that is within {@link #ENTRY_WINDOW_MS} (scaled by the playback
  * speed) of the point where its skip is due; seeking into the middle of a segment is taken as
- * "I want to hear this" and suppresses it instead. And a skipped segment is suppressed
- * immediately, so undoing a skip cannot be undone again by the next tick.
+ * "I want to hear this" and suppresses it instead. A skipped stretch is suppressed immediately
+ * (as a time range, see {@link SuppressedRanges}), so undoing a skip cannot be undone again by the
+ * next tick, by another segment of the same break, or by an analysis that replaces the segments
+ * meanwhile. And going back into a stretch that was just skipped, with any rewind control (the
+ * notification, a headset, a car, the lock screen or the app) within {@link #UNDO_WINDOW_MS} of
+ * the skip, undoes it: playback returns to where the skip happened.
  *
  * <p>It also keeps the episode's chapter ad segments in step with the chapters the service
  * loaded (the feed's, the file's, the Podcasting 2.0 chapter file's or the description's), so
@@ -81,6 +87,17 @@ class PlaybackServiceAdSkipper {
     @VisibleForTesting
     static final long MIN_SKIP_MS = 3000;
 
+    /** Segments closer than this are one break: one jump, from the first lead-in to the last end. */
+    @VisibleForTesting
+    static final long CHAIN_GAP_MS = 2 * SKIP_BUFFER_MS;
+
+    /**
+     * For this long (wall clock) after a skip, seeking back into the skipped stretch undoes the
+     * skip instead, so the rewind button works as Undo wherever the listener is.
+     */
+    @VisibleForTesting
+    static final long UNDO_WINDOW_MS = 30_000;
+
     /** Never seek to within this of the end of the episode; that is what skipping is for. */
     private static final long END_GUARD_MS = 1000;
 
@@ -93,8 +110,36 @@ class PlaybackServiceAdSkipper {
     /** The episode {@link #segments} belongs to, or 0 when nothing is loaded. */
     private long segmentsItemId = 0;
 
-    /** Ids of segments that must not be skipped again while this episode plays. */
-    private final Set<Long> suppressed = new HashSet<>();
+    /** Stretches that must not be skipped again while this episode plays. */
+    private final SuppressedRanges suppressed = new SuppressedRanges();
+
+    /** The last skip of this episode, for rewind-to-undo; null when there is none to undo. */
+    @Nullable
+    private Skip lastSkip;
+
+    /** One skip that may still be undone. */
+    @VisibleForTesting
+    static final class Skip {
+        final long itemId;
+        /** Where playback was when it jumped, and where it landed. */
+        final long fromMs;
+        final long toMs;
+        /** The stretch that was skipped (the segments' own edges). */
+        final long rangeStartMs;
+        final long rangeEndMs;
+        /** {@link android.os.SystemClock#elapsedRealtime()} of the jump. */
+        final long atElapsedMs;
+
+        Skip(long itemId, long fromMs, long toMs, long rangeStartMs, long rangeEndMs,
+             long atElapsedMs) {
+            this.itemId = itemId;
+            this.fromMs = fromMs;
+            this.toMs = toMs;
+            this.rangeStartMs = rangeStartMs;
+            this.rangeEndMs = rangeEndMs;
+            this.atElapsedMs = atElapsedMs;
+        }
+    }
 
     @Nullable
     private Disposable segmentLoader;
@@ -174,15 +219,62 @@ class PlaybackServiceAdSkipper {
     }
 
     /**
-     * Seeks back to where the skip started. The segment stays suppressed (it was suppressed
-     * before the skip was posted), so playback is not thrown forward again a second later.
+     * Seeks back to where the skip started. The skipped stretch stays suppressed (it was
+     * suppressed before the skip was posted), so playback is not thrown forward again a second
+     * later.
      */
     void onUndo(@NonNull AdSkipUndoEvent event) {
         if (event.getFeedItemId() != segmentsItemId) {
             return;
         }
-        suppressed.add(event.getSegmentId());
+        suppressed.add(event.getFromMs(), event.getFromMs() + 1);
+        Skip skip = lastSkip;
+        if (skip != null && skip.itemId == event.getFeedItemId()) {
+            suppressed.add(skip.rangeStartMs, skip.rangeEndMs);
+        }
+        lastSkip = null;
         service.seekTo((int) event.getFromMs());
+    }
+
+    /**
+     * Where a seek from {@code positionMs} to {@code targetMs} should really go: back to where the
+     * last skip happened when the listener rewinds into the stretch it just skipped (rewind as
+     * Undo), otherwise {@code targetMs} itself.
+     */
+    long redirectSeek(long positionMs, long targetMs) {
+        long target = undoTarget(lastSkip, segmentsItemId, positionMs, targetMs,
+                android.os.SystemClock.elapsedRealtime());
+        if (target == targetMs) {
+            return targetMs;
+        }
+        Skip skip = lastSkip;
+        if (skip != null) {
+            suppressed.add(skip.rangeStartMs, skip.rangeEndMs);
+            Log.d(TAG, "Rewind into a skipped ad: back to " + skip.fromMs);
+            EventBus.getDefault().post(new AdSkipUndoneEvent(skip.itemId));
+        }
+        lastSkip = null;
+        return target;
+    }
+
+    /**
+     * The pure decision of {@link #redirectSeek}: {@code skip.fromMs} when a backward seek lands
+     * inside the stretch that skip jumped over, from at or after where it landed, within
+     * {@link #UNDO_WINDOW_MS} of it; {@code targetMs} otherwise.
+     */
+    @VisibleForTesting
+    static long undoTarget(@Nullable Skip skip, long itemId, long positionMs, long targetMs,
+                           long nowElapsedMs) {
+        if (skip == null || skip.itemId != itemId || targetMs >= positionMs) {
+            return targetMs;
+        }
+        if (nowElapsedMs - skip.atElapsedMs > UNDO_WINDOW_MS || nowElapsedMs < skip.atElapsedMs) {
+            return targetMs;
+        }
+        if (positionMs < skip.toMs - 1000 || targetMs <= skip.fromMs || targetMs >= skip.toMs) {
+            return targetMs;
+        }
+        return skip.fromMs;
     }
 
     /**
@@ -244,21 +336,25 @@ class PlaybackServiceAdSkipper {
         if (position == PlaybackService.INVALID_TIME) {
             return;
         }
+        float minConfidence = Prefs.getAdSkipMinConfidence();
         AdSegment segment = findSegmentToSkip(segments, suppressed, position,
-                service.getCurrentPlaybackSpeed(), Prefs.getAdSkipMinConfidence());
+                service.getCurrentPlaybackSpeed(), minConfidence);
         if (segment == null) {
             return;
         }
-        suppressed.add(segment.getId());
-
+        long breakEnd = chainEnd(segments, segment, minConfidence);
+        // A skipped break is not suppressed: playing into it again (after rewinding to before
+        // it) skips it again. Undo, by the snackbar or by rewinding into what was skipped, is
+        // what lets it play.
         if (isImplausiblyLong(segment, duration)) {
             // Not an ad break: the detection misread the episode itself. Skipping it would mark
             // the episode played (and auto-delete it) without the listener hearing any of it.
+            suppressed.add(segment.getStartMs(), breakEnd);
             Log.d(TAG, "Not skipping " + segment + ": it covers most of " + playable.getEpisodeTitle());
             return;
         }
 
-        if (runsToEndOfEpisode(segment, duration)) {
+        if (runsToEndOfEpisode(breakEnd, duration)) {
             Log.d(TAG, "Ad segment runs to the end of " + playable.getEpisodeTitle()
                     + ", skipping the episode");
             service.autoSkipper.markAutoSkipped(itemOf(playable));
@@ -268,14 +364,47 @@ class PlaybackServiceAdSkipper {
             return;
         }
 
-        long target = skipTarget(segment, duration);
+        long target = skipTarget(breakEnd, duration);
         if (target - position < MIN_SKIP_MS) {
             return;
         }
         Log.d(TAG, "Skipping ad segment " + segment + " to " + target);
+        jump(itemId, segment, position, target, breakEnd);
+    }
+
+    /** Seeks past a break, remembers the skip for Undo and announces it. */
+    private void jump(long itemId, @NonNull AdSegment segment, long position, long target,
+                      long breakEnd) {
         service.seekTo((int) target);
-        EventBus.getDefault().post(
-                new AdSkippedEvent(itemId, segment.getId(), position, target));
+        lastSkip = new Skip(itemId, position, target, segment.getStartMs(), breakEnd,
+                android.os.SystemClock.elapsedRealtime());
+        EventBus.getDefault().post(new AdSkippedEvent(itemId, segment.getId(), position, target));
+    }
+
+    /**
+     * The end of the break that starts with {@code first}: its own end, extended through every
+     * segment that would be skipped too and starts before the break so far ends (plus
+     * {@link #CHAIN_GAP_MS}).
+     */
+    @VisibleForTesting
+    static long chainEnd(@NonNull List<AdSegment> segments, @NonNull AdSegment first,
+                         float minConfidence) {
+        long end = first.getEndMs();
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (AdSegment segment : segments) {
+                if (!segment.isEnabled() || segment.getEndMs() <= end
+                        || segment.getStartMs() > end + CHAIN_GAP_MS
+                        || segment.getStartMs() < first.getStartMs()
+                        || !AdSkipUtils.meetsThreshold(segment, minConfidence)) {
+                    continue;
+                }
+                end = segment.getEndMs();
+                grew = true;
+            }
+        }
+        return end;
     }
 
     /**
@@ -299,21 +428,20 @@ class PlaybackServiceAdSkipper {
         }
         int position = service.getCurrentPosition();
         int duration = service.getDuration();
-        suppressed.add(segment.getId());
-        if (runsToEndOfEpisode(segment, duration)) {
+        long breakEnd = chainEnd(segments, segment, Prefs.getAdSkipMinConfidence());
+        if (runsToEndOfEpisode(breakEnd, duration)) {
             service.autoSkipper.markAutoSkipped(itemOf(playable));
             EventBus.getDefault().post(
-                    new AdSkippedEvent(segmentsItemId, segment.getId(), position, segment.getEndMs()));
+                    new AdSkippedEvent(segmentsItemId, segment.getId(), position, breakEnd));
             service.mediaPlayer.skip();
             return;
         }
-        long target = manualSkipTarget(segment, position, duration);
+        long target = manualSkipTarget(breakEnd, position, duration);
         if (target <= position) {
             return;
         }
         Log.d(TAG, "Skipping ad segment " + segment + " on request");
-        service.seekTo((int) target);
-        EventBus.getDefault().post(new AdSkippedEvent(segmentsItemId, segment.getId(), position, target));
+        jump(segmentsItemId, segment, position, target, breakEnd);
     }
 
     @Nullable
@@ -355,8 +483,8 @@ class PlaybackServiceAdSkipper {
      * The whole decision of {@link #skipIfNecessary()}, without any player or database access.
      *
      * @param segments      the episode's segments
-     * @param suppressed    ids that are never skipped again; a segment the listener seeked into
-     *                      the middle of is <em>added</em> here and then left alone
+     * @param suppressed    stretches that are never skipped again; a segment the listener
+     *                      seeked into the middle of is <em>added</em> here and then left alone
      * @param positionMs    the current playback position
      * @param speed         the current playback speed; values that are not positive read as 1
      * @param minConfidence the confidence a detected segment needs, from the sensitivity setting
@@ -365,10 +493,10 @@ class PlaybackServiceAdSkipper {
     @Nullable
     @VisibleForTesting
     static AdSegment findSegmentToSkip(@NonNull List<AdSegment> segments,
-                                       @NonNull Set<Long> suppressed, long positionMs,
+                                       @NonNull SuppressedRanges suppressed, long positionMs,
                                        float speed, float minConfidence) {
         for (AdSegment segment : segments) {
-            if (!segment.isEnabled() || suppressed.contains(segment.getId())) {
+            if (!segment.isEnabled() || suppressed.covers(segment)) {
                 continue;
             }
             if (!segment.contains(positionMs)) {
@@ -393,7 +521,7 @@ class PlaybackServiceAdSkipper {
             }
             // The listener is in the middle of this segment without having played into it, so
             // they seeked here on purpose (or undid a skip). Let it play, this time.
-            suppressed.add(segment.getId());
+            suppressed.add(segment);
             return null;
         }
         return null;
@@ -406,12 +534,12 @@ class PlaybackServiceAdSkipper {
     }
 
     /**
-     * Where to seek to in order to leave a segment behind: {@link #SKIP_BUFFER_MS} before its end,
-     * and never past the very end of the episode.
+     * Where to seek to in order to leave a break ending at {@code endMs} behind:
+     * {@link #SKIP_BUFFER_MS} before its end, and never past the very end of the episode.
      */
     @VisibleForTesting
-    static long skipTarget(@NonNull AdSegment segment, long durationMs) {
-        return clampToEpisode(segment.getEndMs() - SKIP_BUFFER_MS, durationMs);
+    static long skipTarget(long endMs, long durationMs) {
+        return clampToEpisode(endMs - SKIP_BUFFER_MS, durationMs);
     }
 
     /**
@@ -420,10 +548,10 @@ class PlaybackServiceAdSkipper {
      * the listener asked to get past the ad.
      */
     @VisibleForTesting
-    static long manualSkipTarget(@NonNull AdSegment segment, long positionMs, long durationMs) {
-        long target = segment.getEndMs() - SKIP_BUFFER_MS;
+    static long manualSkipTarget(long endMs, long positionMs, long durationMs) {
+        long target = endMs - SKIP_BUFFER_MS;
         if (target <= positionMs) {
-            target = segment.getEndMs();
+            target = endMs;
         }
         return clampToEpisode(target, durationMs);
     }
@@ -447,10 +575,10 @@ class PlaybackServiceAdSkipper {
         return durationMs > 0 && segment.getDurationMs() * 2 > durationMs;
     }
 
-    /** True when nothing but the tail of the episode is left after the segment. */
+    /** True when nothing but the tail of the episode is left after a break ending at endMs. */
     @VisibleForTesting
-    static boolean runsToEndOfEpisode(@NonNull AdSegment segment, long durationMs) {
-        return durationMs > 0 && segment.getEndMs() >= durationMs - END_GUARD_MS;
+    static boolean runsToEndOfEpisode(long endMs, long durationMs) {
+        return durationMs > 0 && endMs >= durationMs - END_GUARD_MS;
     }
 
     private void load(long itemId) {
@@ -481,6 +609,7 @@ class PlaybackServiceAdSkipper {
         segments = Collections.emptyList();
         segmentsItemId = 0;
         suppressed.clear();
+        lastSkip = null;
     }
 
     @Nullable

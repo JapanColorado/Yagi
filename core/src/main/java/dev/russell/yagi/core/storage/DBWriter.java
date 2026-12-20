@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 import dev.russell.yagi.common.util.Timber;
 import dev.russell.yagi.core.R;
+import dev.russell.yagi.core.adskip.GeneratedTranscripts;
 import dev.russell.yagi.core.event.DownloadLogEvent;
 import dev.russell.yagi.core.feed.FeedEvent;
 import dev.russell.yagi.core.pref.PlaybackPreferences;
@@ -324,6 +325,11 @@ public class DBWriter {
         adapter.removeFeedItems(items);
         adapter.close();
         Prefs.forgetAdAnalysis(removedMediaIds);
+        List<Long> removedItemIds = new ArrayList<>(items.size());
+        for (FeedItem item : items) {
+            removedItemIds.add(item.getId());
+        }
+        GeneratedTranscripts.delete(context, removedItemIds);
 
         for (FeedItem item : removedFromQueue) {
             EventBus.getDefault().post(QueueEvent.irreversibleRemoved(item));
