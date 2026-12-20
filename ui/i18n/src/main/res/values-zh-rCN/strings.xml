@@ -490,7 +490,7 @@
   <string name="pref_contribute">贡献</string>
   <string name="pref_show_subscription_title">显示订阅标题</string>
   <string name="pref_column_display_in_landscape_title">横屏时使用分栏显示</string>
-  <string name="pref_column_display_in_landscape_sum">当手机横屏时，显示两栏，左侧是抽屉栏，右侧是内容</string>
+  <string name="pref_column_display_in_landscape_sum">当手机横屏时，显示两栏，左侧是导航栏，右侧是内容</string>
 
 
     <!--About screen-->
@@ -793,9 +793,9 @@
   <string name="pref_ad_skip_use_transcripts_title">读取文字稿</string>
   <string name="pref_ad_skip_use_transcripts_sum">播客提供文字稿时，在文字稿中查找赞助商口播广告。流式播放的单集也适用。</string>
   <string name="pref_ad_skip_claude_key_title">Claude API 密钥</string>
-  <string name="pref_ad_skip_claude_key_sum_unset">未设置。文字稿在手机上读取。使用你自己的 Anthropic API 密钥后，将改由 Claude Haiku 读取文字稿，能找到更多广告；届时每集的文字稿都会发送给 Anthropic（每小时音频约三分之一美分）。</string>
+  <string name="pref_ad_skip_claude_key_sum_unset">未设置。文字稿在手机上读取。使用你自己的 Anthropic API 密钥后，将改由 Claude Haiku 读取文字稿，能找到更多广告；届时每集的文字稿都会发送给 Anthropic（每小时音频约四分之三美分）。</string>
   <string name="pref_ad_skip_claude_key_sum_set">已设置。文字稿会发送给 Anthropic 的 Claude Haiku 以查找广告。</string>
-  <string name="claude_api_key_dialog_message">请粘贴你自己 Anthropic 账户的 API 密钥，可在 console.anthropic.com 的 API Keys 页面创建。密钥只保存在本机，不会包含在备份和导出中。设置密钥后，每集的文字稿都会发送给 Anthropic，费用约为每小时音频三分之一美分，由你的账户支付。</string>
+  <string name="claude_api_key_dialog_message">请粘贴你自己 Anthropic 账户的 API 密钥，可在 console.anthropic.com 的 API Keys 页面创建。密钥只保存在本机，不会包含在备份和导出中。设置密钥后，每集的文字稿都会发送给 Anthropic，费用约为每小时音频四分之三美分，由你的账户支付。</string>
   <string name="claude_api_key_hint">API 密钥</string>
   <string name="claude_api_key_remove">移除</string>
   <string name="claude_api_key_checking">正在验证密钥\u2026</string>

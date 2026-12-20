@@ -7,8 +7,7 @@
         android:defaultValue="false"
         android:key="pref_ad_skip_enabled"
         android:summary="@string/pref_ad_skip_enabled_sum"
-        android:title="@string/detect_ads"
-        app:icon="@drawable/ic_skip_24dp" />
+        android:title="@string/detect_ads" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
         android:layout="@layout/list_item_view"
         android:defaultValue="medium"

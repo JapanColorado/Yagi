@@ -387,9 +387,6 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         } else if (itemId == R.id.queue_sort) {
             EditSortDialog().openDialog()
             return true
-        } else if (itemId == R.id.history) {
-            (requireActivity() as MainActivity).loadChildFragment(PlaybackHistoryFragment())
-            return true
         }
         return false
     }

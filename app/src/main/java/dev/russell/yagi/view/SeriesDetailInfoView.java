@@ -7,6 +7,8 @@ import android.os.Build;
 import android.text.Html;
 import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ClickableSpan;
+import android.text.Selection;
 import android.text.util.Linkify;
 import android.util.AttributeSet;
 import android.util.Patterns;
@@ -80,10 +82,30 @@ public class SeriesDetailInfoView extends FrameLayout {
 
     private void inflateContent() {
         binding = ViewSeriesDetailInfoBinding.inflate(LayoutInflater.from(getContext()), this);
-        binding.description.setOnClickListener(v -> setExpanded(!expanded));
+        binding.description.setOnClickListener(v -> {
+            if (expanded && isLinkTapped()) {
+                return; // the link opens; the description stays as it is
+            }
+            setExpanded(!expanded);
+        });
         binding.txtvFeedUrl.setMovementMethod(MovementCheck.getInstance());
         binding.txtvPodcastUrl.setMovementMethod(MovementCheck.getInstance());
         binding.txtvFundingUrl.setMovementMethod(MovementCheck.getInstance());
+    }
+
+    /**
+     * Whether the tap that is being handled was on a link: the link movement method selects the
+     * link under the finger, and clears the selection for a tap anywhere else.
+     */
+    private boolean isLinkTapped() {
+        CharSequence text = binding.description.getText();
+        if (!(text instanceof Spanned)) {
+            return false;
+        }
+        int start = Selection.getSelectionStart(text);
+        int end = Selection.getSelectionEnd(text);
+        return start >= 0 && end > start
+                && ((Spanned) text).getSpans(start, end, ClickableSpan.class).length > 0;
     }
 
     /** True once both the podcast and its episodes have loaded. */

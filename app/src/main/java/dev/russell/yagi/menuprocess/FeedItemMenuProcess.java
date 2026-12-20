@@ -74,9 +74,11 @@ public class FeedItemMenuProcess {
 
         setItemVisibility(menu, R.id.skip_episode_item, isPlaying);
         setItemVisibility(menu, R.id.remove_from_queue_item, isInQueue);
-        setItemVisibility(menu, R.id.add_to_queue_item, !isInQueue && selectedItem.getMedia() != null);
-        setItemVisibility(menu, R.id.add_to_playlist_item, selectedItem.getMedia() != null);
         final boolean canPlace = QueuePlacementUi.canPlace(selectedItem);
+        // "Play next" and "Play last" already add to the current playlist; the plain "Add" stands in
+        // for them only where they do not apply (the episode that is playing)
+        setItemVisibility(menu, R.id.add_to_queue_item, !isInQueue && hasMedia && !canPlace);
+        setItemVisibility(menu, R.id.add_to_playlist_item, hasMedia);
         setItemVisibility(menu, R.id.play_next_item, canPlace);
         setItemVisibility(menu, R.id.play_last_item, canPlace);
         setItemVisibility(menu, R.id.visit_website_item, !selectedItem.getFeed().isLocalFeed()

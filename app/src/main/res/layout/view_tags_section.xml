@@ -18,7 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="@dimen/yagi_screen_margin"
             android:paddingBottom="8dp" />
     </HorizontalScrollView>
 </merge>

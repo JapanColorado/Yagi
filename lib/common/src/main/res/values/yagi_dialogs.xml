@@ -188,6 +188,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textAppearance">@style/TextAppearance.Yagi.Item</item>
+        <item name="android:textColor">@color/yagi_preference_title</item>
         <item name="android:ellipsize">end</item>
     </style>
 
@@ -196,5 +197,6 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Yagi.Meta</item>
+        <item name="android:textColor">@color/yagi_preference_summary</item>
     </style>
 </resources>

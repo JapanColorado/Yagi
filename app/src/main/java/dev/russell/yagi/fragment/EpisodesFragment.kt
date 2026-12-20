@@ -34,7 +34,6 @@ class EpisodesFragment : EpisodesListFragment(), EpisodeFilterSheet.Host {
         savedInstanceState: Bundle?
     ): View {
         val root = super.onCreateView(inflater, container, savedInstanceState)
-        emptyView.setIcon(R.drawable.ic_star)
         toolbar.setTitle(R.string.episodes_label)
         return root
     }

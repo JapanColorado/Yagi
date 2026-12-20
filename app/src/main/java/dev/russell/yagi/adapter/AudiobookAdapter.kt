@@ -49,6 +49,10 @@ class AudiobookEntry(val feed: Feed, val progress: AudiobookProgress?) {
     }
 }
 
+private const val MINUTE_MS = 60_000L
+
+private fun roundUpToMinute(ms: Long): Long = (ms + MINUTE_MS - 1) / MINUTE_MS * MINUTE_MS
+
 /**
  * Covers of audiobooks with a progress bar under each. Tapping a cover opens the book's feed page;
  * the button on the cover continues the book at [AudiobookProgress.getResumeItem].
@@ -107,7 +111,8 @@ class AudiobookAdapter(activity: MainActivity, private val itemWidth: Int = 0) :
                 itemWidth > 0 || progress.remainingDuration <= 0 -> percentText
                 else -> percentText + " · " + context.getString(
                     R.string.audiobook_time_left,
-                    Converter.getDurationStringLocalized(context, progress.remainingDuration)
+                    // rounded up: a book with seconds to go is not "0 minutes" from the end
+                    Converter.getDurationStringLocalized(context, roundUpToMinute(progress.remainingDuration))
                 )
             }
 

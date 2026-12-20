@@ -94,6 +94,9 @@ public final class Converter {
         String result = "";
         if (h > 0) {
             String hours = context.getResources().getQuantityString(R.plurals.time_hours_quantified, h, h);
+            if (m == 0) {
+                return hours; // "2 hours", not "2 hours 0 minutes"
+            }
             result += hours + " ";
         }
         String minutes = context.getResources().getQuantityString(R.plurals.time_minutes_quantified, m, m);

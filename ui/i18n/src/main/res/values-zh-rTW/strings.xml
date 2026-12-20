@@ -428,7 +428,7 @@
   <string name="subscriptions_are_filtered">此為篩選過的訂閱清單</string>
   <string name="kept_updated">已設定維持更新</string>
   <string name="pref_column_display_in_landscape_title">橫屏時使用分欄顯示</string>
-  <string name="pref_column_display_in_landscape_sum">當手機橫屏時，顯示兩欄，左側是抽屜欄，右側是內容</string>
+  <string name="pref_column_display_in_landscape_sum">當手機橫屏時，顯示兩欄，左側是導覽列，右側是內容</string>
   <string name="synchronization_episodes_sync">劇集和訂閱同步</string>
   <string name="synchronization_choose_title">選擇同步供應商</string>
   <string name="synchronization_force_sync_summary">重新同步所有訂閱和劇集狀態</string>
@@ -745,9 +745,9 @@
   <string name="pref_ad_skip_use_transcripts_title">讀取逐字稿</string>
   <string name="pref_ad_skip_use_transcripts_sum">播客提供逐字稿時，在逐字稿中尋找贊助商口播廣告。串流播放的單集也適用。</string>
   <string name="pref_ad_skip_claude_key_title">Claude API 金鑰</string>
-  <string name="pref_ad_skip_claude_key_sum_unset">未設定。逐字稿在手機上讀取。使用你自己的 Anthropic API 金鑰後，將改由 Claude Haiku 讀取逐字稿，能找到更多廣告；屆時每集的逐字稿都會傳送給 Anthropic（每小時音訊約三分之一美分）。</string>
+  <string name="pref_ad_skip_claude_key_sum_unset">未設定。逐字稿在手機上讀取。使用你自己的 Anthropic API 金鑰後，將改由 Claude Haiku 讀取逐字稿，能找到更多廣告；屆時每集的逐字稿都會傳送給 Anthropic（每小時音訊約四分之三美分）。</string>
   <string name="pref_ad_skip_claude_key_sum_set">已設定。逐字稿會傳送給 Anthropic 的 Claude Haiku 以尋找廣告。</string>
-  <string name="claude_api_key_dialog_message">請貼上你自己 Anthropic 帳戶的 API 金鑰，可在 console.anthropic.com 的 API Keys 頁面建立。金鑰只會儲存在這支手機上，不會包含在備份與匯出中。設定金鑰後，每集的逐字稿都會傳送給 Anthropic，費用約為每小時音訊三分之一美分，由你的帳戶支付。</string>
+  <string name="claude_api_key_dialog_message">請貼上你自己 Anthropic 帳戶的 API 金鑰，可在 console.anthropic.com 的 API Keys 頁面建立。金鑰只會儲存在這支手機上，不會包含在備份與匯出中。設定金鑰後，每集的逐字稿都會傳送給 Anthropic，費用約為每小時音訊四分之三美分，由你的帳戶支付。</string>
   <string name="claude_api_key_hint">API 金鑰</string>
   <string name="claude_api_key_remove">移除</string>
   <string name="claude_api_key_checking">正在驗證金鑰\u2026</string>

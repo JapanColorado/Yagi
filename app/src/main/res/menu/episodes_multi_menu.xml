@@ -67,6 +67,7 @@
         android:title="@string/rate_down_label" />
     <item
         android:id="@+id/rate_clear_batch"
+        android:icon="@drawable/ic_thumb_up_outline"
         android:title="@string/rate_clear_label" />
     <item
         android:id="@+id/delete_batch"

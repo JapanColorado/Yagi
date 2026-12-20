@@ -60,11 +60,6 @@
     </style>
 
 
-    <style name="Yagi.TextView.UnreadIndicator" parent="@android:style/TextAppearance.Small">
-        <item name="android:textSize">@dimen/text_size_micro</item>
-        <item name="android:textColor">?attr/colorAccent</item>
-        <item name="android:textAllCaps">true</item>
-    </style>
 
     <style name="BigBlurryBackground">
         <item name="android:scaleType">centerCrop</item>

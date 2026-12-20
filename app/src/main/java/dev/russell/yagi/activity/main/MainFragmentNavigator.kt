@@ -108,6 +108,11 @@ internal class MainFragmentNavigator(
     fun loadChildFragment(fragment: Fragment, transition: TransitionEffect?) {
         Validate.notNull(fragment)
         val fragmentManager = activity.supportFragmentManager
+        // A page replaced just before (first launch, deep links) may still be queued: run it, so
+        // the page hidden below is the one actually shown rather than the one it replaces.
+        if (!fragmentManager.isStateSaved) {
+            fragmentManager.executePendingTransactions()
+        }
         val transaction = fragmentManager.beginTransaction()
         when (transition) {
             TransitionEffect.FADE -> transaction.setCustomAnimations(

@@ -501,9 +501,9 @@
   <string name="pref_ad_skip_use_transcripts_title">文字起こしを読む</string>
   <string name="pref_ad_skip_use_transcripts_sum">ポッドキャストが文字起こしを公開している場合、その中からスポンサーの読み上げ広告を探します。ストリーミング再生のエピソードにも使えます。</string>
   <string name="pref_ad_skip_claude_key_title">Claude API キー</string>
-  <string name="pref_ad_skip_claude_key_sum_unset">未設定。文字起こしは端末上で読み取ります。ご自身の Anthropic API キーを設定すると、代わりに Claude Haiku が文字起こしを読み、より多くの広告を見つけます。その場合、各エピソードの文字起こしが Anthropic に送信されます（音声 1 時間あたり約 0.3 米セント）。</string>
+  <string name="pref_ad_skip_claude_key_sum_unset">未設定。文字起こしは端末上で読み取ります。ご自身の Anthropic API キーを設定すると、代わりに Claude Haiku が文字起こしを読み、より多くの広告を見つけます。その場合、各エピソードの文字起こしが Anthropic に送信されます（音声 1 時間あたり約 0.75 米セント）。</string>
   <string name="pref_ad_skip_claude_key_sum_set">設定済み。広告を探すため、文字起こしを Anthropic の Claude Haiku に送信します。</string>
-  <string name="claude_api_key_dialog_message">ご自身の Anthropic アカウントの API キーを貼り付けてください。キーは console.anthropic.com の API Keys で作成できます。キーはこの端末にのみ保存され、バックアップやエクスポートには含まれません。キーを設定すると、各エピソードの文字起こしが Anthropic に送信され、音声 1 時間あたり約 0.3 米セントがご自身のアカウントに請求されます。</string>
+  <string name="claude_api_key_dialog_message">ご自身の Anthropic アカウントの API キーを貼り付けてください。キーは console.anthropic.com の API Keys で作成できます。キーはこの端末にのみ保存され、バックアップやエクスポートには含まれません。キーを設定すると、各エピソードの文字起こしが Anthropic に送信され、音声 1 時間あたり約 0.75 米セントがご自身のアカウントに請求されます。</string>
   <string name="claude_api_key_hint">API キー</string>
   <string name="claude_api_key_remove">削除</string>
   <string name="claude_api_key_checking">キーを確認しています\u2026</string>

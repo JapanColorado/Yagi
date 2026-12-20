@@ -43,6 +43,7 @@ class BookmarksFragment : Fragment(), BookmarkAdapter.Listener,
     private val adapter = BookmarkAdapter(true, this)
     private lateinit var emptyView: EmptyViewHandler
     private var controller: PlaybackController? = null
+    private var displayUpArrow = false
     private var loadDisposable: Disposable? = null
     private val playDisposables = CompositeDisposable()
 
@@ -51,7 +52,7 @@ class BookmarksFragment : Fragment(), BookmarkAdapter.Listener,
         _binding = binding
         val toolbar = binding.appBarLayout.toolbar
         toolbar.setTitle(R.string.bookmarks_label)
-        var displayUpArrow = parentFragmentManager.backStackEntryCount != 0
+        displayUpArrow = parentFragmentManager.backStackEntryCount != 0
         if (savedInstanceState != null) {
             displayUpArrow = savedInstanceState.getBoolean(KEY_UP_ARROW)
         }
@@ -72,7 +73,8 @@ class BookmarksFragment : Fragment(), BookmarkAdapter.Listener,
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean(KEY_UP_ARROW, parentFragmentManager.backStackEntryCount != 0)
+        // what the page was created as: the live back stack may hold a child page by now
+        outState.putBoolean(KEY_UP_ARROW, displayUpArrow)
         super.onSaveInstanceState(outState)
     }
 

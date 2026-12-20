@@ -10,6 +10,7 @@ import android.widget.ListAdapter;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import com.google.android.material.appbar.AppBarLayout;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
@@ -138,13 +139,13 @@ public class EmptyViewHandler {
                 emptyView.setLayoutParams(layoutParams);
                 break;
             } else if (parent instanceof CoordinatorLayout) {
-                // a page whose root is the CoordinatorLayout under its top bar: centre it there
-                // rather than walking on into the activity's fragment container
-                parent.addView(emptyView);
-                CoordinatorLayout.LayoutParams layoutParams =
-                        (CoordinatorLayout.LayoutParams) emptyView.getLayoutParams();
-                layoutParams.gravity = Gravity.CENTER;
-                emptyView.setLayoutParams(layoutParams);
+                // a page whose root is the CoordinatorLayout under its top bar: fill the area
+                // below the bar, like the list does, and centre the content there (the view's own
+                // gravity), rather than walking on into the activity's fragment container
+                CoordinatorLayout.LayoutParams layoutParams = new CoordinatorLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                layoutParams.setBehavior(new AppBarLayout.ScrollingViewBehavior());
+                parent.addView(emptyView, layoutParams);
                 break;
             } else if (parent instanceof FrameLayout) {
                 parent.addView(emptyView);

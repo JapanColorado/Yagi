@@ -7,10 +7,10 @@
     <string name="app_name" translatable="false">Yagi</string>
     <string name="app_tagline">Podcasts and Audiobooks</string>
     <string name="provider_authority" translatable="false">dev.russell.yagi.provider</string>
-    <string name="feed_update_receiver_name">Update Subscriptions</string>
+    <string name="feed_update_receiver_name">Update subscriptions</string>
     <string name="feeds_label">Podcasts</string>
     <string name="statistics_label">Playback stats</string>
-    <string name="add_feed_label">Add Podcast</string>
+    <string name="add_feed_label">Add podcast</string>
     <string name="episodes_label">Episodes</string>
     <string name="playlist_label">Playlist</string>
     <string name="playlist_new">New playlist</string>
@@ -29,12 +29,12 @@
     <string name="new_label">New</string>
     <string name="settings_label">Settings</string>
     <string name="downloads_label">Downloads</string>
-    <string name="open_autodownload_settings">Open Settings</string>
+    <string name="open_autodownload_settings">Open settings</string>
     <string name="downloads_completed_label">Completed</string>
     <string name="downloads_log_label">Log</string>
     <string name="subscriptions_label">Subscriptions</string>
-    <string name="subscriptions_list_label">Subscriptions List</string>
-    <string name="cancel_download_label">Cancel Download</string>
+    <string name="subscriptions_list_label">Subscriptions list</string>
+    <string name="cancel_download_label">Cancel download</string>
     <string name="playback_history_label">Playback history</string>
     <string name="gpodnet_main_label">gpodder.net</string>
     <string name="episode_cache_full_title">Episode cache full</string>
@@ -71,7 +71,7 @@
     <!-- Main activity -->
     <string name="drawer_open">Open menu</string>
     <string name="drawer_close">Close menu</string>
-    <string name="drawer_preferences">Drawer Preferences</string>
+    <string name="drawer_preferences">Drawer preferences</string>
     <string name="drawer_feed_order_unplayed_episodes">Sort by counter</string>
     <string name="drawer_feed_order_alphabetical">Sort alphabetically</string>
     <string name="drawer_feed_order_last_update">Sort by publication date</string>
@@ -90,14 +90,14 @@
     <string name="export_logs_menu_title">Export detailed logs</string>
 
     <!-- Webview actions -->
-    <string name="open_in_browser_label">Open in Browser</string>
+    <string name="open_in_browser_label">Open in browser</string>
     <string name="copy_url_label">Copy URL</string>
     <string name="share_url_label">Share URL</string>
-    <string name="copied_url_msg">Copied URL to Clipboard</string>
+    <string name="copied_url_msg">Copied URL to clipboard</string>
     <string name="go_to_position_label">Go to this Position</string>
 
     <!-- Playback history -->
-    <string name="clear_history_label">Clear History</string>
+    <string name="clear_history_label">Clear history</string>
     <string name="clear_playback_history_msg">This will clear the entire playback history. Are you sure you want to proceed?</string>
 
     <!-- Other -->
@@ -122,8 +122,8 @@
     <string name="close_label">Close</string>
     <string name="retry_label">Retry</string>
     <string name="auto_download_label">Auto downloads</string>
-    <string name="auto_delete_label">Auto Delete Episode</string>
-    <string name="feed_volume_reduction">Volume Reduction</string>
+    <string name="auto_delete_label">Auto delete episode</string>
+    <string name="feed_volume_reduction">Volume reduction</string>
     <string name="feed_volume_reduction_summary">Turn down volume: %1$s</string>
     <string name="feed_volume_reduction_off">Off</string>
     <string name="feed_volume_reduction_light">Light</string>
@@ -153,15 +153,15 @@
         <item quantity="other">%d episodes</item>
     </plurals>
     <string name="loading_more">Loading more…</string>
-    <string name="episode_notification">Episode Notifications</string>
+    <string name="episode_notification">Episode notifications</string>
     <string name="episode_notification_summary">Send a notification when a new episode is released</string>
     <plurals name="new_episode_notification_message">
         <item quantity="one">%2$s has a new episode</item>
         <item quantity="other">%2$s has %1$d new episodes</item>
     </plurals>
     <plurals name="new_episode_notification_title">
-        <item quantity="one">New Episode</item>
-        <item quantity="other">New Episodes</item>
+        <item quantity="one">New episode</item>
+        <item quantity="other">New episodes</item>
     </plurals>
     <string name="new_episode_notification_group_text">Your subscriptions have new episodes.</string>
 
@@ -170,19 +170,19 @@
     <string name="mark_all_read_msg">Marked all Episodes as played</string>
     <string name="mark_all_read_confirmation_msg">Please confirm to mark all episodes as played.</string>
     <string name="mark_all_read_feed_confirmation_msg">Please confirm to mark all episodes in this podcast as played.</string>
-    <string name="remove_all_new_flags_label">Clear Badges</string>
+    <string name="remove_all_new_flags_label">Clear badges</string>
     <string name="removed_all_new_flags_msg">Cleared</string>
     <string name="show_info_label">Show information</string>
     <string name="show_feed_settings_label">Show podcast settings</string>
     <string name="feed_settings_label">Podcast settings</string>
-    <string name="rename_feed_label">Rename Podcast</string>
+    <string name="rename_feed_label">Rename podcast</string>
     <string name="create_feed_shortcut">Create a shortcut</string>
     <string name="remove_feed_label">Unsubscribe</string>
     <string name="share_label">Share</string>
     <string name="share_label_with_ellipses">Share…</string>
-    <string name="share_file_label">Share File</string>
-    <string name="share_website_url_label">Website Url</string>
-    <string name="share_feed_url_label">Podcast Feed Url</string>
+    <string name="share_file_label">Share file</string>
+    <string name="share_website_url_label">Website URL</string>
+    <string name="share_feed_url_label">Podcast feed URL</string>
     <string name="feed_delete_confirmation_msg">Please confirm to unsubscribe the podcast \"%1$s\" , all the episodes will be deleted.</string>
     <string name="feed_delete_confirmation_msg_batch">Please confirm to unsubscribe the podcasts, all the episodes will be deleted.</string>
     <string name="feed_delete_confirmation_local_msg">Please confirm to remove the podcast \"%1$s\". The files in the local source folder will not be deleted.</string>
@@ -193,15 +193,15 @@
     <string name="select_all_below">Select all below</string>
     <string name="filtered_label">Filtered</string>
     <string name="refresh_failed_msg">Last Refresh failed</string>
-    <string name="open_podcast">Open Podcast</string>
+    <string name="open_podcast">Open podcast</string>
     <string name="please_wait_for_data">Please wait until the data is loaded</string>
     <string name="updates_disabled_label">Updates disabled</string>
     <plurals name="updated_feeds_batch_label">
         <item quantity="one">%d subscription updated.</item>
         <item quantity="other">%d subscriptions updated.</item>
     </plurals>
-    <string name="edit_tags">Edit Tags</string>
-    <string name="rename_tag_label">Rename Tag</string>
+    <string name="edit_tags">Edit tags</string>
+    <string name="rename_tag_label">Rename tag</string>
     <string name="confirm_mobile_feed_refresh_dialog_message">Refreshing podcasts over mobile data connection is disabled in the settings.\n\nDo you want to refresh anyway?</string>
 
     <!-- actions on feeditems -->
@@ -261,8 +261,8 @@
         <item quantity="one">%d episode marked as unplayed.</item>
         <item quantity="other">%d episodes marked as unplayed.</item>
     </plurals>
-    <string name="add_to_queue_label">Add to Playlist</string>
-    <string name="added_to_queue_label">Added to Playlist</string>
+    <string name="add_to_queue_label">Add to current playlist</string>
+    <string name="added_to_queue_label">Added to playlist</string>
     <plurals name="added_to_queue_batch_label">
         <item quantity="one">%d episode added to playlist</item>
         <item quantity="other">%d episodes added to playlist</item>
@@ -279,12 +279,12 @@
         <item quantity="one">%d episode added to end of playlist</item>
         <item quantity="other">%d episodes added to end of playlist</item>
     </plurals>
-    <string name="remove_from_queue_label">Remove from Playlist</string>
+    <string name="remove_from_queue_label">Remove from playlist</string>
     <plurals name="removed_from_queue_batch_label">
         <item quantity="one">%d episode removed from playlist</item>
         <item quantity="other">%d episodes removed from playlist</item>
     </plurals>
-    <string name="add_to_favorite_label">Add to Favorites</string>
+    <string name="add_to_favorite_label">Add to favorites</string>
     <plurals name="added_to_favorites_batch_label">
         <item quantity="one">%d episode added to Favorites.</item>
         <item quantity="other">%d episodes added to Favorites.</item>
@@ -293,11 +293,11 @@
         <item quantity="one">%d episode removed from Favorites.</item>
         <item quantity="other">%d episodes removed from Favorites.</item>
     </plurals>
-    <string name="remove_from_favorite_label">Remove from Favorites</string>
-    <string name="visit_website_label">Visit Website</string>
+    <string name="remove_from_favorite_label">Remove from favorites</string>
+    <string name="visit_website_label">Visit website</string>
     <string name="skip_episode_label">Skip episode</string>
     <string name="previous_episode_label">Previous episode</string>
-    <string name="reset_position">Reset Playback Position</string>
+    <string name="reset_position">Reset playback position</string>
     <string name="removed_item">Removed</string>
     <string name="no_items_selected">No items selected</string>
 
@@ -309,17 +309,17 @@
     <string name="download_error_details_message">%1$s \n\nFile URL:\n%2$s</string>
     <string name="download_error_device_not_found">Storage Device not found</string>
     <string name="download_error_insufficient_space">There is not enough space left on your device.</string>
-    <string name="download_error_http_data_error">HTTP Data Error</string>
-    <string name="download_error_error_unknown">Unknown Error</string>
+    <string name="download_error_http_data_error">HTTP data error</string>
+    <string name="download_error_error_unknown">Unknown error</string>
     <string name="download_error_parser_exception">Invalid podcast feed</string>
     <string name="download_error_duplicate_episode">Duplicate episode in feed (feed still refreshed)</string>
-    <string name="download_error_unsupported_type">Unsupported Feed Type</string>
+    <string name="download_error_unsupported_type">Unsupported feed type</string>
     <string name="download_error_unsupported_type_html">Looks like this is a website, not a podcast</string>
     <string name="download_error_not_found">The episode may have been removed</string>
-    <string name="download_error_connection_error">Connection Error</string>
+    <string name="download_error_connection_error">Connection error</string>
     <string name="download_error_unknown_host">Please check if the address is correctly and the network connection is valid</string>
-    <string name="download_error_unauthorized">Authentication Error</string>
-    <string name="download_error_file_type_type">File Type Error</string>
+    <string name="download_error_unauthorized">Authentication error</string>
+    <string name="download_error_file_type_type">File type error</string>
     <string name="download_error_forbidden">There was a problem with the podcast service, please try again later</string>
     <string name="download_canceled_msg">Download canceled</string>
     <string name="download_error_wrong_size">Download interrupted, please try again later</string>
@@ -333,9 +333,9 @@
     <string name="full_video_download_metered_note">You are on a metered connection, so this would use mobile data.</string>
     <string name="download_report_title">Downloads completed with error(s)</string>
     <string name="auto_download_report_title">Auto-downloads completed</string>
-    <string name="download_error_io_error">IO Error</string>
-    <string name="download_error_request_error">Request Error</string>
-    <string name="download_error_db_access">Database Access Error</string>
+    <string name="download_error_io_error">IO error</string>
+    <string name="download_error_request_error">Request error</string>
+    <string name="download_error_db_access">Database access error</string>
     <string name="confirm_delete_download_file">Confirm that you want to delete downloaded file?</string>
     <plurals name="downloads_left">
         <item quantity="one">%d download left</item>
@@ -345,20 +345,20 @@
     <string name="download_notification_title">Downloading podcast data</string>
     <string name="download_notification_title_feeds">Refreshing podcasts</string>
     <string name="download_notification_title_episodes">Downloading episodes</string>
-    <string name="download_log_title_unknown">Unknown Title</string>
+    <string name="download_log_title_unknown">Unknown title</string>
     <string name="download_type_feed">Feed</string>
     <string name="download_type_media">Media file</string>
     <string name="null_value_podcast_error">No podcast was provided that could be shown.</string>
     <string name="authentication_notification_title">Authentication required</string>
     <string name="authentication_notification_msg">The resource you requested requires a username and a password</string>
-    <string name="confirm_mobile_download_dialog_title">Confirm Mobile Download</string>
+    <string name="confirm_mobile_download_dialog_title">Confirm mobile download</string>
     <string name="confirm_mobile_download_dialog_message_not_in_queue">Downloading over mobile data connection is disabled.\nYou can choose to either only add the episode to the playlist or you can allow downloading temporarily.\n\n<small>Your choice will be remembered for 10 minutes.</small></string>
     <string name="confirm_mobile_download_dialog_message">Downloading over mobile data connection is disabled.\nDo you want to allow downloading temporarily?\n\n<small>Your choice will be remembered for 10 minutes.</small></string>
     <string name="confirm_mobile_streaming_notification_title">Confirm Mobile streaming</string>
     <string name="confirm_mobile_streaming_notification_message">Streaming over mobile data connection is disabled. Tap to stream anyway.</string>
     <string name="confirm_mobile_streaming_button_always">Always</string>
     <string name="confirm_mobile_streaming_button_once">Once</string>
-    <string name="confirm_mobile_download_dialog_only_add_to_queue">Add to Playlist</string>
+    <string name="confirm_mobile_download_dialog_only_add_to_queue">Add to playlist</string>
     <string name="confirm_mobile_download_dialog_enable_temporarily">Allow temporarily</string>
 
     <!-- Mediaplayer messages -->
@@ -366,7 +366,7 @@
     <string name="playback_error_unsupported">Unsupported media type</string>
     <string name="playback_error_timeout">Operation timed out</string>
     <string name="playback_error_source">Unable to access media file</string>
-    <string name="playback_error_unknown">Unknown Error</string>
+    <string name="playback_error_unknown">Unknown error</string>
     <string name="no_media_playing_label">No media playing</string>
     <string name="position_default_label" translatable="false">00:00:00</string>
     <string name="unknown_media_key">Unsupported media key: %1$d</string>
@@ -379,7 +379,7 @@
     <string name="queue_unlocked">Playlist unlocked</string>
     <string name="queue_lock_warning">If you lock the playlist, you can not swipe or reorder episodes</string>
     <string name="checkbox_do_not_show_again">Do not show again</string>
-    <string name="clear_queue_label">Clear Playlist</string>
+    <string name="clear_queue_label">Clear playlist</string>
     <string name="undo">Undo</string>
     <string name="move_to_top_label">Move to top</string>
     <string name="move_to_bottom_label">Move to bottom</string>
@@ -390,7 +390,7 @@
     <string name="episode_title">Episode title</string>
     <string name="feed_title">Podcast title</string>
     <string name="random">Random</string>
-    <string name="smart_shuffle">Smart Shuffle</string>
+    <string name="smart_shuffle">Smart shuffle</string>
     <string name="clear_queue_confirmation_msg">Please confirm to clear the queue of ALL of the episodes in it</string>
     <string name="time_left_label">Time left:\u0020</string>
 
@@ -403,15 +403,15 @@
     <string name="no_shownotes_label">This episode has no shownotes</string>
     <string name="no_comp_downloads_head_label">You haven\'t downloaded any episodes yet</string>
     <string name="no_log_downloads_head_label">Yay! No Downloads are queued</string>
-    <string name="no_history_head_label">No History</string>
-    <string name="no_all_episodes_head_label">No Episodes</string>
+    <string name="no_history_head_label">No history</string>
+    <string name="no_all_episodes_head_label">No episodes</string>
     <string name="no_new_episodes_head_label">No new episodes</string>
     <string name="no_fav_episodes_head_label">You have not favorited any episodes</string>
     <string name="no_subscriptions_head_label">Time to add some Podcasts</string>
     <string name="no_subscriptions_label">Try the Discover button at the bottom to get your favorite podcasts in your pocket</string>
     <!-- Preferences -->
     <string name="automation">Automation</string>
-    <string name="pref_mobile_network">Mobile Network</string>
+    <string name="pref_mobile_network">Mobile network</string>
 
     <string name="import_export_pref">Import/Export</string>
     <string name="import_export_search_keywords">backup, restore</string>
@@ -423,32 +423,32 @@
     <string name="preference_search_no_results">No results</string>
     <string name="searchpreference_clear_history">Clear history</string>
     <string name="media_player">Media player</string>
-    <string name="pref_episode_cleanup_title">Episode Cleanup</string>
+    <string name="pref_episode_cleanup_title">Episode cleanup</string>
     <string name="pref_episode_cleanup_summary">Old episodes that should be deleted when auto-download finds insufficient space</string>
     <string name="pref_pauseOnDisconnect_sum">Pause playback when wired Headphone or bluetooth are disconnected</string>
     <string name="pref_unpauseOnHeadsetReconnect_sum">Resume playback when the wired Headphone are reconnected</string>
     <string name="pref_unpauseOnBluetoothReconnect_sum">Resume playback when bluetooth reconnects</string>
-    <string name="pref_hardware_forward_button_title">Forward Button</string>
+    <string name="pref_hardware_forward_button_title">Forward button</string>
     <string name="pref_hardware_forward_button_summary">Customize the forward button behavior</string>
-    <string name="pref_hardware_previous_button_title">Previous Button</string>
+    <string name="pref_hardware_previous_button_title">Previous button</string>
     <string name="pref_hardware_previous_button_summary">Customize the previous button behavior</string>
-    <string name="button_action_fast_forward">Fast Forward</string>
+    <string name="button_action_fast_forward">Fast forward</string>
     <string name="button_action_rewind">Rewind</string>
-    <string name="button_action_skip_episode">Skip Episode</string>
-    <string name="button_action_restart_episode">Restart Episode</string>
+    <string name="button_action_skip_episode">Skip episode</string>
+    <string name="button_action_restart_episode">Restart episode</string>
     <string name="pref_followQueue_sum">Continue to the next episode in the playlist after an episode is complete</string>
     <string name="pref_audio_play_custom_title">Now playing Screen</string>
     <string name="pref_title_extra_controls">Extra controls</string>
     <string name="pref_summary_extra_controls">Add extra controls for mini player</string>
     <string name="pref_title_circle_button">Circular play button</string>
     <string name="pref_auto_delete_sum">Delete episodes after playback is complete</string>
-    <string name="pref_auto_delete_title">Auto Delete</string>
+    <string name="pref_auto_delete_title">Auto delete</string>
     <string name="pref_smart_mark_as_played_sum">Mark an episode as played when the remaining unplayed time is less than the set value</string>
-    <string name="pref_smart_mark_as_played_title">Smart Mark as Played</string>
+    <string name="pref_smart_mark_as_played_title">Smart mark as played</string>
     <string name="pref_skip_keeps_episodes_sum">Keep episodes when they are skipped</string>
-    <string name="pref_skip_keeps_episodes_title">Keep Skipped Episodes</string>
+    <string name="pref_skip_keeps_episodes_title">Keep skipped episodes</string>
     <string name="pref_favorite_keeps_episodes_sum">Keep episodes when they are marked favorite</string>
-    <string name="pref_favorite_keeps_episodes_title">Keep Favorite Episodes</string>
+    <string name="pref_favorite_keeps_episodes_title">Keep favorite episodes</string>
     <string name="playback_pref">Playback</string>
     <string name="feed_refresh_title">Refresh podcasts</string>
     <string name="feed_refresh_sum">Specify an interval or a specific time to automatically refresh the podcast</string>
@@ -460,10 +460,10 @@
         <item quantity="one">Every hour</item>
         <item quantity="other">Every %d hours</item>
     </plurals>
-    <string name="pref_followQueue_title">Continuous Playback</string>
+    <string name="pref_followQueue_title">Continuous playback</string>
     <string name="pref_pauseOnHeadsetDisconnect_title">Wired Headphone or Bluetooth disconnect</string>
-    <string name="pref_unpauseOnHeadsetReconnect_title">Wired Headphone Reconnect</string>
-    <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth Reconnect</string>
+    <string name="pref_unpauseOnHeadsetReconnect_title">Wired headphone reconnect</string>
+    <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth reconnect</string>
     <string name="pref_mobileUpdate_title">Updates</string>
     <string name="pref_mobileUpdate_sum">Allowed operations when using the mobile network</string>
     <string name="pref_mobileUpdate_refresh">Podcast refresh</string>
@@ -476,7 +476,7 @@
     <string name="pref_header_lockscreen">Lockscreen</string>
 
     <string name="pref_summary_lock_screen">Use custom lockscreen controls</string>
-    <string name="pref_title_lock_screen">Fullscreen Controls</string>
+    <string name="pref_title_lock_screen">Fullscreen controls</string>
     <string name="accent_color">Accent color</string>
     <string name="pref_summary_desaturated_color">As per Material Design guide lines in dark mode colors should be desaturated</string>
     <string name="pref_title_desaturated_color">Desaturated color</string>
@@ -489,29 +489,29 @@
     <string name="pref_nav_drawer_items_title">Set Navigation Drawer items</string>
     <string name="pref_podcast_search_engine_title">Choose a podcast search engine</string>
     <string name="pref_podcast_search_engine_sum">You can choose the podcast search engine that suits you. If you choose more than one, you can search for more results, but this will make the search time longer</string>
-    <string name="pref_custom_launcher_title">Custom Launcher</string>
+    <string name="pref_custom_launcher_title">Custom launcher</string>
     <string name="pref_nav_drawer_items_sum">Change the order and visibility of the navigation drawer</string>
     <string name="pref_custom_launcher_summary">Not all mobile phone support this feature, please test by yourself</string>
-    <string name="pref_nav_drawer_feed_order_title">Set Subscription Order</string>
+    <string name="pref_nav_drawer_feed_order_title">Set subscription order</string>
     <string name="pref_nav_drawer_feed_order_sum">Change the order of your subscriptions</string>
-    <string name="pref_nav_drawer_episodes_counter_title">Episodes Counter</string>
+    <string name="pref_nav_drawer_episodes_counter_title">Episodes counter</string>
     <string name="pref_homepage_title">Start page</string>
     <string name="pref_title_toggle_full_screen">Fullscreen app</string>
     <string name="pref_homepage_sum">Choose app default home page</string>
     <string name="pref_summary_toggle_full_screen">Immersive mode</string>
     <string name="pref_nav_drawer_episodes_counter_sum">Change the count method of the episodes counter</string>
-    <string name="pref_automatic_download_title">Automatic Downloads</string>
+    <string name="pref_automatic_download_title">Automatic downloads</string>
     <string name="pref_refresh_on_start_title">Sync on launch</string>
     <string name="pref_automatic_download_on_battery_title">Download when not charging</string>
     <string name="pref_automatic_download_on_battery_sum">Allow automatic download when the battery is not charging</string>
-    <string name="pref_parallel_downloads_title">Parallel Downloads</string>
-    <string name="pref_episode_cache_title">Episode Cache</string>
+    <string name="pref_parallel_downloads_title">Parallel downloads</string>
+    <string name="pref_episode_cache_title">Episode cache</string>
     <string name="pref_episode_cache_summary">When the total number of downloaded episodes on the device exceeds the set value, automatic downloads will be suspended</string>
-    <string name="pref_episode_cover_title">Use Episode Cover</string>
+    <string name="pref_episode_cover_title">Use episode cover</string>
     <string name="pref_episode_cover_summary">Use episode cover instead of podcast cover image</string>
     <string name="pref_show_episode_cover_in_feed_title">Show cover in podcast episode list</string>
     <string name="pref_show_episode_cover_in_feed_summary">Show cover on the podcast\'s episode list screen</string>
-    <string name="pref_show_remain_time_title">Show Remaining Time</string>
+    <string name="pref_show_remain_time_title">Show remaining time</string>
     <string name="pref_show_remain_time_summary">Display remaining time instead of duration</string>
     <string name="pref_theme_title_use_system">Use system theme</string>
     <string name="pref_theme_title_light">Light</string>
@@ -525,7 +525,7 @@
     <string name="synchronization_sync_changes_title">Synchronize now</string>
     <string name="synchronization_full_sync_title">Force full synchronization</string>
     <string name="synchronization_login_status"><![CDATA[Logged in as <i>%1$s</i> on <i>%2$s</i>. <br/><br/>You can choose your synchronization provider again once you have logged out]]></string>
-    <string name="synchronization_episodes_sync">Subscriptions and Episodes Sync</string>
+    <string name="synchronization_episodes_sync">Subscriptions and episodes sync</string>
     <string name="synchronization_summary_unchoosen">Choose from multiple providers to synchronize subscriptions and episodes</string>
     <string name="gpodsync_synchronization_sum">Gpoddersync is an open source Nextcloud application that you need to deploy on your own server, if you know enough then you can continue</string>
     <string name="synchronization_nextcloud_authenticate_browser">Grant access using the opened web browser and come back to Yagi.</string>
@@ -533,7 +533,7 @@
     <string name="synchronization_force_sync_summary">Re-synchronize all subscriptions and episode states</string>
     <string name="synchronization_sync_summary">Synchronize subscription and episode state changes</string>
     <string name="dialog_choose_sync_service_title">Choose synchronization provider</string>
-    <string name="pref_feed_skip">Auto Skip</string>
+    <string name="pref_feed_skip">Auto skip</string>
     <string name="pref_feed_skip_sum">Skip the beginning and the end</string>
     <string name="pref_feed_skip_ending">Skip last</string>
     <string name="pref_feed_skip_intro">Skip first</string>
@@ -541,19 +541,19 @@
     <string name="pref_feed_skip_intro_toast">Skipped first %d seconds</string>
     <string name="pref_playback_time_respects_speed_title">Adjust media info to playback speed</string>
     <string name="pref_playback_time_respects_speed_sum">The playback position and duration are adjusted according to the playback speed</string>
-    <string name="pref_fast_forward">Fast Forward Skip Time</string>
+    <string name="pref_fast_forward">Fast forward skip time</string>
     <string name="pref_fast_forward_sum">Customize the number of seconds to jump forward when the fast forward button is clicked</string>
-    <string name="pref_rewind">Rewind Skip Time</string>
+    <string name="pref_rewind">Rewind skip time</string>
     <string name="pref_rewind_sum">Customize the number of seconds to jump backwards when the rewind button is clicked</string>
     <string name="pref_expandNotify_title">High Notification priority</string>
     <string name="pref_expandNotify_sum">This usually expands the notification to show playback buttons.</string>
-    <string name="pref_persistNotify_title">Persistent Playback Controls</string>
+    <string name="pref_persistNotify_title">Persistent playback controls</string>
     <string name="pref_persistNotify_sum">Keep notification and lockscreen controls when playback is paused.</string>
-    <string name="pref_compact_notification_buttons_title">Set Compact Notification Buttons</string>
+    <string name="pref_compact_notification_buttons_title">Set compact notification buttons</string>
     <string name="pref_compact_notification_buttons_sum">Change the playback buttons when the notification is collapsed. The play/pause button is always included</string>
     <string name="pref_compact_notification_buttons_dialog_title">Select a maximum of %1$d items</string>
     <string name="pref_compact_notification_buttons_dialog_error">You can only select a maximum of %1$d items</string>
-    <string name="pref_lockscreen_background_title">Set Lockscreen Background</string>
+    <string name="pref_lockscreen_background_title">Set lockscreen background</string>
     <string name="pref_lockscreen_background_sum">Set the lockscreen background to the current episode\'s image</string>
     <string name="pref_enqueue_location_title">New episode location</string>
     <string name="pref_enqueue_location_sum">Where new episodes are added to the playlist: %1$s</string>
@@ -580,16 +580,16 @@
     <string name="back_button_show_prompt">Confirm to exit</string>
     <string name="close_prompt">Are you sure you want to close Yagi?</string>
     <string name="double_tap_toast">Click the back button again to exit</string>
-    <string name="pref_delete_removes_from_queue_title">Remove from Playlist</string>
+    <string name="pref_delete_removes_from_queue_title">Remove from playlist</string>
     <string name="pref_delete_removes_from_queue_sum">Automatically remove the episode from the queue when it is deleted</string>
     <string name="pref_filter_feed_sum">Filter the podcasts shown in the Library.</string>
     <string name="subscriptions_are_filtered">Subscriptions are filtered</string>
     <string name="kept_updated">Kept updated</string>
     <string name="pref_feed_settings_dialog_msg">This setting is unique to each podcast. You can change it by opening the podcast page.</string>
     <string name="pref_contribute">Contribute</string>
-    <string name="pref_show_subscription_title">Show Subscription Title</string>
+    <string name="pref_show_subscription_title">Show subscription title</string>
     <string name="pref_column_display_in_landscape_title">Use column display in landscape</string>
-    <string name="pref_column_display_in_landscape_sum">When the phone is in landscape orientation, the navigation is shown at the side and the player next to the content</string>
+    <string name="pref_column_display_in_landscape_sum">When the phone is in landscape orientation, the navigation is shown at the side</string>
 
     <!-- About screen -->
     <string name="about_pref">About</string>
@@ -729,13 +729,13 @@
     <string name="feed_tags_summary">Manage your subscriptions with custom tags</string>
     <string name="feed_folders_include_root">Show this podcast in main list</string>
     <string name="multi_feed_common_tags_info">{fa-info-circle} Only common tags from all selected subscriptions are shown. Other tags stay unaffected.</string>
-    <string name="auto_download_settings_label">Auto Download</string>
-    <string name="episode_filters_label">Episode Filter</string>
+    <string name="auto_download_settings_label">Auto download</string>
+    <string name="episode_filters_label">Episode filter</string>
     <string name="episode_filters_description">Include or exclude an episode when downloading automatically</string>
     <string name="episode_filters_include">Include</string>
     <string name="episode_filters_exclude">Exclude</string>
     <string name="episode_filters_hint">Single words \"Multiple Words\"</string>
-    <string name="keep_updated">Keep Updated</string>
+    <string name="keep_updated">Keep updated</string>
     <string name="keep_updated_summary">Include this podcast when automatically refreshing all podcasts</string>
     <string name="auto_download_disabled_globally">Auto download is disabled in the main Yagi settings</string>
     <string name="statistics_space_used">Space used:</string>
@@ -858,29 +858,29 @@
     <string name="notification_channel_sync_error_description">Shown when gpodder synchronization fails.</string>
     <string name="notification_channel_auto_download">Automatic download completed</string>
     <string name="notification_channel_episode_auto_download">Shown when episodes have been automatically downloaded.</string>
-    <string name="notification_channel_new_episode">New Episode</string>
+    <string name="notification_channel_new_episode">New episode</string>
     <string name="notification_channel_new_episode_description">Shown when a new episode of a podcast was found, where notifications are enabled</string>
 
     <!-- Widget settings -->
     <string name="app_widget_classic_name">Classic</string>
     <string name="app_widget_md_name">MD</string>
     <string name="app_widget_md3_name">MD3</string>
-    <string name="app_widget_big_name">Full Image</string>
+    <string name="app_widget_big_name">Full image</string>
     <string name="app_widget_circle_name">Circle</string>
-    <string name="app_widget_text_name">Minimal Text</string>
+    <string name="app_widget_text_name">Minimal text</string>
 
     <!-- On-Demand configuration -->
     <string name="on_demand_config_setting_changed">Setting updated successfully.</string>
 
     <string name="shortcut_subscription_label">Subscription shortcut</string>
     <string name="shortcut_select_subscription">Select subscription</string>
-    <string name="add_shortcut">Add Shortcut</string>
+    <string name="add_shortcut">Add shortcut</string>
 
     <string name="not_found_on_itunes">iTunes does not have data for the selected country.</string>
 
 
     <!-- feedback -->
-    <string name="leave_feedback">Send Feedback</string>
+    <string name="leave_feedback">Send feedback</string>
     <string name="log_file">Send log file</string>
 
     <string name="pro_summary">More Themes, Now playing themes, Custom homepage, and more... to create your own unique podcast app</string>
@@ -966,9 +966,9 @@
     <string name="pref_ad_skip_use_transcripts_title">Read transcripts</string>
     <string name="pref_ad_skip_use_transcripts_sum">Look for sponsor reads in the transcript when the podcast publishes one. This also works for streamed episodes.</string>
     <string name="pref_ad_skip_claude_key_title">Claude API key</string>
-    <string name="pref_ad_skip_claude_key_sum_unset">Not set. Transcripts are read on the phone. With your own Anthropic API key, Claude Haiku reads them instead and finds more ads; each episode\'s transcript is then sent to Anthropic (about a third of a US cent per hour of audio).</string>
+    <string name="pref_ad_skip_claude_key_sum_unset">Not set. Transcripts are read on the phone. With your own Anthropic API key, Claude Haiku reads them instead and finds more ads; each episode\'s transcript is then sent to Anthropic (about three quarters of a US cent per hour of audio).</string>
     <string name="pref_ad_skip_claude_key_sum_set">Set. Transcripts are sent to Anthropic\'s Claude Haiku to find ads.</string>
-    <string name="claude_api_key_dialog_message">Paste an API key from your own Anthropic account. You can create one at console.anthropic.com under API keys. The key stays on this phone and is left out of backups and exports. With a key, each episode\'s transcript is sent to Anthropic, which bills your account about a third of a US cent per hour of audio.</string>
+    <string name="claude_api_key_dialog_message">Paste an API key from your own Anthropic account. You can create one at console.anthropic.com under API keys. The key stays on this phone and is left out of backups and exports. With a key, each episode\'s transcript is sent to Anthropic, which bills your account about three quarters of a US cent per hour of audio.</string>
     <string name="claude_api_key_hint">API key</string>
     <string name="claude_api_key_remove">Remove</string>
     <string name="claude_api_key_checking">Checking the key\u2026</string>

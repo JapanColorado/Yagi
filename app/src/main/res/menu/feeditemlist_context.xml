@@ -97,6 +97,7 @@
 
     <item
         android:id="@+id/rate_clear_item"
+        android:icon="@drawable/ic_thumb_up_outline"
         android:menuCategory="container"
         android:title="@string/rate_clear_label" />
 
