@@ -1,5 +1,6 @@
 package dev.russell.yagi.activity.main
 
+import android.content.res.Configuration
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.fragment.AudioPlayerFragment
@@ -182,6 +183,11 @@ internal class MainPlayerSheet(
             }
         } else {
             s = Snackbar.make(activity.findViewById(android.R.id.content), message, duration)
+            // above the dock, so it does not cover the transport and tool rows (the ad-skip Undo
+            // stays up for 10 s); in landscape the dock is a column beside the pages, so not there
+            val portrait = activity.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+            activity.findViewById<View>(R.id.player_dock)?.takeIf { portrait && it.isShown }
+                ?.let { s.anchorView = it }
         }
         s.show()
         return s

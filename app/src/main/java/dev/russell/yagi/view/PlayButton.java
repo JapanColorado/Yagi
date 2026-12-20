@@ -13,7 +13,9 @@ import dev.russell.yagi.R;
 import dev.russell.yagi.activity.LockScreenActivity;
 
 public class PlayButton extends AppCompatImageButton {
-    private boolean isShowPlay = true;
+    /** Null until the first state arrives, so that one is always applied whatever the layout drew. */
+    @Nullable
+    private Boolean isShowPlay = null;
     private boolean isVideoScreen = false;
 
     public PlayButton(@NonNull Context context) {
@@ -34,12 +36,16 @@ public class PlayButton extends AppCompatImageButton {
 
     public void setIsShowPlay(boolean showPlay) {
         Context context = getContext();
-        if (this.isShowPlay != showPlay) {
+        if (this.isShowPlay == null || this.isShowPlay != showPlay) {
+            boolean first = this.isShowPlay == null;
             this.isShowPlay = showPlay;
             setContentDescription(getContext().getString(showPlay ? R.string.play_label : R.string.pause_label));
+            if (first && showPlay && !isVideoScreen) {
+                return; // the layouts already draw the play icon, tinted for their screen
+            }
             if (isVideoScreen) {
                 setImageResource(showPlay ? R.drawable.ic_play_video_white : R.drawable.ic_pause_video_white);
-            }else if (/*!isShown()*/!getGlobalVisibleRect(new Rect()) || context instanceof LockScreenActivity) {
+            } else if (!getGlobalVisibleRect(new Rect()) || context instanceof LockScreenActivity) {
                 //isShown() is useless for off-screen views, and tinting the icon makes it render wrong once the animation finishes (reproducible when switching the adapter app color); the lock screen cannot avoid this either, since it really is visible when this runs
                 Timber.v("showPlay" + showPlay);
                 setImageResource(showPlay ? R.drawable.ic_play_48dp : R.drawable.ic_pause);

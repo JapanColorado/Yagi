@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
@@ -26,6 +27,7 @@ import com.bumptech.glide.request.RequestOptions
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.LockScreenActivity
 import dev.russell.yagi.activity.MainActivity
+import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.common.extensions.textColorPrimary
 import dev.russell.yagi.common.util.TopSnackbarUtil
@@ -108,7 +110,8 @@ class NowPlayingPageFragment : Fragment() {
         super.onStart()
         val controller = object : PlaybackController(requireActivity()) {
             override fun loadMediaInfo() {
-                this@NowPlayingPageFragment.loadMediaInfo(false)
+                // from the database, as in AudioPlayerFragment: the service's copy has stale ratings
+                this@NowPlayingPageFragment.loadMediaInfo(false, forceReload = true)
             }
         }
         this.controller = controller
@@ -161,7 +164,10 @@ class NowPlayingPageFragment : Fragment() {
         if (feedItem != null && opensPodcast) {
             val feedId = feedItem.feedId
             binding.txtvPodcastTitle.setOnClickListener {
-                startActivity(MainActivity.getIntentToOpenFeedWithId(requireContext(), feedId))
+                // on top of the page the user was on, so Back returns there
+                val main = activity as? MainActivity ?: return@setOnClickListener
+                main.bottomSheet.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                main.loadChildFragment(FeedItemlistFragment.newInstance(feedId))
             }
         } else {
             binding.txtvPodcastTitle.setOnClickListener(null)

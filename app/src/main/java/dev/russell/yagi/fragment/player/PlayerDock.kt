@@ -51,7 +51,6 @@ internal class PlayerDock(
     private var media: Playable? = null
     private var shownDuration = 0
     private var currentChapterIndex = NO_CHAPTER
-    private var seekedToChapterStart = false
 
     init {
         val context = binding.root.context
@@ -114,9 +113,11 @@ internal class PlayerDock(
     fun show(media: Playable) {
         this.media = media
         shownDuration = controller()?.duration ?: media.duration
-        showPosition(PlaybackPositionEvent(media.position, media.duration))
+        // the player's position, not the one last saved to the database (a reloaded copy lags)
+        val position = controller()?.position?.takeIf { it >= 0 } ?: media.position
+        showPosition(PlaybackPositionEvent(position, media.duration))
         markers.load(media)
-        showChapter(ChapterUtils.getCurrentChapterIndex(media, media.position), force = true)
+        showChapter(ChapterUtils.getCurrentChapterIndex(media, position), force = true)
     }
 
     fun showPosition(event: PlaybackPositionEvent) {
@@ -174,7 +175,8 @@ internal class PlayerDock(
         if (chapters == null || index < 0 || index >= chapters.size) {
             binding.txtvChapter.text = if (expected) fragment.getString(R.string.chapters_label) else ""
             setChapterButtonEnabled(binding.butPrevChapter, false)
-            setChapterButtonEnabled(binding.butNextChapter, false)
+            // before the first chapter starts, the next one is still a place to go
+            setChapterButtonEnabled(binding.butNextChapter, !chapters.isNullOrEmpty() && index < 0)
             return
         }
         val title = chapters[index].title
@@ -215,8 +217,9 @@ internal class PlayerDock(
     private fun seekToNextChapter() {
         val controller = controller() ?: return
         val chapters = media?.chapters ?: return
-        val next = currentChapterIndex + 1
-        if (currentChapterIndex < 0 || next >= chapters.size) {
+        // -1 is the stretch before the first chapter, whose next chapter is the first
+        val next = currentChapterIndex.coerceAtLeast(-1) + 1
+        if (next >= chapters.size) {
             return
         }
         controller.seekTo(chapters[next].start.toInt())
@@ -237,14 +240,17 @@ internal class PlayerDock(
         var position = (fraction * controller.duration).toInt()
         val chapters = media?.chapters
         val chapterIndex = ChapterUtils.getCurrentChapterIndex(media, position)
-        if (chapters != null && chapterIndex > -1 && chapterIndex < chapters.size) {
-            if (!seekBar.isPressed && currentChapterIndex != chapterIndex) {
-                // moved with the keyboard or an accessibility action: go chapter by chapter
+        val hasChapter = chapters != null && chapterIndex > -1 && chapterIndex < chapters.size
+        if (!seekBar.isPressed) {
+            // Moved with the keyboard or an accessibility action: no onStopTrackingTouch follows,
+            // so seek here, chapter by chapter where the step crosses into another chapter.
+            if (chapters != null && hasChapter && currentChapterIndex != chapterIndex) {
                 position = chapters[chapterIndex].start.toInt()
-                seekedToChapterStart = true
-                controller.seekTo(position)
                 showChapter(chapterIndex, force = false)
             }
+            controller.seekTo(position)
+        }
+        if (chapters != null && hasChapter) {
             seekBubbleText.text = fragment.getString(
                 R.string.player_seek_bubble_chapter, chapters[chapterIndex].title.orEmpty(), shownTime(position)
             )
@@ -270,12 +276,8 @@ internal class PlayerDock(
 
     override fun onStopTrackingTouch(seekBar: SeekBar) {
         controller()?.let { controller ->
-            if (seekedToChapterStart) {
-                seekedToChapterStart = false
-            } else {
-                val fraction = seekBar.progress / seekBar.max.toFloat()
-                controller.seekTo((fraction * controller.duration).toInt())
-            }
+            val fraction = seekBar.progress / seekBar.max.toFloat()
+            controller.seekTo((fraction * controller.duration).toInt())
         }
         seekBubble.scaleX = 1f
         seekBubble.scaleY = 1f

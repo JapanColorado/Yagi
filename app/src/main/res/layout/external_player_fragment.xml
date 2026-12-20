@@ -107,7 +107,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?roundSelector"
-            android:contentDescription="@string/pause_label"
+            android:contentDescription="@string/play_label"
             android:padding="9dp"
             android:scaleType="fitCenter"
             app:srcCompat="@drawable/ic_play_48dp"

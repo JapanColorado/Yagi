@@ -70,7 +70,8 @@ class QueuePageFragment : Fragment() {
         binding.butOpenPlaylist.setOnClickListener {
             val activity = activity as? MainActivity ?: return@setOnClickListener
             activity.bottomSheet.setState(BottomSheetBehavior.STATE_COLLAPSED)
-            activity.loadChildFragment(PlaylistFragment())
+            // the Playlist page itself (top level, selected on the bar), not a copy pushed on top
+            activity.loadFragment(PlaylistFragment.TAG, null)
         }
         return binding.root
     }

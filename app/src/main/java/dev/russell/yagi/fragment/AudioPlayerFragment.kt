@@ -307,7 +307,9 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
             }
 
             override fun loadMediaInfo() {
-                this@AudioPlayerFragment.loadMediaInfo(includingChapters = false, forceReload = false)
+                // from the database: the service's copy of the episode keeps the favourite, rating
+                // and hidden state it had when the episode started
+                this@AudioPlayerFragment.loadMediaInfo(includingChapters = false, forceReload = true)
             }
 
             override fun onPlaybackEnd() {
@@ -431,7 +433,7 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onSleepTimerUpdate(event: SleepTimerUpdatedEvent) {
         if (event.isCancelled || event.wasJustEnabled()) {
-            loadMediaInfo(includingChapters = false, forceReload = false)
+            loadMediaInfo(includingChapters = false, forceReload = true)
         }
         tools?.onSleepTimerUpdate(event)
     }

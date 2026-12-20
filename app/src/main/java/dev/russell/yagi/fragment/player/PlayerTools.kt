@@ -122,8 +122,10 @@ internal class PlayerTools(
     }
 
     fun showSpeed(speed: Float) {
-        binding.txtvPlaybackSpeed.text =
-            fragment.getString(R.string.player_speed_value, DecimalFormat("0.0").format(speed.toDouble()))
+        val value = fragment.getString(R.string.player_speed_value, DecimalFormat("0.0#").format(speed.toDouble()))
+        binding.txtvPlaybackSpeed.text = value
+        // the value is not read on its own (importantForAccessibility="no"), so say it here
+        binding.toolSpeed.contentDescription = fragment.getString(R.string.playback_speed) + ", " + value
     }
 
     fun showAdSegmentCount(count: Int) {
@@ -260,9 +262,12 @@ internal class PlayerTools(
             adSegmentCount > 0 -> fragment.getString(R.string.player_tool_ads_count, adSegmentCount)
             else -> fragment.getString(R.string.player_tool_ads)
         }
-        binding.toolAds.contentDescription = fragment.getString(
-            if (pending) R.string.mark_ad_end_label else R.string.ad_segments_title
-        )
+        // with the count the label shows ("Ads · 2")
+        binding.toolAds.contentDescription = when {
+            pending -> fragment.getString(R.string.mark_ad_end_label)
+            adSegmentCount > 0 -> fragment.getString(R.string.ad_segments_title) + ", " + adSegmentCount
+            else -> fragment.getString(R.string.ad_segments_title)
+        }
         ViewCompat.replaceAccessibilityAction(
             binding.toolAds, AccessibilityActionCompat.ACTION_LONG_CLICK,
             fragment.getString(if (pending) R.string.mark_ad_end_label else R.string.mark_ad_start_label), null

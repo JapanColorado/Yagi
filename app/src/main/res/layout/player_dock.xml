@@ -174,7 +174,7 @@
                 android:layout_height="72dp"
                 android:layout_gravity="center"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/pause_label"
+                android:contentDescription="@string/play_label"
                 android:padding="16dp"
                 android:scaleType="fitCenter"
                 app:srcCompat="@drawable/ic_play_48dp" />
