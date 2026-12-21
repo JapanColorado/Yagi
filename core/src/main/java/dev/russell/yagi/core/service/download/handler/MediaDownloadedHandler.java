@@ -132,7 +132,7 @@ public class MediaDownloadedHandler implements Runnable {
         }
         if (item != null && Prefs.isAdSkipAnalyzeOnDownload()) {
             // Best effort: enqueue is a no-op when ad skipping is off for the app or this feed.
-            AdAnalysisWorker.enqueue(context, media.getId(), false);
+            AdAnalysisWorker.enqueueAfterDownload(context, media.getId());
         }
 
         if (item != null) {

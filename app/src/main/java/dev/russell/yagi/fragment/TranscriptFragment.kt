@@ -2,14 +2,17 @@ package dev.russell.yagi.fragment
 
 import dev.russell.yagi.R
 import dev.russell.yagi.adapter.TranscriptAdapter
+import dev.russell.yagi.core.adskip.GeneratedTranscripts
 import dev.russell.yagi.core.storage.DBReader
 import dev.russell.yagi.core.util.TranscriptUtils
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.TranscriptFragmentBinding
+import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent
 import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.model.transcript.Transcript
+import android.content.Context
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -35,6 +38,11 @@ import org.greenrobot.eventbus.ThreadMode
  * playback by highlighting the line being spoken and scrolling to it, unless the user scrolled
  * in the last [USER_SCROLL_PAUSE_MS]; tapping a line seeks there. An untimed transcript is
  * shown as text only.
+ *
+ * The transcript the phone made while analysing a download for ads ([GeneratedTranscripts]) is
+ * shown when the episode has no published one, and instead of the published one while the episode
+ * plays from its download: it was heard in that very file, so its times stay right past the ads
+ * the host inserted into it, which the published text does not have.
  */
 class TranscriptFragment : Fragment() {
 
@@ -46,11 +54,15 @@ class TranscriptFragment : Fragment() {
     private var transcript: Transcript = Transcript.empty()
     /** Id of the episode whose transcript is shown, 0 for none. */
     private var shownItemId: Long = 0
+    /** Whether the transcript shown is the one the phone made ([GeneratedTranscripts]). */
+    private var shownGenerated = false
+    /** An ad analysis of the episode finished while the page was not shown: read it again. */
+    private var reloadOnResume = false
     private var lastUserScrollAt: Long = 0
     private var userDragging = false
 
     /** What loading found for the episode that is playing. */
-    private class Loaded(val itemId: Long, val transcript: Transcript?)
+    private class Loaded(val itemId: Long, val transcript: Transcript?, val generated: Boolean = false)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val binding = TranscriptFragmentBinding.inflate(inflater, container, false)
@@ -72,6 +84,7 @@ class TranscriptFragment : Fragment() {
         })
         binding.transcriptRetry.setOnClickListener {
             shownItemId = 0
+            shownGenerated = false
             loadTranscript()
         }
         return binding.root
@@ -99,7 +112,8 @@ class TranscriptFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        loadTranscript()
+        loadTranscript(reloadOnResume)
+        reloadOnResume = false
     }
 
     override fun onStop() {
@@ -115,16 +129,35 @@ class TranscriptFragment : Fragment() {
         updateCurrentLine(event.position.toLong(), false)
     }
 
-    private fun loadTranscript() {
+    /**
+     * An ad analysis stores its segments right after the transcript it made, so this is when a
+     * transcript made on the phone may have appeared for the episode.
+     */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEventMainThread(event: AdSegmentsChangedEvent) {
+        val playing = (controller?.media as? FeedMedia)?.itemId ?: return
+        if (event.feedItemId != playing || shownGenerated) {
+            return
+        }
+        if (isResumed) {
+            loadTranscript(reload = true)
+        } else {
+            reloadOnResume = true
+        }
+    }
+
+    /** With [reload], reads the episode's transcript again even when it is the one shown. */
+    private fun loadTranscript(reload: Boolean = false) {
         val controller = this.controller ?: return
         disposable?.dispose()
         if (shownItemId == 0L) {
             showProgress()
         }
         // read on the main thread, where they are written
-        val currentItemId = shownItemId
+        val currentItemId = if (reload) 0L else shownItemId
         val currentTranscript = transcript
-        disposable = Single.fromCallable { load(controller, currentItemId, currentTranscript) }
+        val context = requireContext().applicationContext
+        disposable = Single.fromCallable { load(context, controller, currentItemId, currentTranscript) }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
@@ -138,13 +171,18 @@ class TranscriptFragment : Fragment() {
     }
 
     /** Runs off the main thread. The transcript is null when the episode offers none. */
-    private fun load(controller: PlaybackController, currentItemId: Long, currentTranscript: Transcript): Loaded {
+    private fun load(context: Context, controller: PlaybackController, currentItemId: Long,
+                     currentTranscript: Transcript): Loaded {
         val media = controller.media as? FeedMedia ?: return Loaded(0, null)
         val item: FeedItem = media.item ?: DBReader.getFeedItem(media.itemId) ?: return Loaded(0, null)
         if (item.id == currentItemId) {
-            return Loaded(item.id, currentTranscript) // same episode, already shown
+            return Loaded(item.id, currentTranscript, shownGenerated) // same episode, already shown
         }
-        if (!item.hasTranscript() && DBReader.loadCachedTranscript(item.id) == null) {
+        val published = item.hasTranscript() || DBReader.loadCachedTranscript(item.id) != null
+        if (!published || media.localFileAvailable()) {
+            GeneratedTranscripts.loadForDisplay(context, item.id)?.let { return Loaded(item.id, it, true) }
+        }
+        if (!published) {
             return Loaded(item.id, null)
         }
         return Loaded(item.id, TranscriptUtils.load(item))
@@ -154,13 +192,16 @@ class TranscriptFragment : Fragment() {
         val loadedTranscript = loaded.transcript
         if (loadedTranscript == null) {
             shownItemId = 0
+            shownGenerated = false
             showMessage(R.string.transcript_none, false)
             return
         }
-        if (loaded.itemId == shownItemId && loadedTranscript === transcript) {
-            return
+        if (loaded.itemId == shownItemId && (loadedTranscript === transcript
+                    || (!loaded.generated && !shownGenerated))) {
+            return // the same one, possibly read again after an ad analysis
         }
         shownItemId = loaded.itemId
+        shownGenerated = loaded.generated
         transcript = loadedTranscript
         if (loadedTranscript.isEmpty) {
             showMessage(R.string.transcript_empty, false)

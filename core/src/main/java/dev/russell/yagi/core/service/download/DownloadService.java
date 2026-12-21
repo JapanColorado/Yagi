@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import dev.russell.yagi.common.util.Timber;
 import dev.russell.yagi.core.BuildConfig;
 import dev.russell.yagi.core.R;
+import dev.russell.yagi.core.adskip.AdAnalysisWorker;
 import org.greenrobot.eventbus.EventBus;
 
 import java.util.ArrayList;
@@ -65,6 +66,8 @@ public class DownloadService extends Service {
     public static final String EXTRA_CLEANUP_MEDIA = "cleanupMedia";
 
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
+    /** How long the service stays in the foreground for ad analyses to start (they need ms). */
+    private static final long AD_ANALYSIS_START_TIMEOUT_MS = 10_000;
     /**
      * The newest start request delivered to onStartCommand. {@link #shutdown()} stops the service
      * only for that request, so a startForegroundService() that arrives while the downloads of an
@@ -381,6 +384,13 @@ public class DownloadService extends Service {
     private void stopServiceIfEverythingDone() {
         Log.d(TAG, queue.size() + " remain download");
         if (queue.size() <= 0) {
+            // An episode analysed for ads must start that analysis as a foreground service while
+            // this one still is: once the app is in the background it may no longer, and the
+            // analysis would then be stopped after about ten minutes.
+            AdAnalysisWorker.awaitForegroundStarts(AD_ANALYSIS_START_TIMEOUT_MS);
+            if (queue.size() > 0) {
+                return;
+            }
             Log.d(TAG, "try to shutdown");
             shutdown();
         }

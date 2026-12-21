@@ -13,6 +13,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dev.russell.yagi.R
+import dev.russell.yagi.core.adskip.GeneratedTranscripts
 import dev.russell.yagi.core.util.FeedItemUtil
 import dev.russell.yagi.core.util.IntentUtils
 import dev.russell.yagi.model.feed.FeedItem
@@ -52,7 +53,10 @@ class FeedItemExtraInfoFragment
 //        root.findViewById<View>(R.id.toolbar).visibility = View.GONE
         viewPager = root.findViewById(R.id.viewpager)
         viewPager.setOffscreenPageLimit(3)
+        // a transcript the phone made while analysing the download for ads counts too
+        val itemId = arguments?.getLong(ARG_ITEM_ID, 0L) ?: 0L
         val showTranscript = arguments?.getBoolean(ARG_SHOW_TRANSCRIPT, false) == true
+                || (itemId != 0L && GeneratedTranscripts.exists(requireContext(), itemId))
         viewPager.setAdapter(PagerAdapter(this, showTranscript))
 
         //without this only the first item scrolls correctly, unless every scrollable child of every item has isNestedScrollingEnabled set to false
@@ -117,11 +121,13 @@ class FeedItemExtraInfoFragment
         /** Only present when the sheet was created with a transcript ([newInstance]). */
         const val TRANSCRIPT_POS = 3
         private const val ARG_SHOW_TRANSCRIPT = "show_transcript"
+        private const val ARG_ITEM_ID = "item_id"
         private const val ARG_WEBSITE_LINK = "website_link"
 
         /**
          * The sheet for the episode that is playing, [item]: it has a Transcript tab when the
-         * episode offers one ([FeedItem.hasTranscript]) and a "Visit website" button when it has
+         * episode offers one ([FeedItem.hasTranscript]) or the phone made one
+         * ([GeneratedTranscripts]), and a "Visit website" button when it has
          * a web page (its own link, else the podcast's; never for local files).
          */
         @JvmStatic
@@ -132,6 +138,7 @@ class FeedItemExtraInfoFragment
             val fragment = FeedItemExtraInfoFragment()
             fragment.arguments = Bundle().apply {
                 putBoolean(ARG_SHOW_TRANSCRIPT, item?.hasTranscript() == true)
+                putLong(ARG_ITEM_ID, item?.id ?: 0L)
                 putString(ARG_WEBSITE_LINK, websiteLink)
             }
             return fragment

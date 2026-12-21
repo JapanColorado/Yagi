@@ -14,9 +14,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import dev.russell.yagi.model.transcript.Transcript;
+import dev.russell.yagi.model.transcript.TranscriptSegment;
 import dev.russell.yagi.parser.feed.transcript.TranscriptParser;
 
 /**
@@ -62,6 +65,39 @@ public final class GeneratedTranscripts {
             Log.w(TAG, "Could not read the transcript made for episode " + feedItemId + ": " + e);
             return null;
         }
+    }
+
+    /**
+     * The stored transcript for reading, or null when there is none (or it cannot be read). The
+     * recogniser writes in lower case; each line gets a capital first letter here.
+     */
+    @WorkerThread
+    @Nullable
+    public static Transcript loadForDisplay(@NonNull Context context, long feedItemId) {
+        File file = file(context, feedItemId);
+        if (!file.isFile()) {
+            return null;
+        }
+        try {
+            String text = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            List<TranscriptSegment> lines = new ArrayList<>();
+            for (TranscriptSegment line : TranscriptParser.parse(text, MIME).getSegments()) {
+                lines.add(new TranscriptSegment(line.getStartMs(), line.getEndMs(),
+                        line.getSpeaker(), capitalized(line.getText())));
+            }
+            return lines.isEmpty() ? null : new Transcript(lines);
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "Could not read the transcript made for episode " + feedItemId + ": " + e);
+            return null;
+        }
+    }
+
+    @NonNull
+    static String capitalized(@NonNull String text) {
+        if (text.isEmpty() || !Character.isLowerCase(text.charAt(0))) {
+            return text;
+        }
+        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     @WorkerThread

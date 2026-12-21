@@ -192,7 +192,7 @@ segments the user switched off), so streamed and previously analysed episodes sk
 media id) is enqueued from `MediaDownloadedHandler` after a download and from
 `PlaybackServiceAdSkipper` the first time a downloaded episode that was never analysed starts playing,
 or when ads get switched on (globally or for its feed) while such an episode is playing
-(it promotes itself to foreground work with a quiet notification, since a plain worker is stopped after about ten minutes; completion is remembered in `Prefs.isAdAnalyzed`, a string-set preference, because "no ads found"
+(it promotes itself to foreground work with a quiet notification, since a plain worker is stopped after about ten minutes; Android lets a background app start that foreground service only while another one of its own runs, so `DownloadService` stays in the foreground until the analyses its downloads queued have tried, `AdAnalysisWorker.enqueueAfterDownload`/`awaitForegroundStarts`, and a run the system stops anyway is retried up to three times; completion is remembered in `Prefs.isAdAnalyzed`, a string-set preference, because "no ads found"
 and "never run" look the same in the table). It stores every result with confidence >= 0.3 in the
 `ad_segments` table (`AdSegmentDao`); the sensitivity preference is applied at playback
 time, so changing it needs no re-analysis. `PlaybackServiceAdSkipper` runs on the service's one-second
@@ -246,7 +246,9 @@ switches the setting on; switching it off deletes the model). `AdAnalysisWorker`
 it already makes for the music-bed detector into `OnDeviceTranscriber` (2-minute pieces with 3 s of
 overlap, recognised on up to three threads, joined by the pure-Java `RecognizedSpeech`), saves the
 result as WebVTT in `noBackupFilesDir/transcripts/<feedItemId>.vtt` (`GeneratedTranscripts`, deleted
-with the episode, and with the old file when an episode is downloaded again) and reads it like a
+with the episode, and with the old file when an episode is downloaded again; the Transcript page shows
+it when the episode has no published transcript, and instead of the published one while the episode
+plays from its download) and reads it like a
 published transcript, by Claude or the phone. For a downloaded English episode (`SpeechModel.understands`,
 by the feed's language) the phone's transcript is used *instead of* a published one: hosts insert
 ads into each download that the published text does not have, and every time after the first

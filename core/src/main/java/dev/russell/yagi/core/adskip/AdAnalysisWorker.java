@@ -22,6 +22,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 
 import dev.russell.yagi.core.ClientConfig;
@@ -52,9 +54,9 @@ import io.reactivex.schedulers.Schedulers;
  *
  * <p>Detected segments are stored with whatever confidence the detector reported, deliberately
  * unfiltered: the user's sensitivity setting is applied at playback time, so lowering it does not
- * require a re-analysis. Analysis is best effort — a file that cannot be decoded, or a run that
- * WorkManager stops, fails without a retry and is picked up by the next download or by a manual
- * request from the UI.
+ * require a re-analysis. Analysis is best effort: a file that cannot be decoded fails without a
+ * retry, and a run that the system stops is tried again a few times ({@link #MAX_ATTEMPTS});
+ * after that the next playback or a manual request from the UI picks the episode up.
  */
 public class AdAnalysisWorker extends Worker {
 
@@ -80,6 +82,23 @@ public class AdAnalysisWorker extends Worker {
     /** Id of the foreground notification shown while an episode is being analysed. */
     private static final int NOTIFICATION_ID = 0xAD5C1F;
 
+    /**
+     * How often a run that the system stopped is tried again. A run that could not become a
+     * foreground service is stopped after about ten minutes, and a long episode transcribed on a
+     * slow phone takes longer than that; the next try may come while the app is open.
+     */
+    private static final int MAX_ATTEMPTS = 3;
+
+    /**
+     * Media ids whose analysis was queued by a finished download and has not yet tried to become
+     * a foreground service. The download service waits for them before it leaves the foreground
+     * ({@link #awaitForegroundStarts}): while it is in the foreground the app may start another
+     * foreground service, a moment later it may not, and the analysis then runs as ordinary
+     * background work, which the system stops after about ten minutes.
+     */
+    private static final Set<Long> AWAITING_FOREGROUND = ConcurrentHashMap.newKeySet();
+    private static final Object FOREGROUND_LOCK = new Object();
+
     public AdAnalysisWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
     }
@@ -87,9 +106,26 @@ public class AdAnalysisWorker extends Worker {
     @Override
     @NonNull
     public Result doWork() {
+        long mediaId = getInputData().getLong(PARAM_MEDIA_ID, 0);
+        try {
+            Result result = analyse(mediaId);
+            if (isStopped() && getRunAttemptCount() + 1 < MAX_ATTEMPTS) {
+                // Stopped by the system (time limit, battery, ...): try again later rather than
+                // leave the episode unanalysed until it is played. (WorkManager ignores the
+                // result of a run that was cancelled.)
+                Log.i(TAG, "Analysis of media " + mediaId + " was stopped, trying again later");
+                return Result.retry();
+            }
+            return result;
+        } finally {
+            foregroundAttempted(mediaId);
+        }
+    }
+
+    @NonNull
+    private Result analyse(long mediaId) {
         ClientConfig.ensureInitialized(getApplicationContext());
 
-        long mediaId = getInputData().getLong(PARAM_MEDIA_ID, 0);
         FeedMedia media = DBReader.getFeedMedia(mediaId);
         if (media == null) {
             Log.e(TAG, "No media with id " + mediaId + ", nothing to analyse");
@@ -110,6 +146,7 @@ public class AdAnalysisWorker extends Worker {
             // start, so the notification shows that it runs while the transcript is read too.
             promoteToForeground(media);
         }
+        foregroundAttempted(mediaId);
 
         // Publish whatever the chapters already say before spending minutes on the audio, so that
         // an episode played right after its download can skip labelled breaks immediately.
@@ -200,7 +237,7 @@ public class AdAnalysisWorker extends Worker {
 
         if (isStopped() || detected == null) {
             // Half the file was decoded at best. Dropping the run is better than storing segments
-            // derived from a truncated episode; the next download or a manual request re-enqueues.
+            // derived from a truncated episode; doWork queues another try.
             Log.w(TAG, "Analysis of " + media.getEpisodeTitle() + " was stopped after "
                     + elapsedMs / 1000 + " s");
             return Result.failure();
@@ -508,10 +545,12 @@ public class AdAnalysisWorker extends Worker {
      * call it off the main thread in that case. A
      * forced request (the UI's "analyse this episode") skips both checks and replaces any run
      * already queued for the same media, so the user's tap is not swallowed by a pending job.
+     *
+     * @return whether a run was queued (or one already queued is kept)
      */
-    public static void enqueue(@NonNull Context context, long mediaId, boolean force) {
+    public static boolean enqueue(@NonNull Context context, long mediaId, boolean force) {
         if (!force && !shouldAnalyze(mediaId)) {
-            return;
+            return false;
         }
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(AdAnalysisWorker.class)
                 .setInputData(new Data.Builder().putLong(PARAM_MEDIA_ID, mediaId).build())
@@ -524,10 +563,58 @@ public class AdAnalysisWorker extends Worker {
         try {
             WorkManager.getInstance(context).enqueueUniqueWork(workName(mediaId),
                     force ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP, request);
+            return true;
         } catch (IllegalStateException e) {
             // WorkManager is not initialised: a unit test, or a process that never ran the
             // Application class. Ad analysis is optional, so this must not take the caller down.
             Log.e(TAG, "Could not enqueue the ad analysis of media " + mediaId, e);
+            return false;
+        }
+    }
+
+    /**
+     * {@link #enqueue} for an episode that has just been downloaded, by the download service while
+     * it is still in the foreground. Call {@link #awaitForegroundStarts} before that service
+     * leaves the foreground. Reads the database: call it off the main thread.
+     */
+    public static void enqueueAfterDownload(@NonNull Context context, long mediaId) {
+        AWAITING_FOREGROUND.add(mediaId);
+        if (!enqueue(context, mediaId, false)) {
+            foregroundAttempted(mediaId);
+        }
+    }
+
+    /**
+     * Blocks until every analysis queued by {@link #enqueueAfterDownload} has tried to become a
+     * foreground service, or {@code timeoutMs} has passed (a run that waits for its constraints,
+     * or one that was already running for that episode, never tries). Returns at once when
+     * there are none.
+     */
+    public static void awaitForegroundStarts(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        synchronized (FOREGROUND_LOCK) {
+            while (!AWAITING_FOREGROUND.isEmpty()) {
+                long left = deadline - System.currentTimeMillis();
+                if (left <= 0) {
+                    Log.w(TAG, "Ad analysis of " + AWAITING_FOREGROUND + " did not start in time");
+                    AWAITING_FOREGROUND.clear();
+                    return;
+                }
+                try {
+                    FOREGROUND_LOCK.wait(left);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        }
+    }
+
+    private static void foregroundAttempted(long mediaId) {
+        if (AWAITING_FOREGROUND.remove(mediaId)) {
+            synchronized (FOREGROUND_LOCK) {
+                FOREGROUND_LOCK.notifyAll();
+            }
         }
     }
 
