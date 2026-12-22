@@ -55,7 +55,7 @@ Built with [Claude Code](https://claude.com/claude-code), and most of the fork's
 
 Every push to `main` that passes CI publishes a signed APK on the [Releases page](https://github.com/JapanColorado/Yagi/releases). To install it and get updates automatically, add `https://github.com/JapanColorado/Yagi` as a GitHub source in [Obtainium](https://github.com/ImranR98/Obtainium).
 
-The build is driven by [pixi](https://pixi.sh), which provides JDK 25. You need an Android SDK with platform 37 and build-tools 36.0.0 (default location `~/Android/Sdk`, override with `ANDROID_HOME`). There are no git submodules and no build flavors.
+The build is driven by [pixi](https://pixi.sh), which provides JDK 25. You need an Android SDK with platform 37 and build-tools 36.0.0 (default location `~/.android/sdk`, override with `ANDROID_HOME`). There are no git submodules and no build flavors.
 
 ```bash
 pixi install          # one-time: fetches the JDK
