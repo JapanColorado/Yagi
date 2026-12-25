@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Styles of the Library and Audiobooks pages that the shared design tokens (yagi_design.xml)
+    Styles of the Library page that the shared design tokens (yagi_design.xml)
     do not have yet: the add button and the menu it opens.
 -->
 <resources>
 
     <!--
-        The Library's "+" and the Audiobooks page's add button: a Material 3 FAB in the app's
+        The Library's "+": a Material 3 FAB in the app's
         language, primary container fill, 16dp corners, flat (surfaces are told apart by tone).
     -->
     <style name="Widget.Library.Fab" parent="Widget.Material3.FloatingActionButton.Primary">

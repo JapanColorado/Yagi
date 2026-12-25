@@ -34,7 +34,6 @@ public class PreferenceUpgrader {
         int newVersion = BuildConfig.VERSION_CODE;
 
         // Not tied to a version code: debug builds reuse it, and the steps are idempotent and cheap.
-        Prefs.migrateAudiobookShelfStatus();
         Prefs.migrateLoudnessToClearVoice();
 
         if (oldVersion != newVersion) {

@@ -1,7 +1,6 @@
 package dev.russell.yagi.core.pref
 
 import dev.russell.yagi.core.R
-import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.EpisodeFilterOptions
 import dev.russell.yagi.core.feed.SubscriptionsFilter
 import dev.russell.yagi.core.pref.PrefsStore.getString
@@ -29,10 +28,6 @@ internal object UiPrefs {
     private const val PREF_SHOW_DOWNLOAD_REPORT = "pref_show_download_sync_failed"
     private const val PREF_SHOW_AUTO_DOWNLOAD_REPORT = "pref_show_auto_downlod_result"
     private const val PREF_NOTIFICATION_RATIONALE_SHOWN = "pref_notification_rationale_shown"
-    private const val PREF_AUDIOBOOKS_SORT = "pref_audiobooks_sort"
-    private const val PREF_AUDIOBOOKS_STATUS = "pref_audiobooks_status"
-    private const val PREF_AUDIOBOOKS_AUTHORS = "pref_audiobooks_authors"
-    private const val PREF_AUDIOBOOKS_LENGTH = "pref_audiobooks_length"
     private const val PREF_SEARCH_FILTER = "pref_episode_search_filter"
     private const val PREF_SEARCH_DATE = "pref_episode_search_date"
     private const val PREF_SEARCH_DURATION = "pref_episode_search_duration"
@@ -252,23 +247,6 @@ internal object UiPrefs {
                 .apply()
         }
 
-    /** Sort and filter of the Audiobooks page (not the audiobook row of the Library page). */
-    var audiobookShelfFilter: AudiobookShelfFilter
-        get() = AudiobookShelfFilter(
-            enumOrNull<AudiobookShelfFilter.Sort>(prefs.getString(PREF_AUDIOBOOKS_SORT, null)),
-            enumOrNull<AudiobookShelfFilter.Status>(prefs.getString(PREF_AUDIOBOOKS_STATUS, null)),
-            prefs.getStringSet(PREF_AUDIOBOOKS_AUTHORS, null),
-            enumOrNull<AudiobookShelfFilter.Length>(prefs.getString(PREF_AUDIOBOOKS_LENGTH, null))
-        )
-        set(value) {
-            prefs.edit()
-                .putString(PREF_AUDIOBOOKS_SORT, value.sort.name)
-                .putString(PREF_AUDIOBOOKS_STATUS, value.status?.name)
-                .putStringSet(PREF_AUDIOBOOKS_AUTHORS, HashSet(value.authors))
-                .putString(PREF_AUDIOBOOKS_LENGTH, value.length?.name)
-                .apply()
-        }
-
     /**
      * Filters and sort of the episode search, kept from one search to the next. The podcast scope
      * ([EpisodeSearchOptions.feedId]) is not stored: it is always 0 here.
@@ -292,18 +270,6 @@ internal object UiPrefs {
                 .putString(PREF_SEARCH_SORT, value.sort.name)
                 .apply()
         }
-
-    /**
-     * Rewrites the Audiobooks status saved before it became Unfinished / Finished: Not started and
-     * In progress both become Unfinished. Idempotent.
-     */
-    fun migrateAudiobookShelfStatus() {
-        when (prefs.getString(PREF_AUDIOBOOKS_STATUS, null)) {
-            "NOT_STARTED", "IN_PROGRESS" -> prefs.edit()
-                .putString(PREF_AUDIOBOOKS_STATUS, AudiobookShelfFilter.Status.UNFINISHED.name)
-                .apply()
-        }
-    }
 
     private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
         enumValues<E>().firstOrNull { it.name == name }

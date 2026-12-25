@@ -14,9 +14,7 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import dev.russell.yagi.model.playback.MediaType;
 import dev.russell.yagi.parser.feed.util.MimeTypeUtils;
@@ -26,7 +24,7 @@ import dev.russell.yagi.parser.feed.util.MimeTypeUtils;
  * including subfolders ("CD1/", "CD2/", ...). It asks the documents provider directly with one
  * {@link DocumentsContract} children query per folder, which returns name, type, size and date in
  * one go; {@code DocumentFile.listFiles()} would issue extra queries for every single file, which
- * is far too slow for big audiobook libraries.
+ * is far too slow for big folders.
  *
  * <p>Hidden files and folders (name starting with ".") are skipped. The walk stops descending
  * below {@link #MAX_DEPTH} levels and stops altogether after {@link #MAX_FOLDERS} folders or
@@ -85,12 +83,6 @@ public final class LocalFolderScanner {
     public static final class Result {
         public final List<LocalFile> mediaFiles = new ArrayList<>();
         public final List<LocalFile> imageFiles = new ArrayList<>();
-        /**
-         * The document id of every folder that was walked, by its path below the scanned folder
-         * ("" for the scanned folder itself). {@link LocalFeedCreator} builds the URLs of the
-         * books inside a library folder from these.
-         */
-        public final Map<String, String> folderIds = new LinkedHashMap<>();
         /** True if a limit was hit or a subfolder could not be read, so the lists may be incomplete. */
         public boolean truncated;
     }
@@ -134,7 +126,6 @@ public final class LocalFolderScanner {
             }
             Folder folder = pending.pop();
             folders++;
-            result.folderIds.put(folder.relativePath, folder.documentId);
             Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, folder.documentId);
             List<Folder> subfolders = new ArrayList<>();
             try (Cursor cursor = resolver.query(childrenUri, PROJECTION, null, null, null)) {

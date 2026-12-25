@@ -4,15 +4,12 @@ import dev.russell.yagi.R
 import dev.russell.yagi.core.feed.SubscriptionsFilter
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.storage.DBReader
-import dev.russell.yagi.core.storage.FeedKind
 import dev.russell.yagi.event.UnreadItemsUpdateEvent
 import org.greenrobot.eventbus.EventBus
 
 /**
  * Podcast filter of the Library page. The choice is stored in [Prefs.subscriptionsFilter] and
  * applied through [UnreadItemsUpdateEvent], which makes the Library (and the drawer) reload.
- * "Has new episodes" also hides finished audiobooks from the Library's audiobook row
- * ([dev.russell.yagi.adapter.AudiobookEntry.loadForLibrary]); the count shown here is podcasts only.
  */
 class SubscriptionFilterSheet : FilterSheet() {
 
@@ -61,7 +58,7 @@ class SubscriptionFilterSheet : FilterSheet() {
     }
 
     override fun countShown(selection: FilterSelection): Int =
-        DBReader.getFilteredFeedCount(FeedKind.PODCASTS, toFilter(selection))
+        DBReader.getFilteredFeedCount(toFilter(selection))
 
     companion object {
         const val TAG = "SubscriptionFilterSheet"

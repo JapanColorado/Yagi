@@ -130,7 +130,6 @@ public class Db {
     public static final String KEY_FEED_PLAYBACK_SPEED = DbSchema.KEY_FEED_PLAYBACK_SPEED;
     public static final String KEY_FEED_AD_SKIP_OVERRIDE = DbSchema.KEY_FEED_AD_SKIP_OVERRIDE;
     public static final String KEY_FEED_VIDEO_OVERRIDE = DbSchema.KEY_FEED_VIDEO_OVERRIDE;
-    public static final String KEY_AUDIOBOOK = DbSchema.KEY_AUDIOBOOK;
     public static final String KEY_DISC_NUMBER = DbSchema.KEY_DISC_NUMBER;
     public static final String KEY_TRACK_NUMBER = DbSchema.KEY_TRACK_NUMBER;
     public static final String KEY_AD_START_MS = DbSchema.KEY_AD_START_MS;
@@ -616,11 +615,6 @@ public class Db {
         return itemDao.getRecentlyPublishedItemsCursor(offset, limit, filter);
     }
 
-    /** Every item (with media) of every subscribed audiobook feed, unordered. */
-    public final Cursor getAudiobookItemsCursor() {
-        return itemDao.getAudiobookItemsCursor();
-    }
-
     /**
      * Ids of the episodes with any state of the listener's own (played, started, downloaded,
      * completed, queued, favourite, bookmarked); column 0 is the id.
@@ -816,11 +810,10 @@ public class Db {
     public static final String STORAGE_FEED_CUSTOM_TITLE = FeedMediaDao.STORAGE_FEED_CUSTOM_TITLE;
     public static final String STORAGE_FEED_IMAGE_URL = FeedMediaDao.STORAGE_FEED_IMAGE_URL;
     public static final String STORAGE_FEED_SUBSCRIBED = FeedMediaDao.STORAGE_FEED_SUBSCRIBED;
-    public static final String STORAGE_FEED_AUDIOBOOK = FeedMediaDao.STORAGE_FEED_AUDIOBOOK;
 
     /**
      * Every downloaded media row with its episode's played and favourite state and its feed's
-     * title, cover, subscription and audiobook flags, for the storage overview. One query.
+     * title, cover, subscription flag, for the storage overview. One query.
      */
     public final Cursor getDownloadedMediaWithFeedCursor() {
         return mediaDao.getDownloadedMediaWithFeedCursor();

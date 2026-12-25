@@ -587,19 +587,8 @@
   <string name="local_file_feed_description">此虛擬 Podcast 是在 Yagi 裡增加檔案而產生的</string>
   <string name="sort_track_order">曲目順序</string>
   <string name="library_label">資料庫</string>
-  <string name="audiobooks_label">有聲書</string>
-  <string name="podcasts_label">Podcast</string>
-  <string name="see_all_label">查看全部</string>
-  <string name="add_audiobook">新增有聲書</string>
   <string name="add_from_device">從裝置新增</string>
   <string name="add_to_library">新增至資料庫</string>
-  <string name="feed_audiobook_title">有聲書</string>
-  <string name="feed_audiobook_summary">依序播放曲目，不計入單集列表和新單集數</string>
-  <string name="no_audiobooks_head_label">沒有有聲書</string>
-  <string name="no_audiobooks_label">從裝置新增有聲書檔案（例如 .m4b）或曲目資料夾。</string>
-  <string name="audiobook_percent">%1$d%%</string>
-  <string name="audiobook_time_left">剩餘 %1$s</string>
-  <string name="audiobook_finished">已聽完</string>
   <string name="unable_to_start_system_file_manager">無法啟用系統的檔案管理工具</string>
   <string name="filter">篩選</string>
   <!--Sort-->
@@ -867,18 +856,6 @@
   <string name="filter_section_notifications">新單集通知</string>
   <string name="filter_on">開啟</string>
   <string name="filter_off">關閉</string>
-  <string name="filter_section_author">作者</string>
-  <string name="filter_section_length">長度</string>
-  <string name="audiobook_sort_recently_played">最近播放</string>
-  <string name="audiobook_sort_title">標題</string>
-  <string name="audiobook_sort_author">作者</string>
-  <string name="audiobook_sort_progress">進度</string>
-  <string name="audiobook_sort_date_added">加入日期</string>
-  <string name="audiobook_length_under_5h">5 小時以內</string>
-  <string name="audiobook_length_5_to_15h">5–15 小時</string>
-  <string name="audiobook_length_over_15h">超過 15 小時</string>
-  <string name="no_audiobooks_match_filter">沒有符合篩選條件的有聲書</string>
-  <string name="no_audiobooks_match_filter_msg">變更或清除篩選即可看到其他有聲書</string>
   <string name="episode_filters_min_duration">最短長度（分鐘）</string>
   <string name="episode_filters_add_term">新增詞語</string>
   <string name="episode_filters_remove_term">移除 %1$s</string>
@@ -888,9 +865,6 @@
   </plurals>
   <plurals name="filter_podcasts_shown">
     <item quantity="other">顯示 %d 個播客</item>
-  </plurals>
-  <plurals name="filter_audiobooks_shown">
-    <item quantity="other">顯示 %d 本有聲書</item>
   </plurals>
   <string name="search_section_search_in">搜尋範圍</string>
   <string name="search_in_title">標題</string>
@@ -984,5 +958,5 @@
     <string name="storage_player_episode_kept">播放器中的單集不會在此刪除。</string>
     <string name="storage_player_episode_kept_titled">播放器中的單集不會在此刪除（%1$s）。</string>
     <string name="storage_cleanup_link_sum">選擇何時自動刪除已播放的單集</string>
-  <string name="app_tagline">Podcast 與有聲書</string>
+  <string name="app_tagline">Podcast</string>
 </resources>

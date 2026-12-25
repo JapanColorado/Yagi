@@ -20,7 +20,6 @@ import java.util.Map;
 
 import dev.russell.yagi.core.feed.EpisodeFilterOptions;
 import dev.russell.yagi.core.feed.SubscriptionsFilter;
-import dev.russell.yagi.core.feed.util.AudiobookUtils;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.util.LongList;
 import dev.russell.yagi.core.util.comparator.DownloadStatusComparator;
@@ -28,7 +27,6 @@ import dev.russell.yagi.core.util.comparator.FeedItemPubdateComparator;
 import dev.russell.yagi.core.util.comparator.PlaybackCompletionDateComparator;
 import dev.russell.yagi.model.download.DownloadStatus;
 import dev.russell.yagi.model.feed.AdSegment;
-import dev.russell.yagi.model.feed.AudiobookProgress;
 import dev.russell.yagi.model.feed.Bookmark;
 import dev.russell.yagi.model.feed.Chapter;
 import dev.russell.yagi.model.feed.Feed;
@@ -709,21 +707,15 @@ public final class DBReader {
     }
 
     /**
-     * Number of feeds of {@code kind} that {@code filter} lets through, as the Library page would
+     * Number of feeds that {@code filter} lets through, as the Library page would
      * show them with that filter. Must not run on the main thread.
      */
-    public static int getFilteredFeedCount(@NonNull FeedKind kind, @NonNull SubscriptionsFilter filter) {
+    public static int getFilteredFeedCount(@NonNull SubscriptionsFilter filter) {
         Db adapter = Db.getInstance();
         adapter.open();
         try {
             final LongIntMap feedCounters = adapter.getFeedCounters(Prefs.getFeedCounterSetting());
-            List<Feed> ofKind = new ArrayList<>();
-            for (Feed feed : getFeedList(adapter)) {
-                if (kind.matches(feed)) {
-                    ofKind.add(feed);
-                }
-            }
-            return filter.filter(ofKind, feedCounters).size();
+            return filter.filter(getFeedList(adapter), feedCounters).size();
         } finally {
             adapter.close();
         }
@@ -1390,7 +1382,6 @@ public final class DBReader {
             int indexCustomTitle = cursor.getColumnIndexOrThrow(Db.STORAGE_FEED_CUSTOM_TITLE);
             int indexImageUrl = cursor.getColumnIndexOrThrow(Db.STORAGE_FEED_IMAGE_URL);
             int indexSubscribed = cursor.getColumnIndexOrThrow(Db.STORAGE_FEED_SUBSCRIBED);
-            int indexAudiobook = cursor.getColumnIndexOrThrow(Db.STORAGE_FEED_AUDIOBOOK);
             List<DownloadedMedia> result = new ArrayList<>(cursor.getCount());
             while (cursor.moveToNext()) {
                 String customTitle = cursor.getString(indexCustomTitle);
@@ -1404,8 +1395,7 @@ public final class DBReader {
                         cursor.getLong(indexFeedId),
                         title,
                         cursor.getString(indexImageUrl),
-                        cursor.getInt(indexSubscribed) != 0,
-                        cursor.getInt(indexAudiobook) != 0));
+                        cursor.getInt(indexSubscribed) != 0));
             }
             return result;
         } finally {
@@ -1557,39 +1547,16 @@ public final class DBReader {
      * the list of subscriptions, the number of items in the queue and the number of unread
      * items.
      *
-     * Same as {@link #getNavDrawerData(boolean, FeedKind)} with {@link FeedKind#ALL}: podcasts and
-     * audiobooks together.
-     *
      * @param includeNoTags true returns all feeds, false returns only the ones that have a tag
      */
     @NonNull
     public static NavDrawerData getNavDrawerData(boolean includeNoTags) {
-        return getNavDrawerData(includeNoTags, FeedKind.ALL);
-    }
-
-    /**
-     * Returns data necessary for displaying the navigation drawer or a subscriptions grid, limited
-     * to one kind of feed: the Subscriptions page and the drawer show {@link FeedKind#PODCASTS},
-     * the audiobook shelf shows {@link FeedKind#AUDIOBOOKS}. The queue, new and downloaded
-     * counters are global and do not depend on {@code kind}.
-     *
-     * @param includeNoTags true returns all feeds, false returns only the ones that have a tag
-     * @param kind          which feeds to include
-     */
-    @NonNull
-    public static NavDrawerData getNavDrawerData(boolean includeNoTags, @NonNull FeedKind kind) {
         Db adapter = Db.getInstance();
         adapter.open();
 
         final LongIntMap feedCounters = adapter.getFeedCounters(Prefs.getFeedCounterSetting());
         SubscriptionsFilter subscriptionsFilter = Prefs.getSubscriptionsFilter();
-        List<Feed> ofKind = new ArrayList<>();
-        for (Feed feed : getFeedList(adapter)) {
-            if (kind.matches(feed)) {
-                ofKind.add(feed);
-            }
-        }
-        List<Feed> feeds = subscriptionsFilter.filter(ofKind, feedCounters);
+        List<Feed> feeds = subscriptionsFilter.filter(getFeedList(adapter), feedCounters);
 
         Comparator<Feed> comparator;
         int feedOrder = Prefs.getFeedOrder();
@@ -1689,66 +1656,6 @@ public final class DBReader {
                 feedCounters, Prefs.getEpisodeCleanupAlgorithm().getReclaimableItems());
         adapter.close();
         return result;
-    }
-
-    /**
-     * Subscribed audiobook feeds, sorted by title, with their preferences loaded (their items are
-     * not loaded).
-     */
-    @NonNull
-    public static List<Feed> getAudiobookFeeds() {
-        Db adapter = Db.getInstance();
-        adapter.open();
-        try {
-            List<Feed> result = new ArrayList<>();
-            for (Feed feed : getFeedList(adapter)) {
-                if (feed.isAudiobook()) {
-                    result.add(feed);
-                }
-            }
-            return result;
-        } finally {
-            adapter.close();
-        }
-    }
-
-    /**
-     * Progress of every subscribed audiobook, keyed by feed id. Reads all tracks of all audiobooks
-     * in one query and computes the totals in memory ({@link AudiobookUtils#computeProgress}).
-     * A book without tracks has no entry. The resume item of each entry has its media and feed set.
-     * Must not run on the main thread.
-     */
-    @NonNull
-    public static Map<Long, AudiobookProgress> getAudiobookProgress() {
-        Db adapter = Db.getInstance();
-        adapter.open();
-        try {
-            List<FeedItem> items;
-            try (Cursor cursor = adapter.getAudiobookItemsCursor()) {
-                items = extractItemlistFromCursor(adapter, cursor);
-            }
-            Map<Long, Feed> feeds = new HashMap<>();
-            for (Feed feed : getFeedList(adapter)) {
-                feeds.put(feed.getId(), feed);
-            }
-            Map<Long, List<FeedItem>> byFeed = new HashMap<>();
-            for (FeedItem item : items) {
-                item.setFeed(feeds.get(item.getFeedId()));
-                List<FeedItem> list = byFeed.get(item.getFeedId());
-                if (list == null) {
-                    list = new ArrayList<>();
-                    byFeed.put(item.getFeedId(), list);
-                }
-                list.add(item);
-            }
-            Map<Long, AudiobookProgress> result = new HashMap<>();
-            for (Map.Entry<Long, List<FeedItem>> entry : byFeed.entrySet()) {
-                result.put(entry.getKey(), AudiobookUtils.computeProgress(entry.getKey(), entry.getValue()));
-            }
-            return result;
-        } finally {
-            adapter.close();
-        }
     }
 
     /**

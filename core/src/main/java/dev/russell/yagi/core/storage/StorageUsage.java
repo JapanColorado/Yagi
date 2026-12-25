@@ -39,7 +39,6 @@ public final class StorageUsage {
         @Nullable
         public final String feedImageUrl;
         public final boolean feedSubscribed;
-        public final boolean feedAudiobook;
         public final long mediaId;
         /** Bytes on disk, or {@link #MISSING}. */
         public final long fileSize;
@@ -47,13 +46,12 @@ public final class StorageUsage {
         public final boolean favorite;
 
         public Entry(long feedId, @Nullable String feedTitle, @Nullable String feedImageUrl,
-                     boolean feedSubscribed, boolean feedAudiobook, long mediaId, long fileSize,
+                     boolean feedSubscribed, long mediaId, long fileSize,
                      boolean played, boolean favorite) {
             this.feedId = feedId;
             this.feedTitle = feedTitle;
             this.feedImageUrl = feedImageUrl;
             this.feedSubscribed = feedSubscribed;
-            this.feedAudiobook = feedAudiobook;
             this.mediaId = mediaId;
             this.fileSize = fileSize;
             this.played = played;
@@ -63,7 +61,7 @@ public final class StorageUsage {
         /** Shorthand for a download of a subscribed podcast without cover. */
         public Entry(long feedId, @Nullable String feedTitle, long mediaId, long fileSize,
                      boolean played, boolean favorite) {
-            this(feedId, feedTitle, null, true, false, mediaId, fileSize, played, favorite);
+            this(feedId, feedTitle, null, true, mediaId, fileSize, played, favorite);
         }
 
         long bucket() {
@@ -84,7 +82,6 @@ public final class StorageUsage {
         public final String title;
         @Nullable
         public final String imageUrl;
-        public final boolean audiobook;
         public final int count;
         public final long bytes;
         /** What "Delete played downloads" removes. */
@@ -104,13 +101,12 @@ public final class StorageUsage {
         public final boolean holdsPlayerEpisode;
 
         FeedSummary(long bucketId, @Nullable String title, @Nullable String imageUrl,
-                    boolean audiobook, int count, long bytes, int playedCount, long playedBytes,
+                    int count, long bytes, int playedCount, long playedBytes,
                     int keptFavoriteCount, int deletableCount, long deletableBytes,
                     int favoriteCount, boolean holdsPlayerEpisode) {
             this.bucketId = bucketId;
             this.title = title;
             this.imageUrl = imageUrl;
-            this.audiobook = audiobook;
             this.count = count;
             this.bytes = bytes;
             this.playedCount = playedCount;
@@ -161,7 +157,7 @@ public final class StorageUsage {
                 }
             }
             entries.add(new Entry(m.feedId, m.feedTitle, m.feedImageUrl, m.feedSubscribed,
-                    m.feedAudiobook, m.mediaId, size, m.played, m.favorite));
+                    m.mediaId, size, m.played, m.favorite));
         }
         return entries;
     }
@@ -255,7 +251,6 @@ public final class StorageUsage {
         private final String title;
         @Nullable
         private final String imageUrl;
-        private final boolean audiobook;
         private int count;
         private long bytes;
         private int playedCount;
@@ -271,7 +266,6 @@ public final class StorageUsage {
             boolean pooled = bucketId == UNSUBSCRIBED_BUCKET;
             title = pooled ? null : first.feedTitle;
             imageUrl = pooled ? null : first.feedImageUrl;
-            audiobook = !pooled && first.feedAudiobook;
         }
 
         void add(Entry entry, boolean keepFavorites, long currentlyPlayingMediaId) {
@@ -296,7 +290,7 @@ public final class StorageUsage {
         }
 
         FeedSummary build() {
-            return new FeedSummary(bucketId, title, imageUrl, audiobook, count, bytes,
+            return new FeedSummary(bucketId, title, imageUrl, count, bytes,
                     playedCount, playedBytes, keptFavoriteCount, deletableCount, deletableBytes,
                     favoriteCount, holdsPlayerEpisode);
         }

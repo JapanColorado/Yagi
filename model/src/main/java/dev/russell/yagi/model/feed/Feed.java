@@ -25,7 +25,7 @@ public class Feed extends FeedFile implements Parcelable {
     /** Download-URL prefix of a feed made from a folder picked with the storage access framework. */
     public static final String PREFIX_LOCAL_FOLDER = "FocusPodcastLocal:";
     /**
-     * Download-URL prefix of a feed made from one single file (typically an .m4b audiobook) picked
+     * Download-URL prefix of a feed made from one single file picked
      * with the storage access framework. Note that it does not start with {@link #PREFIX_LOCAL_FOLDER}.
      */
     public static final String PREFIX_LOCAL_FILE = "FocusPodcastLocalFile:";
@@ -606,14 +606,6 @@ public class Feed extends FeedFile implements Parcelable {
     public static boolean isLocalFeedUrl(@Nullable String downloadUrl) {
         return downloadUrl != null
                 && (downloadUrl.startsWith(PREFIX_LOCAL_FOLDER) || downloadUrl.startsWith(PREFIX_LOCAL_FILE));
-    }
-
-    /**
-     * True if the user marked this feed as an audiobook ({@link FeedPreferences#isAudiobook()}).
-     * False when the preferences have not been loaded.
-     */
-    public boolean isAudiobook() {
-        return preferences != null && preferences.isAudiobook();
     }
 
     private boolean isSubscribed = false;

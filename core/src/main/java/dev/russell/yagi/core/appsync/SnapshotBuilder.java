@@ -227,7 +227,8 @@ public final class SnapshotBuilder {
             }
         }
         f.add("tags", tags);
-        f.addProperty("audiobook", feed.isAudiobook());
+        // Part of the snapshot protocol; Yagi has no audiobooks any more.
+        f.addProperty("audiobook", false);
         return f;
     }
 

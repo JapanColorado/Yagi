@@ -8,8 +8,6 @@ import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.activity.SettingsActivity
 import android.content.Intent
-import dev.russell.yagi.adapter.AudiobookEntry
-import dev.russell.yagi.adapter.LibraryShelfAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter
 import dev.russell.yagi.adapter.MultiSelectAdapter.OnSelectModeListener
 import dev.russell.yagi.adapter.SubFeedsAdapter
@@ -20,7 +18,6 @@ import dev.russell.yagi.core.event.DownloadEvent
 import dev.russell.yagi.core.pref.Prefs.subscriptionsFilter
 import dev.russell.yagi.core.service.download.DownloadService
 import dev.russell.yagi.core.storage.DBReader
-import dev.russell.yagi.core.storage.FeedKind
 import dev.russell.yagi.core.storage.NavDrawerData.*
 import dev.russell.yagi.core.util.download.AutoUpdateManager
 import dev.russell.yagi.core.util.menuhandler.MenuItemUtils
@@ -33,9 +30,7 @@ import dev.russell.yagi.dialog.filter.SubscriptionFilterSheet
 import dev.russell.yagi.dialog.TagEditDialog
 import dev.russell.yagi.dialog.TagEditDialog.Companion.newInstance
 import dev.russell.yagi.discovery.CombinedSearcher
-import dev.russell.yagi.event.FeedItemEvent
 import dev.russell.yagi.event.FeedListUpdateEvent
-import dev.russell.yagi.event.PlayerStatusEvent
 import dev.russell.yagi.event.UnreadItemsUpdateEvent
 import dev.russell.yagi.fragment.actions.FeedMultiSelectActionHandler
 import dev.russell.yagi.statistics.StatisticsFragment
@@ -56,7 +51,6 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -73,20 +67,15 @@ import org.greenrobot.eventbus.ThreadMode
 import java.util.*
 
 /**
- * The Library page: a row of audiobooks with their progress (only when there are any) above the
- * grid of podcast subscriptions. Opened for a tag folder ([newInstance]) it shows only that
- * folder's podcasts. The class keeps its old name and [TAG] so that stored drawer settings, the
- * last opened page, deep links and launcher shortcuts keep working.
+ * The Library page: the grid of podcast subscriptions. Opened for a tag folder ([newInstance]) it
+ * shows only that folder's podcasts. The class keeps its old name and [TAG] so that stored drawer
+ * settings, the last opened page, deep links and launcher shortcuts keep working.
  */
 class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectModeListener,
     DoubleClickBackToContentTopListener.IBackToContentTopView {
     private lateinit var subscriptionRecycler: RecyclerView
     private lateinit var subscriptionAdapter: SubFeedsAdapter
-    /** The audiobook row; null in a tag folder, which shows podcasts only. */
-    private var shelfAdapter: LibraryShelfAdapter? = null
-    private var concatAdapter: ConcatAdapter? = null
     private val localFeedImporter = LocalFeedImporter(this)
-    private var shelfDisposable: Disposable? = null
     private lateinit var subscriptionAddButton: FloatingActionButton
     private lateinit var emptyView: EmptyViewHandler
     private val opmlImportLauncher = OpmlImportLauncher(this)
@@ -232,14 +221,6 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             context,
             columns, RecyclerView.VERTICAL, false
         )
-        // the audiobook row spans the whole width; the skeleton adapter (while loading) does not
-        // contain it, hence the adapter check
-        gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int): Int {
-                val shelf = shelfAdapter ?: return 1
-                return if (subscriptionRecycler.adapter === concatAdapter && position < shelf.itemCount) columns else 1
-            }
-        }
         subscriptionRecycler.layoutManager = gridLayoutManager
         prefs.edit().putInt(PREF_NUM_COLUMNS, columns).apply()
         refreshToolbarState()
@@ -278,22 +259,7 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             }
         }
         subscriptionAdapter.setOnSelectModeListener(this)
-        if (displayedFolder == null) {
-            val shelf = LibraryShelfAdapter(requireActivity() as MainActivity) {
-                (activity as? MainActivity)?.loadChildFragment(AudiobooksFragment())
-            }
-            shelfAdapter = shelf
-            val concat = ConcatAdapter(
-                ConcatAdapter.Config.Builder()
-                    .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
-                    .build(),
-                shelf, subscriptionAdapter
-            )
-            concatAdapter = concat
-            subscriptionRecycler.adapter = concat
-        } else {
-            subscriptionRecycler.adapter = subscriptionAdapter
-        }
+        subscriptionRecycler.adapter = subscriptionAdapter
 
         subscriptionAdapter.setOnMenuItemClickListener(object :
             MultiSelectAdapter.OnMenuItemClickListener {
@@ -346,39 +312,22 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         super.onStop()
         EventBus.getDefault().unregister(this)
         disposable?.dispose()
-        shelfDisposable?.dispose()
-        uiHandler.removeCallbacks(shelfReloader)
         subscriptionAdapter.endSelectMode()
-    }
-
-    override fun onHiddenChanged(hidden: Boolean) {
-        super.onHiddenChanged(hidden)
-        // back from a book's page or the Audiobooks page: show the progress made there
-        if (!hidden && isAdded) {
-            loadShelf()
-        }
     }
 
     private fun loadSubscriptions() {
         disposable?.dispose()
         emptyView.hide()
-        val withShelf = shelfAdapter != null
-        disposable = Observable.fromCallable {
-            Pair(
-                loadDrawerItems(),
-                if (withShelf) AudiobookEntry.loadForLibrary() else emptyList()
-            )
-        }
+        disposable = Observable.fromCallable { loadDrawerItems() }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
-                { (result: List<DrawerItem>, books: List<AudiobookEntry>) ->
+                { result: List<DrawerItem> ->
                     if (listItems.size > result.size) {
                         // We have fewer items. This can result in items being selected that are no longer visible.
                         subscriptionAdapter.endSelectMode()
                     }
                     listItems = result
-                    shelfAdapter?.setEntries(books, result.isNotEmpty())
                     subscriptionAdapter.setItems(result)
                     subscriptionAdapter.notifyDataSetChanged()
                     if (skeleton.isSkeleton()) {
@@ -393,21 +342,8 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         refreshToolbarState()
     }
 
-    /** Reloads only the audiobook row, e.g. after progress was made. */
-    private fun loadShelf() {
-        val shelf = shelfAdapter ?: return
-        shelfDisposable?.dispose()
-        shelfDisposable = Observable.fromCallable { AudiobookEntry.loadForLibrary() }
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(
-                { books: List<AudiobookEntry> -> shelf.setEntries(books, listItems.isNotEmpty()) },
-                { error: Throwable -> Log.e(TAG, "loading the audiobooks failed", error) }
-            )
-    }
-
     private fun loadDrawerItems(): List<DrawerItem> {
-        val data = DBReader.getNavDrawerData(true, FeedKind.PODCASTS)
+        val data = DBReader.getNavDrawerData(true)
         val feedItems: MutableList<DrawerItem> = ArrayList()
         for (item in data.items) {
             if (item.type == DrawerItem.Type.TAG
@@ -461,25 +397,6 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         loadSubscriptions()
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onFeedItemsChanged(event: FeedItemEvent?) {
-        scheduleShelfReload()
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onPlayerStatusChanged(event: PlayerStatusEvent?) {
-        scheduleShelfReload()
-    }
-
-    /** Item events come in bursts (a feed refresh, marking many played): reload once they settle. */
-    private fun scheduleShelfReload() {
-        if (shelfAdapter == null) return
-        uiHandler.removeCallbacks(shelfReloader)
-        uiHandler.postDelayed(shelfReloader, SHELF_RELOAD_DELAY_MS)
-    }
-
-    private val shelfReloader = Runnable { loadShelf() }
-
     @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
     fun onEventMainThread(event: DownloadEvent) {
         if (event.hasChangedFeedUpdateStatus(isUpdatingFeeds)) {
@@ -491,14 +408,12 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         UpdateRefreshMenuItemChecker { DownloadService.isRunning() && DownloadService.isDownloadingFeeds() }
 
     override fun onEndSelectMode() {
-        shelfAdapter?.hidden = false
         subscriptionAdapter.setItems(listItems)
         subscriptionAdapter.notifyDataSetChanged()
         toolbar.visibility = View.VISIBLE
     }
 
     override fun onStartSelectMode() {
-        shelfAdapter?.hidden = true
         toolbar.visibility = View.GONE
         val feedsOnly: MutableList<DrawerItem> = ArrayList()
         for (item in listItems) {
@@ -517,7 +432,6 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         private const val KEY_UP_ARROW = "up_arrow"
         private const val ARGUMENT_FOLDER = "folder"
         private const val MIN_NUM_COLUMNS = 3
-        private const val SHELF_RELOAD_DELAY_MS = 1000L
         private val COLUMN_CHECKBOX_IDS = intArrayOf(
             R.id.subscription_num_columns_3,
             R.id.subscription_num_columns_4,

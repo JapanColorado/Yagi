@@ -1,6 +1,6 @@
-# Yagi - Podcasts and Audiobooks
+# Yagi - Podcasts
 
-Yagi helps you manage and play podcasts and virtual podcasts/audio books. It lets you manage podcasts, audio books, YouTube and RSS news feeds in one application, and supports a high degree of customization to meet your different playback needs.
+Yagi helps you manage and play podcasts and virtual podcasts (folders on your device). It lets you manage podcasts, YouTube and RSS news feeds in one application, and supports a high degree of customization to meet your different playback needs.
 
 Yagi started as FocusPodcast: this repository is an independent, F-Droid-style fork of [allentown521/FocusPodcast](https://github.com/allentown521/FocusPodcast) (itself derived from [AntennaPod](https://github.com/AntennaPod/AntennaPod)). Compared with upstream it:
 
@@ -8,7 +8,7 @@ Yagi started as FocusPodcast: this repository is an independent, F-Droid-style f
 - vendors its former submodules in-tree and keeps the whole codebase under `dev.russell.yagi.*`;
 - has an English-only source tree (translations for Chinese and Japanese are kept);
 - enforces a set of quality gates in CI-style checks: zero Kotlin `!!`, zero `printStackTrace`, no empty catch blocks, every Rx chain with an error handler, detekt with no baseline, and a JVM unit-test suite;
-- adds **ad auto-skip** from on-device audio analysis and transcripts, a **"Clear voice"** enhancer with its own FFT and de-esser, transcripts, bookmarks, an audiobook library and a rebuilt video player;
+- adds **ad auto-skip** from on-device audio analysis and transcripts, a **"Clear voice"** enhancer with its own FFT and de-esser, transcripts, bookmarks and a rebuilt video player;
 - is not published on Google Play. Upstream's F-Droid listing is not this fork; build it yourself or install a release APK from this repository.
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Screenshot 1" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Screenshot 2" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Screenshot 3" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Screenshot 4" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Screenshot 5" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Screenshot 6" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Screenshot 7" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" alt="Screenshot 8" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" alt="Screenshot 9" height="200">
@@ -34,7 +34,7 @@ Yagi has its own app id (`dev.russell.yagi`), so it installs as a new app next t
 Two things do not come across, because Android keeps each app's files and folder permissions to itself:
 
 - **Downloaded episodes** stay in FocusPodcast's own storage folder, which Yagi cannot read. With ten or more downloads, Yagi takes them all going missing at once for unreachable storage and keeps them marked as downloaded; each one is reset to not downloaded when you try to play it. Download again whatever you still want offline.
-- **Local folders and audiobooks** you added from device storage need access granted again: remove them and add the same folders again in Yagi.
+- **Local folders** you added from device storage need access granted again: remove them and add the same folders again in Yagi.
 
 ## Feedback
 Bug reports and feature requests for this fork go in this repository's [issue tracker](../../issues). Please read [CONTRIBUTING.md](CONTRIBUTING.md) first for how to report a bug or request a feature. Issues with upstream FocusPodcast belong in the [upstream tracker](https://github.com/allentown521/FocusPodcast/issues).

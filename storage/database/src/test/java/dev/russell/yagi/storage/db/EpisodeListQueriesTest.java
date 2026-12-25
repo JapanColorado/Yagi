@@ -15,6 +15,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -28,28 +29,29 @@ import dev.russell.yagi.model.feed.VolumeAdaptionSetting;
 import dev.russell.yagi.storage.db.mapper.FeedItemCursorMapper;
 
 /**
- * Audiobook feeds stay out of the podcast-wide episode lists (All Episodes and its count, the new
- * items and their count) and the all-audiobook-items query returns only them. Also covers the
- * total count with an empty filter, which used to count unsubscribed feeds too.
+ * The podcast-wide episode lists (All Episodes and its count, the new items and their count) hold
+ * every subscribed feed, including local folders that the removed audiobook features had flagged,
+ * and leave unsubscribed feeds out.
  */
 @RunWith(RobolectricTestRunner.class)
-public class AudiobookQueriesTest {
+public class EpisodeListQueriesTest {
 
     private Db db;
     private Feed podcast;
-    private Feed audiobook;
-    private Feed unsubscribed;
+    private Feed formerAudiobook;
 
     @Before
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
         Db.init(context);
         db = Db.getInstance();
-        podcast = feed("https://example.com/podcast.xml", "Podcast", true, false, FeedItem.NEW, FeedItem.PLAYED);
-        audiobook = feed("FocusPodcastLocal:content://book", "Book", true, true,
-                FeedItem.NEW, FeedItem.UNPLAYED, FeedItem.PLAYED);
-        unsubscribed = feed("https://example.com/preview.xml", "Preview", false, false, FeedItem.UNPLAYED);
-        db.setCompleteFeed(podcast, audiobook, unsubscribed);
+        podcast = feed("https://example.com/podcast.xml", "Podcast", true, FeedItem.NEW, FeedItem.PLAYED);
+        formerAudiobook = feed("FocusPodcastLocal:content://book", "Book", true,
+                FeedItem.UNPLAYED, FeedItem.UNPLAYED, FeedItem.PLAYED);
+        Feed unsubscribed = feed("https://example.com/preview.xml", "Preview", false, FeedItem.UNPLAYED);
+        db.setCompleteFeed(podcast, formerAudiobook, unsubscribed);
+        db.getDb().execSQL("UPDATE " + DbSchema.TABLE_NAME_FEEDS + " SET " + DbSchema.KEY_AUDIOBOOK + " = 1"
+                + " WHERE " + DbSchema.KEY_ID + " = " + formerAudiobook.getId());
     }
 
     @After
@@ -59,45 +61,34 @@ public class AudiobookQueriesTest {
     }
 
     @Test
-    public void allEpisodesListsOnlySubscribedPodcasts() {
+    public void allEpisodesListsEverySubscribedFeed() {
         List<Long> feedIds = feedIdsOf(db.getRecentlyPublishedItemsCursor(0, 100, FeedItemFilter.unfiltered()));
-        assertEquals(2, feedIds.size());
-        for (long id : feedIds) {
-            assertEquals(podcast.getId(), id);
-        }
+        assertEquals(5, feedIds.size());
+        assertEquals(2, Collections.frequency(feedIds, podcast.getId()));
+        assertEquals(3, Collections.frequency(feedIds, formerAudiobook.getId()));
     }
 
     @Test
     public void totalCountWithoutFilterMatchesTheList() {
         try (Cursor cursor = db.getTotalEpisodeCountCursor(FeedItemFilter.unfiltered())) {
             assertTrue(cursor.moveToFirst());
-            assertEquals(2, cursor.getInt(0));
+            assertEquals(5, cursor.getInt(0));
         }
     }
 
     @Test
-    public void totalCountWithFilterExcludesAudiobooks() {
+    public void totalCountWithFilterLeavesOutUnsubscribedFeeds() {
         try (Cursor cursor = db.getTotalEpisodeCountCursor(new FeedItemFilter(FeedItemFilter.UNPLAYED))) {
             assertTrue(cursor.moveToFirst());
-            assertEquals(1, cursor.getInt(0));
+            assertEquals(3, cursor.getInt(0));
         }
     }
 
     @Test
-    public void newItemsExcludeAudiobooks() {
+    public void unplayedTracksOfAFormerAudiobookAreNotNew() {
         List<Long> feedIds = feedIdsOf(db.getNewItemsCursor(0, 100));
-        assertEquals(1, feedIds.size());
-        assertEquals(podcast.getId(), (long) feedIds.get(0));
+        assertEquals(Collections.singletonList(podcast.getId()), feedIds);
         assertEquals(1, db.getNumberOfNewItems());
-    }
-
-    @Test
-    public void audiobookItemsQueryReturnsEveryTrackOfSubscribedBooksOnly() {
-        List<Long> feedIds = feedIdsOf(db.getAudiobookItemsCursor());
-        assertEquals(3, feedIds.size());
-        for (long id : feedIds) {
-            assertEquals(audiobook.getId(), id);
-        }
     }
 
     private static List<Long> feedIdsOf(Cursor cursor) {
@@ -110,14 +101,13 @@ public class AudiobookQueriesTest {
         return ids;
     }
 
-    private static Feed feed(String url, String title, boolean subscribed, boolean isAudiobook, int... states) {
+    private static Feed feed(String url, String title, boolean subscribed, int... states) {
         Feed feed = new Feed(url, null, title);
         feed.setSubscribed(subscribed);
         FeedPreferences preferences = new FeedPreferences(0, false, true,
                 FeedPreferences.AutoDeleteAction.GLOBAL, VolumeAdaptionSetting.OFF, null, null,
                 new FeedFilter(), FeedPreferences.SPEED_USE_GLOBAL, 0, 0, false, new HashSet<>(),
                 false, 0, false, false);
-        preferences.setAudiobook(isAudiobook);
         feed.setPreferences(preferences);
         ArrayList<FeedItem> items = new ArrayList<>();
         for (int i = 0; i < states.length; i++) {

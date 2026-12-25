@@ -27,7 +27,7 @@ public enum SortOrder {
     TRACK_ORDER_REVERSED(7, INTRA_FEED, 7, 3),
     /**
      * Book order: disc number, then folder, then track number, then the natural order of the
-     * file's relative path ("Ch 2" before "Ch 10"). The default for local feeds and audiobooks.
+     * file's relative path ("Ch 2" before "Ch 10"). The default for local feeds.
      */
     TRACK_ORDER(8, INTRA_FEED, 7, 3),
     FEED_TITLE_Z_A(101, INTER_FEED,101,3),

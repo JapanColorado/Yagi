@@ -8,10 +8,7 @@ import androidx.annotation.WorkerThread;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.util.Collections;
-
 import dev.russell.yagi.core.appsync.AppSync;
-import dev.russell.yagi.core.feed.util.AudiobookUtils;
 import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.storage.DBWriter;
@@ -19,7 +16,6 @@ import dev.russell.yagi.core.sync.queue.SynchronizationQueueSink;
 import dev.russell.yagi.core.util.IntentUtils;
 import dev.russell.yagi.core.util.playback.PlaybackServiceStarter;
 import dev.russell.yagi.event.playback.PlaybackServiceEvent;
-import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 
@@ -50,8 +46,7 @@ public final class EpisodeFinisher {
 
     /**
      * Finishes {@code media} while the service is not running and starts the next episode of its
-     * playlist (the next track, for an audiobook). With none, nothing is left to play and the
-     * player closes.
+     * playlist. With none, nothing is left to play and the player closes.
      */
     @WorkerThread
     public static void finishWithoutService(@NonNull Context context, @NonNull FeedMedia media) {
@@ -81,17 +76,7 @@ public final class EpisodeFinisher {
 
     @Nullable
     private static FeedMedia nextMedia(@NonNull FeedItem item) {
-        Feed feed = item.getFeed();
-        FeedItem nextItem;
-        if (feed != null && feed.isAudiobook()) {
-            nextItem = AudiobookUtils.nextTrack(DBReader.getFeedItemList(feed),
-                    AudiobookUtils.playbackOrder(feed), item.getId());
-            if (nextItem != null) {
-                DBReader.loadAdditionalFeedItemListData(Collections.singletonList(nextItem));
-            }
-        } else {
-            nextItem = DBReader.getNextInQueue(item);
-        }
+        FeedItem nextItem = DBReader.getNextInQueue(item);
         return nextItem != null ? nextItem.getMedia() : null;
     }
 }

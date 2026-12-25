@@ -342,7 +342,7 @@ public class DbTest {
     }
 
     /**
-     * The real 6 -&gt; 7 step: rebuild the feeds and items tables without the audiobook flag and
+     * The real 6 -&gt; 7 step: rebuild the feeds and items tables without the (now unused) audiobook flag and
      * the disc/track numbers, run the ladder and check the columns come back with their defaults
      * on the old rows.
      */
@@ -362,17 +362,17 @@ public class DbTest {
         long feedId = lastInsertId(db);
         db.execSQL("INSERT INTO " + Db.TABLE_NAME_FEED_ITEMS + " (" + Db.KEY_TITLE + ", " + Db.KEY_FEED
                 + ") VALUES ('Old item', " + feedId + ")");
-        assertFalse(columnNames(db, Db.TABLE_NAME_FEEDS).contains(Db.KEY_AUDIOBOOK));
+        assertFalse(columnNames(db, Db.TABLE_NAME_FEEDS).contains(DbSchema.KEY_AUDIOBOOK));
         assertFalse(columnNames(db, Db.TABLE_NAME_FEED_ITEMS).contains(Db.KEY_TRACK_NUMBER));
 
         DBUpgrade.upgrade(db, 6, Db.VERSION);
 
-        assertTrue(columnNames(db, Db.TABLE_NAME_FEEDS).contains(Db.KEY_AUDIOBOOK));
+        assertTrue(columnNames(db, Db.TABLE_NAME_FEEDS).contains(DbSchema.KEY_AUDIOBOOK));
         assertTrue(columnNames(db, Db.TABLE_NAME_FEED_ITEMS).contains(Db.KEY_DISC_NUMBER));
         assertTrue(columnNames(db, Db.TABLE_NAME_FEED_ITEMS).contains(Db.KEY_TRACK_NUMBER));
         try (Cursor cursor = Db.getInstance().getFeedCursor(feedId)) {
             assertTrue(cursor.moveToFirst());
-            assertFalse(FeedCursorMapper.convert(cursor).getPreferences().isAudiobook());
+            assertEquals("Old feed", FeedCursorMapper.convert(cursor).getTitle());
         }
         try (Cursor cursor = db.rawQuery("SELECT " + Db.KEY_DISC_NUMBER + ", " + Db.KEY_TRACK_NUMBER
                 + " FROM " + Db.TABLE_NAME_FEED_ITEMS, null)) {
@@ -434,26 +434,6 @@ public class DbTest {
             feed.getPreferences().setClearVoiceLevel(level);
             db.setFeedPreferences(feed.getPreferences());
             assertEquals(level, mappedClearVoiceOf(feed.getId()));
-        }
-    }
-
-    @Test
-    public void audiobookFlagRoundTripsThroughTheFeedPreferences() {
-        Db db = Db.getInstance();
-        Feed feed = newFeed("Book");
-        db.setCompleteFeed(feed);
-        try (Cursor cursor = db.getFeedCursor(feed.getId())) {
-            assertTrue(cursor.moveToFirst());
-            assertFalse("a new feed is a podcast", FeedCursorMapper.convert(cursor).getPreferences().isAudiobook());
-        }
-
-        feed.getPreferences().setAudiobook(true);
-        db.setFeedPreferences(feed.getPreferences());
-        try (Cursor cursor = db.getFeedCursor(feed.getId())) {
-            assertTrue(cursor.moveToFirst());
-            Feed reloaded = FeedCursorMapper.convert(cursor);
-            assertTrue(reloaded.getPreferences().isAudiobook());
-            assertTrue(reloaded.isAudiobook());
         }
     }
 

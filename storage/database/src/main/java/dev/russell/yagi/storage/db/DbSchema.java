@@ -110,7 +110,10 @@ final class DbSchema {
      * column, so upgraded databases keep it unused.
      */
     static final String KEY_FEED_AD_SKIP_V4 = "feed_ad_skip";
-    /** Whether the feed is an audiobook ({@code FeedPreferences.isAudiobook()}); added in version 7. */
+    /**
+     * Unused since the audiobook features were removed. The column (added in version 7) stays, so
+     * that new, upgraded and imported databases all have the same shape.
+     */
     public static final String KEY_AUDIOBOOK = "audiobook";
     /** Disc and track number from a local file's tags, 0 when unknown; added in version 7. */
     public static final String KEY_DISC_NUMBER = "disc_number";
@@ -471,7 +474,6 @@ final class DbSchema {
             TABLE_NAME_FEEDS + "." + KEY_EPISODE_NOTIFICATION,
             TABLE_NAME_FEEDS + "." + KEY_FEED_AD_SKIP_OVERRIDE,
             TABLE_NAME_FEEDS + "." + KEY_FEED_VIDEO_OVERRIDE,
-            TABLE_NAME_FEEDS + "." + KEY_AUDIOBOOK,
             TABLE_NAME_FEEDS + "." + KEY_PERSONS
     };
 

@@ -24,12 +24,10 @@ public final class DownloadedMedia {
     @Nullable
     public final String feedImageUrl;
     public final boolean feedSubscribed;
-    public final boolean feedAudiobook;
 
     public DownloadedMedia(long mediaId, @Nullable String fileUrl, long dbSize, boolean played,
                            boolean favorite, long feedId, @Nullable String feedTitle,
-                           @Nullable String feedImageUrl, boolean feedSubscribed,
-                           boolean feedAudiobook) {
+                           @Nullable String feedImageUrl, boolean feedSubscribed) {
         this.mediaId = mediaId;
         this.fileUrl = fileUrl;
         this.dbSize = dbSize;
@@ -39,7 +37,6 @@ public final class DownloadedMedia {
         this.feedTitle = feedTitle;
         this.feedImageUrl = feedImageUrl;
         this.feedSubscribed = feedSubscribed;
-        this.feedAudiobook = feedAudiobook;
     }
 
     /** Files of local folder podcasts are content URIs: they are the user's, not the app's storage. */

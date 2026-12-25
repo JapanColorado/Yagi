@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The Library: the top bar, then one scrolling page (the audiobook shelf, then the podcast
-    grid; spacing comes from adapter/CoverGrid.kt) and the "+" that opens the add menu.
+    The Library: the top bar, then the podcast grid (its
+    spacing comes from adapter/CoverGrid.kt) and the "+" that opens the add menu.
     The bottom padding lets the last row scroll clear of the "+".
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
