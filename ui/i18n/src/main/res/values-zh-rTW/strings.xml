@@ -870,7 +870,7 @@
   <string name="search_in_title">標題</string>
   <string name="search_in_show_notes">節目簡介</string>
   <string name="search_section_podcast">Podcast</string>
-  <string name="search_scope_all">所有 Podcast 和有聲書</string>
+  <string name="search_scope_all">所有 Podcast</string>
   <string name="search_scope_choose">選擇要搜尋的 Podcast</string>
   <string name="search_scope_choose_description">Podcast：%1$s。輕觸以選擇其他 Podcast</string>
   <string name="search_scope_clear">搜尋所有 Podcast</string>

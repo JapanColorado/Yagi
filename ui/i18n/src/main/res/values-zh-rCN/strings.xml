@@ -918,7 +918,7 @@
   <string name="search_in_title">标题</string>
   <string name="search_in_show_notes">节目简介</string>
   <string name="search_section_podcast">播客</string>
-  <string name="search_scope_all">所有播客和有声书</string>
+  <string name="search_scope_all">所有播客</string>
   <string name="search_scope_choose">选择要搜索的播客</string>
   <string name="search_scope_choose_description">播客：%1$s。点按以选择其他播客</string>
   <string name="search_scope_clear">搜索所有播客</string>

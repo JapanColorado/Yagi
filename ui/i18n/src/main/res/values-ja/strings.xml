@@ -643,7 +643,7 @@
   <string name="search_in_title">タイトル</string>
   <string name="search_in_show_notes">番組ノート</string>
   <string name="search_section_podcast">ポッドキャスト</string>
-  <string name="search_scope_all">すべてのポッドキャストとオーディオブック</string>
+  <string name="search_scope_all">すべてのポッドキャスト</string>
   <string name="search_scope_choose">検索するポッドキャスト</string>
   <string name="search_scope_choose_description">ポッドキャスト: %1$s。タップして変更</string>
   <string name="search_scope_clear">すべてのポッドキャストを検索</string>

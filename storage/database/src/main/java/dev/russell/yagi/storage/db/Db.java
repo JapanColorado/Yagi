@@ -813,7 +813,7 @@ public class Db {
 
     /**
      * Every downloaded media row with its episode's played and favourite state and its feed's
-     * title, cover, subscription flag, for the storage overview. One query.
+     * title, cover and subscription flag, for the storage overview. One query.
      */
     public final Cursor getDownloadedMediaWithFeedCursor() {
         return mediaDao.getDownloadedMediaWithFeedCursor();
