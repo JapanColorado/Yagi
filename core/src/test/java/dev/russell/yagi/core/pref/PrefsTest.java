@@ -217,6 +217,23 @@ public class PrefsTest {
     }
 
     @Test
+    public void adSkipDelayIsThreeSecondsUnlessChosen() {
+        assertEquals(3000, Prefs.getAdSkipDelayMs());
+
+        // what the Settings list stores
+        prefs().edit().putString(Prefs.PREF_AD_SKIP_DELAY_SECS, "0").commit();
+        assertEquals(0, Prefs.getAdSkipDelayMs());
+        prefs().edit().putString(Prefs.PREF_AD_SKIP_DELAY_SECS, "5").commit();
+        assertEquals(5000, Prefs.getAdSkipDelayMs());
+
+        // An unusable stored value must not break playback.
+        prefs().edit().putString(Prefs.PREF_AD_SKIP_DELAY_SECS, "nonsense").commit();
+        assertEquals(3000, Prefs.getAdSkipDelayMs());
+        prefs().edit().putString(Prefs.PREF_AD_SKIP_DELAY_SECS, "-1").commit();
+        assertEquals(3000, Prefs.getAdSkipDelayMs());
+    }
+
+    @Test
     public void transcriptAdSkipSettingsDefaultAndRoundTrip() {
         assertTrue(Prefs.isAdSkipUseTranscripts());
         assertFalse(Prefs.isAdSkipSelfPromo());

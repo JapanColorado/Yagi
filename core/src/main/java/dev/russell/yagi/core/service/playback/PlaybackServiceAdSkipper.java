@@ -38,11 +38,12 @@ import io.reactivex.schedulers.Schedulers;
  * playable changes or the stored segments change), the set of segments that must not be skipped
  * again during this playback, and the decision the one-second ticker asks it for every second.
  *
- * <p>Skips leave a {@link #SKIP_BUFFER_MS} margin at both ends: the skip happens that far into
- * the segment and lands that far before its end, so a boundary that is a few seconds off (a
- * description timestamp, dynamically inserted ads, the detector's estimate) costs a little ad
- * rather than a little show. A segment too short to leave {@link #MIN_SKIP_MS} between the two
- * margins plays.
+ * <p>Skips leave a margin at both ends, so a boundary that is a few seconds off (a description
+ * timestamp, dynamically inserted ads, the detector's estimate) costs a little ad rather than a
+ * little show. At the start it is the listener's choice ({@link Prefs#getAdSkipDelayMs()}, "Wait
+ * before skipping"): the skip is due that far into the segment. At the end it is always
+ * {@link #END_MARGIN_MS}: the skip lands that far before the segment's end. A segment too short
+ * to leave {@link #MIN_SKIP_MS} between the two margins plays.
  *
  * <p>Segments that overlap or follow each other within {@link #CHAIN_GAP_MS} (one break found by
  * several sources, or spots back to back) are skipped as one, so a break costs one jump.
@@ -77,11 +78,11 @@ class PlaybackServiceAdSkipper {
     static final long ENTRY_WINDOW_MS = 3000;
 
     /**
-     * How much of each end of a segment is played: the skip happens this far into it and lands
-     * this far before its end. In media time.
+     * How much of the end of a segment is played: a skip lands this far before it. In media time.
+     * Independent of the delay before a skip, which the listener chooses.
      */
     @VisibleForTesting
-    static final long SKIP_BUFFER_MS = 3000;
+    static final long END_MARGIN_MS = 3000;
 
     /** A jump shorter than this is not worth doing; such a segment simply plays. */
     @VisibleForTesting
@@ -89,7 +90,7 @@ class PlaybackServiceAdSkipper {
 
     /** Segments closer than this are one break: one jump, from the first lead-in to the last end. */
     @VisibleForTesting
-    static final long CHAIN_GAP_MS = 2 * SKIP_BUFFER_MS;
+    static final long CHAIN_GAP_MS = 6000;
 
     /**
      * For this long (wall clock) after a skip, seeking back into the skipped stretch undoes the
@@ -338,7 +339,7 @@ class PlaybackServiceAdSkipper {
         }
         float minConfidence = Prefs.getAdSkipMinConfidence();
         AdSegment segment = findSegmentToSkip(segments, suppressed, position,
-                service.getCurrentPlaybackSpeed(), minConfidence);
+                service.getCurrentPlaybackSpeed(), minConfidence, Prefs.getAdSkipDelayMs());
         if (segment == null) {
             return;
         }
@@ -488,13 +489,14 @@ class PlaybackServiceAdSkipper {
      * @param positionMs    the current playback position
      * @param speed         the current playback speed; values that are not positive read as 1
      * @param minConfidence the confidence a detected segment needs, from the sensitivity setting
+     * @param delayMs       how much of a segment plays before it is skipped, in media time
      * @return the segment to skip, or null when nothing should happen
      */
     @Nullable
     @VisibleForTesting
     static AdSegment findSegmentToSkip(@NonNull List<AdSegment> segments,
                                        @NonNull SuppressedRanges suppressed, long positionMs,
-                                       float speed, float minConfidence) {
+                                       float speed, float minConfidence, long delayMs) {
         for (AdSegment segment : segments) {
             if (!segment.isEnabled() || suppressed.covers(segment)) {
                 continue;
@@ -506,10 +508,10 @@ class PlaybackServiceAdSkipper {
             if (!AdSkipUtils.meetsThreshold(segment, minConfidence)) {
                 continue;
             }
-            if (!isLongEnoughToSkip(segment)) {
+            if (!isLongEnoughToSkip(segment, delayMs)) {
                 continue;
             }
-            long skipFrom = segment.getStartMs() + SKIP_BUFFER_MS;
+            long skipFrom = segment.getStartMs() + delayMs;
             if (positionMs < skipFrom) {
                 // Still in the lead-in that is played on purpose; the skip comes once it is over.
                 return null;
@@ -529,27 +531,27 @@ class PlaybackServiceAdSkipper {
 
     /** True when the segment leaves at least {@link #MIN_SKIP_MS} between its two margins. */
     @VisibleForTesting
-    static boolean isLongEnoughToSkip(@NonNull AdSegment segment) {
-        return segment.getDurationMs() - 2 * SKIP_BUFFER_MS >= MIN_SKIP_MS;
+    static boolean isLongEnoughToSkip(@NonNull AdSegment segment, long delayMs) {
+        return segment.getDurationMs() - delayMs - END_MARGIN_MS >= MIN_SKIP_MS;
     }
 
     /**
      * Where to seek to in order to leave a break ending at {@code endMs} behind:
-     * {@link #SKIP_BUFFER_MS} before its end, and never past the very end of the episode.
+     * {@link #END_MARGIN_MS} before its end, and never past the very end of the episode.
      */
     @VisibleForTesting
     static long skipTarget(long endMs, long durationMs) {
-        return clampToEpisode(endMs - SKIP_BUFFER_MS, durationMs);
+        return clampToEpisode(endMs - END_MARGIN_MS, durationMs);
     }
 
     /**
      * Where the "skip ad" button lands: like {@link #skipTarget}, except that inside the closing
-     * margin (or in a segment shorter than both margins) it goes to the segment's end, because
+     * margin (or in a segment shorter than it) it goes to the segment's end, because
      * the listener asked to get past the ad.
      */
     @VisibleForTesting
     static long manualSkipTarget(long endMs, long positionMs, long durationMs) {
-        long target = endMs - SKIP_BUFFER_MS;
+        long target = endMs - END_MARGIN_MS;
         if (target <= positionMs) {
             target = endMs;
         }

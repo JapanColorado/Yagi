@@ -239,7 +239,7 @@ classes on the JVM.
   hand; the misses and false skips of the Claude column were read against the transcripts, and
   the labels held up.
 - `score.py` simulates the player rather than counting overlaps: a segment above the threshold is
-  skipped from 3 s after its start to 3 s before its end, a break (spots less than 5 s apart) is
+  skipped from 3 s after its start (the default "Wait before skipping") to 3 s before its end, a break (spots less than 5 s apart) is
   hit when 70 % of its skippable part is skipped, and "lost" is show content (not ad, self-promo
   or neutral) that would be skipped.
 

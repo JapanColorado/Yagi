@@ -16,6 +16,14 @@
         android:key="pref_ad_skip_sensitivity"
         android:summary="@string/pref_ad_skip_sensitivity_sum"
         android:title="@string/pref_ad_skip_sensitivity_title" />
+    <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
+        android:layout="@layout/list_item_view"
+        android:defaultValue="3"
+        android:entries="@array/ad_skip_delay_options"
+        android:entryValues="@array/ad_skip_delay_values"
+        android:key="pref_ad_skip_delay_secs"
+        android:summary="@string/pref_ad_skip_delay_sum"
+        android:title="@string/pref_ad_skip_delay_title" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:layout="@layout/list_item_view_switch"
         android:defaultValue="true"

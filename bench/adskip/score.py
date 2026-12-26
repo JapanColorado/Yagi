@@ -1,8 +1,8 @@
 """Scores what each method found (DATA/out/<tag>/<id>.json) against the labels (DATA/truth/<id>.json).
 
 It simulates the player: a segment that passes the sensitivity threshold is skipped from 3 s after
-its start to 3 s before its end (PlaybackServiceAdSkipper.SKIP_BUFFER_MS), and only when that leaves
-at least 3 s to jump. Then, per method and threshold:
+its start (the default "Wait before skipping", AdSkipPrefs.DEFAULT_DELAY_SECS) to 3 s before its end
+(PlaybackServiceAdSkipper.END_MARGIN_MS), and only when that leaves at least 3 s to jump. Then, per method and threshold:
   breaks   ad breaks (ads less than 5 s apart joined) of which at least 70 % of the skippable part
            was skipped, out of all breaks
   ad%      share of ad time skipped (of the skippable part: each break minus its 3 s margins)

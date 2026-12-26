@@ -83,6 +83,7 @@ object Prefs {
     // Ad auto-skip
     const val PREF_AD_SKIP_ENABLED = "pref_ad_skip_enabled"
     const val PREF_AD_SKIP_SENSITIVITY = "pref_ad_skip_sensitivity"
+    const val PREF_AD_SKIP_DELAY_SECS = "pref_ad_skip_delay_secs"
     const val PREF_AD_SKIP_ANALYZE_ON_DOWNLOAD = "pref_ad_skip_analyze_on_download"
     const val PREF_AD_SKIP_SHOW_SNACKBAR = "pref_ad_skip_show_snackbar"
     const val PREF_AD_SKIP_ANALYZED_MEDIA = "pref_ad_skip_analyzed_media"
@@ -610,6 +611,11 @@ object Prefs {
     @JvmStatic
     val adSkipMinConfidence: Float
         get() = AdSkipPrefs.adSkipMinConfidence
+
+    /** How much of an ad plays before it is skipped, in ms of the episode (default 3000). */
+    @JvmStatic
+    val adSkipDelayMs: Long
+        get() = AdSkipPrefs.adSkipDelayMs
 
     /** Whether a finished download queues an ad analysis run for that episode. */
     @JvmStatic
