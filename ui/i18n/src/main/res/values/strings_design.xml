@@ -43,4 +43,13 @@
     <string name="up_next_then_header">Then %1$s · %2$d</string>
     <string name="feed_queue_new">Add new episodes to the queue</string>
     <string name="feed_queue_new_summary">Episodes this podcast publishes from now on join the queue by themselves</string>
+
+    <!-- Settings > Ad skipping. The summary's %1$s is one of the choices below it. -->
+    <string name="pref_ad_skip_delay_title">Wait before skipping</string>
+    <string name="pref_ad_skip_delay_sum">How much of an ad plays before it is skipped, in case the show is still talking: %1$s</string>
+    <string name="ad_skip_delay_none">None</string>
+    <string name="ad_skip_delay_1">1 second</string>
+    <string name="ad_skip_delay_2">2 seconds</string>
+    <string name="ad_skip_delay_3">3 seconds</string>
+    <string name="ad_skip_delay_5">5 seconds</string>
 </resources>

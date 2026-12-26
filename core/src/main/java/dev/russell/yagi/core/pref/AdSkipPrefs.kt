@@ -8,7 +8,8 @@ import dev.russell.yagi.core.pref.PrefsStore.prefs
 /**
  * Owns the global ad auto-skip settings: the default on/off state (a feed can override it, see
  * `AdSkipUtils`), how sure the detector has to be before a segment is skipped (the "sensitivity"
- * list preference and the confidence threshold derived from it), whether a finished download queues an analysis run, and whether the player
+ * list preference and the confidence threshold derived from it), how much of an ad plays before it
+ * is skipped, whether a finished download queues an analysis run, and whether the player
  * announces a skip with a snackbar. It reads and writes through [PrefsStore]; [Prefs] exposes
  * every member of it unchanged.
  *
@@ -35,6 +36,9 @@ internal object AdSkipPrefs {
 
     /** Skip eagerly, from 0.45 confidence upwards, accepting more false positives. */
     const val SENSITIVITY_HIGH = "high"
+
+    /** Seconds of an ad that play before it is skipped, unless the user chose otherwise. */
+    const val DEFAULT_DELAY_SECS = 3
 
     private const val MIN_CONFIDENCE_LOW = 0.75f
     private const val MIN_CONFIDENCE_MEDIUM = 0.60f
@@ -63,6 +67,19 @@ internal object AdSkipPrefs {
             SENSITIVITY_LOW -> MIN_CONFIDENCE_LOW
             SENSITIVITY_HIGH -> MIN_CONFIDENCE_HIGH
             else -> MIN_CONFIDENCE_MEDIUM
+        }
+
+    /**
+     * How much of an ad plays before it is skipped, in milliseconds of the episode (so at double
+     * speed it takes half as long). Stored in seconds, as the string a list preference writes;
+     * an unusable stored value reads as the default. It only moves the start of a skip: where
+     * the skip lands and which ads count as one break do not depend on it.
+     */
+    val adSkipDelayMs: Long
+        get() {
+            val secs = getString(Prefs.PREF_AD_SKIP_DELAY_SECS, DEFAULT_DELAY_SECS.toString())
+                .toIntOrNull()?.takeIf { it >= 0 } ?: DEFAULT_DELAY_SECS
+            return secs * 1000L
         }
 
     var isAdSkipAnalyzeOnDownload: Boolean

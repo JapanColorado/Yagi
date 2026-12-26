@@ -13,6 +13,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.Toast;
 
+import androidx.annotation.ArrayRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -66,7 +67,11 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.pref_ad_skip);
-        buildAdSkipSensitivityPreference();
+        showChoiceInSummary(Prefs.PREF_AD_SKIP_SENSITIVITY, R.array.ad_skip_sensitivity_values,
+                R.array.ad_skip_sensitivity_options, R.string.pref_ad_skip_sensitivity_sum);
+        // Read by the player every second, so a change needs no event.
+        showChoiceInSummary(Prefs.PREF_AD_SKIP_DELAY_SECS, R.array.ad_skip_delay_values,
+                R.array.ad_skip_delay_options, R.string.pref_ad_skip_delay_sum);
         Preference claudeKey = findPreference(PREF_CLAUDE_KEY);
         if (claudeKey != null) {
             claudeKey.setOnPreferenceClickListener(preference -> {
@@ -298,27 +303,26 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
     }
 
     /** The list preference shows the chosen entry in its summary, both on open and after every change. */
-    private void buildAdSkipSensitivityPreference() {
+    private void showChoiceInSummary(@NonNull String key, @ArrayRes int valuesRes,
+                                     @ArrayRes int optionsRes, @StringRes int summaryRes) {
         final Resources res = requireActivity().getResources();
         final Map<String, String> options = new ArrayMap<>();
-        String[] keys = res.getStringArray(R.array.ad_skip_sensitivity_values);
-        String[] values = res.getStringArray(R.array.ad_skip_sensitivity_options);
+        String[] keys = res.getStringArray(valuesRes);
+        String[] values = res.getStringArray(optionsRes);
         for (int i = 0; i < keys.length; i++) {
             options.put(keys[i], values[i]);
         }
 
-        ListPreference pref = findPreference(Prefs.PREF_AD_SKIP_SENSITIVITY);
+        ListPreference pref = findPreference(key);
         if (pref == null) {
-            throw new IllegalArgumentException("Preference with key '"
-                    + Prefs.PREF_AD_SKIP_SENSITIVITY + "' is not found");
+            throw new IllegalArgumentException("Preference with key '" + key + "' is not found");
         }
-        pref.setSummary(res.getString(R.string.pref_ad_skip_sensitivity_sum, options.get(pref.getValue())));
+        pref.setSummary(res.getString(summaryRes, options.get(pref.getValue())));
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
             if (!(newValue instanceof String)) {
                 return false;
             }
-            pref.setSummary(res.getString(R.string.pref_ad_skip_sensitivity_sum,
-                    options.get((String) newValue)));
+            pref.setSummary(res.getString(summaryRes, options.get((String) newValue)));
             return true;
         });
     }
