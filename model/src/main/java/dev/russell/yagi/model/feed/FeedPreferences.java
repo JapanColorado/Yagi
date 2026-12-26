@@ -102,6 +102,7 @@ public class FeedPreferences implements Serializable {
      */
     @Nullable
     private Boolean videoOverride = null;
+    private boolean queueNewEpisodes = false;
     private final Set<String> tags = new HashSet<>();
 
     /**
@@ -130,6 +131,15 @@ public class FeedPreferences implements Serializable {
     /** @param override TRUE or FALSE for this feed's own choice, null to follow the default. */
     public void setVideoOverride(@Nullable Boolean override) {
         this.videoOverride = override;
+    }
+
+    /** Whether episodes this feed publishes from now on are added to the queue by themselves. */
+    public boolean isQueueNewEpisodes() {
+        return queueNewEpisodes;
+    }
+
+    public void setQueueNewEpisodes(boolean queueNewEpisodes) {
+        this.queueNewEpisodes = queueNewEpisodes;
     }
 
     public FeedPreferences(long feedID, boolean autoDownload, AutoDeleteAction autoDeleteAction,

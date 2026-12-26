@@ -11,8 +11,6 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -21,7 +19,6 @@ import java.util.concurrent.RejectedExecutionException;
 
 import dev.russell.yagi.core.feed.LocalFeedUpdater;
 import dev.russell.yagi.core.storage.DBReader;
-import dev.russell.yagi.core.storage.DBTasks;
 import dev.russell.yagi.core.storage.DBWriter;
 import dev.russell.yagi.core.storage.EpisodeCleanupAlgorithmFactory;
 import dev.russell.yagi.event.FeedItemEvent;
@@ -87,7 +84,7 @@ class DownloadPipeline {
     /** Cancels the download of one url, on the enqueue thread. */
     void cancel(String url) {
         downloadEnqueueExecutor.execute(() -> {
-            queue.cancel(context.getApplicationContext(), url);
+            queue.cancel(url);
             notifier.postDownloaders();
             stopServiceIfEverythingDone.run();
         });
@@ -263,48 +260,6 @@ class DownloadPipeline {
         }
         notifier.postDownloaders();
         stopServiceIfEverythingDone.run();
-
-        // Add to-download items to the queue before actual download completed
-        // so that the resulting queue order is the same as when download is clicked
-        enqueueFeedItems(requests);
-    }
-
-    private void enqueueFeedItems(@NonNull List<DownloadRequest> requests) {
-        List<FeedItem> feedItems = new ArrayList<>();
-        for (DownloadRequest request : requests) {
-            if (request.getFeedfileType() == FeedMedia.FEEDFILETYPE_FEEDMEDIA) {
-                long mediaId = request.getFeedfileId();
-                FeedMedia media = DBReader.getFeedMedia(mediaId);
-                if (media == null) {
-                    Log.w(TAG, "enqueueFeedItems() : FeedFile Id " + mediaId + " is not found. ignore it.");
-                    continue;
-                }
-                feedItems.add(media.getItem());
-            }
-        }
-        List<FeedItem> actuallyEnqueued = Collections.emptyList();
-        try {
-            actuallyEnqueued = DBTasks.enqueueFeedItemsToDownload(context.getApplicationContext(), feedItems);
-        } catch (InterruptedException | ExecutionException e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
-            // Safe to continue: the downloads themselves still run. Only the "was enqueued by this
-            // download" bookkeeping is missing, so cancelling one of them will not undo the enqueue.
-            Log.e(TAG, "Failed to enqueue items for download", e);
-        }
-
-        for (DownloadRequest request : requests) {
-            if (request.getFeedfileType() != FeedMedia.FEEDFILETYPE_FEEDMEDIA) {
-                continue;
-            }
-            final long mediaId = request.getFeedfileId();
-            for (FeedItem item : actuallyEnqueued) {
-                if (item.getMedia() != null && item.getMedia().getId() == mediaId) {
-                    request.setMediaEnqueued(true);
-                }
-            }
-        }
     }
 
     private void enqueueAll(Intent intent) {

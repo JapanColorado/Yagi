@@ -35,6 +35,7 @@ import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
 import dev.russell.yagi.model.feed.SortOrder;
+import dev.russell.yagi.model.feed.Playlist;
 
 /**
  * Implements methods for accessing the database.
@@ -130,6 +131,7 @@ public class Db {
     public static final String KEY_FEED_PLAYBACK_SPEED = DbSchema.KEY_FEED_PLAYBACK_SPEED;
     public static final String KEY_FEED_AD_SKIP_OVERRIDE = DbSchema.KEY_FEED_AD_SKIP_OVERRIDE;
     public static final String KEY_FEED_VIDEO_OVERRIDE = DbSchema.KEY_FEED_VIDEO_OVERRIDE;
+    public static final String KEY_FEED_QUEUE_NEW = DbSchema.KEY_FEED_QUEUE_NEW;
     public static final String KEY_DISC_NUMBER = DbSchema.KEY_DISC_NUMBER;
     public static final String KEY_TRACK_NUMBER = DbSchema.KEY_TRACK_NUMBER;
     public static final String KEY_AD_START_MS = DbSchema.KEY_AD_START_MS;
@@ -823,10 +825,10 @@ public class Db {
     // Queue
     // ---------------------------------------------------------------------------------------
 
-    // The methods without a playlist id work on the active playlist.
+    // The methods without a playlist id work on the queue.
 
     public void setQueue(List<FeedItem> queue) {
-        setQueue(getActivePlaylistId(), queue);
+        setQueue(getQueueId(), queue);
     }
 
     public void setQueue(long playlistId, List<FeedItem> queue) {
@@ -834,7 +836,7 @@ public class Db {
     }
 
     public void clearQueue() {
-        clearQueue(getActivePlaylistId());
+        clearQueue(getQueueId());
     }
 
     public void clearQueue(long playlistId) {
@@ -842,11 +844,11 @@ public class Db {
     }
 
     /**
-     * Returns a cursor which contains all feed items in the active playlist. The returned
+     * Returns a cursor which contains all feed items in the queue. The returned
      * cursor uses the FEEDITEM_SEL_FI_SMALL selection.
      */
     public final Cursor getQueueCursor() {
-        return getQueueCursor(getActivePlaylistId());
+        return getQueueCursor(getQueueId());
     }
 
     public final Cursor getQueueCursor(long playlistId) {
@@ -854,44 +856,42 @@ public class Db {
     }
 
     public Cursor getQueueIDCursor() {
-        return getQueueIDCursor(getActivePlaylistId());
+        return getQueueIDCursor(getQueueId());
     }
 
     public Cursor getQueueIDCursor(long playlistId) {
         return queueDao.getQueueIDCursor(playlistId);
     }
 
-    public Cursor getNextInQueue(final FeedItem item) {
-        return getNextInQueue(getActivePlaylistId(), item);
-    }
-
-    public Cursor getNextInQueue(long playlistId, final FeedItem item) {
-        return queueDao.getNextInQueue(playlistId, item);
-    }
-
     public int getQueueSize() {
-        return queueDao.getQueueSize(getActivePlaylistId());
+        return queueDao.getQueueSize(getQueueId());
     }
 
     // ---------------------------------------------------------------------------------------
     // Playlists
     // ---------------------------------------------------------------------------------------
 
-    /** Columns: id, name (null for the untitled default), active (0/1), number of episodes. */
+    /** Columns: id, name (null when never named), active (0/1), number of episodes. */
     public Cursor getPlaylistsCursor() {
         return playlistDao.getPlaylistsCursor();
     }
 
-    public long getActivePlaylistId() {
-        return playlistDao.getActivePlaylistId();
+    /** The id of the queue, which is made if the database lost it. */
+    public long getQueueId() {
+        return playlistDao.getQueueId();
+    }
+
+    /** The playlist that goes on whenever the queue is empty, or {@link Playlist#NO_PLAYLIST}. */
+    public long getCurrentPlaylistId() {
+        return playlistDao.getCurrentPlaylistId();
     }
 
     public boolean playlistExists(long playlistId) {
         return playlistDao.exists(playlistId);
     }
 
-    public void setActivePlaylist(long playlistId) {
-        playlistDao.setActivePlaylist(playlistId);
+    public void setCurrentPlaylist(long playlistId) {
+        playlistDao.setCurrentPlaylist(playlistId);
     }
 
     public long createPlaylist(@Nullable String name) {

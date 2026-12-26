@@ -8,12 +8,18 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * One of the user's playlists. Exactly one is active: it is the queue that playback follows and
- * that "add to playlist", "play next" and the other queue actions use. The default playlist that
- * every database starts with has no name of its own until the user gives it one, and shows the
- * app's word for playlist instead.
+ * The queue, or one of the user's playlists. The queue is the playlist with {@link #QUEUE_ID}: it
+ * always exists, it plays first, and "add to queue", "play next" and "play last" go there. The
+ * others hold what the user puts in them and play when the user starts one; the one started last
+ * is the current one ({@link #isCurrent()}), which goes on whenever the queue is empty.
  */
 public class Playlist {
+
+    /** The id of the queue. Every other playlist has a higher one. */
+    public static final long QUEUE_ID = 1;
+
+    /** Stands for "no playlist" where a playlist id is expected. */
+    public static final long NO_PLAYLIST = 0;
 
     private final long id;
     @Nullable
@@ -32,20 +38,26 @@ public class Playlist {
         return id;
     }
 
-    /** The name the user gave it, or null for the untitled default playlist. */
+    /** True for the queue, false for a playlist the user made. */
+    public boolean isQueue() {
+        return id == QUEUE_ID;
+    }
+
+    /** The name the user gave it. The queue's, if it has one, is from before it was the queue. */
     @Nullable
     public String getName() {
         return name;
     }
 
-    /** The name to show: its own, or {@code defaultName} when it has none. */
+    /** The name to show: {@code queueName}, the app's word for it, for the queue. */
     @NonNull
-    public String getDisplayName(@NonNull String defaultName) {
-        return name == null || name.trim().isEmpty() ? defaultName : name;
+    public String getDisplayName(@NonNull String queueName) {
+        return isQueue() || name == null || name.trim().isEmpty() ? queueName : name;
     }
 
-    public boolean isActive() {
-        return active;
+    /** True for the playlist the user is listening to: it goes on whenever the queue is empty. */
+    public boolean isCurrent() {
+        return active && !isQueue();
     }
 
     /** Number of episodes in it. */
@@ -66,22 +78,22 @@ public class Playlist {
     @NonNull
     public static List<Playlist> withName(@NonNull List<Playlist> playlists,
                                           @NonNull String name,
-                                          @NonNull String defaultName) {
+                                          @NonNull String queueName) {
         String wanted = normalizeName(name);
         ArrayList<Playlist> out = new ArrayList<>();
         for (Playlist playlist : playlists) {
-            if (normalizeName(playlist.getDisplayName(defaultName)).equals(wanted)) {
+            if (normalizeName(playlist.getDisplayName(queueName)).equals(wanted)) {
                 out.add(playlist);
             }
         }
         return out;
     }
 
-    /** The active playlist of the list, or null when none is marked active. */
+    /** The playlist with this id, or null when the list does not have it. */
     @Nullable
-    public static Playlist active(@NonNull List<Playlist> playlists) {
+    public static Playlist withId(@NonNull List<Playlist> playlists, long id) {
         for (Playlist playlist : playlists) {
-            if (playlist.isActive()) {
+            if (playlist.getId() == id) {
                 return playlist;
             }
         }

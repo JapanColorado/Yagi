@@ -425,8 +425,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Använd en nätverksproxy</string>
   <string name="pref_no_browser_found">Ingen webbläsare hittades.</string>
-  <string name="pref_enqueue_downloaded_title">Köa nedladdad</string>
-  <string name="pref_enqueue_downloaded_summary">Lägg nedladdade episoder i uppspelningskön</string>
   <string name="pref_skip_silence_title">Hoppa över tystnad i ljud</string>
   <string name="pref_back_button_behavior_title">Tillbakaknappens beteende</string>
   <string name="pref_back_button_behavior_sum">Byt tillbakaknappens beteende.</string>

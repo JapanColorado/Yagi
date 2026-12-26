@@ -407,8 +407,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Configurar proxy de red</string>
   <string name="pref_no_browser_found">No se ha encontrado un navegador web.</string>
-  <string name="pref_enqueue_downloaded_title">Añadir descargados a la cola</string>
-  <string name="pref_enqueue_downloaded_summary">Añadir episodios descargados a la cola</string>
   <string name="pref_skip_silence_title">Saltar silencio en audio</string>
   <string name="pref_back_button_behavior_title">Comportamiento del botón de retroceso</string>
   <string name="pref_back_button_behavior_sum">Cambiar el comportamiento del botón de retroceso.</string>

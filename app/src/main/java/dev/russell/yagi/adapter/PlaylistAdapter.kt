@@ -4,6 +4,7 @@ import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.fragment.swipeactions.SwipeActions
+import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.viewholder.EpisodeItemViewHolder
 import android.annotation.SuppressLint
 import android.util.Log
@@ -13,13 +14,21 @@ import android.view.MotionEvent
 import android.view.View
 
 /**
- * List adapter for the queue.
+ * List adapter for the Playlist page: the queue, or the playlist [shownPlaylist] says.
  */
 open class PlaylistAdapter(
     mainActivity: MainActivity,
-    private val swipeActions: SwipeActions
+    private val swipeActions: SwipeActions,
+    private val shownPlaylist: () -> Long
 ) : EpisodeItemListAdapter(mainActivity, R.menu.playlist_action_menus) {
     private var dragDropEnabled: Boolean
+
+    override val playlistId: Long
+        get() = shownPlaylist()
+
+    private val showsQueue: Boolean
+        get() = playlistId == Playlist.QUEUE_ID
+
     fun updateDragDropEnabled() {
         dragDropEnabled = !(Prefs.isPlaylistKeepSorted || Prefs.isPlaylistLocked)
         notifyDataSetChanged()
@@ -52,8 +61,10 @@ open class PlaylistAdapter(
                 false
             }
         }
-        holder.isInQueue.visibility = View.GONE
-        // The queue does not show sizes: stop the size lookup bind() may have started, which
+        if (showsQueue) {
+            holder.isInQueue.visibility = View.GONE
+        }
+        // The page does not show sizes: stop the size lookup bind() may have started, which
         // would make the size reappear when it answers.
         holder.cancelPendingWork()
         holder.size.visibility = View.GONE
@@ -65,8 +76,12 @@ open class PlaylistAdapter(
         val inflater = hostActivity.menuInflater
         inflater.inflate(R.menu.queue_context, menu)
         super.onCreateContextMenu(menu, v, menuInfo)
-        // "Play last" is "Move to bottom" here; the queue keeps its own item for it
-        menu.findItem(R.id.play_last_item)?.isVisible = false
+        if (showsQueue) {
+            // "Play last" is "Move to bottom" here; the queue keeps its own item for it
+            menu.findItem(R.id.play_last_item)?.isVisible = false
+        }
+        menu.findItem(R.id.remove_from_playlist_item).isVisible =
+            !showsQueue && !inActionMode() && longPressedItem != null
         val pressed = longPressedItem
         if (pressed == null || itemCount == 0) {
             // super already bailed out; nothing sensible to show for a vanished row

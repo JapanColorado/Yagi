@@ -33,7 +33,6 @@ public class DownloadRequest implements Parcelable {
     private long soFar;
     private long size;
     private int statusMsg;
-    private boolean mediaEnqueued;
     private boolean initiatedByUser;
 
     public boolean isNeedAutoSubscribe() {
@@ -70,26 +69,26 @@ public class DownloadRequest implements Parcelable {
     public DownloadRequest(@NonNull String destination, @NonNull String source, @NonNull String title, long feedfileId,
                            int feedfileType, String username, String password, boolean deleteOnFailure,
                            Bundle arguments, boolean initiatedByUser) {
-        this(destination, source, title, feedfileId, feedfileType, null, deleteOnFailure, username, password, false,
+        this(destination, source, title, feedfileId, feedfileType, null, deleteOnFailure, username, password,
              arguments, initiatedByUser,false,"");
     }
 
     private DownloadRequest(Builder builder) {
         this(builder.destination, builder.source, builder.title, builder.feedfileId, builder.feedfileType,
-             builder.lastModified, builder.deleteOnFailure, builder.username, builder.password, false,
+             builder.lastModified, builder.deleteOnFailure, builder.username, builder.password,
              builder.arguments != null ? builder.arguments : new Bundle(), builder.initiatedByUser,builder.needAutoSubscribe,builder.itunesFeedId);
     }
 
     private DownloadRequest(Parcel in) {
         this(in.readString(), in.readString(), in.readString(), in.readLong(), in.readInt(), in.readString(),
-             in.readByte() > 0, nullIfEmpty(in.readString()), nullIfEmpty(in.readString()), in.readByte() > 0,
+             in.readByte() > 0, nullIfEmpty(in.readString()), nullIfEmpty(in.readString()),
              in.readBundle(), in.readByte() > 0,in.readByte() > 0,in.readString());
         this.retryCount = in.readInt();
     }
 
     private DownloadRequest(String destination, String source, String title, long feedfileId, int feedfileType,
                             String lastModified, boolean deleteOnFailure, String username, String password,
-                            boolean mediaEnqueued, Bundle arguments, boolean initiatedByUser, boolean needAutoSubscribe,String itunesFeedId) {
+                            Bundle arguments, boolean initiatedByUser, boolean needAutoSubscribe,String itunesFeedId) {
         this.destination = destination;
         this.source = source;
         this.title = title;
@@ -99,7 +98,6 @@ public class DownloadRequest implements Parcelable {
         this.deleteOnFailure = deleteOnFailure;
         this.username = username;
         this.password = password;
-        this.mediaEnqueued = mediaEnqueued;
         this.arguments = arguments;
         this.initiatedByUser = initiatedByUser;
         this.needAutoSubscribe = needAutoSubscribe;
@@ -127,7 +125,6 @@ public class DownloadRequest implements Parcelable {
         // see: https://stackoverflow.com/a/22926342
         dest.writeString(nonNullString(username));
         dest.writeString(nonNullString(password));
-        dest.writeByte((mediaEnqueued) ? (byte) 1 : 0);
         dest.writeBundle(arguments);
         dest.writeByte(initiatedByUser ? (byte) 1 : 0);
         dest.writeByte(needAutoSubscribe ? (byte) 1 : 0);
@@ -177,7 +174,6 @@ public class DownloadRequest implements Parcelable {
         if (title != null ? !title.equals(that.title) : that.title != null) return false;
         if (username != null ? !username.equals(that.username) : that.username != null)
             return false;
-        if (mediaEnqueued != that.mediaEnqueued) return false;
         if (initiatedByUser != that.initiatedByUser) return false;
         return true;
     }
@@ -198,7 +194,6 @@ public class DownloadRequest implements Parcelable {
         result = 31 * result + (int) (soFar ^ (soFar >>> 32));
         result = 31 * result + (int) (size ^ (size >>> 32));
         result = 31 * result + statusMsg;
-        result = 31 * result + (mediaEnqueued ? 1 : 0);
         return result;
     }
 
@@ -280,20 +275,8 @@ public class DownloadRequest implements Parcelable {
         return deleteOnFailure;
     }
 
-    public boolean isMediaEnqueued() {
-        return mediaEnqueued;
-    }
-
     public boolean isInitiatedByUser() {
         return initiatedByUser;
-    }
-
-    /**
-     * Set to true if the media is enqueued because of this download.
-     * The state is helpful if the download is cancelled, and undoing the enqueue is needed.
-     */
-    public void setMediaEnqueued(boolean mediaEnqueued) {
-        this.mediaEnqueued = mediaEnqueued;
     }
 
     public Bundle getArguments() {

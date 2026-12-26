@@ -45,7 +45,6 @@ import dev.russell.yagi.model.download.DownloadStatus;
 import dev.russell.yagi.core.sync.SyncService;
 import dev.russell.yagi.core.sync.queue.SynchronizationQueueSink;
 import dev.russell.yagi.model.download.DownloadError;
-import dev.russell.yagi.core.util.LongList;
 import dev.russell.yagi.core.util.comparator.FeedItemPubdateComparator;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.EpisodeSearchOptions;
@@ -327,21 +326,6 @@ public final class DBTasks {
         return missing.size();
     }
 
-    public static List<FeedItem> enqueueFeedItemsToDownload(final Context context,
-                       List<FeedItem> items) throws InterruptedException, ExecutionException {
-        List<FeedItem> itemsToEnqueue = new ArrayList<>();
-        if (Prefs.enqueueDownloadedEpisodes()) {
-            LongList queueIDList = DBReader.getQueueIDList();
-            for (FeedItem item : items) {
-                if (!queueIDList.contains(item.getId())) {
-                    itemsToEnqueue.add(item);
-                }
-            }
-            DBWriter.addQueueItem(context, false, itemsToEnqueue.toArray(new FeedItem[0])).get();
-        }
-        return itemsToEnqueue;
-    }
-
     /**
      * Looks for non-downloaded episodes in the queue or list of unread items and request a download if
      * 1. Network is available
@@ -490,6 +474,7 @@ public final class DBTasks {
     public static synchronized Feed updateFeed(Context context, Feed newFeed, boolean removeUnlistedItems) {
         Feed resultFeed;
         List<FeedItem> unlistedItems = new ArrayList<>();
+        List<FeedItem> newEpisodes = new ArrayList<>();
         boolean credentialsChanged = false;
 
         Db adapter = Db.getInstance();
@@ -618,6 +603,7 @@ public final class DBTasks {
                         Log.d(TAG, "Marking item published on " + item.getPubDate()
                                 + " new, prior most recent date = " + priorMostRecentDate);
                         item.setNew();
+                        newEpisodes.add(item);
                     }
                 }
             }
@@ -660,6 +646,7 @@ public final class DBTasks {
                     savedFeed.setSubscribed(true);
                     DBWriter.subscribeFeed(savedFeed, context).get();
                 }
+                addToQueueIfWanted(context, savedFeed, newEpisodes);
             }
             if (removeUnlistedItems) {
                 DBWriter.deleteFeedItems(context, unlistedItems).get();
@@ -682,6 +669,25 @@ public final class DBTasks {
         }
 
         return resultFeed;
+    }
+
+    /**
+     * Adds the episodes a refresh found to the queue, oldest first, when the user turned that on
+     * for the podcast. They stay marked as new.
+     */
+    private static void addToQueueIfWanted(Context context, Feed feed, List<FeedItem> newEpisodes)
+            throws InterruptedException, ExecutionException {
+        if (newEpisodes.isEmpty() || !feed.isSubscribed() || !feed.getPreferences().isQueueNewEpisodes()) {
+            return;
+        }
+        List<FeedItem> oldestFirst = new ArrayList<>();
+        for (FeedItem item : newEpisodes) {
+            if (item.getMedia() != null) {
+                oldestFirst.add(item);
+            }
+        }
+        Collections.sort(oldestFirst, Collections.reverseOrder(new FeedItemPubdateComparator()));
+        DBWriter.addQueueItem(context, false, oldestFirst.toArray(new FeedItem[0])).get();
     }
 
     private static String duplicateEpisodeDetails(FeedItem item) {

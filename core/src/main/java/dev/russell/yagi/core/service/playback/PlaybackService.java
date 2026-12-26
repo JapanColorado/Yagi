@@ -569,7 +569,6 @@ public class PlaybackService extends MediaBrowserServiceCompat {
         stateManager.startForeground(R.id.notification_playing, notificationUpdater.build());
         recreateMediaSessionIfNeeded();
         updateNotificationAndMediaSession(playable);
-        addPlayableToQueue(playable);
     }
 
     /**
@@ -1142,13 +1141,6 @@ public class PlaybackService extends MediaBrowserServiceCompat {
     void cancelPositionObserver() {
         if (positionEventTimer != null) {
             positionEventTimer.dispose();
-        }
-    }
-
-    private void addPlayableToQueue(Playable playable) {
-        if (playable instanceof FeedMedia) {
-            long itemId = ((FeedMedia) playable).getItem().getId();
-            DBWriter.addQueueItem(this, false, true, itemId);
         }
     }
 

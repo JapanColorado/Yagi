@@ -413,8 +413,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Nastavit síťovou proxy</string>
   <string name="pref_no_browser_found">Webový prohlížeč nenalezen.</string>
-  <string name="pref_enqueue_downloaded_title">Zařadit stažené</string>
-  <string name="pref_enqueue_downloaded_summary">Přidat stažené epizody do fronty</string>
     <string name="pref_skip_silence_title">Přeskočit ticho v audio souboru</string>
   <string name="pref_back_button_behavior_title">Chování tlačítka zpět</string>
   <string name="pref_back_button_behavior_sum">Změnit chování tlačítka zpět.</string>

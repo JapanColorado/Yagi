@@ -22,6 +22,15 @@
         android:title="@string/episode_notification"
         app:icon="@drawable/ic_notifications" />
 
+    <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
+        android:defaultValue="false"
+        android:dependency="keepUpdated"
+        android:key="queueNewEpisodes"
+        android:layout="@layout/list_item_view_switch"
+        android:summary="@string/feed_queue_new_summary"
+        android:title="@string/feed_queue_new"
+        app:icon="@drawable/ic_playlist" />
+
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
         android:key="tags"
         android:layout="@layout/list_item_view_no_title"

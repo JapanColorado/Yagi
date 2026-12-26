@@ -13,6 +13,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 import dev.russell.yagi.core.R;
+import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.core.service.download.DownloadRequest;
 import dev.russell.yagi.core.service.download.DownloadRequestCreator;
 import dev.russell.yagi.core.service.download.HttpDownloader;
@@ -163,10 +164,11 @@ public final class DbLibrary implements Library {
     @NonNull
     @Override
     public List<PlaylistInfo> playlists() {
-        String defaultName = context.getString(R.string.playlist_label);
+        String queueName = context.getString(R.string.queue_label);
         List<PlaylistInfo> out = new ArrayList<>();
         for (Playlist playlist : DBReader.getPlaylists()) {
-            out.add(new PlaylistInfo(playlist.getId(), playlist.getDisplayName(defaultName), playlist.isActive()));
+            out.add(new PlaylistInfo(playlist.getId(), playlist.getDisplayName(queueName),
+                    playlist.isQueue() ? playlist.getName() : null, playlist.isCurrent()));
         }
         return out;
     }
@@ -189,7 +191,7 @@ public final class DbLibrary implements Library {
 
     @Override
     public void dequeue(long playlistId, long episodeId) throws ChangeFailure {
-        await(DBWriter.removeFromPlaylist(context, playlistId, episodeId), "removing from the playlist");
+        await(DBWriter.removeFromPlaylist(context, playlistId, false, episodeId), "removing from the playlist");
     }
 
     @Override
@@ -227,12 +229,13 @@ public final class DbLibrary implements Library {
 
     @Override
     public void deletePlaylist(long playlistId) throws ChangeFailure {
-        await(DBWriter.deletePlaylist(context, playlistId), "deleting the playlist");
+        await(DBWriter.deletePlaylist(playlistId), "deleting the playlist");
     }
 
     @Override
     public void activatePlaylist(long playlistId) throws ChangeFailure {
-        await(DBWriter.setActivePlaylist(playlistId), "switching the active playlist");
+        await(DBWriter.setCurrentPlaylist(playlistId, PlaybackPreferences.PLAYLIST_RESUME_FIRST),
+                "switching the current playlist");
     }
 
     @Override

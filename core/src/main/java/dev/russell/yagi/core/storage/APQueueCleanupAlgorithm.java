@@ -16,8 +16,10 @@ import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.model.feed.FeedItem;
 
 /**
- * A cleanup algorithm that removes any item that isn't in the queue and isn't a favorite
- * but only if space is needed.
+ * A cleanup algorithm that removes played episodes that are in neither the queue nor a playlist
+ * and aren't favorites, but only if space is needed. An episode that has not been played is never
+ * a candidate: downloading one puts it in no playlist, so being outside them says nothing about
+ * whether the user still wants it.
  */
 public class APQueueCleanupAlgorithm extends EpisodeCleanupAlgorithm {
 
@@ -83,13 +85,14 @@ public class APQueueCleanupAlgorithm extends EpisodeCleanupAlgorithm {
     private List<FeedItem> getCandidates() {
         List<FeedItem> candidates = new ArrayList<>();
         List<FeedItem> downloadedItems = DBReader.getDownloadedItems();
-        // an episode waiting in any playlist is kept, not only one in the active playlist
+        // an episode waiting in any playlist is kept, not only one in the queue
         LongList inPlaylists = DBReader.getItemIdsInAnyPlaylist();
         // the episode loaded in the player keeps its file
         long playingMediaId = PlaybackPreferences.getCurrentlyPlayingFeedMediaId();
         for (FeedItem item : downloadedItems) {
             if (item.hasMedia()
                     && item.getMedia().isDownloaded()
+                    && item.isPlayed()
                     && item.getMedia().getId() != playingMediaId
                     && !inPlaylists.contains(item.getId())
                     && !item.isTagged(FeedItem.TAG_FAVORITE)) {

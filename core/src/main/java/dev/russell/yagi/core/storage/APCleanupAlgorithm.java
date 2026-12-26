@@ -96,7 +96,7 @@ public class APCleanupAlgorithm extends EpisodeCleanupAlgorithm {
     private List<FeedItem> getCandidates() {
         List<FeedItem> candidates = new ArrayList<>();
         List<FeedItem> downloadedItems = DBReader.getDownloadedItems();
-        // an episode waiting in any playlist is kept, not only one in the active playlist
+        // an episode waiting in any playlist is kept, not only one in the queue
         LongList inPlaylists = DBReader.getItemIdsInAnyPlaylist();
 
         Date mostRecentDateForDeletion = calcMostRecentDateForDeletion(new Date());

@@ -34,8 +34,8 @@ import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedFilter;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
-import dev.russell.yagi.playback.base.PlayerStatus;
 import dev.russell.yagi.model.feed.FeedPreferences;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.feed.VolumeAdaptionSetting;
 import dev.russell.yagi.storage.db.Db;
 
@@ -320,13 +320,13 @@ public class DBReaderWriterTest {
         await(DBWriter.addQueueItem(context, false, a.getId(), b.getId(), c.getId()));
         assertEquals(Arrays.asList("A", "B", "C"), titles(DBReader.getQueue()));
 
-        await(DBWriter.moveQueueItemToTop(c.getId(), false));
+        await(DBWriter.moveToTop(Playlist.QUEUE_ID, c.getId()));
         assertEquals(Arrays.asList("C", "A", "B"), titles(DBReader.getQueue()));
 
-        await(DBWriter.moveQueueItemToBottom(c.getId(), false));
+        await(DBWriter.moveToBottom(Playlist.QUEUE_ID, c.getId()));
         assertEquals(Arrays.asList("A", "B", "C"), titles(DBReader.getQueue()));
 
-        await(DBWriter.moveQueueItem(0, 2, false));
+        await(DBWriter.movePlaylistItem(Playlist.QUEUE_ID, 0, 2));
         assertEquals(Arrays.asList("B", "C", "A"), titles(DBReader.getQueue()));
     }
 
@@ -339,24 +339,9 @@ public class DBReaderWriterTest {
         await(DBWriter.addNewFeed(context, feed));
         await(DBWriter.addQueueItem(context, false, queued.getId()));
 
-        await(DBWriter.moveQueueItemToTop(loose.getId(), false));
+        await(DBWriter.moveToTop(Playlist.QUEUE_ID, loose.getId()));
 
         assertEquals(Arrays.asList("Queued"), titles(DBReader.getQueue()));
-    }
-
-    @Test
-    public void getNextInQueueWalksTheQueueOrder() throws Exception {
-        Feed feed = subscribedFeed("Queue", "https://q.example/feed.xml");
-        FeedItem a = item(feed, "A");
-        FeedItem b = item(feed, "B");
-        feed.setItems(new ArrayList<>(Arrays.asList(a, b)));
-        await(DBWriter.addNewFeed(context, feed));
-        await(DBWriter.addQueueItem(context, false, a.getId(), b.getId()));
-
-        FeedItem next = DBReader.getNextInQueue(DBReader.getQueue().get(0));
-        assertNotNull(next);
-        assertEquals("B", next.getTitle());
-        assertNull(DBReader.getNextInQueue(DBReader.getQueue().get(1)));
     }
 
     @Test
@@ -369,7 +354,6 @@ public class DBReaderWriterTest {
         await(DBWriter.addNewFeed(context, feed));
         await(DBWriter.addQueueItem(context, false, a.getId(), b.getId()));
 
-        long defaultId = DBReader.getActivePlaylistId();
         long later = DBWriter.createPlaylist("Later").get();
         await(DBWriter.addToPlaylist(context, later, c.getId(), a.getId()));
         await(DBWriter.addToPlaylist(context, later, c.getId()));
@@ -380,57 +364,30 @@ public class DBReaderWriterTest {
         await(DBWriter.movePlaylistItem(later, 1, 0));
         assertEquals(Arrays.asList("A", "C"), titles(DBReader.getPlaylistItems(later)));
         // rewriting one playlist leaves the other in its order
-        await(DBWriter.moveQueueItem(1, 0, false));
+        await(DBWriter.movePlaylistItem(Playlist.QUEUE_ID, 1, 0));
         assertEquals(Arrays.asList("B", "A"), titles(DBReader.getQueue()));
         assertEquals(Arrays.asList("A", "C"), titles(DBReader.getPlaylistItems(later)));
 
-        await(DBWriter.setActivePlaylist(later));
-        assertEquals(later, DBReader.getActivePlaylistId());
-        assertEquals(Arrays.asList("A", "C"), titles(DBReader.getQueue()));
-        assertFalse(DBReader.getFeedItem(b.getId()).isTagged(FeedItem.TAG_QUEUE));
+        // listening to a playlist does not make it the queue
+        await(DBWriter.setCurrentPlaylist(later, a.getId()));
+        assertEquals(later, DBReader.getCurrentPlaylistId());
+        assertEquals(Arrays.asList("B", "A"), titles(DBReader.getQueue()));
+        assertFalse(DBReader.getFeedItem(c.getId()).isTagged(FeedItem.TAG_QUEUE));
         assertEquals(3, DBReader.getItemIdsInAnyPlaylist().size());
 
-        await(DBWriter.removeFromPlaylist(context, defaultId, b.getId()));
-        assertEquals(Arrays.asList("A"), titles(DBReader.getPlaylistItems(defaultId)));
+        await(DBWriter.removeFromPlaylist(context, Playlist.QUEUE_ID, false, b.getId()));
+        assertEquals(Arrays.asList("A"), titles(DBReader.getQueue()));
 
         // deleting an episode takes it out of every playlist
         await(DBWriter.deleteFeedItems(context, Arrays.asList(a)));
-        assertEquals(0, DBReader.getPlaylistItemIds(defaultId).size());
-        assertEquals(Arrays.asList("C"), titles(DBReader.getQueue()));
+        assertEquals(0, DBReader.getQueueIDList().size());
+        assertEquals(Arrays.asList("C"), titles(DBReader.getPlaylistItems(later)));
 
-        await(DBWriter.deletePlaylist(context, later));
-        assertEquals(defaultId, DBReader.getActivePlaylistId());
+        await(DBWriter.deletePlaylist(later));
+        assertEquals(Playlist.NO_PLAYLIST, DBReader.getCurrentPlaylistId());
         assertEquals(1, DBReader.getPlaylists().size());
-        await(DBWriter.deletePlaylist(context, defaultId)); // the last one stays
+        await(DBWriter.deletePlaylist(Playlist.QUEUE_ID)); // the queue stays
         assertEquals(1, DBReader.getPlaylists().size());
-    }
-
-    @Test
-    public void aFinishedEpisodeLeavesThePlaylistItWasPlayedFrom() throws Exception {
-        Feed feed = subscribedFeed("Queue", "https://q.example/feed.xml");
-        FeedItem a = item(feed, "A");
-        FeedItem b = item(feed, "B");
-        a.setMedia(new FeedMedia(a, "https://q.example/a.mp3", 10L, "audio/mpeg"));
-        feed.setItems(new ArrayList<>(Arrays.asList(a, b)));
-        await(DBWriter.addNewFeed(context, feed));
-        await(DBWriter.addQueueItem(context, false, a.getId()));
-        long defaultId = DBReader.getActivePlaylistId();
-        long other = DBWriter.createPlaylist("Other").get();
-        await(DBWriter.addToPlaylist(context, other, b.getId(), a.getId()));
-
-        FeedItem playing = DBReader.getFeedItem(a.getId());
-        PlaybackPreferences.writeMediaPlaying(playing.getMedia(), PlayerStatus.PLAYING);
-        await(DBWriter.setActivePlaylist(other));
-        // a is in both, and the new active playlist holds it, so that is where it leaves
-        assertEquals(defaultId, PlaybackPreferences.getPlaylistLeftFor(playing.getMedia().getId()));
-        await(DBWriter.removeFinishedFromPlaylist(context, false, playing));
-        assertEquals(Arrays.asList("B"), titles(DBReader.getQueue()));
-        assertEquals(Arrays.asList("A"), titles(DBReader.getPlaylistItems(defaultId)));
-
-        // not in the active playlist any more: it leaves the playlist that was left
-        await(DBWriter.removeFinishedFromPlaylist(context, false, playing));
-        assertEquals(0, DBReader.getPlaylistItemIds(defaultId).size());
-        assertEquals(Arrays.asList("B"), titles(DBReader.getQueue()));
     }
 
     @Test
@@ -629,7 +586,7 @@ public class DBReaderWriterTest {
     }
 
     @Test
-    public void addQueueItemAtAStaleIndexStillAddsTheItem() throws Exception {
+    public void insertingAtAStaleIndexStillAddsTheItem() throws Exception {
         Feed feed = subscribedFeed("Queue", "https://q.example/feed.xml");
         FeedItem one = item(feed, "One");
         FeedItem two = item(feed, "Two");
@@ -639,8 +596,8 @@ public class DBReaderWriterTest {
         await(DBWriter.addQueueItem(context, one));
 
         // an index from before the queue shrank, and the "not found" index
-        await(DBWriter.addQueueItemAt(context, two.getId(), 5, false));
-        await(DBWriter.addQueueItemAt(context, three.getId(), -1, false));
+        await(DBWriter.insertIntoPlaylist(Playlist.QUEUE_ID, two.getId(), 5));
+        await(DBWriter.insertIntoPlaylist(Playlist.QUEUE_ID, three.getId(), -1));
 
         assertEquals(Arrays.asList("Three", "One", "Two"), titles(DBReader.getQueue()));
     }

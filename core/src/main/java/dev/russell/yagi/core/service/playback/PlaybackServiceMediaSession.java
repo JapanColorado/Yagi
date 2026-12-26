@@ -23,9 +23,11 @@ import dev.russell.yagi.core.R;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.receiver.MediaButtonReceiver;
 import dev.russell.yagi.core.storage.DBReader;
+import dev.russell.yagi.core.storage.DBWriter;
 import dev.russell.yagi.core.storage.FeedSearcher;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.playback.Playable;
 import dev.russell.yagi.playback.base.PlayerStatus;
 import io.reactivex.Maybe;
@@ -329,9 +331,12 @@ class PlaybackServiceMediaSession {
         @Override
         public void onPlayFromMediaId(String mediaId, Bundle extras) {
             Log.d(TAG, "onPlayFromMediaId: mediaId: " + mediaId + " extras: " + extras.toString());
+            final long playlistId;
             final long id;
             try {
-                id = Long.parseLong(mediaId);
+                long[] ids = PlaybackServiceMediaBrowser.parsePlayableId(mediaId);
+                playlistId = ids[0];
+                id = ids[1];
             } catch (NumberFormatException e) {
                 Log.e(TAG, "onPlayFromMediaId: not a media id: " + mediaId);
                 return;
@@ -340,8 +345,12 @@ class PlaybackServiceMediaSession {
             service.addServiceDisposable(Maybe.fromCallable(() -> DBReader.getFeedMedia(id))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(media -> service.startPlaying(media, false),
-                            error -> Log.e(TAG, "Could not load media " + id, error)));
+                    .subscribe(media -> {
+                        if (playlistId != Playlist.NO_PLAYLIST && playlistId != Playlist.QUEUE_ID) {
+                            DBWriter.setCurrentPlaylist(playlistId, media.getItemId());
+                        }
+                        service.startPlaying(media, false);
+                    }, error -> Log.e(TAG, "Could not load media " + id, error)));
         }
 
         @Override

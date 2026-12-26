@@ -411,8 +411,6 @@
   <string name="pref_proxy_title">代理伺服器</string>
   <string name="pref_proxy_sum">設定代理伺服器</string>
   <string name="pref_no_browser_found">找不到任何瀏覽器</string>
-  <string name="pref_enqueue_downloaded_title">開始下載時加入播放列表</string>
-  <string name="pref_enqueue_downloaded_summary">下載單集将自動加入待播清單</string>
   <string name="pref_skip_silence_title">跳過沒有聲音的部分</string>
   <string name="pref_back_button_behavior_title">返回鍵行為</string>
   <string name="pref_back_button_behavior_sum">調整按下返回鍵時的行為</string>

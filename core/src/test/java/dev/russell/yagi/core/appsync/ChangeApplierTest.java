@@ -86,14 +86,14 @@ public class ChangeApplierTest {
             return null;
         }
 
-        /** Playlist id to name and episodes; 1 ("Playlist") is {@link #queue}. */
+        /** Playlist id to name and episodes; 1 is {@link #queue}, which was once named "Morning". */
         final Map<Long, String> playlistNames = new LinkedHashMap<>();
         final Map<Long, List<Long>> playlistEntries = new LinkedHashMap<>();
         long activeId = 1;
         long nextPlaylistId = 2;
 
         {
-            playlistNames.put(1L, "Playlist");
+            playlistNames.put(1L, "Queue");
             playlistEntries.put(1L, queue);
         }
 
@@ -102,7 +102,9 @@ public class ChangeApplierTest {
         public List<PlaylistInfo> playlists() {
             List<PlaylistInfo> out = new ArrayList<>();
             for (Map.Entry<Long, String> e : playlistNames.entrySet()) {
-                out.add(new PlaylistInfo(e.getKey(), e.getValue(), e.getKey() == activeId));
+                boolean isQueue = e.getKey() == 1;
+                out.add(new PlaylistInfo(e.getKey(), e.getValue(), isQueue ? "Morning" : null,
+                        !isQueue && e.getKey() == activeId));
             }
             return out;
         }
@@ -154,7 +156,7 @@ public class ChangeApplierTest {
             playlistNames.remove(playlistId);
             playlistEntries.remove(playlistId);
             if (activeId == playlistId) {
-                activeId = playlistNames.keySet().iterator().next();
+                activeId = 1;
             }
             log.add("delete " + playlistId);
         }
@@ -295,14 +297,14 @@ public class ChangeApplierTest {
         assertTrue(clamped.getMessage(), clamped.getMessage().contains("moved to 1"));
 
         assertFailed(apply("queue_move", "{\"episode\": {\"guid\": \"dup\", \"feed_url\": \"https://b.example/feed\"}, \"index\": 0}"),
-                "not in the playlist");
+                "not in the queue");
         assertFailed(apply("queue_move", "{\"episode\": {\"guid\": \"g3\"}}"), "missing \"index\"");
 
         assertApplied(apply("queue_remove", "{\"episode\": {\"guid\": \"g1\"}}"));
         assertEquals(Arrays.asList(3L), library.queue);
         ChangeResult notQueued = apply("queue_remove", "{\"episode\": {\"guid\": \"g1\"}}");
         assertApplied(notQueued);
-        assertEquals("was not in the playlist \"Playlist\"", notQueued.getMessage());
+        assertEquals("was not in the queue", notQueued.getMessage());
     }
 
     @Test
@@ -400,14 +402,32 @@ public class ChangeApplierTest {
 
         assertApplied(apply("playlist_activate", "{\"playlist\": \"drive\"}"));
         assertEquals(2, library.activeId);
-        assertEquals("was already the active playlist",
+        assertEquals("was already the current playlist",
                 apply("playlist_activate", "{\"playlist\": \"Drive\"}").getMessage());
 
         ChangeResult deleted = apply("playlist_delete", "{\"playlist\": \"Drive\"}");
         assertApplied(deleted);
-        assertTrue(deleted.getMessage(), deleted.getMessage().contains("is active now"));
+        assertTrue(deleted.getMessage(), deleted.getMessage().contains("nothing plays after the queue"));
         assertApplied(apply("playlist_delete", "{\"playlist\": \"Bedtime\"}"));
-        assertFailed(apply("playlist_delete", "{\"playlist\": \"Playlist\"}"), "only playlist");
+        assertFailed(apply("playlist_delete", "{\"playlist\": \"Queue\"}"), "queue cannot be deleted");
+        assertFailed(apply("playlist_rename", "{\"playlist\": \"Queue\", \"name\": \"x\"}"),
+                "queue cannot be renamed");
+        assertFailed(apply("playlist_create", "{\"name\": \"queue\"}"), "already is a playlist");
+    }
+
+    /** Changes made before the update name the queue the way it was called then. */
+    @Test
+    public void theQueueStillAnswersToTheNamesItHadAsAPlaylist() {
+        for (String name : Arrays.asList("Default", "playlist", "Morning", "Queue")) {
+            library.queue.clear();
+            assertApplied(apply("queue_add", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"" + name + "\"}"));
+            assertEquals(name, Arrays.asList(1L), library.queue);
+        }
+        // a playlist that really has such a name comes first
+        assertApplied(apply("playlist_create", "{\"name\": \"Default\"}"));
+        assertApplied(apply("queue_add", "{\"episode\": {\"guid\": \"g3\"}, \"playlist\": \"default\"}"));
+        assertEquals(Arrays.asList(3L), library.playlistEntries.get(2L));
+        assertEquals(Arrays.asList(1L), library.queue);
     }
 
     @Test
@@ -416,7 +436,7 @@ public class ChangeApplierTest {
         assertApplied(apply("queue_add", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"later\"}"));
         assertApplied(apply("queue_add", "{\"episode\": {\"guid\": \"g3\"}, \"playlist\": \"Later\", \"position\": \"next\"}"));
         assertEquals(Arrays.asList(3L, 1L), library.playlistEntries.get(2L));
-        assertEquals(Arrays.asList(1L, 3L), library.queue); // the active playlist is untouched
+        assertEquals(Arrays.asList(1L, 3L), library.queue); // the queue is untouched
         assertApplied(apply("queue_move", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"Later\", \"index\": 0}"));
         assertEquals(Arrays.asList(1L, 3L), library.playlistEntries.get(2L));
         assertApplied(apply("queue_remove", "{\"episode\": {\"guid\": \"g1\"}, \"playlist\": \"Later\"}"));

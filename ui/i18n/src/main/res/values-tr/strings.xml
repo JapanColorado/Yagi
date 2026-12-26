@@ -492,8 +492,6 @@
     <string name="pref_proxy_title">Proxy</string>
     <string name="pref_proxy_sum">Ağ proxy\'si ayarla</string>
     <string name="pref_no_browser_found">Web tarayıcısı bulunamadı.</string>
-    <string name="pref_enqueue_downloaded_title">İndirme başladığında oynatma listesine ekle</string>
-    <string name="pref_enqueue_downloaded_summary">Bölümleri indirirken otomatik olarak oynatma listesine ekle</string>
     <string name="pref_skip_silence_title">Sesi Sessizlikleri Atla</string>
     <string name="pref_back_button_behavior_title">Geri Düğmesi Davranışı</string>
     <string name="pref_back_button_behavior_sum">Geri düğmesinin davranışını değiştirin</string>

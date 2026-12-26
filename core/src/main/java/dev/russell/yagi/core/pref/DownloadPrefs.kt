@@ -22,21 +22,9 @@ import java.io.File
  */
 internal object DownloadPrefs {
 
-    private const val PREF_ENQUEUE_DOWNLOADED = "pref_add_to_playlist_when_download"
     private const val PREF_AUTO_DELETE = "pref_auto_delete"
     private const val PREF_DATA_FOLDER = "prefDataFolder"
     private const val EPISODE_CACHE_SIZE_UNLIMITED = -1
-
-    fun enqueueDownloadedEpisodes(): Boolean {
-        return prefs.getBoolean(PREF_ENQUEUE_DOWNLOADED, true)
-    }
-
-    @VisibleForTesting
-    fun setEnqueueDownloadedEpisodes(enqueueDownloadedEpisodes: Boolean) {
-        prefs.edit()
-            .putBoolean(PREF_ENQUEUE_DOWNLOADED, enqueueDownloadedEpisodes)
-            .apply()
-    }
 
     // should never happen but just in case
     var enqueueLocation: Prefs.EnqueueLocation

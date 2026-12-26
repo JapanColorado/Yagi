@@ -25,7 +25,7 @@ object PlaylistDialogs {
     private const val TAG = "PlaylistDialogs"
 
     fun displayName(activity: Activity, playlist: Playlist): String =
-        playlist.getDisplayName(activity.getString(R.string.playlist_label))
+        playlist.getDisplayName(activity.getString(R.string.queue_label))
 
     /**
      * Asks for a playlist name. [onName] gets the trimmed name; the dialog stays open while the
@@ -51,8 +51,8 @@ object PlaylistDialogs {
             if (name.isEmpty()) {
                 return@setOnClickListener
             }
-            val defaultName = activity.getString(R.string.playlist_label)
-            if (Playlist.withName(playlists, name, defaultName).any { it.id != ownId }) {
+            val queueName = activity.getString(R.string.queue_label)
+            if (Playlist.withName(playlists, name, queueName).any { it.id != ownId }) {
                 binding.urlEditText.error = activity.getString(R.string.playlist_name_taken)
                 return@setOnClickListener
             }
@@ -90,7 +90,7 @@ object PlaylistDialogs {
     }
 
     /**
-     * "Add to playlist…": a list of every playlist (the active one marked) and "New playlist…";
+     * "Add to playlist…": a list of the queue, every playlist and "New playlist…";
      * the episodes are added to the end of the one picked.
      */
     fun addToPlaylist(activity: Activity, itemIds: LongArray) {
@@ -98,10 +98,8 @@ object PlaylistDialogs {
             return
         }
         withPlaylists(activity) { playlists ->
-            val labels = playlists.map { p ->
-                val name = displayName(activity, p)
-                if (p.isActive) "$name ${activity.getString(R.string.playlist_active_suffix)}" else name
-            } + activity.getString(R.string.playlist_new_ellipsis)
+            val labels = playlists.map { displayName(activity, it) } +
+                activity.getString(R.string.playlist_new_ellipsis)
             AccentMaterialDialog(activity, R.style.MaterialAlertDialogTheme)
                 .setTitle(R.string.add_to_playlist_label)
                 .setItems(labels.toTypedArray()) { _, which ->

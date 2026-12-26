@@ -440,8 +440,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Setează un proxy de rețea</string>
   <string name="pref_no_browser_found">Nu a fost găsit niciun web browser.</string>
-  <string name="pref_enqueue_downloaded_title">Coadă descărcări</string>
-  <string name="pref_enqueue_downloaded_summary">Adaugă episoade descărcate la coada de redare</string>
     <string name="pref_skip_silence_title">Sari peste liniște în fișierul audio</string>
   <string name="pref_back_button_behavior_title">Comportamentul butonului \"înapoi\"</string>
   <string name="pref_back_button_behavior_sum">Schimbă comportamentul butonului \"înapoi\"</string>

@@ -9,7 +9,7 @@ import dev.russell.yagi.model.feed.FeedItem;
 public class QueueEvent {
 
     public enum Action {
-        ADDED, ADDED_ITEMS, SET_QUEUE, REMOVED, IRREVERSIBLE_REMOVED, CLEARED, DELETED_MEDIA, SORTED, MOVED
+        ADDED, ADDED_ITEMS, REMOVED, IRREVERSIBLE_REMOVED, CLEARED, DELETED_MEDIA, SORTED, MOVED
     }
 
     public final Action action;
@@ -30,10 +30,6 @@ public class QueueEvent {
 
     public static QueueEvent added(FeedItem item, int position) {
         return new QueueEvent(Action.ADDED, item, null, position);
-    }
-
-    public static QueueEvent setQueue(List<FeedItem> queue) {
-        return new QueueEvent(Action.SET_QUEUE, null, queue, -1);
     }
 
     public static QueueEvent removed(FeedItem item) {

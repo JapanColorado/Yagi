@@ -12,6 +12,7 @@ import dev.russell.yagi.core.appsync.AppSync;
 import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.storage.DBWriter;
+import dev.russell.yagi.core.storage.PlaybackOrder;
 import dev.russell.yagi.core.sync.queue.SynchronizationQueueSink;
 import dev.russell.yagi.core.util.IntentUtils;
 import dev.russell.yagi.core.util.playback.PlaybackServiceStarter;
@@ -21,7 +22,7 @@ import dev.russell.yagi.model.feed.FeedMedia;
 
 /**
  * The player's "Mark played and play next": the episode ends as if it had played out (marked
- * played, off its playlist, auto-deleted when that is set, a finished listen) and the next one
+ * played, off the queue and its playlist, auto-deleted when that is set, a finished listen) and the next one
  * takes its place.
  *
  * <p>While the playback service runs, the service does it ({@link
@@ -45,8 +46,8 @@ public final class EpisodeFinisher {
     }
 
     /**
-     * Finishes {@code media} while the service is not running and starts the next episode of its
-     * playlist. With none, nothing is left to play and the player closes.
+     * Finishes {@code media} while the service is not running and starts the next episode of the
+     * queue or the current playlist. With none, nothing is left to play and the player closes.
      */
     @WorkerThread
     public static void finishWithoutService(@NonNull Context context, @NonNull FeedMedia media) {
@@ -54,7 +55,7 @@ public final class EpisodeFinisher {
         if (item == null || item.getFeed() == null) {
             return;
         }
-        // Read before the episode leaves its playlist.
+        // Read before the episode leaves the queue.
         FeedMedia next = nextMedia(item);
 
         long now = System.currentTimeMillis();
@@ -76,7 +77,7 @@ public final class EpisodeFinisher {
 
     @Nullable
     private static FeedMedia nextMedia(@NonNull FeedItem item) {
-        FeedItem nextItem = DBReader.getNextInQueue(item);
+        FeedItem nextItem = PlaybackOrder.next(item, true);
         return nextItem != null ? nextItem.getMedia() : null;
     }
 }

@@ -455,8 +455,6 @@
   <string name="pref_proxy_title">Прокси</string>
   <string name="pref_proxy_sum">Настройки прокси</string>
   <string name="pref_no_browser_found">Веб-браузер не обнаружен.</string>
-  <string name="pref_enqueue_downloaded_title">Добавлять загруженные в очередь</string>
-  <string name="pref_enqueue_downloaded_summary">Добавлять загруженные выпуски в очередь</string>
     <string name="pref_skip_silence_title">Пропускать участки тишины</string>
   <string name="pref_back_button_behavior_title">Поведение кнопки «Назад»</string>
   <string name="pref_back_button_behavior_sum">Изменить поведение кнопки «Назад»</string>

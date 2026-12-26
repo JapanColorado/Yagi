@@ -7,6 +7,7 @@ import dev.russell.yagi.core.util.FeedItemUtil
 import dev.russell.yagi.fragment.FeedItemsViewPagerFragment
 import dev.russell.yagi.menuprocess.FeedItemMenuProcess
 import dev.russell.yagi.model.feed.FeedItem
+import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.viewholder.EpisodeItemViewHolder
 import android.app.Activity
 import android.os.Build
@@ -26,6 +27,11 @@ open class EpisodeItemListAdapter(mainActivity: MainActivity, @MenuRes menuResId
     OnCreateContextMenuListener {
     private val mainActivityRef: WeakReference<MainActivity>
     private var episodes: List<FeedItem> = ArrayList()
+
+    /** The playlist this list shows, which goes on after an episode started here; none by default. */
+    open val playlistId: Long
+        get() = Playlist.NO_PLAYLIST
+
     var longPressedItem: FeedItem? = null
         private set
     var longPressedPosition = 0 // used to init actionMode
@@ -52,12 +58,14 @@ open class EpisodeItemListAdapter(mainActivity: MainActivity, @MenuRes menuResId
         beforeBindViewHolder(holder, pos)
         val item = episodes[pos]
         holder.bind(item)
+        // rows are shared with other lists through the view pool, so this is set every time
+        holder.playPauseProgressButton.playlistId = playlistId
         holder.itemView.setOnClickListener { v: View? ->
             val activity = mainActivityRef.get()
             if (activity != null && !inActionMode()) {
                 val ids = FeedItemUtil.getIds(episodes)
                 val position = ArrayUtils.indexOf(ids, item.id)
-                activity.loadChildFragment(FeedItemsViewPagerFragment.newInstance(ids, position))
+                activity.loadChildFragment(FeedItemsViewPagerFragment.newInstance(ids, position, playlistId))
             } else {
                 toggleSelection(holder.bindingAdapterPosition)
             }

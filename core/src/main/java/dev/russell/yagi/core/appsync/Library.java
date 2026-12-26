@@ -6,6 +6,8 @@ import androidx.annotation.WorkerThread;
 
 import java.util.List;
 
+import dev.russell.yagi.model.feed.Playlist;
+
 /**
  * What {@link ChangeApplier} needs from the podcast library. {@link DbLibrary} is the real one;
  * tests use a fake. Every method runs on the sync worker's thread and returns once the change is
@@ -44,26 +46,35 @@ public interface Library {
     @Nullable
     String unsubscribe(@NonNull String url) throws ChangeFailure;
 
-    /** A playlist as {@link #playlists} lists it. */
+    /** The queue or a playlist, as {@link #playlists} lists it. */
     final class PlaylistInfo {
         public final long id;
-        /** The name shown in the app (the default playlist's is the app's word for playlist). */
+        /** The name shown in the app (the queue's is the app's word for it). */
         @NonNull
         public final String name;
-        public final boolean active;
+        /** For the queue: the name the user gave it before it was the queue. */
+        @Nullable
+        public final String formerName;
+        /** Whether it is the playlist that goes on when the queue is empty. */
+        public final boolean current;
 
-        public PlaylistInfo(long id, @NonNull String name, boolean active) {
+        public PlaylistInfo(long id, @NonNull String name, @Nullable String formerName, boolean current) {
             this.id = id;
             this.name = name;
-            this.active = active;
+            this.formerName = formerName;
+            this.current = current;
+        }
+
+        public boolean isQueue() {
+            return id == Playlist.QUEUE_ID;
         }
     }
 
-    /** Every playlist, oldest first; exactly one is active. */
+    /** The queue and every playlist, oldest first. */
     @NonNull
     List<PlaylistInfo> playlists();
 
-    /** Episode ids of one playlist, in order. */
+    /** Episode ids of the queue or a playlist, in order. */
     @NonNull
     List<Long> queue(long playlistId);
 
@@ -79,9 +90,10 @@ public interface Library {
 
     void renamePlaylist(long playlistId, @NonNull String name) throws ChangeFailure;
 
-    /** Deletes the playlist (not its episodes); never called for the last one. */
+    /** Deletes the playlist (not its episodes); never called for the queue. */
     void deletePlaylist(long playlistId) throws ChangeFailure;
 
+    /** Makes it the playlist that goes on when the queue is empty; the queue's id leaves none. */
     void activatePlaylist(long playlistId) throws ChangeFailure;
 
     /** Played (position reset) or unplayed. */

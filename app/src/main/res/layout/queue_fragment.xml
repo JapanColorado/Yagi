@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The Playlist page: the top bar ("Playlist", count and time left as subtitle), the playlists as
-    a row of chips under it (the active one filled, "+ New" at the end; PlaylistFragment
-    .showPlaylists), then the episode rows of the active playlist.
+    The Playlist page: the top bar ("Playlist", count and time left as subtitle), the queue and the
+    playlists as a row of chips under it (the one shown filled, "+ New" at the end; PlaylistFragment
+    .showPlaylists), then the episode rows of the one shown.
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

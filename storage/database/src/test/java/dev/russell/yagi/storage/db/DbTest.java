@@ -33,6 +33,7 @@ import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
 import dev.russell.yagi.model.feed.VolumeAdaptionSetting;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.playback.ClearVoiceLevel;
 import dev.russell.yagi.model.playback.VolumeLeveling;
 import dev.russell.yagi.storage.db.mapper.DownloadStatusCursorMapper;
@@ -72,8 +73,8 @@ public class DbTest {
     // ---------------------------------------------------------------- schema
 
     @Test
-    public void freshDatabaseIsAtSchemaVersion17() {
-        assertEquals(17, Db.VERSION);
+    public void freshDatabaseIsAtSchemaVersion18() {
+        assertEquals(18, Db.VERSION);
         assertEquals(Db.VERSION, Db.getInstance().getDb().getVersion());
     }
 
@@ -227,10 +228,10 @@ public class DbTest {
 
     /**
      * The real 14 -&gt; 15 step: the queue of a version-14 database (no playlist column, no
-     * playlists table) becomes the default playlist, active, in the same order.
+     * playlists table) is still the queue, in the same order.
      */
     @Test
-    public void upgradeFromVersion14MakesTheQueueTheDefaultPlaylist() {
+    public void upgradeFromVersion14KeepsTheQueue() {
         SQLiteDatabase old = Db.getInstance().getDb();
         old.execSQL("DROP TABLE " + Db.TABLE_NAME_QUEUE);
         old.execSQL("DROP TABLE " + Db.TABLE_NAME_PLAYLISTS);
@@ -245,10 +246,11 @@ public class DbTest {
 
         Db adapter = Db.getInstance();
         assertEquals(Db.VERSION, adapter.getDb().getVersion());
-        long active = adapter.getActivePlaylistId();
-        assertEquals(1, active);
+        long queue = adapter.getQueueId();
+        assertEquals(1, queue);
+        assertEquals(Playlist.NO_PLAYLIST, adapter.getCurrentPlaylistId());
         List<Long> ids = new ArrayList<>();
-        try (Cursor cursor = adapter.getQueueIDCursor(active)) {
+        try (Cursor cursor = adapter.getQueueIDCursor(queue)) {
             while (cursor.moveToNext()) {
                 ids.add(cursor.getLong(0));
             }
@@ -266,22 +268,88 @@ public class DbTest {
     @Test
     public void playlistsHoldTheirOwnEntries() {
         Db adapter = Db.getInstance();
-        long first = adapter.getActivePlaylistId();
+        long first = adapter.getQueueId();
         long second = adapter.createPlaylist("Second");
         adapter.getDb().execSQL("INSERT INTO " + Db.TABLE_NAME_QUEUE + " (" + Db.KEY_FEEDITEM + ", "
                 + Db.KEY_FEED + ", " + Db.KEY_PLAYLIST_ID + ") VALUES (5, 1, " + second + "), (6, 1, " + first + ")");
         assertEquals(1, adapter.getQueueSize());
-        adapter.setActivePlaylist(second);
-        assertEquals(second, adapter.getActivePlaylistId());
+        adapter.setCurrentPlaylist(second);
+        assertEquals(second, adapter.getCurrentPlaylistId());
+        assertEquals("the queue stays the queue", first, adapter.getQueueId());
         adapter.clearQueue();
         try (Cursor cursor = adapter.getItemIdsInAnyPlaylistCursor()) {
             assertEquals(1, cursor.getCount());
         }
         adapter.deletePlaylist(second);
-        assertEquals(first, adapter.getActivePlaylistId());
-        // an emptied table gets its default playlist back rather than leaving no active one
+        assertEquals(Playlist.NO_PLAYLIST, adapter.getCurrentPlaylistId());
+        adapter.deletePlaylist(first);
+        assertTrue("the queue cannot be deleted", adapter.playlistExists(first));
+        // an emptied table gets its queue back
         adapter.getDb().execSQL("DELETE FROM " + Db.TABLE_NAME_PLAYLISTS);
-        assertEquals(1, adapter.getActivePlaylistId());
+        assertEquals(1, adapter.getQueueId());
+        assertTrue(adapter.playlistExists(1));
+    }
+
+    /**
+     * The real 17 -&gt; 18 step, on a database like the user's: a default playlist they had named,
+     * and two of their own, one of them active. Every playlist keeps its episodes in their order;
+     * the default one is the queue, and the active one is the playlist that goes on after it.
+     */
+    @Test
+    public void upgradeFromVersion17KeepsEveryPlaylistAndItsOrder() {
+        SQLiteDatabase old = Db.getInstance().getDb();
+        old.execSQL("ALTER TABLE " + Db.TABLE_NAME_FEEDS + " RENAME TO feeds_new");
+        String columns = columnsWithout(old, "feeds_new", Db.KEY_FEED_QUEUE_NEW);
+        old.execSQL("CREATE TABLE " + Db.TABLE_NAME_FEEDS + " AS SELECT " + columns + " FROM feeds_new");
+        old.execSQL("DROP TABLE feeds_new");
+        old.execSQL("INSERT INTO " + Db.TABLE_NAME_FEEDS + " (" + Db.KEY_ID + ") VALUES (1)");
+        old.execSQL("DELETE FROM " + Db.TABLE_NAME_PLAYLISTS);
+        old.execSQL("INSERT INTO " + Db.TABLE_NAME_PLAYLISTS
+                + " VALUES (1, 'Default', 0), (2, 'Best Of', 1), (3, 'Review', 0)");
+        old.execSQL("INSERT INTO " + Db.TABLE_NAME_QUEUE + " (" + Db.KEY_FEEDITEM + ", " + Db.KEY_FEED + ", "
+                + Db.KEY_PLAYLIST_ID + ") VALUES (30, 1, 2), (10, 1, 1), (20, 1, 2), (11, 1, 3), (9, 1, 1), (12, 1, 2)");
+        Db.tearDownTests();
+        SQLiteDatabase raw = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(Db.DATABASE_NAME).getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
+        raw.setVersion(17);
+        raw.close();
+
+        Db adapter = Db.getInstance();
+        assertEquals(Db.VERSION, adapter.getDb().getVersion());
+        assertEquals(Arrays.asList(10L, 9L), episodesOf(adapter, adapter.getQueueId()));
+        assertEquals(Arrays.asList(30L, 20L, 12L), episodesOf(adapter, 2));
+        assertEquals(Arrays.asList(11L), episodesOf(adapter, 3));
+        assertEquals(2, adapter.getCurrentPlaylistId());
+        // no podcast that was there starts filling the queue
+        try (Cursor cursor = adapter.getDb().rawQuery(
+                "SELECT " + Db.KEY_FEED_QUEUE_NEW + " FROM " + Db.TABLE_NAME_FEEDS, null)) {
+            assertTrue(cursor.moveToFirst());
+            assertEquals(0, cursor.getInt(0));
+        }
+        DBUpgrade.upgrade(adapter.getDb(), 17, Db.VERSION);
+    }
+
+    private static List<Long> episodesOf(Db adapter, long playlistId) {
+        List<Long> ids = new ArrayList<>();
+        try (Cursor cursor = adapter.getQueueIDCursor(playlistId)) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getLong(0));
+            }
+        }
+        return ids;
+    }
+
+    private static String columnsWithout(SQLiteDatabase db, String table, String column) {
+        List<String> names = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null)) {
+            while (cursor.moveToNext()) {
+                String name = cursor.getString(1);
+                if (!column.equals(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        return android.text.TextUtils.join(", ", names);
     }
 
     @Test
@@ -753,11 +821,12 @@ public class DbTest {
 
     /**
      * Replaces the feeds table with the current layout minus the ad-skip override column (and the
-     * later video override and persons columns, which the upgrade ladder adds back).
+     * later video override, queue and persons columns, which the upgrade ladder adds back).
      */
     private static void rebuildFeedsTable(SQLiteDatabase db, String tail) {
         String current = "," + Db.KEY_FEED_AD_SKIP_OVERRIDE + " INTEGER,"
-                + Db.KEY_FEED_VIDEO_OVERRIDE + " INTEGER," + Db.KEY_PERSONS + " TEXT)";
+                + Db.KEY_FEED_VIDEO_OVERRIDE + " INTEGER," + Db.KEY_FEED_QUEUE_NEW + " INTEGER DEFAULT 0,"
+                + Db.KEY_PERSONS + " TEXT)";
         assertTrue(DbSchema.CREATE_TABLE_FEEDS.endsWith(current));
         db.execSQL("DROP TABLE " + Db.TABLE_NAME_FEEDS);
         db.execSQL(DbSchema.CREATE_TABLE_FEEDS.replace(current, tail));

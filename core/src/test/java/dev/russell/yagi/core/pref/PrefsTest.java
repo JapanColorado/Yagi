@@ -94,7 +94,6 @@ public class PrefsTest {
         assertEquals(30, Prefs.getFastForwardSecs());
         assertEquals(10, Prefs.getRewindSecs());
         assertEquals(30, Prefs.getSmartMarkAsPlayedSecs());
-        assertTrue(Prefs.enqueueDownloadedEpisodes());
         assertTrue(Prefs.isFollowQueue());
         assertFalse(Prefs.isEnableAutodownload());
         assertTrue(Prefs.isEnableAutodownloadOnBattery());
@@ -182,9 +181,6 @@ public class PrefsTest {
 
     @Test
     public void booleanSettersRoundTrip() {
-        Prefs.setEnqueueDownloadedEpisodes(false);
-        assertFalse(Prefs.enqueueDownloadedEpisodes());
-
         Prefs.setFollowQueue(false);
         assertFalse(Prefs.isFollowQueue());
 

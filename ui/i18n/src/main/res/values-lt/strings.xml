@@ -455,8 +455,6 @@
   <string name="pref_proxy_title">Įgaliotasis serveris</string>
   <string name="pref_proxy_sum">Nustatyti įgaliotąjį tinklo serverį</string>
   <string name="pref_no_browser_found">Nerasta jokia interneto naršyklė.</string>
-  <string name="pref_enqueue_downloaded_title">Atsiuntimus pridėti į eilę</string>
-  <string name="pref_enqueue_downloaded_summary">Parsiuntus epizodus, pridėti juos į eilę</string>
     <string name="pref_skip_silence_title">Praleisti tylą</string>
   <string name="pref_back_button_behavior_title">Grįžimo mygtuko elgsena</string>
   <string name="pref_back_button_behavior_sum">Keisti grįžimo mygtuko elgseną.</string>

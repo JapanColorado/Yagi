@@ -456,8 +456,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Ustaw proxy sieciowe</string>
   <string name="pref_no_browser_found">Nie znaleziono przeglądarki.</string>
-  <string name="pref_enqueue_downloaded_title">Kolejkuj pobrane</string>
-  <string name="pref_enqueue_downloaded_summary">Dodaj pobrane odcinki do kolejki</string>
     <string name="pref_skip_silence_title">Pomiń ciszę w plikach audio</string>
   <string name="pref_back_button_behavior_title">Zachowanie przycisku \'Wstecz\'</string>
   <string name="pref_back_button_behavior_sum">Zmień funkcję przycisku \'Wstecz\'/</string>

@@ -2,6 +2,8 @@ package dev.russell.yagi.storage.db;
 
 import static dev.russell.yagi.model.feed.FeedPreferences.SPEED_USE_GLOBAL;
 
+import dev.russell.yagi.model.feed.Playlist;
+
 /**
  * Holds the static shape of the podcast database: the table and column names, the CREATE TABLE and
  * CREATE INDEX statements executed when the database is first created, the projection used for feed
@@ -12,7 +14,7 @@ import static dev.russell.yagi.model.feed.FeedPreferences.SPEED_USE_GLOBAL;
 final class DbSchema {
 
     public static final String DATABASE_NAME = "yagi.db";
-    public static final int VERSION = 17;
+    public static final int VERSION = 18;
 
     /**
      * Maximum number of arguments for IN-operator.
@@ -104,6 +106,8 @@ final class DbSchema {
      * only. No DEFAULT clause, for the same reason as {@link #KEY_FEED_AD_SKIP_OVERRIDE}.
      */
     public static final String KEY_FEED_VIDEO_OVERRIDE = "feed_video_override";
+    /** Whether a feed's new episodes are added to the queue (version 18): 1 yes, 0 or NULL no. */
+    public static final String KEY_FEED_QUEUE_NEW = "feed_queue_new";
     /**
      * The version-4 per-feed opt-out ({@code INTEGER DEFAULT 1}, 0 meaning "never skip in this
      * feed"). Only {@link DBUpgrade} still reads it; SQLite on older API levels cannot drop the
@@ -153,14 +157,15 @@ final class DbSchema {
     public static final String KEY_BOOKMARK_NOTE = "note";
     public static final String KEY_BOOKMARK_CREATED_AT = "created_at";
     /**
-     * Playlists (version 15): every row of the {@code playlist} table belongs to one playlist, and
-     * exactly one playlist is the active one, the queue that playback follows.
+     * Playlists (version 15): every row of the {@code playlist} table belongs to one playlist. The
+     * playlist with {@link #DEFAULT_PLAYLIST_ID} is the queue; {@code active} marks the playlist
+     * that goes on whenever the queue is empty ({@code PlaylistDao}).
      */
     public static final String KEY_PLAYLIST_ID = "playlist_id";
     public static final String KEY_PLAYLIST_NAME = "name";
     public static final String KEY_PLAYLIST_ACTIVE = "active";
-    /** The playlist every database had before version 15; it can be renamed but starts unnamed. */
-    public static final long DEFAULT_PLAYLIST_ID = 1;
+    /** The queue: the playlist every database had before version 15. */
+    public static final long DEFAULT_PLAYLIST_ID = Playlist.QUEUE_ID;
     /**
      * Whether the user hid the episode (version 16): 1 hidden, 0 or NULL not. Written only by
      * {@code FeedItemDao.setFeedItemsHidden}, never by the general item save, so a feed refresh or
@@ -239,6 +244,7 @@ final class DbSchema {
             + KEY_VOLUME_LEVELING + " INTEGER DEFAULT 0,"
             + KEY_FEED_AD_SKIP_OVERRIDE + " INTEGER,"
             + KEY_FEED_VIDEO_OVERRIDE + " INTEGER,"
+            + KEY_FEED_QUEUE_NEW + " INTEGER DEFAULT 0,"
             + KEY_PERSONS + " TEXT)";
 
     static final String CREATE_TABLE_FEED_ITEMS = "CREATE TABLE "
@@ -293,7 +299,7 @@ final class DbSchema {
             + KEY_PLAYLIST_NAME + " TEXT,"
             + KEY_PLAYLIST_ACTIVE + " INTEGER NOT NULL DEFAULT 0)";
 
-    /** The default playlist, active, which every database starts with. */
+    /** The queue, which every database starts with. */
     static final String INSERT_DEFAULT_PLAYLIST = "INSERT OR IGNORE INTO " + TABLE_NAME_PLAYLISTS
             + " (" + KEY_ID + ", " + KEY_PLAYLIST_NAME + ", " + KEY_PLAYLIST_ACTIVE + ") VALUES ("
             + DEFAULT_PLAYLIST_ID + ", NULL, 1)";
@@ -474,6 +480,7 @@ final class DbSchema {
             TABLE_NAME_FEEDS + "." + KEY_EPISODE_NOTIFICATION,
             TABLE_NAME_FEEDS + "." + KEY_FEED_AD_SKIP_OVERRIDE,
             TABLE_NAME_FEEDS + "." + KEY_FEED_VIDEO_OVERRIDE,
+            TABLE_NAME_FEEDS + "." + KEY_FEED_QUEUE_NEW,
             TABLE_NAME_FEEDS + "." + KEY_PERSONS
     };
 

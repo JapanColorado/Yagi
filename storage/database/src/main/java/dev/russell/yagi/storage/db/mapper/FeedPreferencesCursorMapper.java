@@ -94,6 +94,9 @@ public abstract class FeedPreferencesCursorMapper {
         // Version 13 column; a projection without it reads "off".
         int indexVolumeLeveling = cursor.getColumnIndex(Db.KEY_VOLUME_LEVELING);
         preferences.setVolumeLeveling(indexVolumeLeveling < 0 ? 0 : cursor.getInt(indexVolumeLeveling));
+        // Version 18 column; a projection without it reads "no".
+        int indexQueueNew = cursor.getColumnIndex(Db.KEY_FEED_QUEUE_NEW);
+        preferences.setQueueNewEpisodes(indexQueueNew >= 0 && cursor.getInt(indexQueueNew) > 0);
         return preferences;
     }
 }

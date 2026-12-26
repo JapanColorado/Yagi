@@ -16,11 +16,15 @@ import android.database.sqlite.SQLiteDatabase;
 
 import androidx.annotation.Nullable;
 
+import dev.russell.yagi.model.feed.Playlist;
+
 /**
  * Owns the {@code playlists} table: listing the playlists with their sizes, creating, renaming and
- * deleting one (with its entries in the {@code playlist} table), and which one is active. There is
- * always exactly one active playlist; {@link #getActivePlaylistId()} repairs a table that lost it
- * (emptied by a reset, or a hand-edited database) rather than leaving playback without a queue.
+ * deleting one (with its entries in the {@code playlist} table), and which one is current. The queue
+ * is the playlist with {@link DbSchema#DEFAULT_PLAYLIST_ID}; {@link #getQueueId()} puts it back when
+ * the table lost it (emptied by a reset, or a user who deleted that playlist before it was the
+ * queue). The {@code active} flag marks the current playlist, the one that goes on whenever the
+ * queue is empty; when the flag is on the queue there is none.
  */
 class PlaylistDao extends Dao {
 
@@ -29,37 +33,32 @@ class PlaylistDao extends Dao {
     }
 
     /**
-     * Every playlist in the order they were made: columns id, name, active (0/1) and the number
-     * of episodes in it.
+     * The queue and every playlist in the order they were made: columns id, name, active (0/1)
+     * and the number of episodes in it.
      */
     Cursor getPlaylistsCursor() {
-        getActivePlaylistId(); // makes sure one exists and is active
+        getQueueId(); // makes sure the queue is there
         return db.rawQuery("SELECT p." + KEY_ID + ", p." + KEY_PLAYLIST_NAME + ", p." + KEY_PLAYLIST_ACTIVE
                 + ", (SELECT COUNT(*) FROM " + TABLE_NAME_QUEUE + " q WHERE q." + KEY_PLAYLIST_ID
                 + " = p." + KEY_ID + ")"
                 + " FROM " + TABLE_NAME_PLAYLISTS + " p ORDER BY p." + KEY_ID, null);
     }
 
-    long getActivePlaylistId() {
-        try (Cursor c = db.query(TABLE_NAME_PLAYLISTS, new String[]{KEY_ID}, KEY_PLAYLIST_ACTIVE + "=1",
-                null, null, null, KEY_ID + " ASC", "1")) {
-            if (c.moveToFirst()) {
-                return c.getLong(0);
-            }
-        }
-        long first = -1;
-        try (Cursor c = db.query(TABLE_NAME_PLAYLISTS, new String[]{KEY_ID}, null,
-                null, null, null, KEY_ID + " ASC", "1")) {
-            if (c.moveToFirst()) {
-                first = c.getLong(0);
-            }
-        }
-        if (first < 0) {
+    /** The id of the queue, which is made if it is missing. */
+    long getQueueId() {
+        if (!exists(DEFAULT_PLAYLIST_ID)) {
             db.execSQL(INSERT_DEFAULT_PLAYLIST);
-            return DEFAULT_PLAYLIST_ID;
         }
-        setActivePlaylist(first);
-        return first;
+        return DEFAULT_PLAYLIST_ID;
+    }
+
+    /** The id of the current playlist, or {@link Playlist#NO_PLAYLIST} when there is none. */
+    long getCurrentPlaylistId() {
+        try (Cursor c = db.query(TABLE_NAME_PLAYLISTS, new String[]{KEY_ID},
+                KEY_PLAYLIST_ACTIVE + "=1 AND " + KEY_ID + "<>" + DEFAULT_PLAYLIST_ID,
+                null, null, null, KEY_ID + " ASC", "1")) {
+            return c.moveToFirst() ? c.getLong(0) : Playlist.NO_PLAYLIST;
+        }
     }
 
     boolean exists(long playlistId) {
@@ -69,9 +68,13 @@ class PlaylistDao extends Dao {
         }
     }
 
-    /** Makes {@code playlistId} the only active playlist. */
-    void setActivePlaylist(long playlistId) {
-        inTransaction("setActivePlaylist", () -> {
+    /**
+     * Makes {@code requestedId} the current playlist, in place of any other. The queue's id or
+     * {@link Playlist#NO_PLAYLIST} leaves none.
+     */
+    void setCurrentPlaylist(long requestedId) {
+        final long playlistId = requestedId == Playlist.NO_PLAYLIST ? getQueueId() : requestedId;
+        inTransaction("setCurrentPlaylist", () -> {
             ContentValues off = new ContentValues();
             off.put(KEY_PLAYLIST_ACTIVE, 0);
             db.update(TABLE_NAME_PLAYLISTS, off, KEY_ID + "<>?", new String[]{String.valueOf(playlistId)});
@@ -81,7 +84,7 @@ class PlaylistDao extends Dao {
         });
     }
 
-    /** Adds an empty, inactive playlist and returns its id (-1 if the insert failed). */
+    /** Adds an empty playlist and returns its id (-1 if the insert failed). */
     long createPlaylist(@Nullable String name) {
         ContentValues values = new ContentValues();
         values.put(KEY_PLAYLIST_NAME, name);
@@ -96,16 +99,18 @@ class PlaylistDao extends Dao {
     }
 
     /**
-     * Deletes the playlist and its entries (the episodes themselves stay). If it was the active
-     * one, the oldest remaining playlist becomes active.
+     * Deletes the playlist and its entries (the episodes themselves stay). The queue stays: there
+     * is always one.
      */
     void deletePlaylist(long playlistId) {
+        if (playlistId == DEFAULT_PLAYLIST_ID) {
+            return;
+        }
         inTransaction("deletePlaylist", () -> {
             String[] args = {String.valueOf(playlistId)};
             db.delete(TABLE_NAME_QUEUE, KEY_PLAYLIST_ID + "=?", args);
             db.delete(TABLE_NAME_PLAYLISTS, KEY_ID + "=?", args);
         });
-        getActivePlaylistId();
     }
 
     /** The ids of the episodes that are in at least one playlist. */

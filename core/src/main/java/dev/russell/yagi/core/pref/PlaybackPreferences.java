@@ -64,12 +64,14 @@ public class PlaybackPreferences implements SharedPreferences.OnSharedPreference
     private static final String PREF_VIDEO_MODE_MEDIA = "dev.russell.yagi.preferences.videoModeMedia";
     private static final String PREF_VIDEO_MODE_SHOW_VIDEO = "dev.russell.yagi.preferences.videoModeShowVideo";
     /**
-     * The playlist that was active when the user switched to another one while an episode of it
-     * was playing, and that episode's media id; see {@link #getPlaylistLeftFor}.
+     * The episode of the current playlist that plays when the queue is empty: its id, or one of
+     * the two values below. {@code PlaybackOrder} keeps it.
      */
-    private static final String PREF_PLAYLIST_LEFT = "dev.russell.yagi.preferences.playlistLeft";
-    private static final String PREF_PLAYLIST_LEFT_MEDIA = "dev.russell.yagi.preferences.playlistLeftMedia";
-
+    private static final String PREF_PLAYLIST_RESUME = "dev.russell.yagi.preferences.playlistResume";
+    /** The current playlist goes on with its first episode. */
+    public static final long PLAYLIST_RESUME_FIRST = 0;
+    /** The current playlist has been played to its end, so it does not go on. */
+    public static final long PLAYLIST_RESUME_ENDED = -1;
 
 
     /**
@@ -157,24 +159,14 @@ public class PlaybackPreferences implements SharedPreferences.OnSharedPreference
                 .apply();
     }
 
-    /** Remembers that the active playlist was switched away from {@code playlistId} while {@code mediaId} played. */
-    public static void writePlaylistLeft(long playlistId, long mediaId) {
-        prefs.edit()
-                .putLong(PREF_PLAYLIST_LEFT, playlistId)
-                .putLong(PREF_PLAYLIST_LEFT_MEDIA, mediaId)
-                .apply();
+    /** Remembers which episode of the current playlist plays when the queue is empty. */
+    public static void writePlaylistResume(long itemId) {
+        prefs.edit().putLong(PREF_PLAYLIST_RESUME, itemId).apply();
     }
 
-    /**
-     * The playlist {@code mediaId} was playing from when the user made another playlist active, or
-     * 0 if it was not playing at a switch: once it ends it leaves that playlist, and playback goes
-     * on with the top of the new active one.
-     */
-    public static long getPlaylistLeftFor(long mediaId) {
-        if (prefs.getLong(PREF_PLAYLIST_LEFT_MEDIA, NO_MEDIA_PLAYING) != mediaId) {
-            return 0;
-        }
-        return prefs.getLong(PREF_PLAYLIST_LEFT, 0);
+    /** An episode id, {@link #PLAYLIST_RESUME_FIRST} or {@link #PLAYLIST_RESUME_ENDED}. */
+    public static long getPlaylistResume() {
+        return prefs.getLong(PREF_PLAYLIST_RESUME, PLAYLIST_RESUME_FIRST);
     }
 
     public static int getCurrentPlayerStatus() {

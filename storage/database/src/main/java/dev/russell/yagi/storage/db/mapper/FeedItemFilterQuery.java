@@ -2,6 +2,7 @@ package dev.russell.yagi.storage.db.mapper;
 
 import dev.russell.yagi.common.util.BaseDateUtils;
 import dev.russell.yagi.model.feed.FeedItemFilter;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.storage.db.Db;
 
 import java.text.DateFormat;
@@ -56,14 +57,13 @@ public class FeedItemFilterQuery {
         } else if (filter.showNotPaused) {
             statements.add(" (" + keyPosition + " IS NULL OR " + keyPosition + " = 0 " + ") ");
         }
-        // "queued" means in the active playlist, like the queue icon on an episode
-        String activeQueue = "(SELECT " + keyFeedItem + " FROM " + tableQueue + " WHERE " + Db.KEY_PLAYLIST_ID
-                + " = (SELECT " + Db.KEY_ID + " FROM " + Db.TABLE_NAME_PLAYLISTS + " WHERE "
-                + Db.KEY_PLAYLIST_ACTIVE + " = 1 ORDER BY " + Db.KEY_ID + " LIMIT 1)) ";
+        // "queued" means in the queue, like the queue icon on an episode
+        String queue = "(SELECT " + keyFeedItem + " FROM " + tableQueue + " WHERE " + Db.KEY_PLAYLIST_ID
+                + " = " + Playlist.QUEUE_ID + ") ";
         if (filter.showQueued) {
-            statements.add(keyItemId + " IN " + activeQueue);
+            statements.add(keyItemId + " IN " + queue);
         } else if (filter.showNotQueued) {
-            statements.add(keyItemId + " NOT IN " + activeQueue);
+            statements.add(keyItemId + " NOT IN " + queue);
         }
         if (filter.showDownloaded) {
             statements.add(keyDownloaded + " = 1 ");

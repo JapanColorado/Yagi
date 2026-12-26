@@ -20,6 +20,7 @@ import dev.russell.yagi.core.pref.Prefs.timeRespectsSpeed
 import dev.russell.yagi.core.service.download.DownloadService
 import dev.russell.yagi.core.storage.DBReader
 import dev.russell.yagi.core.storage.DBWriter
+import dev.russell.yagi.core.storage.PlaybackOrder
 import dev.russell.yagi.core.util.Converter
 import dev.russell.yagi.core.util.FeedItemUtil
 import dev.russell.yagi.core.util.download.AutoUpdateManager
@@ -41,6 +42,7 @@ import dev.russell.yagi.menuprocess.FeedItemMenuProcess
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.model.feed.FeedItemFilter
 import dev.russell.yagi.model.feed.SortOrder
+import dev.russell.yagi.util.PlaylistPlayback
 import dev.russell.yagi.util.SkeletonRecyclerDelay
 import dev.russell.yagi.view.EmptyViewHandler
 import dev.russell.yagi.view.StorePositionRecyclerView
@@ -72,6 +74,7 @@ import com.faltenreich.skeletonlayout.applySkeleton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import io.reactivex.Maybe
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
@@ -82,7 +85,11 @@ import org.greenrobot.eventbus.ThreadMode
 import java.util.*
 
 /**
- * Shows all items in the queue.
+ * The Playlist page: a chip for the queue and for each playlist, and the episodes of the one that
+ * is picked ([shownPlaylistId]). Picking one only shows it. Playing starts from the play action or
+ * a row, and an episode played out of a playlist makes that one current ([PlaylistPlayback]); the
+ * current playlist's chip has a play icon. Everything else on the page (sorting, moving, removing,
+ * clearing) acts on the list that is shown.
  */
 class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectModeListener, DoubleClickBackToContentTopListener.IBackToContentTopView {
     private lateinit var recyclerView: StorePositionRecyclerView
@@ -101,10 +108,24 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
     private lateinit var playlistChips: ChipGroup
     private var playlists: List<Playlist> = emptyList()
     private var playlistsDisposable: Disposable? = null
+    private var playDisposable: Disposable? = null
+
+    /** The queue's id, or that of the playlist whose episodes the page shows. */
+    var shownPlaylistId: Long = Playlist.QUEUE_ID
+        private set
+
+    private val showsQueue: Boolean
+        get() = shownPlaylistId == Playlist.QUEUE_ID
+
+    /** Each list keeps its own scroll position. */
+    private val scrollTag: String
+        get() = if (showsQueue) TAG else "$TAG.$shownPlaylistId"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         retainInstance = true
         prefs = requireActivity().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        shownPlaylistId = prefs.getLong(PREF_SHOWN_PLAYLIST, Playlist.QUEUE_ID)
     }
 
     override fun onStart() {
@@ -119,7 +140,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
 
     override fun onPause() {
         super.onPause()
-        recyclerView.saveScrollPosition(TAG)
+        recyclerView.saveScrollPosition(scrollTag)
     }
 
     override fun onStop() {
@@ -127,15 +148,67 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         EventBus.getDefault().unregister(this)
         disposable?.dispose()
         playlistsDisposable?.dispose()
+        playDisposable?.dispose()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onPlaylistsChanged(event: PlaylistsChangedEvent?) {
         loadPlaylists()
+        if (!showsQueue) {
+            loadItems(false)
+        }
     }
 
-    private val activePlaylist: Playlist?
-        get() = Playlist.active(playlists)
+    private val shownPlaylist: Playlist?
+        get() = Playlist.withId(playlists, shownPlaylistId)
+
+    /** Shows the episodes of the queue or of another playlist. */
+    private fun showPlaylist(id: Long) {
+        if (id == shownPlaylistId) {
+            return
+        }
+        recyclerAdapter?.endSelectMode()
+        recyclerView.saveScrollPosition(scrollTag)
+        shownPlaylistId = id
+        prefs.edit().putLong(PREF_SHOWN_PLAYLIST, id).apply()
+        updateSwipeFilter()
+        updateMenu()
+        // a list that has no position of its own yet starts at its top
+        recyclerView.scrollToPosition(0)
+        loadItems(true)
+    }
+
+    /** Adding to the queue takes a row off the queue's own list, but not off a playlist. */
+    private fun updateSwipeFilter() {
+        swipeActions.setFilter(FeedItemFilter(if (showsQueue) FeedItemFilter.QUEUED else ""))
+    }
+
+    private fun updateMenu() {
+        val menu = toolbar.menu
+        menu.findItem(R.id.rename_playlist)?.isVisible = !showsQueue
+        menu.findItem(R.id.delete_playlist)?.isVisible = !showsQueue
+        menu.findItem(R.id.clear_queue)?.setTitle(
+            if (showsQueue) R.string.clear_queue_label else R.string.clear_playlist_label
+        )
+        menu.findItem(R.id.play_playlist)?.isVisible = !queue.isNullOrEmpty()
+    }
+
+    /** The play action: the queue's first episode, or the playlist from where it was. */
+    private fun playShown() {
+        val id = shownPlaylistId
+        playDisposable?.dispose()
+        playDisposable = Maybe.fromCallable<FeedItem> { PlaybackOrder.startOf(id) }
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe({ item ->
+                val activity = activity ?: return@subscribe
+                if (FeedItemUtil.isCurrentlyPlaying(item.media)) {
+                    PlaylistPlayback.onStart(id, item)
+                } else {
+                    PlaylistPlayback.play(activity, item, id)
+                }
+            }) { error -> Log.e(TAG, "could not play the playlist", error) }
+    }
 
     /** Reads the playlists and shows them: the chip row and the playlist menu items. */
     private fun loadPlaylists() {
@@ -145,6 +218,10 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe({ loaded ->
                 playlists = loaded
+                if (shownPlaylist == null) {
+                    // it was deleted
+                    showPlaylist(Playlist.QUEUE_ID)
+                }
                 showPlaylists()
             }) { error: Throwable? -> Log.e(TAG, Log.getStackTraceString(error)) }
     }
@@ -154,7 +231,6 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             return
         }
         val activity = requireActivity()
-        toolbar.menu.findItem(R.id.delete_playlist)?.isVisible = playlists.size > 1
         playlistChips.setOnCheckedStateChangeListener(null)
         playlistChips.removeAllViews()
         val inflater = LayoutInflater.from(activity)
@@ -162,7 +238,13 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             val chip = inflater.inflate(R.layout.playlist_chip, playlistChips, false) as Chip
             chip.id = View.generateViewId()
             chip.text = PlaylistDialogs.displayName(activity, playlist)
-            chip.isChecked = playlist.isActive
+            chip.isChecked = playlist.id == shownPlaylistId
+            if (playlist.isCurrent) {
+                chip.setChipIconResource(R.drawable.ic_play_24dp)
+                chip.isChipIconVisible = true
+                chip.chipIconTint = chip.textColors
+                chip.contentDescription = getString(R.string.current_playlist_description, chip.text)
+            }
             chip.tag = playlist.id
             playlistChips.addView(chip)
         }
@@ -176,20 +258,26 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         newChip.isChipIconVisible = true
         newChip.chipIconTint = newChip.textColors
         newChip.setOnClickListener {
-            PlaylistDialogs.create(requireActivity(), playlists) { id -> DBWriter.setActivePlaylist(id) }
+            PlaylistDialogs.create(requireActivity(), playlists) { id ->
+                if (isAdded && view != null) {
+                    showPlaylist(id)
+                    loadPlaylists()
+                }
+            }
         }
         playlistChips.addView(newChip)
         playlistChips.setOnCheckedStateChangeListener { group, checkedIds ->
             val chip = checkedIds.firstOrNull()?.let { group.findViewById<Chip>(it) } ?: return@setOnCheckedStateChangeListener
             val id = chip.tag as? Long ?: return@setOnCheckedStateChangeListener
-            if (id != activePlaylist?.id) {
-                DBWriter.setActivePlaylist(id)
-            }
+            showPlaylist(id)
         }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEventMainThread(event: QueueEvent) {
+        if (!showsQueue) {
+            return
+        }
         val queue = this.queue ?: return
         val adapter = recyclerAdapter
         if (adapter == null) {
@@ -206,7 +294,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
                 queue.add(event.position, event.item)
                 adapter.notifyItemInserted(event.position)
             }
-            QueueEvent.Action.SET_QUEUE, QueueEvent.Action.SORTED -> {
+            QueueEvent.Action.SORTED -> {
                 this.queue = event.items
                 adapter.notifyDataSetChanged()
             }
@@ -224,7 +312,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             QueueEvent.Action.MOVED -> return
             else -> return
         }
-        recyclerView.saveScrollPosition(TAG)
+        recyclerView.saveScrollPosition(scrollTag)
         onFragmentLoaded(false)
     }
 
@@ -343,46 +431,51 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             AutoUpdateManager.runImmediate(requireContext())
             return true
         } else if (itemId == R.id.rename_playlist) {
-            val active = activePlaylist ?: return true
+            val shown = shownPlaylist?.takeUnless { it.isQueue } ?: return true
             PlaylistDialogs.askName(
                 requireActivity(), R.string.playlist_rename,
-                PlaylistDialogs.displayName(requireActivity(), active), playlists, active.id
-            ) { name -> DBWriter.renamePlaylist(active.id, name) }
+                PlaylistDialogs.displayName(requireActivity(), shown), playlists, shown.id
+            ) { name -> DBWriter.renamePlaylist(shown.id, name) }
             return true
         } else if (itemId == R.id.delete_playlist) {
-            val active = activePlaylist ?: return true
+            val shown = shownPlaylist?.takeUnless { it.isQueue } ?: return true
             AccentMaterialDialog(requireContext(), R.style.MaterialAlertDialogTheme)
                 .setTitle(R.string.playlist_delete)
                 .setMessage(
                     getString(
                         R.string.playlist_delete_confirmation,
-                        PlaylistDialogs.displayName(requireActivity(), active)
+                        PlaylistDialogs.displayName(requireActivity(), shown)
                     )
                 )
                 .setPositiveButton(R.string.playlist_delete) { _, _ ->
-                    DBWriter.deletePlaylist(requireContext().applicationContext, active.id)
+                    DBWriter.deletePlaylist(shown.id)
                 }
                 .setNegativeButton(R.string.cancel_label, null)
                 .show()
             return true
         } else if (itemId == R.id.clear_queue) {
-            // make sure the user really wants to clear the queue
+            // make sure the user really wants to clear it
+            val clearedId = shownPlaylistId
             val conDialog: ConfirmationDialog = object : ConfirmationDialog(
                 activity,
-                R.string.clear_queue_label,
-                R.string.clear_queue_confirmation_msg
+                if (showsQueue) R.string.clear_queue_label else R.string.clear_playlist_label,
+                if (showsQueue) R.string.clear_queue_confirmation_msg
+                else R.string.clear_playlist_confirmation_msg
             ) {
                 override fun onConfirmButtonPressed(
                     dialog: DialogInterface
                 ) {
                     dialog.dismiss()
-                    DBWriter.clearQueue()
+                    DBWriter.clearPlaylist(clearedId)
                 }
             }
             conDialog.createNewDialog().show()
             return true
         } else if (itemId == R.id.action_search) {
             (requireActivity() as MainActivity).loadChildFragment(LocalSearchFragment.Companion.newInstance())
+            return true
+        } else if (itemId == R.id.play_playlist) {
+            playShown()
             return true
         } else if (itemId == R.id.queue_sort) {
             EditSortDialog().openDialog()
@@ -409,7 +502,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
      */
     private fun setSortOrder(sortOrder: SortOrder) {
         queueKeepSortedOrder = sortOrder
-        DBWriter.reorderQueue(sortOrder, true)
+        DBWriter.reorderPlaylist(shownPlaylistId, sortOrder)
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
@@ -435,12 +528,15 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         if (itemId == R.id.move_to_top_item) {
             queue.add(0, queue.removeAt(position))
             adapter.notifyItemMoved(position, 0)
-            DBWriter.moveQueueItemToTop(selectedItem.id, true)
+            DBWriter.moveToTop(shownPlaylistId, selectedItem.id)
             return true
         } else if (itemId == R.id.move_to_bottom_item) {
             queue.add(queue.size - 1, queue.removeAt(position))
             adapter.notifyItemMoved(position, queue.size - 1)
-            DBWriter.moveQueueItemToBottom(selectedItem.id, true)
+            DBWriter.moveToBottom(shownPlaylistId, selectedItem.id)
+            return true
+        } else if (itemId == R.id.remove_from_playlist_item) {
+            DBWriter.removeFromPlaylist(requireContext(), shownPlaylistId, true, selectedItem.id)
             return true
         }
         return FeedItemMenuProcess.onMenuItemClicked(this, item.itemId, selectedItem)
@@ -482,7 +578,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             )
         }
         swipeActions = QueueSwipeActions()
-        swipeActions.setFilter(FeedItemFilter(FeedItemFilter.QUEUED))
+        updateSwipeFilter()
         swipeActions.attachTo(recyclerView)
         emptyView = EmptyViewHandler(context)
         emptyView.attachToRecyclerView(recyclerView)
@@ -516,7 +612,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             var adapter = recyclerAdapter
             if (adapter == null) {
                 val activity = requireActivity() as MainActivity
-                adapter = object : PlaylistAdapter(activity, swipeActions) {
+                adapter = object : PlaylistAdapter(activity, swipeActions, { shownPlaylistId }) {
                     override fun onCreateContextMenu(
                         menu: ContextMenu,
                         v: View,
@@ -538,7 +634,8 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
                         val currentAdapter = recyclerAdapter ?: return
                         EpisodeMultiSelectActionHandler(
                             requireActivity() as MainActivity,
-                            currentAdapter.selectedItems
+                            currentAdapter.selectedItems,
+                            shownPlaylistId
                         )
                             .handleAction(menuItem.itemId)
                         currentAdapter.endSelectMode()
@@ -553,6 +650,10 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
                         // a sorted queue puts the episodes back where they were
                         item?.findItem(R.id.play_next_batch)?.isVisible =
                             !DBWriter.isQueueOrderAutomatic()
+                        item?.findItem(R.id.remove_from_queue_batch)?.setTitle(
+                            if (showsQueue) R.string.remove_from_queue_label
+                            else R.string.remove_from_playlist_label
+                        )
                     }
                 })
                 adapter.setOnSelectModeListener(this)
@@ -569,12 +670,13 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             emptyView.updateAdapter(null)
         }
         if (restoreScrollPosition) {
-            recyclerView.restoreScrollPosition(TAG)
+            recyclerView.restoreScrollPosition(scrollTag)
         }
 
         // we need to refresh the options menu because it sometimes
         // needs data that may have just been loaded.
         refreshToolbarState()
+        updateMenu()
         refreshInfoBar()
     }
 
@@ -611,7 +713,8 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             emptyView.hide()
             skeletonRecyclerDelay.showSkeleton()
         }
-        disposable = Observable.fromCallable { DBReader.getQueue() }
+        val playlistId = shownPlaylistId
+        disposable = Observable.fromCallable { DBReader.getPlaylistItems(playlistId) }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe({ items: MutableList<FeedItem>? ->
@@ -687,7 +790,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
 
         private fun reallyMoved(from: Int, to: Int) {
             // Write drag operation to database
-            DBWriter.moveQueueItem(from, to, true)
+            DBWriter.movePlaylistItem(shownPlaylistId, from, to)
         }
     }
 
@@ -771,7 +874,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
             recyclerAdapter?.updateDragDropEnabled()
             if (keepSortedNew) {
                 val sortOrder = queueKeepSortedOrder
-                DBWriter.reorderQueue(sortOrder, true)
+                DBWriter.reorderPlaylist(shownPlaylistId, sortOrder)
             }
         }
 
@@ -864,6 +967,7 @@ class PlaylistFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         const val TAG = "PlaylistFragment"
         private const val KEY_UP_ARROW = "up_arrow"
         private const val PREFS = "pref_playlist_fragment"
+        private const val PREF_SHOWN_PLAYLIST = "shown_playlist"
         private const val PREF_SHOW_LOCK_WARNING = "show_lock_warning"
     }
 

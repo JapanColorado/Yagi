@@ -407,8 +407,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Richte einen Netzwerk-Proxy ein</string>
   <string name="pref_no_browser_found">Kein Browser gefunden.</string>
-  <string name="pref_enqueue_downloaded_title">Downloads einreihen</string>
-  <string name="pref_enqueue_downloaded_summary">Füge heruntergeladene Episoden zur Warteschlange hinzu</string>
     <string name="pref_skip_silence_title">Stille im Ton überspringen</string>
   <string name="pref_back_button_behavior_title">Verhalten des Zurück-Buttons</string>
   <string name="pref_back_button_behavior_sum">Verändere das Verhalten vom Zurück-Button</string>

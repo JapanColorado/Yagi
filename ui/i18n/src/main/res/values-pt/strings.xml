@@ -425,8 +425,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Definir um proxy de rede.</string>
   <string name="pref_no_browser_found">Navegador web não encontrado</string>
-  <string name="pref_enqueue_downloaded_title">Colocar descargas na fila</string>
-  <string name="pref_enqueue_downloaded_summary">Adicionar à fila os episódios descarregados.</string>
     <string name="pref_skip_silence_title">Ignorar silêncio no áudio</string>
   <string name="pref_back_button_behavior_title">Comportamento do botão Recuar</string>
   <string name="pref_back_button_behavior_sum">Alterar comportamento do botão Recuar.</string>

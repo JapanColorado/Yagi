@@ -1,6 +1,5 @@
 package dev.russell.yagi.core.service.download;
 
-import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -16,7 +15,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 import dev.russell.yagi.core.pref.Prefs;
-import dev.russell.yagi.core.storage.DBWriter;
 import dev.russell.yagi.event.FeedItemEvent;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
@@ -182,7 +180,7 @@ class DownloadQueue {
         }
     }
 
-    synchronized void cancel(Context applicationContext, String url) {
+    synchronized void cancel(String url) {
         Log.d(TAG, "cancel download url " + url);
         for (Downloader downloader : ENTRIES) {
             if (downloader.cancelled || !downloader.getDownloadRequest().getSource().equals(url)) {
@@ -197,11 +195,6 @@ class DownloadQueue {
             FeedItem item = DownloadService.getFeedItemFromId(request.getFeedfileId());
             if (item != null) {
                 EventBus.getDefault().post(FeedItemEvent.updated(item));
-                // undo enqueue upon cancel
-                if (request.isMediaEnqueued()) {
-                    Log.v(TAG, "Undoing enqueue upon cancelling download");
-                    DBWriter.removeQueueItem(applicationContext, false, item);
-                }
             }
         }
     }

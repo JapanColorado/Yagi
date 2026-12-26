@@ -49,6 +49,7 @@ public final class SnapshotBuilder {
         final long id;
         @NonNull
         final String name;
+        /** True for the queue: it is what a change without a playlist's name is about. */
         final boolean active;
         @NonNull
         final List<Long> episodes;
@@ -76,7 +77,7 @@ public final class SnapshotBuilder {
         /** Episode id to the start of its (HTML) description. */
         @NonNull
         final Map<Long, String> descriptions;
-        /** Every playlist, the active one included; empty leaves {@code playlists} out. */
+        /** The queue and every playlist; empty leaves {@code playlists} out. */
         @NonNull
         final List<PlaylistEntry> playlists;
         /** The listen log, oldest first. */
@@ -115,7 +116,8 @@ public final class SnapshotBuilder {
 
     /**
      * The snapshot without {@code format}, {@code exported_at} and {@code app_version}: feeds,
-     * episodes (sorted by id), queue (the active playlist), playlists, bookmarks and listens.
+     * episodes (sorted by id), the queue, the playlists (the queue again, and marked, among them),
+     * bookmarks and listens.
      */
     @NonNull
     public static JsonObject content(@NonNull Data data) {

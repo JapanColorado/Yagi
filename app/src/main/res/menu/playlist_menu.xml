@@ -17,6 +17,13 @@
         custom:showAsAction="always" />
 
     <item
+        android:id="@+id/play_playlist"
+        android:icon="@drawable/ic_play_24dp"
+        android:title="@string/play_label"
+        android:visible="false"
+        custom:showAsAction="always" />
+
+    <item
         android:id="@+id/queue_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/sort"

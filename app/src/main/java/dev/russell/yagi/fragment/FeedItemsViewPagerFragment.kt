@@ -5,6 +5,7 @@ import dev.russell.yagi.core.view.TopAppBarLayout
 import dev.russell.yagi.common.util.MenuIconUtil.showToolbarMenuIcon
 import dev.russell.yagi.fragment.FeedItemFragment.Companion.newInstance
 import dev.russell.yagi.model.feed.FeedItem
+import dev.russell.yagi.model.feed.Playlist
 import io.reactivex.disposables.Disposable
 import android.os.Bundle
 import org.greenrobot.eventbus.ThreadMode
@@ -134,7 +135,7 @@ class FeedItemsViewPagerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     private inner class ItemPagerAdapter internal constructor(fragment: Fragment) :
         FragmentStateAdapter(fragment) {
         override fun createFragment(position: Int): Fragment {
-            return newInstance(feedItems[position])
+            return newInstance(feedItems[position], requireArguments().getLong(ARG_PLAYLIST_ID))
         }
 
         override fun getItemCount(): Int {
@@ -145,6 +146,7 @@ class FeedItemsViewPagerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
     companion object {
         private const val ARG_FEEDITEMS = "feeditems"
         private const val ARG_FEEDITEM_POS = "feeditem_pos"
+        private const val ARG_PLAYLIST_ID = "playlist_id"
         private const val KEY_PAGER_ID = "pager_id"
 
         /**
@@ -152,13 +154,18 @@ class FeedItemsViewPagerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
          *
          * @param feeditems   The IDs of the FeedItems that belong to the same list
          * @param feedItemPos The position of the FeedItem that is currently shown
+         * @param playlistId  The playlist the list is, if it is one: playing an episode from its
+         *                    page counts as playing it from there
          * @return The ItemFragment instance
          */
-        fun newInstance(feeditems: LongArray?, feedItemPos: Int): FeedItemsViewPagerFragment {
+        fun newInstance(
+            feeditems: LongArray?, feedItemPos: Int, playlistId: Long = Playlist.NO_PLAYLIST
+        ): FeedItemsViewPagerFragment {
             val fragment = FeedItemsViewPagerFragment()
             val args = Bundle()
             args.putLongArray(ARG_FEEDITEMS, feeditems)
             args.putInt(ARG_FEEDITEM_POS, Math.max(0, feedItemPos))
+            args.putLong(ARG_PLAYLIST_ID, playlistId)
             fragment.arguments = args
             return fragment
         }
