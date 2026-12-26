@@ -1,7 +1,6 @@
 package dev.russell.yagi.core.pref
 
 import dev.russell.yagi.common.model.CategoryInfo
-import dev.russell.yagi.core.feed.AudiobookShelfFilter
 import dev.russell.yagi.core.feed.SubscriptionsFilter
 import dev.russell.yagi.core.service.playback.NotificationCustomAction
 import dev.russell.yagi.core.storage.EpisodeCleanupAlgorithm
@@ -568,13 +567,6 @@ object Prefs {
             UiPrefs.subscriptionsFilter = value
         }
 
-    @JvmStatic
-    var audiobookShelfFilter: AudiobookShelfFilter
-        get() = UiPrefs.audiobookShelfFilter
-        set(value) {
-            UiPrefs.audiobookShelfFilter = value
-        }
-
     /** See [UiPrefs.episodeSearchOptions]. */
     @JvmStatic
     var episodeSearchOptions: EpisodeSearchOptions
@@ -582,10 +574,6 @@ object Prefs {
         set(value) {
             UiPrefs.episodeSearchOptions = value
         }
-
-    /** See [UiPrefs.migrateAudiobookShelfStatus]. */
-    @JvmStatic
-    fun migrateAudiobookShelfStatus() = UiPrefs.migrateAudiobookShelfStatus()
 
     @JvmStatic
     fun shouldShowSubscriptionTitle(): Boolean = UiPrefs.shouldShowSubscriptionTitle()

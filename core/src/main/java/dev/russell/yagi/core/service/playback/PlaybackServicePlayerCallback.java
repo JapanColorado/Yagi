@@ -12,12 +12,10 @@ import androidx.annotation.Nullable;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.util.Collections;
 import java.util.List;
 
 import dev.russell.yagi.core.R;
 import dev.russell.yagi.core.appsync.AppSync;
-import dev.russell.yagi.core.feed.util.AudiobookUtils;
 import dev.russell.yagi.core.feed.util.VideoModeUtils;
 import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.core.pref.Prefs;
@@ -31,7 +29,6 @@ import dev.russell.yagi.core.util.IntentUtils;
 import dev.russell.yagi.core.util.NetworkUtils;
 import dev.russell.yagi.core.util.playback.PlaybackServiceStarter;
 import dev.russell.yagi.event.MessageEvent;
-import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
@@ -245,9 +242,6 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
             PlaybackPreferences.writeNoMediaPlaying();
             return null;
         }
-        if (item.getFeed() != null && item.getFeed().isAudiobook()) {
-            return getNextAudiobookTrack(item, item.getFeed(), stopForSleepTimer);
-        }
         FeedItem nextItem = DBReader.getNextInQueue(item);
         if (nextItem == null && media.getId() > 0
                 && PlaybackPreferences.getPlaylistLeftFor(media.getId()) > 0
@@ -287,38 +281,6 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
             }
         }
         return null;
-    }
-
-    /**
-     * The track of the same audiobook that follows {@code item} in the book's order
-     * ({@link AudiobookUtils#playbackOrder}), whatever the queue holds and whether or not "follow
-     * queue" is on. At the end of the book playback stops instead of falling through to the queue.
-     */
-    @Nullable
-    private Playable getNextAudiobookTrack(@NonNull FeedItem item, @NonNull Feed feed,
-                                           boolean stopForSleepTimer) {
-        List<FeedItem> tracks = DBReader.getFeedItemList(feed);
-        FeedItem nextItem = AudiobookUtils.nextTrack(tracks, AudiobookUtils.playbackOrder(feed), item.getId());
-        if (nextItem == null || nextItem.getMedia() == null) {
-            Log.d(TAG, "getNextInQueue(): end of the audiobook");
-            PlaybackPreferences.writeNoMediaPlaying();
-            return null;
-        }
-        // queue and favourite tags, so that post-playback treats the track like any other
-        DBReader.loadAdditionalFeedItemListData(Collections.singletonList(nextItem));
-        if (stopForSleepTimer) {
-            Log.d(TAG, "getNextInQueue(): the sleep timer stops before the next track");
-            return parkNext(nextItem.getMedia());
-        }
-        if (!NetworkUtils.isStreamingAllowed() && VideoModeUtils.resolveStream(nextItem.getMedia(), false)
-                && !feed.isLocalFeed()) {
-            service.notificationUpdater.displayStreamingNotAllowedNotification(
-                    new PlaybackServiceStarter(service, nextItem.getMedia()).getIntent());
-            PlaybackPreferences.writeNoMediaPlaying();
-            service.stateManager.stopService();
-            return null;
-        }
-        return nextItem.getMedia();
     }
 
     /**
@@ -458,9 +420,9 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
         // Delete episode if enabled
         FeedPreferences.AutoDeleteAction action =
                 item.getFeed().getPreferences().getCurrentAutoDelete();
-        // Never for local files (deleting one would only drop its content URI from the
-        // row and make the track unplayable) nor for audiobooks, which are re-listened to.
-        boolean keepFile = item.getFeed().isLocalFeed() || item.getFeed().isAudiobook();
+        // Never for local files: deleting one would only drop its content URI from the row and
+        // make the episode unplayable.
+        boolean keepFile = item.getFeed().isLocalFeed();
         boolean shouldAutoDelete = !keepFile && (action == FeedPreferences.AutoDeleteAction.YES
                 || (action == FeedPreferences.AutoDeleteAction.GLOBAL && Prefs.isAutoDelete()));
         if (shouldAutoDelete && (!item.isTagged(FeedItem.TAG_FAVORITE)

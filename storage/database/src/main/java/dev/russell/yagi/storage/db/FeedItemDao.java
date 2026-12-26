@@ -3,7 +3,6 @@ package dev.russell.yagi.storage.db;
 import static dev.russell.yagi.storage.db.DbSchema.IN_OPERATOR_MAXIMUM;
 import static dev.russell.yagi.storage.db.DbSchema.JOIN_FEED_ITEM_AND_FEED;
 import static dev.russell.yagi.storage.db.DbSchema.JOIN_FEED_ITEM_AND_MEDIA;
-import static dev.russell.yagi.storage.db.DbSchema.KEY_AUDIOBOOK;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_AUTO_DOWNLOAD_ATTEMPTS;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_DISC_NUMBER;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_TRACK_NUMBER;
@@ -415,19 +414,11 @@ class FeedItemDao extends Dao {
                 + " WHERE " + TABLE_NAME_FEED_ITEMS + "." + KEY_READ + "=" + FeedItem.NEW
                     + " AND " + TABLE_NAME_FEEDS + "." + KEY_KEEP_UPDATED + " > 0"
                     + " AND " + TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1"
-                    + " AND " + NOT_AUDIOBOOK
                     + " AND " + NOT_HIDDEN
                 + " ORDER BY " + TABLE_NAME_FEED_ITEMS + "." + KEY_PUBDATE + " DESC"
                 + " LIMIT " + offset + ", " + limit;
         return db.rawQuery(query, null);
     }
-
-    /**
-     * SQL condition (on a query that joins {@code feeds}) that keeps only items of feeds that are
-     * not audiobooks. Audiobooks stay out of the podcast-wide lists: All Episodes, the new-item
-     * list and its count.
-     */
-    static final String NOT_AUDIOBOOK = "COALESCE(" + TABLE_NAME_FEEDS + "." + KEY_AUDIOBOOK + ", 0) = 0";
 
     /**
      * SQL condition that leaves out the episodes the user hid: they do not count as new, and
@@ -436,32 +427,19 @@ class FeedItemDao extends Dao {
     static final String NOT_HIDDEN = "COALESCE(" + TABLE_NAME_FEED_ITEMS + "." + KEY_HIDDEN + ", 0) = 0";
 
     /**
-     * WHERE clause of the episode lists: subscribed feeds only, no audiobooks, plus the filter
+     * WHERE clause of the episode lists: subscribed feeds only, plus the filter
      * (which leaves out hidden episodes unless it asks for them).
      */
     private static String episodeListWhereClause(FeedItemFilter filter) {
         String filterQuery = FeedItemFilterQuery.generateVisibleFrom(filter);
-        String base = TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1 AND " + NOT_AUDIOBOOK;
+        String base = TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1";
         return "".equals(filterQuery) ? " WHERE " + base : " WHERE " + filterQuery + " AND " + base;
     }
 
-    /** Items of subscribed, non-audiobook feeds matching the filter, newest first. */
+    /** Items of subscribed feeds matching the filter, newest first. */
     final Cursor getRecentlyPublishedItemsCursor(int offset, int limit, FeedItemFilter filter) {
         final String query = SELECT_FEED_ITEMS_AND_MEDIA + JOIN_FEED_ITEM_AND_FEED + episodeListWhereClause(filter)
                 + " ORDER BY " + KEY_PUBDATE + " DESC LIMIT " + offset + ", " + limit;
-        return db.rawQuery(query, null);
-    }
-
-    /**
-     * Every item, with its media, of every subscribed audiobook feed. Unordered; the caller sorts
-     * per feed in track order.
-     */
-    final Cursor getAudiobookItemsCursor() {
-        final String query = SELECT_FEED_ITEMS_AND_MEDIA
-                + " INNER JOIN " + TABLE_NAME_FEEDS
-                + " ON " + TABLE_NAME_FEED_ITEMS + "." + KEY_FEED + "=" + TABLE_NAME_FEEDS + "." + KEY_ID
-                + " WHERE " + TABLE_NAME_FEEDS + "." + KEY_AUDIOBOOK + "=1"
-                + " AND " + TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + "=1";
         return db.rawQuery(query, null);
     }
 
@@ -616,7 +594,6 @@ class FeedItemDao extends Dao {
                 TABLE_NAME_FEED_ITEMS + "." + KEY_FEED + "=" + TABLE_NAME_FEEDS + "." + KEY_ID,
                 TABLE_NAME_FEED_ITEMS + "." + KEY_READ + "=" + FeedItem.NEW
                         + " AND " + TABLE_NAME_FEEDS + "." + KEY_KEEP_UPDATED + " > 0"
-                        + " AND " + NOT_AUDIOBOOK
                         + " AND " + NOT_HIDDEN
         };
         final String query = String.format("SELECT COUNT(%s) FROM %s INNER JOIN %s ON %s WHERE %s", args);

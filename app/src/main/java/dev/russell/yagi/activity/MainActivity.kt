@@ -95,11 +95,17 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
 
     @SuppressLint("CheckResult") // fire-and-forget: app-scoped DB work with its own onError; nothing to dispose
     public override fun onCreate(savedInstanceState: Bundle?) {
-        if (savedInstanceState != null) {
-            ensureGeneratedViewIdGreaterThan(savedInstanceState.getInt(KEY_GENERATED_VIEW_ID, 0))
+        // Android keeps the open pages across an app update. State saved by another version is
+        // dropped (the app then opens as on a fresh start): it can name a page this version no
+        // longer has, and restoring that crashes.
+        val restoredState = savedInstanceState?.takeIf {
+            it.getInt(KEY_SAVED_BY_VERSION, 0) == BuildConfig.VERSION_CODE
+        }
+        if (restoredState != null) {
+            ensureGeneratedViewIdGreaterThan(restoredState.getInt(KEY_GENERATED_VIEW_ID, 0))
         }
         Timber.d("onCreate")
-        super.onCreate(savedInstanceState)
+        super.onCreate(restoredState)
         addEntranceActivityName(this.javaClass.simpleName)
         StorageUtils.checkStorageAvailability(this)
         // Once per process: un-flag episodes whose downloaded file no longer exists
@@ -171,6 +177,7 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_GENERATED_VIEW_ID, View.generateViewId())
+        outState.putInt(KEY_SAVED_BY_VERSION, BuildConfig.VERSION_CODE)
     }
 
     /**
@@ -451,6 +458,7 @@ class MainActivity : SimpleToolbarActivity(), OnSharedPreferenceChangeListener {
         //when true, it is opened as a child fragment so back navigation works
         const val EXTRA_STARTED_FROM_SEARCH = "started_from_search"
         const val KEY_GENERATED_VIEW_ID = "generated_view_id"
+        private const val KEY_SAVED_BY_VERSION = "saved_by_version"
 
         @JvmStatic
         fun getIntentToOpenFeedWithId(context: Context, feedId: Long): Intent {

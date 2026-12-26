@@ -15,7 +15,6 @@ import static dev.russell.yagi.storage.db.DbSchema.KEY_PLAYBACK_COMPLETION_DATE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_PLAYED_DURATION;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_POSITION;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_SIZE;
-import static dev.russell.yagi.storage.db.DbSchema.KEY_AUDIOBOOK;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_CUSTOM_TITLE;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_IMAGE_URL;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_IS_SUBSCRIBED;
@@ -267,11 +266,10 @@ class FeedMediaDao extends Dao {
     static final String STORAGE_FEED_CUSTOM_TITLE = "feed_custom_title";
     static final String STORAGE_FEED_IMAGE_URL = "feed_image_url";
     static final String STORAGE_FEED_SUBSCRIBED = "feed_subscribed";
-    static final String STORAGE_FEED_AUDIOBOOK = "feed_audiobook";
 
     /**
      * Every downloaded media row together with the little the storage overview needs about its
-     * episode (played, favourite) and feed (title, cover, subscribed, audiobook), in one query.
+     * episode (played, favourite) and feed (title, cover, subscribed), in one query.
      */
     final Cursor getDownloadedMediaWithFeedCursor() {
         final String query = "SELECT "
@@ -286,8 +284,7 @@ class FeedMediaDao extends Dao {
                 + TABLE_NAME_FEEDS + "." + KEY_TITLE + " AS " + STORAGE_FEED_TITLE + ", "
                 + TABLE_NAME_FEEDS + "." + KEY_CUSTOM_TITLE + " AS " + STORAGE_FEED_CUSTOM_TITLE + ", "
                 + TABLE_NAME_FEEDS + "." + KEY_IMAGE_URL + " AS " + STORAGE_FEED_IMAGE_URL + ", "
-                + TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + " AS " + STORAGE_FEED_SUBSCRIBED + ", "
-                + TABLE_NAME_FEEDS + "." + KEY_AUDIOBOOK + " AS " + STORAGE_FEED_AUDIOBOOK
+                + TABLE_NAME_FEEDS + "." + KEY_IS_SUBSCRIBED + " AS " + STORAGE_FEED_SUBSCRIBED
                 + " FROM " + TABLE_NAME_FEED_MEDIA
                 + " INNER JOIN " + TABLE_NAME_FEED_ITEMS + " ON "
                 + TABLE_NAME_FEED_ITEMS + "." + KEY_ID + " = " + TABLE_NAME_FEED_MEDIA + "." + KEY_FEEDITEM

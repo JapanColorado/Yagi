@@ -22,7 +22,6 @@ import org.robolectric.RobolectricTestRunner;
 import java.util.EnumSet;
 import java.util.concurrent.TimeUnit;
 
-import dev.russell.yagi.core.feed.AudiobookShelfFilter;
 import dev.russell.yagi.model.feed.EpisodeSearchOptions;
 import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.playback.ClearVoiceLevel;
@@ -357,19 +356,6 @@ public class PrefsTest {
         Prefs.resetForTests();
         Prefs.init(context);
         assertEquals(4, Prefs.getParallelDownloads());
-    }
-
-    @Test
-    public void oldAudiobookStatusesAreRewrittenAsUnfinished() {
-        for (String old : new String[]{"NOT_STARTED", "IN_PROGRESS"}) {
-            prefs().edit().putString("pref_audiobooks_status", old).commit();
-            assertNull(Prefs.getAudiobookShelfFilter().status);
-            Prefs.migrateAudiobookShelfStatus();
-            assertEquals(AudiobookShelfFilter.Status.UNFINISHED, Prefs.getAudiobookShelfFilter().status);
-        }
-        prefs().edit().putString("pref_audiobooks_status", "FINISHED").commit();
-        Prefs.migrateAudiobookShelfStatus();
-        assertEquals(AudiobookShelfFilter.Status.FINISHED, Prefs.getAudiobookShelfFilter().status);
     }
 
     @Test

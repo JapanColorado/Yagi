@@ -13,9 +13,8 @@ import dev.russell.yagi.util.SkeletonRecyclerDelay
 import com.google.android.material.R as MaterialR
 
 /*
- * The spacing of the cover grids (the Library's podcasts, the Audiobooks page) and of the
- * Library's audiobook row: covers keep the 16dp screen margin and 12dp between each other, and
- * are never edge to edge. Items that span the whole grid (the Library's shelf) get no offsets.
+ * The spacing of the cover grids (the Library, podcast search results): covers keep the 16dp
+ * screen margin and 12dp between each other, and are never edge to edge.
  */
 
 private const val GAP_DP = 12f
@@ -57,25 +56,6 @@ class CoverGridSpacing(context: Context) : RecyclerView.ItemDecoration() {
         val position = parent.getChildAdapterPosition(view)
         val firstIsFullWidth = layoutManager.spanSizeLookup.getSpanSize(0) >= spanCount
         outRect.top = if (position in 0 until spanCount && !firstIsFullWidth) top else 0
-    }
-}
-
-/** Spacing for a horizontal row of covers: [gap] between items (the row pads its own ends). */
-class CoverRowSpacing(context: Context) : RecyclerView.ItemDecoration() {
-    private val gap = context.dp(GAP_DP)
-
-    override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
-        val position = parent.getChildAdapterPosition(view)
-        val count = parent.adapter?.itemCount ?: 0
-        if (position == RecyclerView.NO_POSITION || position >= count - 1) {
-            outRect.set(0, 0, 0, 0)
-            return
-        }
-        if (parent.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-            outRect.set(gap, 0, 0, 0)
-        } else {
-            outRect.set(0, 0, gap, 0)
-        }
     }
 }
 

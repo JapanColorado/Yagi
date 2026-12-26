@@ -651,19 +651,8 @@
   <string name="local_file_feed_description">这个虚拟播客是通过向Yagi添加一个文件创建的</string>
   <string name="sort_track_order">曲目顺序</string>
   <string name="library_label">资料库</string>
-  <string name="audiobooks_label">有声书</string>
-  <string name="podcasts_label">播客</string>
-  <string name="see_all_label">查看全部</string>
-  <string name="add_audiobook">添加有声书</string>
   <string name="add_from_device">从设备添加</string>
   <string name="add_to_library">添加到资料库</string>
-  <string name="feed_audiobook_title">有声书</string>
-  <string name="feed_audiobook_summary">按顺序播放曲目，不计入单集列表和新单集数</string>
-  <string name="no_audiobooks_head_label">没有有声书</string>
-  <string name="no_audiobooks_label">从设备添加有声书文件（例如 .m4b）或曲目文件夹。</string>
-  <string name="audiobook_percent">%1$d%%</string>
-  <string name="audiobook_time_left">剩余 %1$s</string>
-  <string name="audiobook_finished">已听完</string>
   <string name="unable_to_start_system_file_manager">无法启动系统文件管理器</string>
   <string name="filter">过滤</string>
   <!--Sort-->
@@ -915,18 +904,6 @@
   <string name="filter_section_notifications">新单集通知</string>
   <string name="filter_on">开启</string>
   <string name="filter_off">关闭</string>
-  <string name="filter_section_author">作者</string>
-  <string name="filter_section_length">时长</string>
-  <string name="audiobook_sort_recently_played">最近播放</string>
-  <string name="audiobook_sort_title">标题</string>
-  <string name="audiobook_sort_author">作者</string>
-  <string name="audiobook_sort_progress">进度</string>
-  <string name="audiobook_sort_date_added">添加日期</string>
-  <string name="audiobook_length_under_5h">5 小时以内</string>
-  <string name="audiobook_length_5_to_15h">5–15 小时</string>
-  <string name="audiobook_length_over_15h">超过 15 小时</string>
-  <string name="no_audiobooks_match_filter">没有符合过滤条件的有声书</string>
-  <string name="no_audiobooks_match_filter_msg">更改或清除过滤即可看到其他有声书</string>
   <string name="episode_filters_min_duration">最短时长（分钟）</string>
   <string name="episode_filters_add_term">添加词语</string>
   <string name="episode_filters_remove_term">移除 %1$s</string>
@@ -937,14 +914,11 @@
   <plurals name="filter_podcasts_shown">
     <item quantity="other">显示 %d 个播客</item>
   </plurals>
-  <plurals name="filter_audiobooks_shown">
-    <item quantity="other">显示 %d 本有声书</item>
-  </plurals>
   <string name="search_section_search_in">搜索范围</string>
   <string name="search_in_title">标题</string>
   <string name="search_in_show_notes">节目简介</string>
   <string name="search_section_podcast">播客</string>
-  <string name="search_scope_all">所有播客和有声书</string>
+  <string name="search_scope_all">所有播客</string>
   <string name="search_scope_choose">选择要搜索的播客</string>
   <string name="search_scope_choose_description">播客：%1$s。点按以选择其他播客</string>
   <string name="search_scope_clear">搜索所有播客</string>
@@ -1032,5 +1006,5 @@
     <string name="storage_player_episode_kept">播放器中的单集不会在此删除。</string>
     <string name="storage_player_episode_kept_titled">播放器中的单集不会在此删除（%1$s）。</string>
     <string name="storage_cleanup_link_sum">选择何时自动删除已播放的单集</string>
-  <string name="app_tagline">播客与有声书</string>
+  <string name="app_tagline">播客</string>
 </resources>

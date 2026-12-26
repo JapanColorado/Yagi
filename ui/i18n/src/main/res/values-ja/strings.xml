@@ -610,19 +610,8 @@
   <string name="local_file_feed_description">この仮想ポッドキャストはファイルを Yagi に追加して作成されました。</string>
   <string name="sort_track_order">トラック順</string>
   <string name="library_label">ライブラリ</string>
-  <string name="audiobooks_label">オーディオブック</string>
-  <string name="podcasts_label">ポッドキャスト</string>
-  <string name="see_all_label">すべて表示</string>
-  <string name="add_audiobook">オーディオブックを追加</string>
   <string name="add_from_device">デバイスから追加</string>
   <string name="add_to_library">ライブラリに追加</string>
-  <string name="feed_audiobook_title">オーディオブック</string>
-  <string name="feed_audiobook_summary">トラックを順番に再生し、エピソード一覧と新着数から除外します</string>
-  <string name="no_audiobooks_head_label">オーディオブックはありません</string>
-  <string name="no_audiobooks_label">端末からオーディオブックのファイル（.m4b など）またはトラックのフォルダを追加してください。</string>
-  <string name="audiobook_percent">%1$d%%</string>
-  <string name="audiobook_time_left">残り %1$s</string>
-  <string name="audiobook_finished">聴き終わり</string>
   <string name="sort_and_filter">並べ替えとフィルター</string>
   <string name="filter_section_status">ステータス</string>
   <string name="filter_section_downloaded">ダウンロード</string>
@@ -640,18 +629,6 @@
   <string name="filter_section_notifications">新着エピソードの通知</string>
   <string name="filter_on">オン</string>
   <string name="filter_off">オフ</string>
-  <string name="filter_section_author">著者</string>
-  <string name="filter_section_length">長さ</string>
-  <string name="audiobook_sort_recently_played">最近再生した順</string>
-  <string name="audiobook_sort_title">タイトル</string>
-  <string name="audiobook_sort_author">著者</string>
-  <string name="audiobook_sort_progress">進み具合</string>
-  <string name="audiobook_sort_date_added">追加日</string>
-  <string name="audiobook_length_under_5h">5 時間未満</string>
-  <string name="audiobook_length_5_to_15h">5～15 時間</string>
-  <string name="audiobook_length_over_15h">15 時間超</string>
-  <string name="no_audiobooks_match_filter">フィルターに一致するオーディオブックはありません</string>
-  <string name="no_audiobooks_match_filter_msg">フィルターを変更または解除すると、ほかのオーディオブックが表示されます</string>
   <string name="episode_filters_min_duration">最短の長さ（分）</string>
   <string name="episode_filters_add_term">語句を追加</string>
   <string name="episode_filters_remove_term">%1$s を削除</string>
@@ -662,14 +639,11 @@
   <plurals name="filter_podcasts_shown">
     <item quantity="other">%d 件のポッドキャストを表示中</item>
   </plurals>
-  <plurals name="filter_audiobooks_shown">
-    <item quantity="other">%d 冊のオーディオブックを表示中</item>
-  </plurals>
   <string name="search_section_search_in">検索対象</string>
   <string name="search_in_title">タイトル</string>
   <string name="search_in_show_notes">番組ノート</string>
   <string name="search_section_podcast">ポッドキャスト</string>
-  <string name="search_scope_all">すべてのポッドキャストとオーディオブック</string>
+  <string name="search_scope_all">すべてのポッドキャスト</string>
   <string name="search_scope_choose">検索するポッドキャスト</string>
   <string name="search_scope_choose_description">ポッドキャスト: %1$s。タップして変更</string>
   <string name="search_scope_clear">すべてのポッドキャストを検索</string>
@@ -757,5 +731,5 @@
     <string name="storage_player_episode_kept">プレーヤーのエピソードはここでは削除されません。</string>
     <string name="storage_player_episode_kept_titled">プレーヤーのエピソードはここでは削除されません（%1$s）。</string>
     <string name="storage_cleanup_link_sum">再生済みエピソードを自動的に削除するタイミングを選択</string>
-  <string name="app_tagline">ポッドキャストとオーディオブック</string>
+  <string name="app_tagline">ポッドキャスト</string>
 </resources>

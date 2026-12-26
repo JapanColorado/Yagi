@@ -136,7 +136,7 @@ public class LocalFeedUpdater {
     }
 
     /**
-     * A feed made from one file, usually a whole audiobook (.m4b): one item, metadata from the
+     * A feed made from one file: one item, metadata from the
      * file's tags.
      */
     private static void tryUpdateFileFeed(Feed feed, Context context,

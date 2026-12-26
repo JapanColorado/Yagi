@@ -72,7 +72,7 @@ public class StorageOverviewStorageTest {
 
     @Test
     public void readsDownloadedMediaWithEpisodeAndFeedInfoInOneList() throws Exception {
-        Feed show = feed("https://s.example/feed.xml", "Show", true, false);
+        Feed show = feed("https://s.example/feed.xml", "Show", true);
         show.setImageUrl("https://s.example/cover.png");
         FeedItem played = episode(show, "Played");
         FeedItem favorite = episode(show, "Favorite");
@@ -82,7 +82,7 @@ public class StorageOverviewStorageTest {
         show.setCustomTitle("My Show");
         DBWriter.setFeedCustomTitle(show).get();
 
-        Feed book = feed("https://b.example/feed.xml", "Book", false, true);
+        Feed book = feed("https://b.example/feed.xml", "Book", false);
         FeedItem chapter = episode(book, "Chapter");
         book.setItems(new ArrayList<>(Arrays.asList(chapter)));
         DBWriter.addNewFeed(context, book).get();
@@ -109,7 +109,6 @@ public class StorageOverviewStorageTest {
         assertEquals("the custom title wins", "My Show", playedRow.feedTitle);
         assertEquals("https://s.example/cover.png", playedRow.feedImageUrl);
         assertTrue(playedRow.feedSubscribed);
-        assertFalse(playedRow.feedAudiobook);
 
         DownloadedMedia favoriteRow = byMedia.get(mediaId(favorite));
         assertNotNull(favoriteRow);
@@ -120,7 +119,6 @@ public class StorageOverviewStorageTest {
         assertNotNull(chapterRow);
         assertEquals("Book", chapterRow.feedTitle);
         assertFalse(chapterRow.feedSubscribed);
-        assertTrue(chapterRow.feedAudiobook);
 
         StorageUsage.Overview overview = StorageUsage.aggregate(StorageUsage.measure(rows), true, 0);
         assertEquals(60, overview.bytes);
@@ -130,13 +128,13 @@ public class StorageOverviewStorageTest {
 
     @Test
     public void deletePlayedOfOneFeedKeepsFavouritesAndOtherFeeds() throws Exception {
-        Feed show = feed("https://s.example/feed.xml", "Show", true, false);
+        Feed show = feed("https://s.example/feed.xml", "Show", true);
         FeedItem played = episode(show, "Played");
         FeedItem playedFavorite = episode(show, "PlayedFavorite");
         FeedItem unplayed = episode(show, "Unplayed");
         show.setItems(new ArrayList<>(Arrays.asList(played, playedFavorite, unplayed)));
         DBWriter.addNewFeed(context, show).get();
-        Feed other = feed("https://o.example/feed.xml", "Other", true, false);
+        Feed other = feed("https://o.example/feed.xml", "Other", true);
         FeedItem otherPlayed = episode(other, "OtherPlayed");
         other.setItems(new ArrayList<>(Arrays.asList(otherPlayed)));
         DBWriter.addNewFeed(context, other).get();
@@ -161,7 +159,7 @@ public class StorageOverviewStorageTest {
 
     @Test
     public void deleteAllOfOneFeedIncludesFavourites() throws Exception {
-        Feed show = feed("https://s.example/feed.xml", "Show", true, false);
+        Feed show = feed("https://s.example/feed.xml", "Show", true);
         FeedItem favorite = episode(show, "Favorite");
         FeedItem unplayed = episode(show, "Unplayed");
         show.setItems(new ArrayList<>(Arrays.asList(favorite, unplayed)));
@@ -201,14 +199,13 @@ public class StorageOverviewStorageTest {
         return file;
     }
 
-    private static Feed feed(String url, String title, boolean subscribed, boolean audiobook) {
+    private static Feed feed(String url, String title, boolean subscribed) {
         Feed feed = new Feed(url, null, title);
         feed.setSubscribed(subscribed);
         FeedPreferences preferences = new FeedPreferences(0, true, true,
                 FeedPreferences.AutoDeleteAction.GLOBAL, VolumeAdaptionSetting.OFF,
                 null, null, new FeedFilter(), FeedPreferences.SPEED_USE_GLOBAL,
                 0, 0, false, new HashSet<>(), false, 0, false, false);
-        preferences.setAudiobook(audiobook);
         feed.setPreferences(preferences);
         return feed;
     }

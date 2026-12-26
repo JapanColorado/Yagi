@@ -311,8 +311,7 @@ class DownloadPipeline {
         boolean initiatedByUser = intent.getBooleanExtra(DownloadService.EXTRA_INITIATED_BY_USER, false);
         List<Feed> feeds = DBReader.getFeedList();
         for (Feed feed : feeds) {
-            // Audiobooks are only rescanned when the user refreshes that one feed.
-            if (feed.getPreferences().getKeepUpdated() && !feed.isAudiobook()) {
+            if (feed.getPreferences().getKeepUpdated()) {
                 DownloadRequest.Builder builder = DownloadRequestCreator.create(feed);
                 builder.withInitiatedByUser(initiatedByUser);
                 if (feed.hasLastUpdateFailed()) {

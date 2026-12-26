@@ -5,7 +5,7 @@
 
     <!-- Activity and fragment titles -->
     <string name="app_name" translatable="false">Yagi</string>
-    <string name="app_tagline">Podcasts and Audiobooks</string>
+    <string name="app_tagline">Podcasts</string>
     <string name="provider_authority" translatable="false">dev.russell.yagi.provider</string>
     <string name="feed_update_receiver_name">Update subscriptions</string>
     <string name="feeds_label">Podcasts</string>
@@ -761,33 +761,8 @@
     <string name="local_file_feed_description">This virtual podcast was created by adding a single file to Yagi.</string>
     <string name="sort_track_order">Track order</string>
     <string name="library_label">Library</string>
-    <string name="audiobooks_label">Audiobooks</string>
-    <string name="podcasts_label">Podcasts</string>
-    <string name="see_all_label">See all</string>
-    <string name="add_audiobook">Add audiobook</string>
     <string name="add_from_device">Add from device</string>
     <string name="add_to_library">Add to library</string>
-    <string name="feed_audiobook_title">Audiobook</string>
-    <string name="feed_audiobook_summary">Play tracks in order, keep out of Episodes and new-episode counts</string>
-    <string name="no_audiobooks_head_label">No audiobooks</string>
-    <string name="no_audiobooks_label">Add a folder from your device: one audiobook, or a folder with all your audiobooks, which is split into its books.</string>
-    <plurals name="local_library_audiobooks_added">
-        <item quantity="one">%d audiobook added</item>
-        <item quantity="other">%d audiobooks added</item>
-    </plurals>
-    <plurals name="local_library_feeds_added">
-        <item quantity="one">%d folder added</item>
-        <item quantity="other">%d folders added</item>
-    </plurals>
-    <string name="local_library_nothing_new">Everything in this folder is already in your library</string>
-    <string name="watched_folders">Watched folders</string>
-    <string name="watched_folders_empty">No folders are watched. Add a folder that holds several audiobooks, and the books you copy into it later are added when the library refreshes.</string>
-    <string name="watched_folder_stop_title">Stop watching “%1$s”?</string>
-    <string name="watched_folder_stop_message">New books in this folder will no longer be added. The books already in your library stay.</string>
-    <string name="watched_folder_stop">Stop watching</string>
-    <string name="audiobook_percent">%1$d%%</string>
-    <string name="audiobook_time_left">%1$s left</string>
-    <string name="audiobook_finished">Finished</string>
     <string name="unable_to_start_system_file_manager">Unable to start system file manager</string>
 
     <string name="filter">Filter</string>
@@ -1083,18 +1058,6 @@
     <string name="filter_section_notifications">New-episode notifications</string>
     <string name="filter_on">On</string>
     <string name="filter_off">Off</string>
-    <string name="filter_section_author">Author</string>
-    <string name="filter_section_length">Length</string>
-    <string name="audiobook_sort_recently_played">Recently played</string>
-    <string name="audiobook_sort_title">Title</string>
-    <string name="audiobook_sort_author">Author</string>
-    <string name="audiobook_sort_progress">Progress</string>
-    <string name="audiobook_sort_date_added">Date added</string>
-    <string name="audiobook_length_under_5h">Under 5 h</string>
-    <string name="audiobook_length_5_to_15h">5–15 h</string>
-    <string name="audiobook_length_over_15h">Over 15 h</string>
-    <string name="no_audiobooks_match_filter">No audiobooks match the filter</string>
-    <string name="no_audiobooks_match_filter_msg">Change or clear the filter to see your other audiobooks</string>
     <string name="episode_filters_min_duration">Minimum duration (minutes)</string>
     <string name="episode_filters_add_term">Add term</string>
     <string name="episode_filters_remove_term">Remove %1$s</string>
@@ -1107,15 +1070,11 @@
         <item quantity="one">%d podcast shown</item>
         <item quantity="other">%d podcasts shown</item>
     </plurals>
-    <plurals name="filter_audiobooks_shown">
-        <item quantity="one">%d audiobook shown</item>
-        <item quantity="other">%d audiobooks shown</item>
-    </plurals>
     <string name="search_section_search_in">Search in</string>
     <string name="search_in_title">Title</string>
     <string name="search_in_show_notes">Show notes</string>
     <string name="search_section_podcast">Podcast</string>
-    <string name="search_scope_all">All podcasts and audiobooks</string>
+    <string name="search_scope_all">All podcasts</string>
     <string name="search_scope_choose">Search in podcast</string>
     <string name="search_scope_choose_description">Podcast: %1$s. Tap to choose another</string>
     <string name="search_scope_clear">Search all podcasts</string>

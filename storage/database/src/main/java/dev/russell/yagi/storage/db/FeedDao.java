@@ -4,7 +4,6 @@ import static dev.russell.yagi.model.feed.SortOrder.toCodeString;
 import static dev.russell.yagi.storage.db.DbSchema.ALL_TABLES;
 import static dev.russell.yagi.storage.db.DbSchema.FEED_SEL_STD;
 import static dev.russell.yagi.storage.db.DbSchema.JOIN_FEED_ITEM_AND_FEED;
-import static dev.russell.yagi.storage.db.DbSchema.KEY_AUDIOBOOK;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_AUTHOR;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_AUTO_DELETE_ACTION;
 import static dev.russell.yagi.storage.db.DbSchema.KEY_AUTO_DOWNLOAD_ENABLED;
@@ -203,7 +202,6 @@ class FeedDao extends Dao {
         values.put(KEY_FEED_SKIP_INTRO, prefs.getFeedSkipIntro());
         values.put(KEY_FEED_SKIP_ENDING, prefs.getFeedSkipEnding());
         values.put(KEY_EPISODE_NOTIFICATION, prefs.getShowEpisodeNotification());
-        values.put(KEY_AUDIOBOOK, prefs.isAudiobook());
         // Boolean → INTEGER 1/0, and null stays NULL: "follow the global default".
         Boolean adSkipOverride = prefs.getAdSkipOverride();
         if (adSkipOverride == null) {

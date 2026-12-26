@@ -40,8 +40,8 @@ class DBUpgrade {
             }
         }
         if (oldVersion < 7) {
-            // Audiobooks: the per-feed flag, and the disc/track numbers of local files that the
-            // track-order sort uses. Existing rows read 0 (not an audiobook, numbers unknown).
+            // The per-feed audiobook flag (no longer used), and the disc/track numbers of local files
+            // that the track-order sort uses. Existing rows read 0 (numbers unknown).
             if (!hasColumn(db, DbSchema.TABLE_NAME_FEEDS, DbSchema.KEY_AUDIOBOOK)) {
                 db.execSQL("ALTER TABLE " + DbSchema.TABLE_NAME_FEEDS + " ADD COLUMN "
                         + DbSchema.KEY_AUDIOBOOK + " INTEGER DEFAULT 0");

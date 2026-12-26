@@ -12,7 +12,6 @@ import dev.russell.yagi.fragment.LocalSearchFragment
 import dev.russell.yagi.fragment.PlaybackHistoryFragment
 import dev.russell.yagi.fragment.PlaylistFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
-import dev.russell.yagi.fragment.AudiobooksFragment
 import dev.russell.yagi.fragment.TransitionEffect
 import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.ui.startintent.MainActivityStarter
@@ -96,11 +95,6 @@ internal class MainIntentHandler(
                     "episodes" -> navigator.loadFragment(EpisodesFragment.TAG, null)
                     "playlist" -> navigator.loadFragment(PlaylistFragment.TAG, null)
                     "subscriptions", "library" -> navigator.loadFragment(SubFeedsFragment.TAG, null)
-                    "audiobooks" -> {
-                        // not a top-level page: open it from the Library, like its shelf does
-                        navigator.loadFragment(SubFeedsFragment.TAG, null)
-                        loadChild(AudiobooksFragment())
-                    }
                     "favorite" -> navigator.loadFragment(FavoriteEpisodesFragment.TAG, null)
                     "bookmarks" -> navigator.loadFragment(BookmarksFragment.TAG, null)
                     else -> {

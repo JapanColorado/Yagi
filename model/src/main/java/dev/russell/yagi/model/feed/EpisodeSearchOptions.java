@@ -15,7 +15,7 @@ import java.util.Set;
  *
  * <ul>
  *     <li>{@link #filter}: the episode filter (status, downloaded, favorite) as {@link FeedItemFilter} keys.</li>
- *     <li>{@link #feedId}: one podcast or audiobook, 0 for all of them.</li>
+ *     <li>{@link #feedId}: one podcast, 0 for all of them.</li>
  *     <li>{@link #dateRange}: published within the last week / month (30 days) / year (365 days).</li>
  *     <li>{@link #durationRange}: by media duration; an episode whose duration is unknown matches no range.</li>
  *     <li>{@link #fields}: where each word is looked for. Every word must match in at least one of them.

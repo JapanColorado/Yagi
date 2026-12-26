@@ -14,7 +14,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.documentfile.provider.DocumentFile;
 
-import dev.russell.yagi.core.feed.LocalFeedCreator;
 import dev.russell.yagi.core.util.StorageUtils;
 
 import dev.russell.yagi.core.service.download.DownloadRequest;
@@ -129,8 +128,6 @@ public final class DBTasks {
      */
     /** @return false if the refresh could not be started (see {@link DownloadService#refreshAllFeeds}). */
     public static boolean refreshAllFeeds(final Context context, boolean initiatedByUser) {
-        // first, so that books that appeared in a library folder are scanned by this refresh
-        LocalFeedCreator.rescanLibraries(context);
         if (!DownloadService.refreshAllFeeds(context, initiatedByUser)) {
             return false;
         }
@@ -507,7 +504,7 @@ public final class DBTasks {
             // Add a new Feed
             // all new feeds will have the most recent item marked as unplayed
             FeedItem mostRecent = newFeed.getMostRecentItem();
-            if (mostRecent != null && !newFeed.isAudiobook()) {
+            if (mostRecent != null) {
                 mostRecent.setNew();
             }
 
@@ -615,25 +612,12 @@ public final class DBTasks {
                     // (if the most recent date is null then we can assume there are no items
                     // and this is the first, hence 'new')
                     // New items that do not have a pubDate set are always marked as new
-                    // Audiobook tracks are never NEW: they stay out of the inbox and the
-                    // new-episode notifications and are stored as UNPLAYED.
-                    if (savedFeed.isAudiobook()) {
-                        item.setPlayed(false);
-                    } else if (item.getPubDate() == null || priorMostRecentDate == null
+                    if (item.getPubDate() == null || priorMostRecentDate == null
                             || priorMostRecentDate.before(item.getPubDate())
                             || priorMostRecentDate.equals(item.getPubDate())) {
                         Log.d(TAG, "Marking item published on " + item.getPubDate()
                                 + " new, prior most recent date = " + priorMostRecentDate);
                         item.setNew();
-                    }
-                }
-            }
-
-            if (savedFeed.isAudiobook()) {
-                // also covers an existing item that FeedItem.updateFromOther flagged NEW
-                for (FeedItem feedItem : savedFeed.getItems()) {
-                    if (feedItem.isNew()) {
-                        feedItem.setPlayed(false);
                     }
                 }
             }

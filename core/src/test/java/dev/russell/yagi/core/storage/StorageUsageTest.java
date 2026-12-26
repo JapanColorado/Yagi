@@ -137,9 +137,9 @@ public class StorageUsageTest {
     @Test
     public void unsubscribedFeedsArePooledIntoOneRow() {
         List<StorageUsage.Entry> entries = Arrays.asList(
-                new StorageUsage.Entry(7, "Preview A", "a.png", false, false, 1, 100, false, false),
-                new StorageUsage.Entry(8, "Preview B", "b.png", false, false, 2, 100, true, false),
-                new StorageUsage.Entry(9, "Subscribed", "c.png", true, true, 3, 150, false, false));
+                new StorageUsage.Entry(7, "Preview A", "a.png", false, 1, 100, false, false),
+                new StorageUsage.Entry(8, "Preview B", "b.png", false, 2, 100, true, false),
+                new StorageUsage.Entry(9, "Subscribed", "c.png", true, 3, 150, false, false));
 
         List<StorageUsage.FeedSummary> feeds =
                 StorageUsage.aggregate(entries, true, NOTHING_PLAYING).feeds;
@@ -151,7 +151,6 @@ public class StorageUsageTest {
         assertNull(pooled.imageUrl);
         assertEquals(2, pooled.count);
         assertEquals(1, pooled.playedCount);
-        assertTrue(feeds.get(1).audiobook);
         assertFalse(feeds.get(1).isUnsubscribedBucket());
         assertEquals(Arrays.asList(1L, 2L), StorageUsage.selectForDeletion(entries,
                 StorageUsage.UNSUBSCRIBED_BUCKET, false, true, NOTHING_PLAYING));
@@ -210,6 +209,6 @@ public class StorageUsageTest {
     }
 
     private static DownloadedMedia row(long mediaId, String path, long dbSize) {
-        return new DownloadedMedia(mediaId, path, dbSize, false, false, 1, "Show", null, true, false);
+        return new DownloadedMedia(mediaId, path, dbSize, false, false, 1, "Show", null, true);
     }
 }
