@@ -200,7 +200,7 @@ class DownloadQueue {
                 // undo enqueue upon cancel
                 if (request.isMediaEnqueued()) {
                     Log.v(TAG, "Undoing enqueue upon cancelling download");
-                    DBWriter.removeQueueItem(applicationContext, false, item);
+                    DBWriter.undoAutomaticAdd(applicationContext, item.getId());
                 }
             }
         }

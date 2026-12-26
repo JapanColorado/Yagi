@@ -562,6 +562,45 @@ public class DBWriter {
         return dbExec.submit(() -> addQueueItemSynchronous(context, performAutoDownload, markAsUnplayed, itemIds));
     }
 
+    /**
+     * Files episodes the user did not put in a playlist themselves: a download that starts, or an
+     * episode that is played from outside the playlists. They go to the default playlist, never to
+     * another one, whichever is active: a playlist the user made holds only what was put there on
+     * purpose. An episode that already is in some playlist stays where it is, and with the default
+     * playlist deleted nothing is added.
+     *
+     * @param markAsUnplayed whether episodes that are new stop being new
+     */
+    public static Future<?> addAutomatically(final Context context, final boolean markAsUnplayed,
+                                             final long... itemIds) {
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            final boolean defaultIsActive = adapter.getActivePlaylistId() == Db.DEFAULT_PLAYLIST_ID;
+            final boolean defaultExists = adapter.playlistExists(Db.DEFAULT_PLAYLIST_ID);
+            if (defaultIsActive) {
+                // already on dbExec: run the active-playlist path inline, not as another task
+                addQueueItemSynchronous(context, false, markAsUnplayed, itemIds);
+            } else if (defaultExists) {
+                LongList inPlaylists = DBReader.getItemIdsInAnyPlaylist();
+                LongList homeless = new LongList();
+                for (long itemId : itemIds) {
+                    if (!inPlaylists.contains(itemId)) {
+                        homeless.add(itemId);
+                    }
+                }
+                appendToInactivePlaylist(adapter, Db.DEFAULT_PLAYLIST_ID, markAsUnplayed,
+                        homeless.toArray());
+            }
+            adapter.close();
+        });
+    }
+
+    /** Takes back {@link #addAutomatically} for one episode, when its download is cancelled. */
+    public static Future<?> undoAutomaticAdd(final Context context, final long itemId) {
+        return removeFromPlaylist(context, Db.DEFAULT_PLAYLIST_ID, itemId);
+    }
+
     private static void addQueueItemSynchronous(final Context context, final boolean performAutoDownload,
                                                 final boolean markAsUnplayed, final long... itemIds) {
         if (itemIds.length < 1) {
@@ -894,35 +933,48 @@ public class DBWriter {
                 addQueueItemSynchronous(context, true, true, itemIds);
                 return;
             }
-            final List<FeedItem> list = DBReader.getPlaylistItems(adapter, id);
-            LongList markAsUnplayedIds = new LongList();
-            boolean modified = false;
-            for (long itemId : itemIds) {
-                if (itemListContains(list, itemId)) {
-                    continue;
-                }
-                FeedItem item = DBReader.getFeedItem(itemId);
-                if (item != null) {
-                    list.add(item);
-                    modified = true;
-                    if (item.isNew()) {
-                        markAsUnplayedIds.add(itemId);
-                    }
-                }
-            }
-            if (modified) {
-                applySortOrder(list, new ArrayList<>());
-                adapter.setQueue(id, list);
-            }
+            final boolean modified = appendToInactivePlaylist(adapter, id, true, itemIds);
             adapter.close();
             if (modified) {
-                EventBus.getDefault().post(new PlaylistsChangedEvent());
-                if (markAsUnplayedIds.size() > 0) {
-                    DBWriter.markItemPlayed(FeedItem.UNPLAYED, markAsUnplayedIds.toArray());
-                }
                 DBTasks.autodownloadUndownloadedItems(context);
             }
         });
+    }
+
+    /**
+     * Appends the episodes that are not in it yet to a playlist that is not active, and announces
+     * the change.
+     *
+     * @return true if any was added
+     */
+    private static boolean appendToInactivePlaylist(final Db adapter, final long playlistId,
+                                                    final boolean markAsUnplayed, final long... itemIds) {
+        final List<FeedItem> list = DBReader.getPlaylistItems(adapter, playlistId);
+        LongList markAsUnplayedIds = new LongList();
+        boolean modified = false;
+        for (long itemId : itemIds) {
+            if (itemListContains(list, itemId)) {
+                continue;
+            }
+            FeedItem item = DBReader.getFeedItem(itemId);
+            if (item != null) {
+                list.add(item);
+                modified = true;
+                if (item.isNew()) {
+                    markAsUnplayedIds.add(itemId);
+                }
+            }
+        }
+        if (!modified) {
+            return false;
+        }
+        applySortOrder(list, new ArrayList<>());
+        adapter.setQueue(playlistId, list);
+        EventBus.getDefault().post(new PlaylistsChangedEvent());
+        if (markAsUnplayed && markAsUnplayedIds.size() > 0) {
+            DBWriter.markItemPlayed(FeedItem.UNPLAYED, markAsUnplayedIds.toArray());
+        }
+        return true;
     }
 
     /** Makes an empty playlist and returns its id; it does not become active. */
@@ -1026,7 +1078,8 @@ public class DBWriter {
     /**
      * Removes an episode that finished playing from the playlist it was played from: the active
      * playlist if it is in it, otherwise the playlist that was active when it started, if the user
-     * switched playlists while it played.
+     * switched playlists while it played, otherwise the default playlist, where an episode played
+     * from outside the playlists is filed ({@link #addAutomatically}).
      */
     public static Future<?> removeFinishedFromPlaylist(final Context context, final boolean performAutoDownload,
                                                        final FeedItem item) {
@@ -1034,9 +1087,7 @@ public class DBWriter {
             long playlistId = ACTIVE;
             if (!DBReader.getQueueIDList().contains(item.getId()) && item.getMedia() != null) {
                 long left = PlaybackPreferences.getPlaylistLeftFor(item.getMedia().getId());
-                if (left > 0) {
-                    playlistId = left;
-                }
+                playlistId = left > 0 ? left : Db.DEFAULT_PLAYLIST_ID;
             }
             removeQueueItemSynchronous(context, playlistId, performAutoDownload, item.getId());
         });

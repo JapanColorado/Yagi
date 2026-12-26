@@ -570,7 +570,7 @@
     <string name="pref_proxy_sum">Set a network proxy</string>
     <string name="pref_no_browser_found">No web browser found.</string>
     <string name="pref_enqueue_downloaded_title">Add to playlist when download starts</string>
-    <string name="pref_enqueue_downloaded_summary">Automatically add to playlist when downloading episodes</string>
+    <string name="pref_enqueue_downloaded_summary">Downloads that are in no playlist go to the first playlist, never to one you made</string>
     <string name="pref_skip_silence_title">Skip silence</string>
     <string name="pref_back_button_behavior_title">Back button behavior</string>
     <string name="pref_back_button_behavior_sum">Change behavior of the back button</string>

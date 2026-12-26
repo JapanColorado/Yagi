@@ -54,6 +54,9 @@ public class Db {
     private static final String TAG = "Db";
 
     public static final String DATABASE_NAME = DbSchema.DATABASE_NAME;
+
+    /** The playlist every database starts with; the user can rename or delete it. */
+    public static final long DEFAULT_PLAYLIST_ID = DbSchema.DEFAULT_PLAYLIST_ID;
     public static final int VERSION = DbSchema.VERSION;
 
     // Key-constants

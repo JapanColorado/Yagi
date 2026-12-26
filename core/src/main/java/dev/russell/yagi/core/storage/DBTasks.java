@@ -331,13 +331,16 @@ public final class DBTasks {
                        List<FeedItem> items) throws InterruptedException, ExecutionException {
         List<FeedItem> itemsToEnqueue = new ArrayList<>();
         if (Prefs.enqueueDownloadedEpisodes()) {
-            LongList queueIDList = DBReader.getQueueIDList();
+            // An episode that waits in any playlist, active or not, is not filed a second time.
+            LongList inPlaylists = DBReader.getItemIdsInAnyPlaylist();
+            LongList ids = new LongList();
             for (FeedItem item : items) {
-                if (!queueIDList.contains(item.getId())) {
+                if (!inPlaylists.contains(item.getId())) {
                     itemsToEnqueue.add(item);
+                    ids.add(item.getId());
                 }
             }
-            DBWriter.addQueueItem(context, false, itemsToEnqueue.toArray(new FeedItem[0])).get();
+            DBWriter.addAutomatically(context, false, ids.toArray()).get();
         }
         return itemsToEnqueue;
     }
