@@ -433,8 +433,6 @@
   <string name="pref_proxy_title">Zastopnik (proxy)</string>
   <string name="pref_proxy_sum">Nastavite omrežni proxy</string>
   <string name="pref_no_browser_found">Najden ni bil noben spletni brskalnik.</string>
-  <string name="pref_enqueue_downloaded_title">Preneseno v vrsto</string>
-  <string name="pref_enqueue_downloaded_summary">Dodajte prenesene epizode v čakalno vrsto</string>
     <string name="pref_skip_silence_title">Preskoči tišino v zvoku</string>
   <string name="pref_back_button_behavior_title">Obnašanje gumba za nazaj</string>
   <string name="pref_back_button_behavior_sum">Spremenite obnašanje gumba za nazaj.</string>

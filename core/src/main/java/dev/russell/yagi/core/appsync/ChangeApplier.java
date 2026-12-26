@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.Playlist;
 
 /**
  * Checks the arguments of one change Claude queued and applies it to the {@link Library}. Every
@@ -158,7 +159,7 @@ public final class ChangeApplier {
         Boolean activate = optBoolean(args, "activate");
         if (Boolean.TRUE.equals(activate)) {
             library.activatePlaylist(id);
-            return "created and made active";
+            return "created; it plays when the queue is empty";
         }
         return null;
     }
@@ -166,6 +167,9 @@ public final class ChangeApplier {
     @Nullable
     private String playlistRename(@NonNull JsonObject args) throws ChangeFailure {
         Library.PlaylistInfo playlist = requirePlaylist(args);
+        if (playlist.isQueue()) {
+            throw new ChangeFailure("the queue cannot be renamed");
+        }
         String name = requireNewName(args, playlist.id);
         if (name.equals(playlist.name)) {
             return "already has that name";
@@ -177,45 +181,47 @@ public final class ChangeApplier {
     @Nullable
     private String playlistDelete(@NonNull JsonObject args) throws ChangeFailure {
         Library.PlaylistInfo playlist = requirePlaylist(args);
-        if (library.playlists().size() <= 1) {
-            throw new ChangeFailure("\"" + playlist.name + "\" is the only playlist; it cannot be deleted");
+        if (playlist.isQueue()) {
+            throw new ChangeFailure("the queue cannot be deleted");
         }
         library.deletePlaylist(playlist.id);
-        if (playlist.active) {
-            Library.PlaylistInfo now = activePlaylist();
-            return "it was the active playlist; \"" + now.name + "\" is active now";
-        }
-        return null;
+        return playlist.current ? "it was the current playlist; nothing plays after the queue now" : null;
     }
 
     @Nullable
     private String playlistActivate(@NonNull JsonObject args) throws ChangeFailure {
         Library.PlaylistInfo playlist = requirePlaylist(args);
-        if (playlist.active) {
-            return "was already the active playlist";
+        if (playlist.current) {
+            return "was already the current playlist";
         }
         library.activatePlaylist(playlist.id);
         return null;
     }
 
-    /** The playlist named by the optional {@code playlist} argument, or the active one. */
+    /** The playlist named by the optional {@code playlist} argument, or the queue. */
     @NonNull
     private Library.PlaylistInfo targetPlaylist(@NonNull JsonObject args) throws ChangeFailure {
-        return args.has("playlist") && !args.get("playlist").isJsonNull() ? requirePlaylist(args) : activePlaylist();
+        return args.has("playlist") && !args.get("playlist").isJsonNull() ? requirePlaylist(args) : queue();
     }
 
     @NonNull
-    private Library.PlaylistInfo activePlaylist() throws ChangeFailure {
-        List<Library.PlaylistInfo> playlists = library.playlists();
-        for (Library.PlaylistInfo playlist : playlists) {
-            if (playlist.active) {
+    private Library.PlaylistInfo queue() throws ChangeFailure {
+        for (Library.PlaylistInfo playlist : library.playlists()) {
+            if (playlist.isQueue()) {
                 return playlist;
             }
         }
-        if (playlists.isEmpty()) {
-            throw new ChangeFailure("Yagi has no playlist");
-        }
-        return playlists.get(0);
+        throw new ChangeFailure("Yagi has no queue");
+    }
+
+    /**
+     * True for a name the queue had while it was a playlist like the others: changes made before
+     * the app was updated still use it.
+     */
+    private static boolean isFormerNameOfQueue(@NonNull Library.PlaylistInfo queue, @NonNull String name) {
+        String wanted = Playlist.normalizeName(name);
+        return "default".equals(wanted) || "playlist".equals(wanted)
+                || (queue.formerName != null && Playlist.normalizeName(queue.formerName).equals(wanted));
     }
 
     @NonNull
@@ -226,6 +232,12 @@ public final class ChangeApplier {
         }
         List<Library.PlaylistInfo> playlists = library.playlists();
         Library.PlaylistInfo found = findByName(playlists, name, -1);
+        if (found == null) {
+            Library.PlaylistInfo queue = queue();
+            if (isFormerNameOfQueue(queue, name)) {
+                return queue;
+            }
+        }
         if (found == null) {
             StringBuilder names = new StringBuilder();
             for (Library.PlaylistInfo playlist : playlists) {
@@ -266,7 +278,7 @@ public final class ChangeApplier {
 
     @NonNull
     private static String label(@NonNull Library.PlaylistInfo playlist) {
-        return "the playlist \"" + playlist.name + "\"";
+        return playlist.isQueue() ? "the queue" : "the playlist \"" + playlist.name + "\"";
     }
 
     @Nullable

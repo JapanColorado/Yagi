@@ -405,8 +405,6 @@
   <string name="pref_proxy_title">Servidor intermediari</string>
   <string name="pref_proxy_sum">Estableix un servidor intermediari</string>
   <string name="pref_no_browser_found">No s\'ha trobat cap navegador web.</string>
-  <string name="pref_enqueue_downloaded_title">Afegeix les baixades a la cua</string>
-  <string name="pref_enqueue_downloaded_summary">Afegeix els episodis descarregats a la cua</string>
     <string name="pref_skip_silence_title">Omet Silenci en Audio</string>
   <string name="pref_back_button_behavior_title">Comportament del botó \"endarrere\"</string>
   <string name="pref_back_button_behavior_sum">Canvia el comportament del botó \"endarrere\"</string>

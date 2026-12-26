@@ -183,6 +183,7 @@ class FeedSettingsFragment : Fragment() {
                     setupAutoDownloadGlobalPreference()
                     setupAutoDownloadPreference()
                     setupKeepUpdatedPreference()
+                    setupQueueNewPreference()
                     setupAutoDeletePreference()
                     setupVolumeReductionPreferences()
                     setupAuthentificationPreference()
@@ -607,6 +608,20 @@ class FeedSettingsFragment : Fragment() {
                 }
         }
 
+        private fun setupQueueNewPreference() {
+            val feedPreferences = this.feedPreferences ?: return
+            val pref = requirePreference<ATESwitchPreference>(PREF_QUEUE_NEW)
+            pref.isChecked = feedPreferences.isQueueNewEpisodes
+            pref.onPreferenceChangeListener =
+                Preference.OnPreferenceChangeListener { _, newValue: Any ->
+                    val checked = newValue === java.lang.Boolean.TRUE
+                    feedPreferences.isQueueNewEpisodes = checked
+                    DBWriter.setFeedPreferences(feedPreferences)
+                    pref.isChecked = checked
+                    false
+                }
+        }
+
         private fun setupAudioEffectPreference(feedPreferences: FeedPreferences?, feed: Feed?) {
             requirePreference<Preference>(PREF_AUDIO_EFFECT).onPreferenceClickListener =
                 Preference.OnPreferenceClickListener {
@@ -709,6 +724,7 @@ class FeedSettingsFragment : Fragment() {
             private const val PREF_TAGS = "tags"
             private const val PREF_VOLUME_REDUCTION = "volumeReduction"
             private const val PREF_KEEP_UPDATED = "keepUpdated"
+            private const val PREF_QUEUE_NEW = "queueNewEpisodes"
             private const val PREF_AUTO_DOWNLOAD = "autoDownload"
             private const val PREF_EPISODE_NOTIFICATION = "episodeNotification"
             private const val PREF_RESET_DISMISSED_WARNINGS = "resetDismissedWarnings"

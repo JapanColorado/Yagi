@@ -21,6 +21,7 @@ import dev.russell.yagi.event.PlayerStatusEvent
 import dev.russell.yagi.event.UnreadItemsUpdateEvent
 import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.model.feed.FeedItem
+import dev.russell.yagi.util.PlaylistPlayback
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.model.feed.Person
 import dev.russell.yagi.model.feed.Soundbite
@@ -120,7 +121,13 @@ class FeedItemFragment : Fragment() {
         })
         registerForContextMenu(binding.webvDescription)
         binding.imgvCover.setOnClickListener(View.OnClickListener { v: View? -> openPodcast() })
-        binding.butAction1.setOnClickListener { actionButton1?.onClick(activity) }
+        binding.butAction1.setOnClickListener {
+            val action = actionButton1
+            if (action is PlayActionButton || action is StreamActionButton || action is PlayLocalActionButton) {
+                item?.let { PlaylistPlayback.onStart(requireArguments().getLong(ARG_PLAYLIST_ID), it) }
+            }
+            action?.onClick(activity)
+        }
         binding.butAction2.setOnClickListener { actionButton2?.onClick(activity) }
         binding.skeletonLayout.showSkeleton()
 
@@ -452,18 +459,21 @@ class FeedItemFragment : Fragment() {
     companion object {
         private const val TAG = "ItemFragment"
         private const val ARG_FEEDITEM = "feeditem"
+        private const val ARG_PLAYLIST_ID = "playlist_id"
 
         /**
          * Creates a new instance of an ItemFragment
          *
-         * @param feeditem The ID of the FeedItem to show
+         * @param feeditem   The ID of the FeedItem to show
+         * @param playlistId The playlist it was opened from, if any
          * @return The ItemFragment instance
          */
         @JvmStatic
-        fun newInstance(feeditem: Long): FeedItemFragment {
+        fun newInstance(feeditem: Long, playlistId: Long): FeedItemFragment {
             val fragment = FeedItemFragment()
             val args = Bundle()
             args.putLong(ARG_FEEDITEM, feeditem)
+            args.putLong(ARG_PLAYLIST_ID, playlistId)
             fragment.arguments = args
             return fragment
         }

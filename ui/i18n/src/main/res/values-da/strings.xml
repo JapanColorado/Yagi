@@ -425,8 +425,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Indstil en netværksproxy</string>
   <string name="pref_no_browser_found">Ingen webbrowser fundet</string>
-  <string name="pref_enqueue_downloaded_title">Sæt overførte afsnit i kø</string>
-  <string name="pref_enqueue_downloaded_summary">Føj downloadede afsnit til køen</string>
   <string name="pref_skip_silence_title">Overspring stilhed i lyd</string>
   <string name="pref_back_button_behavior_title">Funktion for tilbageknappen</string>
   <string name="pref_back_button_behavior_sum">Ændr tilbageknappens funktion.</string>

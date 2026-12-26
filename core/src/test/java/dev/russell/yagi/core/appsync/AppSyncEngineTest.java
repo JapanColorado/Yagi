@@ -207,7 +207,7 @@ public class AppSyncEngineTest {
         @NonNull
         @Override
         public List<PlaylistInfo> playlists() {
-            return new ArrayList<>(Collections.singletonList(new PlaylistInfo(1, "Playlist", true)));
+            return new ArrayList<>(Collections.singletonList(new PlaylistInfo(1, "Queue", null, false)));
         }
 
         @NonNull

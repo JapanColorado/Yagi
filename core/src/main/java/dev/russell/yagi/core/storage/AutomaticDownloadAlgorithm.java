@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -56,14 +57,16 @@ public class AutomaticDownloadAlgorithm {
                 final List<FeedItem> newItems = DBReader.getNewItemsList(0, Integer.MAX_VALUE);
                 candidates = new ArrayList<>(queue.size() + newItems.size());
                 candidates.addAll(queue);
-                // then the other playlists, so switching to one finds its episodes ready
-                long activeId = DBReader.getActivePlaylistId();
-                for (Playlist playlist : DBReader.getPlaylists()) {
-                    if (playlist.getId() != activeId) {
-                        for (FeedItem item : DBReader.getPlaylistItems(playlist.getId())) {
-                            if (!candidates.contains(item)) {
-                                candidates.add(item);
-                            }
+                // then the playlists, the current one first, since it plays after the queue
+                List<Playlist> playlists = DBReader.getPlaylists();
+                Collections.sort(playlists, (a, b) -> Boolean.compare(b.isCurrent(), a.isCurrent()));
+                for (Playlist playlist : playlists) {
+                    if (playlist.isQueue()) {
+                        continue;
+                    }
+                    for (FeedItem item : DBReader.getPlaylistItems(playlist.getId())) {
+                        if (!candidates.contains(item)) {
+                            candidates.add(item);
                         }
                     }
                 }

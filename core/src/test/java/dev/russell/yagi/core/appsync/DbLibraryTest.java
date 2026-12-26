@@ -139,13 +139,14 @@ public class DbLibraryTest {
         assertEquals(id(showA, 0), DBReader.getPlaylistItemIds(later.getId()).get(0));
 
         assertTrue(apply("playlist_activate", "{\"playlist\": \"Later\"}").isApplied());
-        assertEquals(Arrays.asList(id(showA, 0), id(showA, 1)), queue());
+        assertEquals(later.getId(), DBReader.getCurrentPlaylistId());
+        assertEquals("the queue stays what it was", Arrays.asList(id(showA, 0)), queue());
         assertTrue(apply("playlist_rename", "{\"playlist\": \"Later\", \"name\": \"Soon\"}").isApplied());
         ChangeResult deleted = apply("playlist_delete", "{\"playlist\": \"Soon\"}");
         assertTrue(String.valueOf(deleted), deleted.isApplied());
         assertEquals(1, DBReader.getPlaylists().size());
         assertEquals(Arrays.asList(id(showA, 0)), queue());
-        assertFalse(apply("playlist_delete", "{\"playlist\": \"Playlist\"}").isApplied());
+        assertFalse(apply("playlist_delete", "{\"playlist\": \"Queue\"}").isApplied());
     }
 
     @Test

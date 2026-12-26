@@ -319,8 +319,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Afita un proxy de rede</string>
   <string name="pref_no_browser_found">Nun s\'atopó nengún restolador web.</string>
-  <string name="pref_enqueue_downloaded_title">Amestar lo baxao a la cola</string>
-  <string name="pref_enqueue_downloaded_summary">Amiesta los episodios baxaos a la cola</string>
   <string name="pref_back_button_behavior_title">Comportamientu del botón Atrás</string>
   <string name="pref_back_button_behavior_sum">Camuda\'l comportamientu del botón Atrás.</string>
   <string name="back_button_default">El predetermináu</string>

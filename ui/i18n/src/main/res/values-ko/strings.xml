@@ -353,8 +353,6 @@
   <string name="pref_proxy_title">프록시</string>
   <string name="pref_proxy_sum">네트워크 프록시 설정</string>
   <string name="pref_no_browser_found">웹브라우저가 없습니다.</string>
-  <string name="pref_enqueue_downloaded_title">다운로드한 항목 대기열에 추가</string>
-  <string name="pref_enqueue_downloaded_summary">다운로드한 에피소드를 대기열에 추가</string>
     <string name="pref_skip_silence_title">오디오에서 묵음 구간 건너뛰기</string>
   <string name="pref_back_button_behavior_title">뒤로 가기 버튼 동작</string>
   <string name="pref_back_button_behavior_sum">뒤로 가기 버튼의 동작을 바꿉니다.</string>

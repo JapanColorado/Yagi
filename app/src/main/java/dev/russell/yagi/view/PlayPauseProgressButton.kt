@@ -35,6 +35,8 @@ import dev.russell.yagi.core.util.playback.PlaybackServiceStarter
 import dev.russell.yagi.dialog.UseStreamConfirmDialog
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.model.feed.FeedMedia
+import dev.russell.yagi.model.feed.Playlist
+import dev.russell.yagi.util.PlaylistPlayback
 import android.app.Activity
 import java.util.*
 
@@ -1024,6 +1026,9 @@ class PlayPauseProgressButton : View, ItemActionButton {
 
     private var feedItem: FeedItem? = null
 
+    /** The playlist the row is shown in, which goes on after its episode; none for other lists. */
+    var playlistId: Long = Playlist.NO_PLAYLIST
+
     override fun configure(button: View, icon: ImageView?, context: Activity) {
         super.configure(button, icon, context)
         if (noMedia(feedItem)) {
@@ -1097,7 +1102,7 @@ class PlayPauseProgressButton : View, ItemActionButton {
                 }
             }
 
-
+            PlaylistPlayback.onStart(playlistId, feedItem)
             PlaybackServiceStarter(context, media)
                 .callEvenIfRunning(true)
                 .start()

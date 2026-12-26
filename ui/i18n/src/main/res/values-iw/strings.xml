@@ -455,8 +455,6 @@
   <string name="pref_proxy_title">מתווך</string>
   <string name="pref_proxy_sum">הגדרת מתווך רשת</string>
   <string name="pref_no_browser_found">לא נמצא דפדפן.</string>
-  <string name="pref_enqueue_downloaded_title">הוספת הורדות לתור</string>
-  <string name="pref_enqueue_downloaded_summary">הוספת פרקים שהתקבלו לתור</string>
     <string name="pref_skip_silence_title">דילוג על שקט בקטעי ההאזנה</string>
   <string name="pref_back_button_behavior_title">התנהגות כפתור חזרה</string>
   <string name="pref_back_button_behavior_sum">שינוי התנהגות כפתור החזרה.</string>

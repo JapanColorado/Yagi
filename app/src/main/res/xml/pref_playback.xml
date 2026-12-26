@@ -132,14 +132,7 @@
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
-        android:title="@string/playlist_label">
-        <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
-            android:layout="@layout/list_item_view_switch"
-            android:defaultValue="true"
-            android:enabled="true"
-            android:key="pref_add_to_playlist_when_download"
-            android:summary="@string/pref_enqueue_downloaded_summary"
-            android:title="@string/pref_enqueue_downloaded_title" />
+        android:title="@string/queue_label">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
             android:defaultValue="BACK"

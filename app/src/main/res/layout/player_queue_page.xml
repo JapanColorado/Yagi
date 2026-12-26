@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Up next page (fragment/player/QueuePageFragment): what the active playlist plays after this episode. -->
+<!-- The Up next page (fragment/player/QueuePageFragment): what plays after this episode. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"

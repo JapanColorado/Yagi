@@ -20,7 +20,7 @@ import dev.russell.yagi.model.feed.FeedItem;
  * Owns every statement against the {@code playlist} table, always for one playlist: replacing a
  * playlist's entries in one transaction (the row id orders them, so a playlist is rewritten rather
  * than patched), clearing it, and the cursors that read it back — the entries joined with episodes
- * and media, the bare item ids in order, the item that follows a given one, and the size.
+ * and media, the bare item ids in order, and the size.
  */
 class QueueDao extends Dao {
 
@@ -68,20 +68,6 @@ class QueueDao extends Dao {
     Cursor getQueueIDCursor(long playlistId) {
         return db.query(TABLE_NAME_QUEUE, new String[]{KEY_FEEDITEM}, KEY_PLAYLIST_ID + "=?",
                 new String[]{String.valueOf(playlistId)}, null, null, KEY_ID + " ASC", null);
-    }
-
-    Cursor getNextInQueue(long playlistId, final FeedItem item) {
-        final String query = SELECT_FEED_ITEMS_AND_MEDIA
-                + "INNER JOIN " + TABLE_NAME_QUEUE
-                + " ON " + SELECT_KEY_ITEM_ID + " = " + TABLE_NAME_QUEUE + "." + KEY_FEEDITEM
-                + " WHERE " + inPlaylist(playlistId)
-                + " AND " + TABLE_NAME_QUEUE + "." + KEY_ID + " > (SELECT " + TABLE_NAME_QUEUE + "." + KEY_ID
-                + " FROM " + TABLE_NAME_QUEUE + " WHERE " + TABLE_NAME_QUEUE + "." + KEY_FEEDITEM + " = "
-                + item.getId() + " AND " + inPlaylist(playlistId)
-                + " LIMIT 1)"
-                + " ORDER BY " + TABLE_NAME_QUEUE + "." + KEY_ID
-                + " LIMIT 1";
-        return db.rawQuery(query, null);
     }
 
     int getQueueSize(long playlistId) {

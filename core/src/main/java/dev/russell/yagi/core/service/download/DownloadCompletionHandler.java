@@ -183,11 +183,9 @@ class DownloadCompletionHandler {
             return null;
         }
         Log.d(TAG, "audio only unavailable, downloading the whole file: " + request.getSource());
-        DownloadRequest full = DownloadRequestCreator.createFullDownload(media)
+        return DownloadRequestCreator.createFullDownload(media)
                 .withInitiatedByUser(request.isInitiatedByUser())
                 .build();
-        full.setMediaEnqueued(request.isMediaEnqueued());
-        return full;
     }
 
     /**

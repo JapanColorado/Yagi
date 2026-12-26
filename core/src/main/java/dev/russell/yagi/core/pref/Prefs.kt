@@ -233,14 +233,6 @@ object Prefs {
         }
 
     @JvmStatic
-    fun enqueueDownloadedEpisodes(): Boolean = DownloadPrefs.enqueueDownloadedEpisodes()
-
-    @VisibleForTesting
-    @JvmStatic
-    fun setEnqueueDownloadedEpisodes(enqueueDownloadedEpisodes: Boolean) =
-        DownloadPrefs.setEnqueueDownloadedEpisodes(enqueueDownloadedEpisodes)
-
-    @JvmStatic
     var enqueueLocation: EnqueueLocation
         get() = DownloadPrefs.enqueueLocation
         set(location) {

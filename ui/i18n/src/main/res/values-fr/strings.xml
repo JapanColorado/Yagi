@@ -425,8 +425,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Paramétrer un réseau proxy</string>
   <string name="pref_no_browser_found">Aucun navigateur trouvé.</string>
-  <string name="pref_enqueue_downloaded_title">Ajouter à la liste après téléchargement</string>
-  <string name="pref_enqueue_downloaded_summary">Mettre les épisodes dans la la liste de lecture après téléchargement</string>
     <string name="pref_skip_silence_title">Supprimer les silences audios</string>
   <string name="pref_back_button_behavior_title">Comportement du bouton retour</string>
   <string name="pref_back_button_behavior_sum">Change le comportement du bouton retour</string>

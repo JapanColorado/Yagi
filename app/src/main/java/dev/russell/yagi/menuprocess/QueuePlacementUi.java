@@ -24,7 +24,7 @@ import dev.russell.yagi.model.feed.FeedMedia;
  * {@link DBWriter#playLast} and confirms it with a short message.
  *
  * <p>When the queue is kept sorted ({@link DBWriter#isQueueOrderAutomatic()}) the sort decides the
- * position, so the message is the plain "Added to playlist" instead of claiming a position the
+ * position, so the message is the plain "Added to queue" instead of claiming a position the
  * episode did not get.</p>
  */
 public final class QueuePlacementUi {

@@ -455,8 +455,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Nastaviť sieťové proxy</string>
   <string name="pref_no_browser_found">Webový prohliadač nenájdený.</string>
-  <string name="pref_enqueue_downloaded_title">Zaradiť stiahnuté</string>
-  <string name="pref_enqueue_downloaded_summary">Pridať stiahnuté epizódy do poradia</string>
     <string name="pref_skip_silence_title">Preskočiť ticho vo zvuku</string>
   <string name="pref_back_button_behavior_title">Chovanie tlačidla späť</string>
   <string name="pref_back_button_behavior_sum">Zmeniť chovanie tlačidla späť.</string>

@@ -349,7 +349,7 @@ public final class DBReader {
         }
     }
 
-    /** Every playlist in the order they were made, with its size; exactly one is active. */
+    /** The queue, and every playlist in the order they were made, with their sizes. */
     @NonNull
     public static List<Playlist> getPlaylists() {
         Db adapter = Db.getInstance();
@@ -366,18 +366,18 @@ public final class DBReader {
         }
     }
 
-    /** The id of the playlist that playback and the queue actions follow. */
-    public static long getActivePlaylistId() {
+    /** The playlist that goes on whenever the queue is empty, or {@link Playlist#NO_PLAYLIST}. */
+    public static long getCurrentPlaylistId() {
         Db adapter = Db.getInstance();
         adapter.open();
         try {
-            return adapter.getActivePlaylistId();
+            return adapter.getCurrentPlaylistId();
         } finally {
             adapter.close();
         }
     }
 
-    /** The ids of the episodes that are in at least one playlist, active or not. */
+    /** The ids of the episodes that are in the queue or in a playlist. */
     @NonNull
     public static LongList getItemIdsInAnyPlaylist() {
         Db adapter = Db.getInstance();
@@ -1003,46 +1003,6 @@ public final class DBReader {
         adapter.open();
         try {
             return getFeedItem(itemId, adapter);
-        } finally {
-            adapter.close();
-        }
-    }
-
-    /**
-     * Get next feed item in queue following a particular feeditem
-     *
-     * @param item The FeedItem
-     * @return The FeedItem next in queue or null if the FeedItem could not be found.
-     */
-    @Nullable
-    public static FeedItem getNextInQueue(FeedItem item) {
-        return getNextInPlaylist(getActivePlaylistId(), item);
-    }
-
-    /**
-     * Get the feed item that follows a particular one in a playlist.
-     *
-     * @return The next FeedItem, or null if the item is last or not in that playlist.
-     */
-    @Nullable
-    public static FeedItem getNextInPlaylist(long playlistId, FeedItem item) {
-        Db adapter = Db.getInstance();
-        adapter.open();
-        try {
-            FeedItem nextItem = null;
-            try (Cursor cursor = adapter.getNextInQueue(playlistId, item)) {
-                List<FeedItem> list = extractItemlistFromCursor(adapter, cursor);
-                if (!list.isEmpty()) {
-                    nextItem = list.get(0);
-                    loadAdditionalFeedItemListData(list);
-                }
-                return nextItem;
-            } catch (Exception e) {
-                // Returns the documented null ("no next item"). A cursor failure here only means
-                // the queue lookup could not be answered; callers already handle a null result.
-                Log.e(TAG, "Could not read the item following " + item.getId() + " in the queue", e);
-                return null;
-            }
         } finally {
             adapter.close();
         }

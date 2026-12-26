@@ -53,7 +53,7 @@ public final class SnapshotCollector {
         for (long id : favorites.toArray()) {
             favoriteIds.add(id);
         }
-        String defaultName = context.getString(R.string.playlist_label);
+        String queueName = context.getString(R.string.queue_label);
         List<SnapshotBuilder.PlaylistEntry> playlists = new ArrayList<>();
         for (Playlist playlist : DBReader.getPlaylists()) {
             LongList entries = DBReader.getPlaylistItemIds(playlist.getId());
@@ -62,7 +62,7 @@ public final class SnapshotCollector {
                 entryIds.add(id);
             }
             playlists.add(new SnapshotBuilder.PlaylistEntry(playlist.getId(),
-                    playlist.getDisplayName(defaultName), playlist.isActive(), entryIds));
+                    playlist.getDisplayName(queueName), playlist.isQueue(), entryIds));
         }
         return new SnapshotBuilder.Data(DBReader.getAllFeedList(), items, queueIds, favoriteIds,
                 DBReader.getAllBookmarksWithItems(),

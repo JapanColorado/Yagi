@@ -381,8 +381,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Velg en nettverk-proxy</string>
   <string name="pref_no_browser_found">Ingen nettleser funnet.</string>
-  <string name="pref_enqueue_downloaded_title">Legg til nedlastede i køen</string>
-  <string name="pref_enqueue_downloaded_summary">Legg til nedlastede episoder i køen</string>
     <string name="pref_skip_silence_title">Hopp over stillhet</string>
   <string name="pref_back_button_behavior_title">Tilbake-knappens oppførsel</string>
   <string name="pref_back_button_behavior_sum">Endrer hva tilbake-knappen gjør</string>

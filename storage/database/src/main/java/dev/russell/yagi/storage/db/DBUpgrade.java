@@ -132,6 +132,15 @@ class DBUpgrade {
             db.execSQL(DbSchema.CREATE_TABLE_LISTENS);
             db.execSQL(DbSchema.CREATE_INDEX_LISTENS_FEEDITEM);
         }
+        if (oldVersion < 18) {
+            // Whether a feed's new episodes go to the queue. Every existing feed: no. The playlists
+            // need no step: the default one is the queue from here on, with its episodes in their
+            // order, and one that was active stays marked, as the playlist that goes on after it.
+            if (!hasColumn(db, DbSchema.TABLE_NAME_FEEDS, DbSchema.KEY_FEED_QUEUE_NEW)) {
+                db.execSQL("ALTER TABLE " + DbSchema.TABLE_NAME_FEEDS + " ADD COLUMN "
+                        + DbSchema.KEY_FEED_QUEUE_NEW + " INTEGER DEFAULT 0");
+            }
+        }
     }
 
     private static void addTextColumn(final SQLiteDatabase db, final String table, final String column) {

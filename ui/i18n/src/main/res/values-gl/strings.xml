@@ -425,8 +425,6 @@
   <string name="pref_proxy_title">Proxy</string>
   <string name="pref_proxy_sum">Establecer un proxy para a rede</string>
   <string name="pref_no_browser_found">Non se atopou un navegador web</string>
-  <string name="pref_enqueue_downloaded_title">Foron descargados os elementos da cola</string>
-  <string name="pref_enqueue_downloaded_summary">Engadir os episodios descargados a cola</string>
     <string name="pref_skip_silence_title">Omitir silencio no Audio</string>
   <string name="pref_back_button_behavior_title">Comportamento do botón Atrás</string>
   <string name="pref_back_button_behavior_sum">Cambiar o comportamento do botón atrás.</string>

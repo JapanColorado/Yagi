@@ -12,7 +12,6 @@ import androidx.annotation.Nullable;
 
 import org.greenrobot.eventbus.EventBus;
 
-import java.util.List;
 
 import dev.russell.yagi.core.R;
 import dev.russell.yagi.core.appsync.AppSync;
@@ -23,6 +22,7 @@ import dev.russell.yagi.core.pref.SleepTimerPreferences;
 import dev.russell.yagi.core.service.QuickSettingsTileService;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.storage.DBWriter;
+import dev.russell.yagi.core.storage.PlaybackOrder;
 import dev.russell.yagi.core.sync.queue.SynchronizationQueueSink;
 import dev.russell.yagi.core.util.FeedItemUtil;
 import dev.russell.yagi.core.util.IntentUtils;
@@ -242,14 +242,9 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
             PlaybackPreferences.writeNoMediaPlaying();
             return null;
         }
-        FeedItem nextItem = DBReader.getNextInQueue(item);
-        if (nextItem == null && media.getId() > 0
-                && PlaybackPreferences.getPlaylistLeftFor(media.getId()) > 0
-                && !DBReader.getQueueIDList().contains(item.getId())) {
-            // the user made another playlist active while this episode of the old one played:
-            // go on with the top of the new one
-            nextItem = firstOtherThan(DBReader.getQueue(), item.getId());
-        }
+        boolean done = completed || wasAutoSkipped(currentMedia) || FeedItemUtil.hasAlmostEnded(media)
+                || !Prefs.shouldSkipKeepEpisode();
+        FeedItem nextItem = PlaybackOrder.next(item, done);
 
         if (nextItem == null || nextItem.getMedia() == null) {
             PlaybackPreferences.writeNoMediaPlaying();
@@ -271,16 +266,6 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
             return null;
         }
         return nextItem.getMedia();
-    }
-
-    @Nullable
-    private static FeedItem firstOtherThan(@NonNull List<FeedItem> queue, long itemId) {
-        for (FeedItem candidate : queue) {
-            if (candidate.getId() != itemId) {
-                return candidate;
-            }
-        }
-        return null;
     }
 
     /**
@@ -405,8 +390,8 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
     }
 
     /**
-     * What happens to an episode the listener is done with: it is marked played, leaves the
-     * playlist it was played from and, when auto-delete is on for its podcast, loses its download.
+     * What happens to an episode the listener is done with: it is marked played, leaves the queue
+     * and the current playlist and, when auto-delete is on for its podcast, loses its download.
      * {@link EpisodeFinisher} uses it too, for an episode finished while nothing plays.
      *
      * @param resetPosition whether the played episode starts from the beginning next time
@@ -416,7 +401,7 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
                          boolean ended) {
         DBWriter.markItemPlayed(item, FeedItem.PLAYED, resetPosition);
         // don't know if it actually matters to not autodownload when smart mark as played is triggered
-        DBWriter.removeFinishedFromPlaylist(context, ended, item);
+        DBWriter.removeFinished(context, ended, item);
         // Delete episode if enabled
         FeedPreferences.AutoDeleteAction action =
                 item.getFeed().getPreferences().getCurrentAutoDelete();

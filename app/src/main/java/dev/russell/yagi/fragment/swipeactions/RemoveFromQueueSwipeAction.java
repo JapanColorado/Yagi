@@ -10,9 +10,15 @@ import dev.russell.yagi.R;
 import dev.russell.yagi.activity.MainActivity;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.storage.DBWriter;
+import dev.russell.yagi.fragment.PlaylistFragment;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedItemFilter;
+import dev.russell.yagi.model.feed.Playlist;
 
+/**
+ * Takes the row's episode out of the list the Playlist page shows: the queue or a playlist. It is
+ * offered on that page only.
+ */
 public class RemoveFromQueueSwipeAction implements SwipeAction {
 
     @Override
@@ -32,26 +38,34 @@ public class RemoveFromQueueSwipeAction implements SwipeAction {
 
     @Override
     public String getTitle(Context context) {
-        return context.getString(R.string.remove_from_queue_label);
+        return context.getString(R.string.remove_from_list_label);
     }
 
     @Override
     public void performAction(FeedItem item, Fragment fragment, FeedItemFilter filter) {
-        int position = DBReader.getQueueIDList().indexOf(item.getId());
+        long playlistId = fragment instanceof PlaylistFragment
+                ? ((PlaylistFragment) fragment).getShownPlaylistId() : Playlist.QUEUE_ID;
+        remove(item, fragment, playlistId, true);
+    }
 
-        DBWriter.removeQueueItem(fragment.requireActivity(), true, item);
+    static void remove(FeedItem item, Fragment fragment, long playlistId, boolean offerUndo) {
+        int position = DBReader.getPlaylistItemIds(playlistId).indexOf(item.getId());
 
-        if (willRemove(filter)) {
+        DBWriter.removeFromPlaylist(fragment.requireActivity(), playlistId, true, item.getId());
+
+        if (offerUndo) {
             ((MainActivity) fragment.requireActivity()).showSnackbarAbovePlayer(
-                    fragment.getResources().getQuantityString(R.plurals.removed_from_queue_batch_label, 1, 1),
+                    fragment.getResources().getQuantityString(playlistId == Playlist.QUEUE_ID
+                            ? R.plurals.removed_from_queue_batch_label
+                            : R.plurals.removed_from_playlist_batch_label, 1, 1),
                     Snackbar.LENGTH_LONG)
                     .setAction(fragment.getString(R.string.undo), v ->
-                            DBWriter.addQueueItemAt(fragment.requireActivity(), item.getId(), position, false));
+                            DBWriter.insertIntoPlaylist(playlistId, item.getId(), position));
         }
     }
 
     @Override
     public boolean willRemove(FeedItemFilter filter) {
-        return filter.showQueued || filter.showNotQueued;
+        return true;
     }
 }

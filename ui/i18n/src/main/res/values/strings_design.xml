@@ -25,4 +25,22 @@
     <string name="ad_detection_done_none">Done: no ads found</string>
     <string name="ad_detection_failed">Detection stopped before it finished. Try again.</string>
     <string name="ad_detection_chapters_only">This episode is streamed and has no transcript, so only its chapter titles were checked. Download it to analyse the audio.</string>
+
+    <!-- The queue, next to the playlists -->
+    <string name="queue_label">Queue</string>
+    <!-- %1$s: name of a playlist -->
+    <string name="current_playlist_description">%1$s, plays after the queue</string>
+    <string name="clear_playlist_label">Clear playlist</string>
+    <string name="clear_playlist_confirmation_msg">Take every episode out of this playlist? The episodes stay in your library.</string>
+    <string name="remove_from_playlist_label">Remove from playlist</string>
+    <!-- Swipe action of the Playlist page, for the queue and for playlists -->
+    <string name="remove_from_list_label">Remove from queue or playlist</string>
+    <plurals name="removed_from_playlist_batch_label">
+        <item quantity="one">%d episode removed from playlist</item>
+        <item quantity="other">%d episodes removed from playlist</item>
+    </plurals>
+    <!-- Up next, after the queue. %1$s: name of a playlist, %2$d: number of episodes -->
+    <string name="up_next_then_header">Then %1$s · %2$d</string>
+    <string name="feed_queue_new">Add new episodes to the queue</string>
+    <string name="feed_queue_new_summary">Episodes this podcast publishes from now on join the queue by themselves</string>
 </resources>

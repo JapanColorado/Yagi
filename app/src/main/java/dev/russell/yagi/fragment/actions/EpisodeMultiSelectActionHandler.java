@@ -19,15 +19,23 @@ import dev.russell.yagi.core.storage.DBWriter;
 import dev.russell.yagi.core.util.LongList;
 import dev.russell.yagi.menuprocess.QueuePlacementUi;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.Playlist;
 
 public class EpisodeMultiSelectActionHandler {
     private static final String TAG = "EpisodeSelectHandler";
     private final MainActivity activity;
     private final List<FeedItem> selectedItems;
+    /** What "Remove" takes the episodes out of: the queue or a playlist. */
+    private final long playlistId;
 
     public EpisodeMultiSelectActionHandler(MainActivity activity, List<FeedItem> selectedItems) {
+        this(activity, selectedItems, Playlist.QUEUE_ID);
+    }
+
+    public EpisodeMultiSelectActionHandler(MainActivity activity, List<FeedItem> selectedItems, long playlistId) {
         this.activity = activity;
         this.selectedItems = selectedItems;
+        this.playlistId = playlistId;
     }
 
     public void handleAction(int id) {
@@ -88,8 +96,9 @@ public class EpisodeMultiSelectActionHandler {
 
     private void removeFromQueueChecked() {
         long[] checkedIds = getSelectedIds();
-        DBWriter.removeQueueItem(activity, true, checkedIds);
-        showMessage(R.plurals.removed_from_queue_batch_label, checkedIds.length);
+        DBWriter.removeFromPlaylist(activity, playlistId, true, checkedIds);
+        showMessage(playlistId == Playlist.QUEUE_ID ? R.plurals.removed_from_queue_batch_label
+                : R.plurals.removed_from_playlist_batch_label, checkedIds.length);
     }
 
     private void markedCheckedPlayed() {
