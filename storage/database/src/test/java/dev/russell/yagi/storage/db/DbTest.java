@@ -821,11 +821,12 @@ public class DbTest {
 
     /**
      * Replaces the feeds table with the current layout minus the ad-skip override column (and the
-     * later video override and persons columns, which the upgrade ladder adds back).
+     * later video override, queue and persons columns, which the upgrade ladder adds back).
      */
     private static void rebuildFeedsTable(SQLiteDatabase db, String tail) {
         String current = "," + Db.KEY_FEED_AD_SKIP_OVERRIDE + " INTEGER,"
-                + Db.KEY_FEED_VIDEO_OVERRIDE + " INTEGER," + Db.KEY_PERSONS + " TEXT)";
+                + Db.KEY_FEED_VIDEO_OVERRIDE + " INTEGER," + Db.KEY_FEED_QUEUE_NEW + " INTEGER DEFAULT 0,"
+                + Db.KEY_PERSONS + " TEXT)";
         assertTrue(DbSchema.CREATE_TABLE_FEEDS.endsWith(current));
         db.execSQL("DROP TABLE " + Db.TABLE_NAME_FEEDS);
         db.execSQL(DbSchema.CREATE_TABLE_FEEDS.replace(current, tail));
