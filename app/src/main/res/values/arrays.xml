@@ -14,6 +14,23 @@
         <item>high</item>
     </string-array>
 
+    <string-array name="ad_skip_delay_options">
+        <item>@string/ad_skip_delay_none</item>
+        <item>@string/ad_skip_delay_1</item>
+        <item>@string/ad_skip_delay_2</item>
+        <item>@string/ad_skip_delay_3</item>
+        <item>@string/ad_skip_delay_5</item>
+    </string-array>
+
+    <!-- Seconds, read by AdSkipPrefs.adSkipDelayMs in core -->
+    <string-array name="ad_skip_delay_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+    </string-array>
+
     <!-- How video episodes play by default; values match Prefs.VIDEO_EPISODES_AS_* -->
     <string-array name="video_episodes_as_options">
         <item>@string/video_episodes_as_video</item>

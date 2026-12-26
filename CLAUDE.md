@@ -198,10 +198,13 @@ or when ads get switched on (globally or for its feed) while such an episode is 
 and "never run" look the same in the table). It stores every result with confidence >= 0.3 in the
 `ad_segments` table (`AdSegmentDao`); the sensitivity preference is applied at playback
 time, so changing it needs no re-analysis. `PlaybackServiceAdSkipper` runs on the service's one-second
-ticker next to the intro/ending skipper: it plays the first and last 3 s of every segment
-(`SKIP_BUFFER_MS`: the skip happens 3 s in and lands 3 s before the end, so boundaries that are a little
-off cost ad rather than show; segments too short to leave a 3 s jump just play), only skips when
-playback *entered* the segment within a 3 s window after that lead-in, treats a seek into the middle
+ticker next to the intro/ending skipper: it plays the start and the last 3 s of every segment, so
+boundaries that are a little off cost ad rather than show (segments too short to leave a 3 s jump just
+play). How much of the start plays is the user's choice, "Wait before skipping" in Settings > Ad
+skipping (`Prefs.adSkipDelayMs`, 0 to 5 s, default 3; episode time, so shorter at higher speeds, plus up
+to a second until the ticker comes round). The end (`END_MARGIN_MS`) and the gap that joins segments
+into one break (`CHAIN_GAP_MS`) are fixed and do not follow that setting. It only skips when
+playback *entered* the segment within a 3 s window after that wait, treats a seek into the middle
 as "let it play", and jumps over a whole break at once (`chainEnd`: segments that would be skipped and
 start within 6 s of the previous one's end). It posts `AdSkippedEvent` (the app shows a 10 s Undo
 snackbar and answers with `AdSkipUndoEvent`) and never shows UI itself. Undo works on time ranges
