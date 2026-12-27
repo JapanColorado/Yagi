@@ -338,6 +338,39 @@ Memory on the same server, for a whole Python process whose allocator gives larg
 at most 380 MB with one recogniser and 710 MB with three, with onnxruntime's memory arena off (590 and
 1200 MB with it on). Speed and memory on a phone have not been measured.
 
+### The reader on the phone
+
+`AdReader` reads the words of a transcript with a small neural network and needs no key and no
+network. `AdCombination` puts its finds together with ad chapters and the seams of `SpliceAdDetector`.
+
+- **Network**: Google's BERT-mini (`bert_uncased_L-4_H-256_A-4`, Apache-2.0; 4 layers, 256 wide),
+  fine-tuned to score each word for being in an ad, starting one, or following one. Besides the words
+  it sees the pause before each and where the talk is about a sponsor the show notes name
+  (`ReaderNotes`). `core/src/main/assets/adreader/model.bin` is 14.6 MB (word embeddings 8 bits, the
+  rest 16) and `vocab.txt` 0.2 MB.
+- **Training labels** come from publishers (chapters and time lists that say "Sponsor", sponsors in show
+  notes) and from the files (stretches between encoder seams). Labels with no trace of an ad in their
+  words were set to unknown. Nothing labelled by Claude and nothing from SponsorBlock was used. The
+  episodes and transcripts were public but carry no licence for reuse, and are not in the repository.
+- **Settings** (`AdReader.Config`) were chosen on training shows kept out of the training: the most
+  breaks found for about 2.7 s of show lost per hour. There the reader alone finds 59 of 150 labelled
+  breaks at 2.75 s/h, 6 false finds in 54 hours.
+- **On the development set** (88 episodes of the fourteen shows above, 88.7 hours, 238 breaks, labelled
+  by Claude): 221 breaks at 1.7 s/h and 5 false finds together with seams and chapters, which alone find
+  208 at 0.3 s/h. The setting was not chosen on these shows, but they did decide which ideas were worth
+  following, so expect less on other shows.
+- **What it misses**: host reads that sound like the interview around them, brand spots that sell
+  nothing, trailers for other podcasts. **What it takes for ads by mistake**: scripted comedy intros,
+  promotions of the network.
+- **Overruling a seam**: only for a first piece that `SpliceAdDetector` itself doubts ("may open the
+  show"), and only with at least 40 words of which no 25 in a row average a probability of 0.5. Low
+  scores alone would have dropped real inserted ads, a brand spot and two trailers. On the training
+  shows the rule cost no inserted ad. No real opening that was wrongly taken for an ad was at hand, so
+  its use is shown only on stand-ins (the first minutes of transcripts: 53 % dropped on shows kept out of
+  the training). It never applied on the development set.
+- **Speed**: about 6 s of CPU per hour of audio on one core of an x86-64 server in plain Java. Not measured
+  on a phone.
+
 ### Re-running it
 
 ```sh
