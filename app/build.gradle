@@ -90,6 +90,9 @@ android {
 
     packaging {
         jniLibs {
+            // Compressed in the APK: that halves the download, and because the phone unpacks only
+            // the libraries of its own processor, it takes less room installed as well.
+            useLegacyPackaging = true
             // The speech recogniser's Java API loads libsherpa-onnx-jni.so, which needs only
             // libonnxruntime.so; these two are for programs written in C and C++.
             excludes += ['**/libsherpa-onnx-c-api.so', '**/libsherpa-onnx-cxx-api.so']
