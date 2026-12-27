@@ -385,8 +385,11 @@ network. `AdCombination` puts its finds together with ad chapters and the seams 
   (discounted by 0.85 as next to the phrase method: 75 minutes; by 0.7: 50). It still runs, and counts,
   where there are no words the reader can read: another language, no transcript and no speech model, or
   a recogniser that heard nothing.
-- **Speed**: about 6 s of CPU per hour of audio on one core of an x86-64 server in plain Java. Not measured
-  on a phone.
+- **Speed**: about 6 s of CPU per hour of audio on one core of an x86-64 server in plain Java, and about
+  three times that without vector instructions. Not measured on a phone. Time a build that is not
+  debuggable: checked with Android 11's `dex2oat` for x86-64, `ReaderNet.addRows` becomes vector
+  instructions in an ordinary compile and stays scalar with `--debuggable`, so a plain debug APK reads
+  slower than the released app.
 
 ### Shows nobody had used
 
