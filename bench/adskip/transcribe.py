@@ -1,20 +1,26 @@
 """Transcribe bench episodes.
 
-  python transcribe.py vosk  [ids...]   -> <id>.vosk.vtt    (what the phone's on-device recognizer produces)
+  python transcribe.py phone [ids...]   -> <id>.phone.vtt   (what the phone's on-device recogniser produces)
   python transcribe.py whisper [ids...] -> <id>.whisper.vtt (better text, used to label ground truth)
 
-Vosk runs 16 kHz mono PCM from ffmpeg through the small English model in 30 s chunks of the
-recognizer, one cue per recognizer result (an utterance), like VoskTranscriber on the phone.
+"phone" runs 16 kHz mono PCM from ffmpeg through the model the app downloads (SpeechModel.java names
+its files), in the same pieces and with the same cues as OnDeviceTranscriber on the phone.
 """
 import concurrent.futures as cf
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
 
+import requests
+
 DATA = os.environ.get("ADBENCH_DATA", os.path.expanduser("~/.cache/yagi-adbench"))
-VOSK_MODEL = os.path.join(DATA, "models", "vosk-model-small-en-us-0.15")
+SPEECH_MODEL_JAVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                 "core/src/main/java/dev/russell/yagi/core/adskip/SpeechModel.java")
+RATE = 16000
 
 
 def ts(t):
@@ -37,32 +43,100 @@ def pcm(audio):
                             stdout=subprocess.PIPE)
 
 
-def vosk_one(ep):
-    from vosk import Model, KaldiRecognizer, SetLogLevel
-    SetLogLevel(-1)
-    out = ep["audio"][:-4] + ".vosk.vtt"
+def phone_model():
+    """The model's files as SpeechModel pins them, downloaded on first use."""
+    java = open(SPEECH_MODEL_JAVA).read()
+    name, revision = (re.search(rf'String {k} = "([^"]+)"', java).group(1) for k in ("NAME", "REVISION"))
+    names = dict(re.findall(r'String (ENCODER|DECODER|JOINER|TOKENS) = "([^"]+)"', java))
+    sums = dict(re.findall(r'new ModelFile\((\w+), [\d_]+,\s*"([0-9a-f]{64})"', java))
+    folder = os.path.join(DATA, "models", name)
+    os.makedirs(folder, exist_ok=True)
+    paths = {}
+    for key, file in names.items():
+        paths[key.lower()] = path = os.path.join(folder, file)
+        if os.path.exists(path):
+            continue
+        r = requests.get(f"https://huggingface.co/k2-fsa/{name}/resolve/{revision}/{file}", timeout=300)
+        r.raise_for_status()
+        if hashlib.sha256(r.content).hexdigest() != sums[key]:
+            raise ValueError(f"{file} is not the file the app expects")
+        with open(path + ".part", "wb") as f:
+            f.write(r.content)
+        os.rename(path + ".part", path)
+    return paths
+
+
+def pieces(audio):
+    """The pieces SpeechPieces makes, as (start in s, samples): at most 28 s, cut in the middle of the
+    quietest 0.3 s of the last 6 s."""
+    import numpy as np
+    size, search, quiet = 28 * RATE, 6 * RATE, 3 * RATE // 10
+    p = pcm(audio)
+    rest, at, more = np.zeros(0, np.float32), 0, True
+    while more or len(rest) > RATE // 10:
+        while more and len(rest) <= size:
+            raw = p.stdout.read(2 * size)
+            more = bool(raw)
+            rest = np.concatenate([rest, np.frombuffer(raw, np.int16).astype(np.float32) / 32768])
+        cut = min(len(rest), size)
+        if len(rest) > size:
+            power = np.cumsum(np.concatenate([[0], rest[cut - search:cut].astype(np.float64) ** 2]))
+            cut += quiet // 2 - search + int((power[quiet:] - power[:-quiet])[::RATE // 100].argmin()) * (RATE // 100)
+        if cut > RATE // 10:
+            yield at / RATE, rest[:cut]
+        rest = rest[cut:]
+        at += cut
+    p.wait()
+
+
+def words_of(start, tokens, times):
+    """[text, start, end] in ms, as RecognizedSpeech.Piece makes them."""
+    words = []
+    for token, t in zip(tokens, times):
+        if not token or token.startswith("<"):
+            continue
+        ms = round(start * 1000 + t * 1000)
+        if token[0] in " \u2581" or not words:
+            words.append([token[1:] if token[0] in " \u2581" else token, ms, ms + 120])
+        else:
+            words[-1][0] += token
+            words[-1][2] = ms + 120
+    return [[w.strip().lower(), s, e] for w, s, e in words if w.strip()]
+
+
+def cues_of(words):
+    """The cues RecognizedSpeech makes: up to a pause of 1.2 s, of 0.3 s from 6 s on, or 12 s."""
+    cue = []
+    for word in words:
+        if cue:
+            pause = word[1] - cue[-1][2]
+            if (pause >= 1200 or cue[-1][2] - cue[0][1] >= 6000 and pause >= 300
+                    or word[2] - cue[0][1] > 12000):
+                yield cue[0][1] / 1000, cue[-1][2] / 1000, " ".join(w[0] for w in cue)
+                cue = []
+        cue.append(word)
+    if cue:
+        yield cue[0][1] / 1000, cue[-1][2] / 1000, " ".join(w[0] for w in cue)
+
+
+_recognizer = None
+
+
+def phone_one(ep):
+    global _recognizer
+    out = ep["audio"][:-4] + ".phone.vtt"
     if os.path.exists(out):
         return out
-    model = Model(VOSK_MODEL)
-    rec = KaldiRecognizer(model, 16000)
-    rec.SetWords(True)
-    cues = []
-
-    def take(res):
-        r = json.loads(res)
-        words = r.get("result") or []
-        if words:
-            cues.append((words[0]["start"], words[-1]["end"], " ".join(w["word"] for w in words)))
-
-    p = pcm(ep["audio"])
-    while True:
-        buf = p.stdout.read(8000)
-        if not buf:
-            break
-        if rec.AcceptWaveform(buf):
-            take(rec.Result())
-    take(rec.FinalResult())
-    write_vtt(out, cues)
+    import sherpa_onnx
+    if _recognizer is None:
+        _recognizer = sherpa_onnx.OfflineRecognizer.from_transducer(num_threads=1, **phone_model())
+    words = []
+    for start, samples in pieces(ep["audio"]):
+        stream = _recognizer.create_stream()
+        stream.accept_waveform(RATE, samples)
+        _recognizer.decode_stream(stream)
+        words += words_of(start, stream.result.tokens, stream.result.timestamps)
+    write_vtt(out, cues_of(words))
     return out
 
 
@@ -98,8 +172,10 @@ def main():
         eps.sort(key=lambda e: (rank.get(e["id"], rank.get(e["show"], 99)), e["id"]))
 
 
-    workers = int(os.environ.get("WORKERS", "6" if engine == "vosk" else "3"))
-    fn = vosk_one if engine == "vosk" else whisper_one
+    workers = int(os.environ.get("WORKERS", "4" if engine == "phone" else "3"))
+    fn = phone_one if engine == "phone" else whisper_one
+    if engine == "phone":
+        phone_model()  # once, before the workers all want it
     t0 = time.time()
     with cf.ProcessPoolExecutor(workers) as ex:
         futs = {ex.submit(fn, e): e for e in eps}

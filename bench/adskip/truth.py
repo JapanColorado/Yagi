@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from label import DATA, TRUTH, lines_of, fmt
+from label import DATA, TRUTH, lines_of, fmt, transcript_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,7 +18,7 @@ def build(ep):
     path = os.path.join(TRUTH, ep["id"] + ".opus.json")
     if not os.path.exists(path):
         return None
-    lines = lines_of(ep["audio"][:-4] + ".vosk.vtt")
+    lines = lines_of(transcript_of(ep))
     out = []
     for ad in json.load(open(path))["ads"]:
         a, b = ad["start_line"], ad["end_line"]
@@ -69,7 +69,7 @@ def main():
             if ep["id"] not in ids and ep["show"] not in ids:
                 continue
             labels = apply(ep["id"], build(ep) or [], fixes)
-            lines = lines_of(ep["audio"][:-4] + ".vosk.vtt")
+            lines = lines_of(transcript_of(ep))
             print(f"#### {ep['id']} {ep['title']} ({fmt(ep['duration'])})")
             for l in labels:
                 print(f"  [{l['kind']}/{l.get('certainty', '-')}] {fmt(l['start'])}-{fmt(l['end'])} "

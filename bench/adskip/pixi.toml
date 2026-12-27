@@ -12,4 +12,4 @@ numpy = "*"
 
 [pypi-dependencies]
 faster-whisper = "*"
-vosk = "*"
+sherpa-onnx = "*"

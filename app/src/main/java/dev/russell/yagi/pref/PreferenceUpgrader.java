@@ -1,11 +1,16 @@
 package dev.russell.yagi.pref;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
+
+import io.reactivex.Completable;
+import io.reactivex.schedulers.Schedulers;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15,6 +20,7 @@ import java.util.Set;
 import dev.russell.yagi.BuildConfig;
 import dev.russell.yagi.common.model.CategoryInfo;
 import dev.russell.yagi.common.util.BasePreferenceUtil;
+import dev.russell.yagi.core.adskip.SpeechModelWorker;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.util.download.AutoUpdateManager;
 
@@ -22,6 +28,7 @@ import dev.russell.yagi.core.util.download.AutoUpdateManager;
  * Checks for updates
  */
 public class PreferenceUpgrader {
+    private static final String TAG = "PreferenceUpgrader";
     private static final String PREF_CONFIGURED_VERSION = "version_code";
     private static final String PREF_NAME = "app_version";
 
@@ -35,6 +42,7 @@ public class PreferenceUpgrader {
 
         // Not tied to a version code: debug builds reuse it, and the steps are idempotent and cheap.
         Prefs.migrateLoudnessToClearVoice();
+        replaceOldSpeechModel(context.getApplicationContext());
 
         if (oldVersion != newVersion) {
             AutoUpdateManager.restartUpdateAlarm(context);
@@ -42,6 +50,14 @@ public class PreferenceUpgrader {
             upgrade(oldVersion, context);
             upgraderPrefs.edit().putInt(PREF_CONFIGURED_VERSION, newVersion).apply();
         }
+    }
+
+    @SuppressLint("CheckResult") // fire-and-forget: app-scoped file removal with its own onError
+    private static void replaceOldSpeechModel(Context context) {
+        Completable.fromAction(() -> SpeechModelWorker.replaceOldModel(context))
+                .subscribeOn(Schedulers.io())
+                .subscribe(() -> { },
+                        error -> Log.e(TAG, "Could not replace the old speech model", error));
     }
 
     /**

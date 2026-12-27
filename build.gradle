@@ -87,9 +87,8 @@ project.ext {
     jsoupVersion = "1.23.2"
     glideVersion = "4.16.0"
     okhttpVersion = "5.5.0"
-    // On-device speech recognition for ad detection (vosk-android ships libvosk; JNA binds it).
-    voskVersion = "0.3.75"
-    jnaVersion = "5.18.1"
+    // On-device speech recognition for ad detection (JitPack serves the project's release AAR).
+    sherpaOnnxVersion = "v2.0.4"
     okioVersion = "3.18.2"
     eventbusVersion = "3.3.1"
     rxAndroidVersion = "2.1.1"

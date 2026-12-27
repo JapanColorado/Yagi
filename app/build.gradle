@@ -88,6 +88,14 @@ android {
                 'MissingMediaBrowserServiceIntentFilter']
     }
 
+    packaging {
+        jniLibs {
+            // The speech recogniser's Java API loads libsherpa-onnx-jni.so, which needs only
+            // libonnxruntime.so; these two are for programs written in C and C++.
+            excludes += ['**/libsherpa-onnx-c-api.so', '**/libsherpa-onnx-cxx-api.so']
+        }
+    }
+
     androidResources {
         additionalParameters += "--no-version-vectors"
     }

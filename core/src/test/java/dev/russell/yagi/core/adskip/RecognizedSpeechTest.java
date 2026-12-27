@@ -11,68 +11,120 @@ import java.util.List;
 
 import dev.russell.yagi.model.transcript.Transcript;
 import dev.russell.yagi.model.transcript.TranscriptSegment;
+import dev.russell.yagi.parser.feed.transcript.TranscriptParser;
 
 public class RecognizedSpeechTest {
 
-    private static String result(Object... wordStartEnd) {
-        StringBuilder json = new StringBuilder("{\"result\": [");
-        for (int i = 0; i < wordStartEnd.length; i += 3) {
-            if (i > 0) {
-                json.append(',');
-            }
-            json.append("{\"conf\": 1.0, \"word\": \"").append(wordStartEnd[i])
-                    .append("\", \"start\": ").append(wordStartEnd[i + 1])
-                    .append(", \"end\": ").append(wordStartEnd[i + 2]).append('}');
+    private static final int RATE = SpeechPieces.RATE;
+
+    /** A piece from alternating tokens and times in seconds. */
+    private static RecognizedSpeech.Piece piece(double startSec, Object... tokenTime) {
+        String[] tokens = new String[tokenTime.length / 2];
+        float[] times = new float[tokens.length];
+        for (int i = 0; i < tokens.length; i++) {
+            tokens[i] = (String) tokenTime[2 * i];
+            times[i] = ((Number) tokenTime[2 * i + 1]).floatValue();
         }
-        return json.append("], \"text\": \"\"}").toString();
+        return RecognizedSpeech.Piece.of((long) (startSec * RATE), tokens, times);
+    }
+
+    private static RecognizedSpeech speech(RecognizedSpeech.Piece... pieces) {
+        return RecognizedSpeech.join(Arrays.asList(pieces));
+    }
+
+    private static String describe(RecognizedSpeech speech) {
+        StringBuilder out = new StringBuilder();
+        for (RecognizedSpeech.Word word : speech.words) {
+            out.append(word.text).append(' ').append(word.startMs).append('-').append(word.endMs)
+                    .append("; ");
+        }
+        return out.toString();
+    }
+
+    private static String cuesOf(RecognizedSpeech speech) {
+        StringBuilder out = new StringBuilder();
+        for (TranscriptSegment cue : speech.toTranscript().getSegments()) {
+            out.append(cue.getText()).append(" | ");
+        }
+        return out.toString();
     }
 
     @Test
-    public void eachResultIsOneCueWithEpisodeTimes() {
-        RecognizedSpeech.Piece piece = new RecognizedSpeech.Piece(120_000);
-        piece.addResult(result("brought", 1.0, 1.4, "to", 1.4, 1.5, "you", 1.5, 1.8));
-        piece.addResult(result("by", 3.0, 3.2));
-        Transcript transcript = RecognizedSpeech.join(Collections.singletonList(piece), 3000)
-                .toTranscript();
-        List<TranscriptSegment> cues = transcript.getSegments();
+    public void tokensBecomeLowerCaseWordsWithEpisodeTimes() {
+        assertEquals("brought 121000-121440; to 121480-121600; you're 121640-121880; ",
+                describe(speech(piece(120, " BR", 1.0, "OUGHT", 1.32, " TO", 1.48,
+                        " YOU", 1.64, "'", 1.72, "RE", 1.76))));
+    }
+
+    @Test
+    public void bothSpellingsOfTheWordStartAreUnderstood() {
+        assertEquals("dot 0-120; com 200-360; ", describe(speech(
+                piece(0, "\u2581DOT", 0.0, "\u2581", 0.2, "COM", 0.24))));
+    }
+
+    @Test
+    public void aPieceMayStartInsideAWord() {
+        assertEquals("ing 0-120; now 400-520; ",
+                describe(speech(piece(0, "ING", 0.0, " NOW", 0.4))));
+    }
+
+    @Test
+    public void marksThatAreNotWordsAreLeftOut() {
+        assertEquals("a 0-120; b 400-520; ", describe(speech(
+                piece(0, " A", 0.0, "<unk>", 0.2, " ", 0.3, " B", 0.4))));
+    }
+
+    @Test
+    public void piecesAreJoinedInOrderHoweverTheyArrive() {
+        RecognizedSpeech speech = speech(piece(26.5, " LATER", 0.5), piece(0, " FIRST", 1));
+        assertEquals("first 1000-1120; later 27000-27120; ", describe(speech));
+    }
+
+    @Test
+    public void aPauseEndsACueAndAPieceDoesNot() {
+        assertEquals("one two | three | ", cuesOf(speech(
+                piece(0, " ONE", 1.0), piece(1.5, " TWO", 0.0, " THREE", 1.4))));
+    }
+
+    @Test
+    public void aLongCueEndsAtTheNextSmallPause() {
+        Object[] tokens = new Object[60];
+        for (int i = 0; i < 30; i++) {
+            tokens[2 * i] = " W" + i;
+            // A word every 0.4 s (0.28 s apart), and 0.4 s apart before words 10 and 20.
+            tokens[2 * i + 1] = 0.4 * i + 0.12 * (i / 10);
+        }
+        List<TranscriptSegment> cues = speech(piece(0, tokens)).toTranscript().getSegments();
         assertEquals(2, cues.size());
-        assertEquals(121_000, cues.get(0).getStartMs());
-        assertEquals(121_800, cues.get(0).getEndMs());
-        assertEquals("brought to you", cues.get(0).getText());
-        assertEquals("by", cues.get(1).getText());
+        assertTrue(cues.get(1).getText().startsWith("w20 "));
     }
 
     @Test
-    public void wordsInTheOverlapAreKeptOnceFromTheNearerPiece() {
-        // Piece 0 covers 0..123 s, piece 1 starts at 120 s; the cut is at 121.5 s.
-        RecognizedSpeech.Piece first = new RecognizedSpeech.Piece(0);
-        first.addResult(result("before", 119.0, 119.5, "overlap", 120.5, 121.0,
-                "late", 122.0, 122.4));
-        RecognizedSpeech.Piece second = new RecognizedSpeech.Piece(120_000);
-        second.addResult(result("overlap", 0.5, 1.0, "late", 2.0, 2.4, "after", 5.0, 5.5));
-        Transcript transcript = RecognizedSpeech.join(Arrays.asList(second, first), 3000)
-                .toTranscript();
-        StringBuilder words = new StringBuilder();
-        for (TranscriptSegment cue : transcript.getSegments()) {
-            words.append(cue.getText()).append(" | ");
+    public void speechWithoutPausesIsStillCut() {
+        Object[] tokens = new Object[400];
+        for (int i = 0; i < 200; i++) {
+            tokens[2 * i] = " W";
+            tokens[2 * i + 1] = 0.2 * i;
         }
-        assertEquals("before overlap | late after | ", words.toString());
+        for (TranscriptSegment cue : speech(piece(0, tokens)).toTranscript().getSegments()) {
+            assertTrue(cue.getEndMs() - cue.getStartMs() <= RecognizedSpeech.MAX_CUE_MS);
+        }
     }
 
     @Test
-    public void emptyAndBrokenResultsAreIgnored() {
-        RecognizedSpeech.Piece piece = new RecognizedSpeech.Piece(0);
-        piece.addResult("{\"text\": \"\"}");
-        piece.addResult("not json");
-        piece.addResult(null);
-        assertTrue(RecognizedSpeech.join(Collections.singletonList(piece), 3000).isEmpty());
+    public void nothingHeardIsEmpty() {
+        assertTrue(RecognizedSpeech.join(Collections.emptyList()).isEmpty());
+        assertTrue(speech(piece(0), RecognizedSpeech.Piece.of(5, null, null)).isEmpty());
     }
 
     @Test
     public void theVttParsesBackIntoTheSameCues() {
-        RecognizedSpeech.Piece piece = new RecognizedSpeech.Piece(3_600_000);
-        piece.addResult(result("hello", 1.25, 1.5, "there", 1.5, 2.0));
-        String vtt = RecognizedSpeech.join(Collections.singletonList(piece), 3000).toVtt();
-        assertTrue(vtt, vtt.contains("01:00:01.250 --> 01:00:02.000\nhello there\n"));
+        RecognizedSpeech speech = speech(piece(3600, " HELLO", 1.24, " THERE", 1.52, " BYE", 9));
+        String vtt = speech.toVtt();
+        assertTrue(vtt, vtt.contains("01:00:01.240 --> 01:00:01.640\nhello there\n"));
+        Transcript parsed = TranscriptParser.parse(vtt, "text/vtt");
+        assertEquals(2, parsed.getSegments().size());
+        assertEquals("bye", parsed.getSegments().get(1).getText());
+        assertEquals(3_609_000, parsed.getSegments().get(1).getStartMs());
     }
 }

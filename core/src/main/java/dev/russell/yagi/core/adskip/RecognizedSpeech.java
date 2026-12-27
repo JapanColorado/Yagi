@@ -3,12 +3,6 @@ package dev.russell.yagi.core.adskip;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,20 +12,29 @@ import dev.russell.yagi.model.transcript.Transcript;
 import dev.russell.yagi.model.transcript.TranscriptSegment;
 
 /**
- * What the on-device recognizer heard in an episode: utterances of timed words, put together from
- * the pieces the episode was cut into so that several recognizers could work at once.
+ * What the on-device recogniser heard in an episode: timed words, put together from the pieces the
+ * episode was cut into ({@link SpeechPieces}) so that several of them could be recognised at once.
  *
- * <p>Each piece overlaps the next by a few seconds. A word that starts before the middle of an
- * overlap belongs to the earlier piece, every other one to the later piece, so no word is lost at
- * a cut and none is heard twice. Each recognizer result (Vosk ends one at every pause) becomes one
- * utterance, which becomes one cue of the transcript.
+ * <p>The recogniser writes word parts ("tokens"), each with the moment it was heard; a part that
+ * starts with a space starts a word. It marks no sentences or utterances, so the words are split
+ * into cues at pauses, and at the first small pause once a cue is long enough to read.
  *
  * <p>Pure Java, so the assembly is tested on the JVM; {@link OnDeviceTranscriber} runs the
- * recognizer.
+ * recogniser.
  */
 public final class RecognizedSpeech {
 
-    /** One recognized word, with times in the episode. */
+    /** How long a word lasts after its last token was heard; the recogniser gives no ends. */
+    static final long TOKEN_MS = 120;
+    /** A pause this long always ends a cue. */
+    static final long PAUSE_MS = 1_200;
+    /** A cue at least this long ends at the next pause of {@link #SMALL_PAUSE_MS}. */
+    static final long LONG_ENOUGH_MS = 6_000;
+    static final long SMALL_PAUSE_MS = 300;
+    /** No word makes a cue longer than this. */
+    static final long MAX_CUE_MS = 12_000;
+
+    /** One recognised word, with times in the episode. */
     static final class Word {
         final String text;
         final long startMs;
@@ -44,136 +47,121 @@ public final class RecognizedSpeech {
         }
     }
 
-    /** One recognizer result: the words between two pauses. */
-    static final class Utterance {
+    /** The words of one piece of the episode. */
+    static final class Piece {
+        final long startSample;
         final List<Word> words;
 
-        Utterance(List<Word> words) {
+        private Piece(long startSample, List<Word> words) {
+            this.startSample = startSample;
             this.words = words;
         }
 
-        long startMs() {
-            return words.get(0).startMs;
-        }
-    }
-
-    /** The utterances of one piece of the episode, before the cuts are settled. */
-    public static final class Piece {
-        final long startMs;
-        final List<Utterance> utterances = new ArrayList<>();
-
-        /** @param startMs where the piece starts in the episode */
-        public Piece(long startMs) {
-            this.startMs = startMs;
-        }
-
         /**
-         * Adds one Vosk result ({@code {"result": [{"word", "start", "end", "conf"}, ...]}}, times
-         * in seconds from the start of the piece). Results without words are ignored.
+         * Builds the words of a piece from the recogniser's tokens.
+         *
+         * @param startSample where the piece starts in the episode
+         * @param tokens      word parts; a leading space (or U+2581, which the model's vocabulary
+         *                    has in its place) starts a new word
+         * @param timestamps  when each token was heard, in seconds from the start of the piece
          */
-        public void addResult(@Nullable String json) {
-            if (json == null) {
-                return;
-            }
-            JsonArray result;
-            try {
-                JsonElement root = JsonParser.parseString(json);
-                if (!root.isJsonObject() || !root.getAsJsonObject().has("result")) {
-                    return;
-                }
-                result = root.getAsJsonObject().getAsJsonArray("result");
-            } catch (JsonParseException | IllegalStateException | ClassCastException e) {
-                return;
-            }
-            List<Word> words = new ArrayList<>(result.size());
-            for (JsonElement element : result) {
-                if (!element.isJsonObject()) {
+        @NonNull
+        static Piece of(long startSample, @Nullable String[] tokens, @Nullable float[] timestamps) {
+            List<Word> words = new ArrayList<>();
+            int count = tokens == null || timestamps == null ? 0
+                    : Math.min(tokens.length, timestamps.length);
+            double pieceStartMs = startSample * 1000.0 / SpeechPieces.RATE;
+            StringBuilder text = new StringBuilder();
+            boolean inWord = false;
+            long start = 0;
+            long last = 0;
+            for (int i = 0; i < count; i++) {
+                String token = tokens[i];
+                if (token == null || token.isEmpty() || token.startsWith("<")) {
+                    // "<unk>" and its like are not words.
                     continue;
                 }
-                JsonObject w = element.getAsJsonObject();
-                if (!w.has("word") || !w.has("start") || !w.has("end")) {
-                    continue;
+                long heard = Math.round(pieceStartMs + timestamps[i] * 1000.0);
+                char first = token.charAt(0);
+                boolean startsWord = first == ' ' || first == '\u2581';
+                if (startsWord) {
+                    addWord(words, text, start, last);
                 }
-                String text = w.get("word").getAsString().trim();
-                if (text.isEmpty()) {
-                    continue;
+                if (startsWord || !inWord) {
+                    start = heard;
+                    inWord = true;
                 }
-                long start = startMs + Math.round(w.get("start").getAsDouble() * 1000);
-                long end = startMs + Math.round(w.get("end").getAsDouble() * 1000);
-                words.add(new Word(text, start, Math.max(start, end)));
+                text.append(token, startsWord ? 1 : 0, token.length());
+                last = heard;
             }
-            if (!words.isEmpty()) {
-                utterances.add(new Utterance(words));
+            addWord(words, text, start, last);
+            return new Piece(startSample, words);
+        }
+
+        private static void addWord(List<Word> words, StringBuilder text, long start, long last) {
+            String word = text.toString().trim().toLowerCase(Locale.ROOT);
+            text.setLength(0);
+            if (!word.isEmpty()) {
+                words.add(new Word(word, start, Math.max(start, last) + TOKEN_MS));
             }
         }
     }
 
+    /** Every word of the episode, in order. */
     @NonNull
-    private final List<Utterance> utterances;
+    final List<Word> words;
 
-    private RecognizedSpeech(@NonNull List<Utterance> utterances) {
-        this.utterances = utterances;
+    private RecognizedSpeech(@NonNull List<Word> words) {
+        this.words = words;
     }
 
     /**
-     * Joins the pieces of one episode.
-     *
-     * @param pieces    in any order
-     * @param overlapMs how far each piece reaches into the next one
+     * Joins the pieces of one episode, given in any order.
      */
     @NonNull
-    public static RecognizedSpeech join(@NonNull List<Piece> pieces, long overlapMs) {
+    static RecognizedSpeech join(@NonNull List<Piece> pieces) {
         List<Piece> sorted = new ArrayList<>(pieces);
-        Collections.sort(sorted, (a, b) -> Long.compare(a.startMs, b.startMs));
-        List<Utterance> out = new ArrayList<>();
-        for (int i = 0; i < sorted.size(); i++) {
-            Piece piece = sorted.get(i);
-            // This piece's words from the middle of the overlap with the previous piece ...
-            long from = i == 0 ? Long.MIN_VALUE : piece.startMs + overlapMs / 2;
-            // ... up to the middle of its overlap with the next one.
-            long to = i == sorted.size() - 1 ? Long.MAX_VALUE
-                    : sorted.get(i + 1).startMs + overlapMs / 2;
-            for (Utterance utterance : piece.utterances) {
-                List<Word> kept = new ArrayList<>(utterance.words.size());
-                for (Word word : utterance.words) {
-                    if (word.startMs >= from && word.startMs < to) {
-                        kept.add(word);
-                    }
-                }
-                if (!kept.isEmpty()) {
-                    out.add(new Utterance(kept));
-                }
-            }
+        Collections.sort(sorted, (a, b) -> Long.compare(a.startSample, b.startSample));
+        List<Word> words = new ArrayList<>();
+        for (Piece piece : sorted) {
+            words.addAll(piece.words);
         }
-        Collections.sort(out, (a, b) -> Long.compare(a.startMs(), b.startMs()));
-        return new RecognizedSpeech(out);
+        return new RecognizedSpeech(words);
     }
 
     public boolean isEmpty() {
-        return utterances.isEmpty();
+        return words.isEmpty();
     }
 
-    /** The speech as a timed transcript, one cue per utterance. */
+    /** The speech as a timed transcript. */
     @NonNull
     public Transcript toTranscript() {
-        List<TranscriptSegment> segments = new ArrayList<>(utterances.size());
-        for (Utterance utterance : utterances) {
-            List<Word> words = utterance.words;
-            segments.add(new TranscriptSegment(words.get(0).startMs,
-                    words.get(words.size() - 1).endMs, null, textOf(words)));
+        List<TranscriptSegment> cues = new ArrayList<>();
+        int first = 0;
+        for (int i = 1; i <= words.size(); i++) {
+            if (i == words.size() || endsCue(words.get(first), words.get(i - 1), words.get(i))) {
+                cues.add(new TranscriptSegment(words.get(first).startMs, words.get(i - 1).endMs,
+                        null, textOf(words.subList(first, i))));
+                first = i;
+            }
         }
-        return new Transcript(segments);
+        return new Transcript(cues);
     }
 
-    /** The speech as WebVTT, one cue per utterance, for keeping on disk. */
+    private static boolean endsCue(@NonNull Word first, @NonNull Word last, @NonNull Word next) {
+        long pause = next.startMs - last.endMs;
+        return pause >= PAUSE_MS
+                || (last.endMs - first.startMs >= LONG_ENOUGH_MS && pause >= SMALL_PAUSE_MS)
+                || next.endMs - first.startMs > MAX_CUE_MS;
+    }
+
+    /** The speech as WebVTT, for keeping on disk. */
     @NonNull
     public String toVtt() {
         StringBuilder out = new StringBuilder("WEBVTT\n\n");
-        for (Utterance utterance : utterances) {
-            List<Word> words = utterance.words;
-            out.append(time(words.get(0).startMs)).append(" --> ")
-                    .append(time(words.get(words.size() - 1).endMs)).append('\n')
-                    .append(textOf(words)).append("\n\n");
+        for (TranscriptSegment cue : toTranscript().getSegments()) {
+            out.append(time(cue.getStartMs())).append(" --> ").append(time(cue.getEndMs()))
+                    .append('\n').append(cue.getText()).append("\n\n");
         }
         return out.toString();
     }

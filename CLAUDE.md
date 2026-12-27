@@ -161,7 +161,7 @@ Buttons that do not apply are dimmed, never hidden. `layout-land` puts the dock 
 
 ### Ad auto-skip
 
-Ad skipping is opt-in. Its one on-device ML runtime is the Vosk speech recogniser (see below). It is a per-feed setting whose default is global:
+Ad skipping is opt-in. Its one on-device ML runtime is sherpa-onnx, which runs the speech recogniser (see below). It is a per-feed setting whose default is global:
 `Prefs.isAdSkipEnabled` (default off, shown as "Detect ads" in Settings > Ad skipping) is only the default,
 and `FeedPreferences.getAdSkipOverride()` is a tri-state `Boolean` (null = follow the default, TRUE/FALSE
 = the user's choice for that feed, stored in `feeds.feed_ad_skip_override` as NULL/1/0). Never read the
@@ -254,14 +254,24 @@ Measured numbers, cost (about 0.75 US cents per hour of audio for the two readin
 (`bench/adskip/`, 109 hours of 14 shows) are in `docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
 
 Most podcasts publish no transcript, so the phone makes one ("Transcribe on the phone",
-`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts"). It uses Vosk
-(`com.alphacephei:vosk-android` + JNA, native `libvosk.so` for arm64-v8a, armeabi-v7a and x86_64 only,
-see `abiFilters`) with the 40 MB `vosk-model-small-en-us-0.15`, which `SpeechModelWorker` downloads
-from alphacephei.com into `noBackupFilesDir/speech/` (`SpeechModel`: SHA-256 checked, unzipped with a
-zip-slip guard, `.installed` marker; on Wi-Fi when ad analysis needs it, on any network when the user
-switches the setting on; switching it off deletes the model). `AdAnalysisWorker` tees the decoded PCM
-it already makes for the music-bed detector into `OnDeviceTranscriber` (2-minute pieces with 3 s of
-overlap, recognised on up to three threads, joined by the pure-Java `RecognizedSpeech`), saves the
+`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts"). It uses sherpa-onnx
+(JitPack AAR `com.github.k2-fsa.sherpa-onnx:sherpa-onnx`, native `libsherpa-onnx-jni.so` +
+`libonnxruntime.so` for arm64-v8a, armeabi-v7a and x86_64 only, see `abiFilters`; the AAR's C and C++
+API libraries are excluded in `app/build.gradle`, and `proguard.cfg` keeps its classes, whose fields the
+native code reads by name) with the 74 MB int8 `sherpa-onnx-zipformer-gigaspeech-2023-12-12`, which
+`SpeechModelWorker` downloads from Hugging Face into `noBackupFilesDir/speech/<name>/` (`SpeechModel`: four
+files at one pinned revision, because new exports are uploaded there under the same names all the time;
+sizes and SHA-256 checked, broken downloads resumed, `.installed` marker; on Wi-Fi when ad analysis
+needs it, on any network when the user switches the setting on; switching it off deletes the model).
+To change the model, change `SpeechModel.NAME` too: `PreferenceUpgrader` calls
+`SpeechModelWorker.replaceOldModel` at every start, which deletes every other directory there and, unless the
+setting is off, queues the new download (that is how phones got rid of the Vosk model used before).
+`AdAnalysisWorker` tees the decoded PCM it already makes for the music-bed detector into
+`OnDeviceTranscriber`: `SpeechPieces` cuts it into pieces of at most 28 s at the quietest 0.3 s of their
+last 6 s, up to three threads (fewer on phones with little RAM: a recogniser needs some 200 MB while it
+works) recognise a piece each, and the pure-Java `RecognizedSpeech` makes words of the recogniser's tokens,
+joins the pieces and splits the words into cues at pauses. `bench/adskip/transcribe.py phone` does the same
+and must be kept in step. The worker saves the
 result as WebVTT in `noBackupFilesDir/transcripts/<feedItemId>.vtt` (`GeneratedTranscripts`, deleted
 with the episode, and with the old file when an episode is downloaded again; the Transcript page shows
 it when the episode has no published transcript, and instead of the published one while the episode

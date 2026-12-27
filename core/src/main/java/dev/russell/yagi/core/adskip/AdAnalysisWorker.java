@@ -205,12 +205,13 @@ public class AdAnalysisWorker extends Worker {
             SpeechModelWorker.enqueueOnWifi(context);
         } else if (hearWords) {
             try {
-                transcriber = OnDeviceTranscriber.open(SpeechModel.dir(context).getPath());
+                transcriber = OnDeviceTranscriber.open(context);
             } catch (IOException e) {
                 // Not going to work next time either (no recognizer for this ABI, a broken
                 // model): switch it off rather than fail the same way on every episode.
                 Log.e(TAG, "Cannot transcribe on this phone, switching it off: " + e.getMessage());
                 Prefs.setAdSkipOnDeviceTranscripts(false);
+                SpeechModel.delete(context);
             }
         }
         setStage(transcriber != null ? STAGE_TRANSCRIBING : STAGE_LISTENING);

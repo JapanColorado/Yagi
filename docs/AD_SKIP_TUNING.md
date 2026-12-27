@@ -230,9 +230,11 @@ classes on the JVM.
   Complex Systems, Clearer Thinking, Conversations with Tyler, Astral Codex Ten (audio),
   LessWrong Curated (audio), Don't Worry About the Vase, Dwarkesh Podcast. 2026-12 fetch,
   109 hours of audio. The ads are whatever the hosts inserted for that download.
-- `transcribe.py vosk` transcribes every episode with the model the app downloads
-  (`vosk-model-small-en-us-0.15`) and the same 2-minute pieces as `OnDeviceTranscriber`, so the
-  transcripts are the ones a phone would make.
+- `transcribe.py` transcribed every episode with the recogniser the app used then
+  (`vosk-model-small-en-us-0.15`, `<id>.vosk.vtt`), so the results below are for the transcripts a
+  phone made at the time. The app has since changed its recogniser (see "The recogniser" below), and
+  `transcribe.py phone` now writes what it makes today (`<id>.phone.vtt`). `Bench` scores whichever of
+  the two exist; the tables below have not been measured again.
 - `label.py` has Claude Opus 5.5 (Message Batches API) read each transcript with its show notes
   and mark every ad, self-promotion and neutral stretch (credits, theme music) by line, with a
   certainty. `truth.py` turns that into `truth/<id>.json`. The labels were not adjudicated by
@@ -317,12 +319,31 @@ Direct Line have none it can read.
   the x86_64 emulator, sharing the CPU with the bench, needed 15 minutes for a 31-minute episode
   with two analyses running at once.
 
+### The recogniser
+
+The transcripts above were made with Vosk. The app now uses sherpa-onnx with an English zipformer
+transducer trained on GigaSpeech (`sherpa-onnx-zipformer-gigaspeech-2023-12-12`, int8). Four clips of
+150 s (Pivot, Dwarkesh, Money Stuff, Distractible), one thread on an x86-64 server; word errors are
+counted against the text of a far larger recogniser (a 650 MB transducer), not against a human's:
+
+| recogniser | CPU for 600 s of audio | word errors |
+|---|---|---|
+| Vosk small English 0.15 | 70.5 s | 30.2 % |
+| zipformer GigaSpeech int8 | 23.3 s | 10.3 % |
+
+It hears a piece at a time and gives no utterances, so `SpeechPieces` cuts the audio (at most 28 s, in
+the middle of the quietest 0.3 s of the last 6 s) and `RecognizedSpeech` makes the cues (a pause of
+1.2 s ends one, from 6 s on a pause of 0.3 s, and none is longer than 12 s; Vosk's were up to 20 s).
+Memory on the same server, for a whole Python process whose allocator gives large blocks back at once:
+at most 380 MB with one recogniser and 710 MB with three, with onnxruntime's memory arena off (590 and
+1200 MB with it on). Speed and memory on a phone have not been measured.
+
 ### Re-running it
 
 ```sh
 cd bench/adskip
 pixi run python -I fetch.py                       # episodes, show notes, published transcripts
-WORKERS=4 pixi run python -I transcribe.py vosk   # DATA/<show>/<id>.vosk.vtt (slow: real time per worker)
+WORKERS=4 pixi run python -I transcribe.py phone  # DATA/<show>/<id>.phone.vtt (fetches the app's speech model first)
 pixi run bash java/build.sh                       # compiles core/adskip + Bench against the module jars
 JOPTS=-Dthreads=4 ./pixi-java.sh extract          # features once per episode (needs ffmpeg on PATH)
 ANTHROPIC_API_KEY=... pixi run python -I label.py submit; ... label.py collect; pixi run python -I truth.py

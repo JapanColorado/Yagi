@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.WorkerThread;
 import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
@@ -22,9 +23,10 @@ import dev.russell.yagi.core.service.download.PodcastHttpClient;
 /**
  * Downloads and installs the speech model ({@link SpeechModel}) for on-device transcription:
  * right away when the listener switches the setting on, and on Wi-Fi when ad analysis finds the
- * setting on (its default) but no model. Reports its progress as {@link #KEY_PROGRESS} (0 to 1)
- * for the settings screen. Network errors are retried; a model that still cannot be installed
- * after {@link #MAX_ATTEMPTS} tries switches the setting off.
+ * setting on (its default) but no model, or when an update of the app changed the model
+ * ({@link #replaceOldModel}). Reports its progress as {@link #KEY_PROGRESS} (0 to 1) for the
+ * settings screen. Failed downloads are retried, going on where they broke off; a model that still
+ * cannot be installed after {@link #MAX_ATTEMPTS} tries switches the setting off.
  */
 public class SpeechModelWorker extends Worker {
 
@@ -56,6 +58,23 @@ public class SpeechModelWorker extends Worker {
                         .build())
                 .build();
         WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, policy, request);
+    }
+
+    /**
+     * Removes the speech model of an earlier version of the app, and queues the download of the
+     * one this version uses unless the listener switched transcription off. Does nothing on the
+     * next calls. Reads the disk: call it off the main thread.
+     */
+    @WorkerThread
+    public static void replaceOldModel(@NonNull Context context) {
+        if (!SpeechModel.hasOldModel(context)) {
+            return;
+        }
+        // Queued first: if the app dies in between, the old model is still there to say so.
+        if (Prefs.isAdSkipOnDeviceTranscripts() && !SpeechModel.isInstalled(context)) {
+            enqueueOnWifi(context);
+        }
+        SpeechModel.deleteOldModels(context);
     }
 
     /** Stops a download in progress and removes the model. */
@@ -90,6 +109,7 @@ public class SpeechModelWorker extends Worker {
                 return Result.retry();
             }
             Prefs.setAdSkipOnDeviceTranscripts(false);
+            SpeechModel.delete(context);
             return Result.failure();
         }
         Log.i(TAG, "Speech model installed");
