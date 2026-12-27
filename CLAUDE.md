@@ -184,7 +184,7 @@ are re-placed on a 1.5 s average, runs closer than 10 s are merged, and confiden
 minutes; stings, transitions and hummy rooms produce runs under a minute). Do not tune thresholds by hand; the harness
 that produced the defaults (ffmpeg-decoded real episodes with sponsor chapters as ground truth,
 run through the real extractor and detector on the JVM) is described in `docs/AD_SKIP_TUNING.md`.
-`ChapterAdMatcher` flags chapters titled like sponsor breaks (chapters come from the feed, the
+`ChapterAdMatcher` flags chapters titled like sponsor breaks (a title has to read like a label, not a topic: "Durex Ad", not "Create the ads"; chapters over 7 minutes are ignored, because some files mark ad slots with chapters that run on over the show; chapters come from the feed, the
 file, the Podcasting 2.0 chapter file, or, when none of those has any, the "00:00 Intro" list in the
 episode's description, read by the pure-Java `core/feed/DescriptionChapterParser`; description
 chapters are parsed when chapters load, not at feed refresh). Besides the worker, `PlaybackServiceAdSkipper.onChaptersLoaded`
