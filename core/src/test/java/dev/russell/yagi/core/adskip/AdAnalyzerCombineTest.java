@@ -126,4 +126,37 @@ public class AdAnalyzerCombineTest {
         assertEquals(combined.toString(), 1, combined.size());
         assertSegment(combined.get(0), AdSegment.Source.SPLICED, 200_000, 260_000, 0.95f);
     }
+
+    private static TranscriptReading byReader(AdSegment... selfPromo) {
+        AdReader.Read read = new AdReader.Read(300_000, 360_000, 0.8f);
+        return TranscriptReading.byReader(new AdReader.Reading(Collections.singletonList(read),
+                        Collections.<AdReader.Word>emptyList(), new float[0]),
+                Arrays.asList(selfPromo), new long[]{0, 900_000}, ITEM);
+    }
+
+    @Test
+    public void theReaderReplacesTheAudioAndKeepsSeamsAndChapters() {
+        List<AdSegment> combined = AdAnalyzer.combine(
+                Collections.singletonList(
+                        segment(700_000, 800_000, AdSegment.Source.DETECTED, 0.9f)),
+                byReader(segment(850_000, 870_000, AdSegment.Source.SELF_PROMO, 0.7f)),
+                Collections.singletonList(
+                        segment(100_000, 130_000, AdSegment.Source.CHAPTER, 1f)),
+                Collections.singletonList(
+                        segment(280_000, 320_000, AdSegment.Source.SPLICED, 0.95f)));
+        assertSortedAndDisjoint(combined);
+        assertEquals(combined.toString(), 4, combined.size());
+        assertSegment(combined.get(0), AdSegment.Source.CHAPTER, 100_000, 130_000, 1f);
+        assertSegment(combined.get(1), AdSegment.Source.SPLICED, 280_000, 320_000, 0.95f);
+        assertSegment(combined.get(2), AdSegment.Source.TRANSCRIPT, 320_000, 360_000, 0.8f);
+        assertSegment(combined.get(3), AdSegment.Source.SELF_PROMO, 850_000, 870_000, 0.7f);
+    }
+
+    @Test
+    public void readsCarryTheEpisodeEvenWithoutOtherSegments() {
+        List<AdSegment> combined = AdAnalyzer.combine(Collections.<AdSegment>emptyList(),
+                byReader(), Collections.<AdSegment>emptyList());
+        assertEquals(1, combined.size());
+        assertEquals(ITEM, combined.get(0).getFeedItemId());
+    }
 }

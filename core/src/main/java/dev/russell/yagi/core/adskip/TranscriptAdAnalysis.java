@@ -1,5 +1,7 @@
 package dev.russell.yagi.core.adskip;
 
+import android.content.Context;
+import android.content.res.AssetManager;
 import android.net.Uri;
 import android.util.Log;
 
@@ -8,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -25,12 +28,16 @@ import dev.russell.yagi.model.transcript.Transcript;
 
 /**
  * Reads an episode's published transcript for ads, the way the settings ask: by Claude when the
- * user has stored an Anthropic API key, otherwise on the phone. A failed call to Claude falls back
- * to the phone, so a busy service or an expired key never leaves an episode unread.
+ * user has stored an Anthropic API key, otherwise on the phone ({@link AdReader}). A failed call to
+ * Claude falls back to the phone, so a busy service or an expired key never leaves an episode
+ * unread.
  */
 public final class TranscriptAdAnalysis {
 
     private static final String TAG = "TranscriptAdAnalysis";
+    /** The reader's network and vocabulary, in the app's assets. */
+    private static final String READER_MODEL = "adreader/model.bin";
+    private static final String READER_VOCABULARY = "adreader/vocab.txt";
 
     private TranscriptAdAnalysis() {
     }
@@ -44,7 +51,7 @@ public final class TranscriptAdAnalysis {
             return null;
         }
         return Prefs.hasClaudeApiKey() ? TranscriptReading.METHOD_CLAUDE
-                : TranscriptReading.METHOD_OFFLINE;
+                : TranscriptReading.METHOD_READER;
     }
 
     /**
@@ -67,7 +74,8 @@ public final class TranscriptAdAnalysis {
      */
     @WorkerThread
     @Nullable
-    public static TranscriptReading read(@NonNull FeedItem item, long durationMs) {
+    public static TranscriptReading read(@NonNull Context context, @NonNull FeedItem item,
+                                         long durationMs, @NonNull Cancellation cancelled) {
         String wanted = wantedMethod();
         if (wanted == null) {
             return null;
@@ -91,18 +99,25 @@ public final class TranscriptAdAnalysis {
                     + " not reading it for ads");
             return TranscriptReading.none();
         }
-        return readLines(lines, item);
+        return readLines(context, lines, null, item, cancelled);
     }
 
     /**
      * Reads already timed transcript lines of {@code item} for ads, by Claude when the settings
      * ask for it and a key is stored, else (or when Claude fails) on the phone. Blocks on the
      * network. Used for published transcripts and for those made on the phone.
+     *
+     * @param words the words of {@code lines} with the time of each, or null when only the lines
+     *              have times
+     * @return the reading, or null when {@code cancelled} stopped it
      */
     @WorkerThread
-    @NonNull
-    public static TranscriptReading readLines(@NonNull List<TranscriptLine> lines,
-                                              @NonNull FeedItem item) {
+    @Nullable
+    public static TranscriptReading readLines(@NonNull Context context,
+                                              @NonNull List<TranscriptLine> lines,
+                                              @Nullable List<AdReader.Word> words,
+                                              @NonNull FeedItem item,
+                                              @NonNull Cancellation cancelled) {
         String wanted = wantedMethod();
         if (lines.isEmpty()) {
             return TranscriptReading.none();
@@ -147,8 +162,45 @@ public final class TranscriptAdAnalysis {
         Set<String> selfNames = TranscriptAdHeuristic.selfNames(podcastTitle,
                 feed != null ? hostOf(feed.getLink()) : null);
         List<AdSegment> found = new TranscriptAdHeuristic().detect(lines, selfNames, item.getId());
-        return new TranscriptReading(TranscriptReading.METHOD_OFFLINE, found, span,
-                AdTalk.of(lines));
+        // Without the reader the audio's segments still count, see AdAnalyzer.combine.
+        TranscriptReading withoutReader = new TranscriptReading(TranscriptReading.METHOD_READER,
+                found, span, AdTalk.of(lines));
+        if (!SpeechModel.understands(feed)) {
+            return withoutReader;
+        }
+        AdReader.Reading reading;
+        try {
+            reading = readWords(context, words != null ? words : AdReader.words(lines),
+                    podcastTitle, description(item), cancelled);
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "The reader failed on " + item.getTitle() + "; using the older method", e);
+            return withoutReader;
+        }
+        if (reading == null) {
+            return null;
+        }
+        List<AdSegment> selfPromo = new ArrayList<>();
+        for (AdSegment segment : found) {
+            if (segment.getSource() == AdSegment.Source.SELF_PROMO) {
+                selfPromo.add(segment);
+            }
+        }
+        Log.i(TAG, "The reader found " + reading.reads.size() + " ads in " + item.getTitle());
+        return TranscriptReading.byReader(reading, selfPromo, span, item.getId());
+    }
+
+    @Nullable
+    private static AdReader.Reading readWords(@NonNull Context context,
+                                              @NonNull List<AdReader.Word> words,
+                                              @Nullable String podcastTitle, @Nullable String notes,
+                                              @NonNull Cancellation cancelled) throws IOException {
+        AssetManager assets = context.getAssets();
+        AdReader reader;
+        try (InputStream model = assets.open(READER_MODEL);
+                InputStream vocabulary = assets.open(READER_VOCABULARY)) {
+            reader = new AdReader(model, vocabulary);
+        }
+        return reader.read(words, podcastTitle, notes, cancelled);
     }
 
     /**
@@ -159,10 +211,7 @@ public final class TranscriptAdAnalysis {
     @Nullable
     static String showNotes(@NonNull FeedItem item) {
         try {
-            if (item.getDescription() == null) {
-                DBReader.loadDescriptionOfFeedItem(item);
-            }
-            String html = item.getDescription();
+            String html = description(item);
             if (html == null || html.trim().isEmpty()) {
                 return null;
             }
@@ -172,6 +221,16 @@ public final class TranscriptAdAnalysis {
             Log.w(TAG, "Could not read the show notes of " + item.getTitle() + ": " + e);
             return null;
         }
+    }
+
+    /** The episode's show notes as they are in the feed. */
+    @WorkerThread
+    @Nullable
+    private static String description(@NonNull FeedItem item) {
+        if (item.getDescription() == null) {
+            DBReader.loadDescriptionOfFeedItem(item);
+        }
+        return item.getDescription();
     }
 
     @Nullable

@@ -133,6 +133,16 @@ public final class RecognizedSpeech {
         return words.isEmpty();
     }
 
+    /** The words for {@link AdReader}, with the times of each. */
+    @NonNull
+    public List<AdReader.Word> toReaderWords() {
+        List<AdReader.Word> out = new ArrayList<>(words.size());
+        for (Word word : words) {
+            out.add(new AdReader.Word(word.text, word.startMs, word.endMs));
+        }
+        return out;
+    }
+
     /** The speech as a timed transcript. */
     @NonNull
     public Transcript toTranscript() {

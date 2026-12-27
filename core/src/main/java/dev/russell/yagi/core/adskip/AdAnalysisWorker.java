@@ -21,6 +21,7 @@ import androidx.work.WorkerParameters;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -178,9 +179,11 @@ public class AdAnalysisWorker extends Worker {
         // When the phone is about to listen, the published text is read only if that fails:
         // its mistimed findings would otherwise be skipped until the listening is done.
         TranscriptReading transcript = heard != null
-                ? TranscriptAdAnalysis.readLines(heard, item)
-                : canHear ? null : TranscriptAdAnalysis.read(item, media.getDuration());
-        if (transcript != null && !storeTranscriptSegments(item, transcript, chapters, media)) {
+                ? TranscriptAdAnalysis.readLines(context, heard, null, item, this::isStopped)
+                : canHear ? null
+                : TranscriptAdAnalysis.read(context, item, media.getDuration(), this::isStopped);
+        if (transcript != null
+                && !storeTranscriptSegments(item, transcript, chapters, spliced, media)) {
             return Result.failure();
         }
         if (!downloaded) {
@@ -192,6 +195,16 @@ public class AdAnalysisWorker extends Worker {
             Prefs.setTranscriptAdMethod(mediaId, transcript.getMethod());
             Log.i(TAG, "Read the transcript of " + media.getEpisodeTitle() + " ("
                     + transcript.getMethod() + "): " + transcript.getSegments().size() + " segments");
+            return Result.success();
+        }
+        if (transcript != null && transcript.getWords() != null) {
+            // The words and the seams are known; decoding the audio would add nothing.
+            if (isStopped()) {
+                return Result.failure();
+            }
+            Prefs.markAdAnalyzed(mediaId);
+            Prefs.setTranscriptAdMethod(mediaId, transcript.getMethod());
+            Log.i(TAG, "Analysed " + media.getEpisodeTitle() + " from its transcript");
             return Result.success();
         }
 
@@ -235,13 +248,15 @@ public class AdAnalysisWorker extends Worker {
                 GeneratedTranscripts.save(context, item.getId(), speech.toVtt());
                 Log.i(TAG, "Transcribed " + media.getEpisodeTitle() + " on the phone in "
                         + (System.currentTimeMillis() - started) / 1000 + " s");
-                transcript = TranscriptAdAnalysis.readLines(
-                        TranscriptLines.of(speech.toTranscript()), item);
+                transcript = TranscriptAdAnalysis.readLines(context,
+                        TranscriptLines.of(speech.toTranscript()), speech.toReaderWords(), item,
+                        this::isStopped);
             }
         }
         if (canHear && transcript == null && !isStopped() && detected != null) {
             // Listening failed or heard nothing: the published transcript is better than none.
-            transcript = TranscriptAdAnalysis.read(item, media.getDuration());
+            transcript = TranscriptAdAnalysis.read(context, item, media.getDuration(),
+                    this::isStopped);
         }
         long elapsedMs = System.currentTimeMillis() - started;
 
@@ -261,6 +276,10 @@ public class AdAnalysisWorker extends Worker {
             // Chapters this run could not see (read from a streamed file by the player) keep
             // the segments the player stored for them.
             stored = without(stored, AdSegment.Source.CHAPTER);
+        }
+        if (spliced != null) {
+            // The words can overrule a seam.
+            stored = with(stored, AdSegment.Source.SPLICED);
         }
         if (!store(item, segments, stored, media)) {
             return Result.failure();
@@ -318,6 +337,14 @@ public class AdAnalysisWorker extends Worker {
     }
 
     @NonNull
+    private static AdSegment.Source[] with(@NonNull AdSegment.Source[] sources,
+                                           @NonNull AdSegment.Source added) {
+        AdSegment.Source[] all = Arrays.copyOf(sources, sources.length + 1);
+        all[sources.length] = added;
+        return all;
+    }
+
+    @NonNull
     private static AdSegment.Source[] without(@NonNull AdSegment.Source[] sources,
                                               @NonNull AdSegment.Source dropped) {
         List<AdSegment.Source> kept = new ArrayList<>(sources.length);
@@ -329,15 +356,25 @@ public class AdAnalysisWorker extends Worker {
         return kept.toArray(new AdSegment.Source[0]);
     }
 
-    /** Stores the transcript's findings, trimmed where chapters overrule them. */
+    /** Stores the transcript's findings, trimmed where chapters and seams overrule them. */
     private static boolean storeTranscriptSegments(@NonNull FeedItem item,
                                                    @NonNull TranscriptReading transcript,
                                                    @Nullable List<Chapter> chapters,
+                                                   @Nullable List<AdSegment> spliced,
                                                    @NonNull FeedMedia media) {
         long durationMs = media.getDuration();
-        List<AdSegment> merged = AdSegmentMerger.merge(null, transcript.getSegments(),
-                ChapterAdMatcher.match(chapters, durationMs, item.getId()), null);
-        return store(item, merged, TRANSCRIPT_SOURCES, media);
+        List<AdSegment> merged = AdAnalyzer.combine(new ArrayList<>(), transcript,
+                ChapterAdMatcher.match(chapters, durationMs, item.getId()),
+                spliced != null ? spliced : new ArrayList<>());
+        AdSegment.Source[] stored = TRANSCRIPT_SOURCES;
+        if (spliced != null) {
+            stored = with(stored, AdSegment.Source.SPLICED);
+        }
+        if (transcript.getWords() != null) {
+            // What the audio gave an earlier run is overruled too, see AdAnalyzer.combine.
+            stored = with(stored, AdSegment.Source.DETECTED);
+        }
+        return store(item, merged, stored, media);
     }
 
     /**

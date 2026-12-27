@@ -368,6 +368,11 @@ network. `AdCombination` puts its finds together with ad chapters and the seams 
   shows the rule cost no inserted ad. No real opening that was wrongly taken for an ad was at hand, so
   its use is shown only on stand-ins (the first minutes of transcripts: 53 % dropped on shows kept out of
   the training). It never applied on the development set.
+- **The music-bed detector is left out** of every episode the reader read. Added to the result above at
+  the default sensitivity, it finds one more break (222) and loses 89 minutes of show instead of 2.5
+  (discounted by 0.85 as next to the phrase method: 75 minutes; by 0.7: 50). It still runs, and counts,
+  where there are no words the reader can read: another language, no transcript and no speech model, or
+  a recogniser that heard nothing.
 - **Speed**: about 6 s of CPU per hour of audio on one core of an x86-64 server in plain Java. Not measured
   on a phone.
 

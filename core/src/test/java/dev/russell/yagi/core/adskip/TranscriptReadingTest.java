@@ -19,6 +19,7 @@ public class TranscriptReadingTest {
 
     private static final String CLAUDE = TranscriptReading.METHOD_CLAUDE;
     private static final String OFFLINE = TranscriptReading.METHOD_OFFLINE;
+    private static final String READER = TranscriptReading.METHOD_READER;
     private static final String NONE = TranscriptReading.METHOD_NONE;
 
     @Test
@@ -49,9 +50,15 @@ public class TranscriptReadingTest {
 
     @Test
     public void claudeIsAtLeastAsGoodAsThePhoneButNotTheOtherWayRound() {
-        assertTrue(TranscriptReading.satisfies(CLAUDE, OFFLINE));
+        assertTrue(TranscriptReading.satisfies(CLAUDE, READER));
         assertFalse("adding a key re-reads episodes the phone read",
-                TranscriptReading.satisfies(OFFLINE, CLAUDE));
+                TranscriptReading.satisfies(READER, CLAUDE));
+    }
+
+    @Test
+    public void theReaderTakesOverFromTheOlderMethod() {
+        assertTrue(TranscriptReading.satisfies(READER, READER));
+        assertFalse(TranscriptReading.satisfies(OFFLINE, READER));
     }
 
     @Test

@@ -237,8 +237,13 @@ own Anthropic API key (`ClaudeAdClient` is a plain OkHttp POST to the Messages A
 `ClaudeAdPrompt` builds the structured-output request with the episode's show notes, at most 2500
 characters as plain text, and places each ad by line number plus quoted words; `TranscriptAdAnalysis`
 asks twice, `ClaudeAdClient.READS`, and keeps every ad either reading found), otherwise on the
-phone by `TranscriptAdHeuristic` (phrase scoring anchored on calls to action and the advertiser's
-name; a sponsor opener reaches a call to action up to 4 minutes later, for hosts who banter first). A failed Claude call falls back to the phone. Results are
+phone by `AdReader`: a fine-tuned BERT-mini in plain Java (`ReaderNet`, weights in `core/src/main/assets/adreader/`)
+that scores every word, helped by the sponsors the show notes name (`ReaderNotes`). `AdCombination` joins
+its reads with chapters and seams. Where it read the words, the music-bed detector's segments are dropped
+(they would add 1 break and lose 86 minutes of show on 89 hours). It knows English only: transcripts in
+other languages, or a reader that fails, get `TranscriptAdHeuristic` (phrase scoring anchored on calls to
+action and the advertiser's name), which also finds the self-promotions, and there the audio still counts.
+A failed Claude call falls back to the phone. Results are
 `AdSegment.Source.TRANSCRIPT` and, for the show promoting itself, `SELF_PROMO` (skipped only with
 "Skip the show's own promotions", `Prefs.isAdSkipSelfPromo`); both are gated by the sensitivity
 threshold like `DETECTED`. `TranscriptAdFusion` then overrules the audio: a detection inside the
@@ -247,8 +252,9 @@ reading, ×0.4 after the phone's reading when the words under it do not sound li
 counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > SPLICED > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
 reads the transcript before decoding audio and stores its findings at once; a streamed episode gets
 the chapter and transcript passes only (enqueued on playback start, and by "Detect ads now"). Which
-reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `offline` /
-`none`), so adding a key later re-reads it. The key lives in its own SharedPreferences file
+reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `reader` / `none`;
+`offline` is the phone's reading before `AdReader` existed), so adding a key later re-reads it, and so
+does the first playback after the update that brought the reader. The key lives in its own SharedPreferences file
 `anthropic`, excluded from the settings export and from Auto Backup; `PRIVACY.md` says what is sent.
 Measured numbers, cost (about 0.75 US cents per hour of audio for the two readings) and the bench
 (`bench/adskip/`, 109 hours of 14 shows) are in `docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
