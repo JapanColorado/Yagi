@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -35,6 +36,7 @@ import dev.russell.yagi.model.feed.AdSegment;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedFilter;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
 import dev.russell.yagi.model.feed.VolumeAdaptionSetting;
 import dev.russell.yagi.storage.db.Db;
@@ -219,6 +221,32 @@ public class AdSegmentStorageTest {
         List<AdSegment> segments = DBReader.loadAdSegmentsOfFeedItem(feedItemId);
         assertEquals(1, segments.size());
         return segments.get(0);
+    }
+
+    @Test
+    public void seamsOfAFileGoWithTheFile() throws Exception {
+        File file = File.createTempFile("episode", ".mp3");
+        Feed feed = subscribedFeed("Stitched feed", "https://example.com/stitched.xml");
+        FeedItem item = item(feed, "Stitched episode");
+        FeedMedia media = new FeedMedia(item, "https://example.com/stitched.mp3", 1, "audio/mpeg");
+        media.setFile_url(file.getPath());
+        media.setDownloaded(true);
+        item.setMedia(media);
+        feed.setItems(new ArrayList<>(Collections.singletonList(item)));
+        await(DBWriter.addNewFeed(context, feed));
+        await(DBWriter.replaceAdSegments(item.getId(), AdSegment.Source.SPLICED,
+                Collections.singletonList(
+                        new AdSegment(item.getId(), 10_000, 40_000, AdSegment.Source.SPLICED, 0.95f))));
+        await(DBWriter.addAdSegment(
+                new AdSegment(item.getId(), 50_000, 60_000, AdSegment.Source.MANUAL, 1f)));
+        assertEquals(AdSegment.Source.SPLICED,
+                DBReader.loadAdSegmentsOfFeedItem(item.getId()).get(0).getSource());
+
+        await(DBWriter.deleteFeedMediaOfItem(context, media.getId()));
+
+        assertFalse(file.exists());
+        assertEquals("the stream may carry other ads at other times",
+                AdSegment.Source.MANUAL, onlySegment(item.getId()).getSource());
     }
 
     private FeedItem storedItem(String title) throws Exception {

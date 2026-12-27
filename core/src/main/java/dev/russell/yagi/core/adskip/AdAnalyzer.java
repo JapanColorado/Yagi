@@ -128,12 +128,25 @@ public final class AdAnalyzer {
         return detector.detect(frames, effectiveDuration, feedItemId);
     }
 
-    /** Fuses the audio's segments with the transcript's and merges in the chapters. */
+    /** {@link #combine(List, TranscriptReading, List, List)} for a file without seams. */
     @NonNull
     public static List<AdSegment> combine(@NonNull List<AdSegment> detected,
                                    @Nullable TranscriptReading transcript,
                                    @NonNull List<AdSegment> fromChapters) {
+        return combine(detected, transcript, fromChapters, Collections.<AdSegment>emptyList());
+    }
+
+    /**
+     * Fuses the audio's segments with the transcript's and merges in the chapters and the ads
+     * found stitched into the file ({@link SpliceAdDetector}).
+     */
+    @NonNull
+    public static List<AdSegment> combine(@NonNull List<AdSegment> detected,
+                                   @Nullable TranscriptReading transcript,
+                                   @NonNull List<AdSegment> fromChapters,
+                                   @NonNull List<AdSegment> spliced) {
         List<AdSegment> all = new ArrayList<>(fromChapters);
+        all.addAll(spliced);
         if (transcript == null) {
             all.addAll(detected);
         } else {

@@ -210,4 +210,23 @@ public class AdSegmentMergerTest {
         assertTrue(AdSegmentMerger.merge(Collections.<AdSegment>emptyList()).isEmpty());
         assertTrue(AdSegmentMerger.merge(null, null, null).isEmpty());
     }
+
+    @Test
+    public void aSeamBeatsTheWordsAndTheSoundButNotAChapter() {
+        List<AdSegment> merged = AdSegmentMerger.merge(Arrays.asList(
+                segment(20_000, 95_000, AdSegment.Source.DETECTED, 0.9f),
+                segment(28_000, 80_000, AdSegment.Source.TRANSCRIPT, 0.9f),
+                segment(30_000, 90_000, AdSegment.Source.SPLICED, 0.95f),
+                segment(85_000, 120_000, AdSegment.Source.CHAPTER, 1f)));
+        assertSortedAndDisjoint(merged);
+        assertEquals(merged.toString(), 4, merged.size());
+        assertEquals(AdSegment.Source.DETECTED, merged.get(0).getSource());
+        assertEquals(28_000, merged.get(0).getEndMs());
+        assertEquals(AdSegment.Source.TRANSCRIPT, merged.get(1).getSource());
+        assertEquals(30_000, merged.get(1).getEndMs());
+        assertEquals(AdSegment.Source.SPLICED, merged.get(2).getSource());
+        assertEquals(30_000, merged.get(2).getStartMs());
+        assertEquals(85_000, merged.get(2).getEndMs());
+        assertEquals(AdSegment.Source.CHAPTER, merged.get(3).getSource());
+    }
 }

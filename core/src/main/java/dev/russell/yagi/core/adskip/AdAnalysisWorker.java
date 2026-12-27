@@ -154,6 +154,15 @@ public class AdAnalysisWorker extends Worker {
         storeChapterSegments(item, chapters);
         boolean hasChapters = chapters != null && !chapters.isEmpty();
 
+        // Ads stitched into the file show in its bytes. That takes a second, not minutes, and is
+        // exact, so it too is published before anything slow starts.
+        List<AdSegment> spliced = downloaded ? findSpliced(filePath, item) : null;
+        if (spliced != null && !store(item, AdSegmentMerger.merge(join(spliced,
+                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()))),
+                SPLICED_SOURCES, media)) {
+            return Result.failure();
+        }
+
         // The transcript is quick to read (a download and at most one request to Claude), and for
         // a streamed episode it is all there is; its findings are published before the audio's.
         Context context = getApplicationContext();
@@ -244,7 +253,8 @@ public class AdAnalysisWorker extends Worker {
         }
 
         List<AdSegment> segments = AdAnalyzer.combine(detected, transcript,
-                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()));
+                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()),
+                spliced != null ? spliced : new ArrayList<>());
         AdSegment.Source[] stored = transcript != null ? ALL_ANALYSED_SOURCES : AUDIO_SOURCES;
         if (!hasChapters) {
             // Chapters this run could not see (read from a streamed file by the player) keep
@@ -276,9 +286,35 @@ public class AdAnalysisWorker extends Worker {
     private static final AdSegment.Source[] ALL_ANALYSED_SOURCES = {
             AdSegment.Source.DETECTED, AdSegment.Source.CHAPTER, AdSegment.Source.TRANSCRIPT,
             AdSegment.Source.SELF_PROMO};
+    /** What reading the file's seams replaces. */
+    private static final AdSegment.Source[] SPLICED_SOURCES = {AdSegment.Source.SPLICED};
     /** What a transcript reading replaces. */
     private static final AdSegment.Source[] TRANSCRIPT_SOURCES = {
             AdSegment.Source.TRANSCRIPT, AdSegment.Source.SELF_PROMO};
+
+    /**
+     * The ads the hosting platform stitched into the downloaded file, or null when the file could
+     * not be read or the run was stopped.
+     */
+    @Nullable
+    private List<AdSegment> findSpliced(@NonNull String filePath, @NonNull FeedItem item) {
+        try {
+            List<AdSegment> found = SpliceAdDetector.detect(new File(filePath), this::isStopped)
+                    .toSegments(item.getId());
+            Log.i(TAG, "Found " + found.size() + " stitched-in breaks in " + item.getTitle());
+            return isStopped() ? null : found;
+        } catch (IOException e) {
+            Log.w(TAG, "Could not look for seams in " + item.getTitle() + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    @NonNull
+    private static List<AdSegment> join(@NonNull List<AdSegment> a, @NonNull List<AdSegment> b) {
+        List<AdSegment> all = new ArrayList<>(a);
+        all.addAll(b);
+        return all;
+    }
 
     @NonNull
     private static AdSegment.Source[] without(@NonNull AdSegment.Source[] sources,

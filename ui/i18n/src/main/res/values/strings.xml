@@ -929,6 +929,7 @@
     <string name="ad_segments_empty">No ad segments yet. When ad skipping is on, downloaded episodes and episodes with a transcript are analysed automatically.</string>
     <string name="ad_segment_range">%1$s \u2013 %2$s</string>
     <string name="ad_segment_source_chapter">Chapter</string>
+    <string name="ad_segment_source_spliced">Inserted ad</string>
     <string name="ad_segment_source_manual">Manual</string>
     <string name="ad_segment_summary">%1$s \u00b7 %2$s</string>
     <string name="ad_segment_source_detected_confidence">Detected %1$d%%</string>

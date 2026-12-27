@@ -252,6 +252,7 @@ class AdSegmentsDialog : PlayerSheetDialogFragment() {
             R.string.ad_segment_source_self_promo_confidence,
             (segment.confidence * PERCENT).roundToInt()
         )
+        AdSegment.Source.SPLICED -> getString(R.string.ad_segment_source_spliced)
         AdSegment.Source.CHAPTER -> getString(R.string.ad_segment_source_chapter)
         AdSegment.Source.MANUAL -> getString(R.string.ad_segment_source_manual)
         // never listed: DBReader leaves the markers of deleted segments out

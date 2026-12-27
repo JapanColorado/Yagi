@@ -112,4 +112,18 @@ public class AdAnalyzerCombineTest {
         assertTrue(AdAnalyzer.combine(Collections.<AdSegment>emptyList(), null,
                 Collections.<AdSegment>emptyList()).isEmpty());
     }
+
+    @Test
+    public void whatTheTranscriptDoesNotSupportDoesNotWeakenASeam() {
+        TranscriptReading reading = new TranscriptReading(TranscriptReading.METHOD_CLAUDE,
+                Collections.<AdSegment>emptyList(), new long[]{0, 400_000});
+        List<AdSegment> combined = AdAnalyzer.combine(
+                Collections.singletonList(
+                        segment(200_000, 260_000, AdSegment.Source.DETECTED, 0.8f)), reading,
+                Collections.<AdSegment>emptyList(),
+                Collections.singletonList(
+                        segment(200_000, 260_000, AdSegment.Source.SPLICED, 0.95f)));
+        assertEquals(combined.toString(), 1, combined.size());
+        assertSegment(combined.get(0), AdSegment.Source.SPLICED, 200_000, 260_000, 0.95f);
+    }
 }
