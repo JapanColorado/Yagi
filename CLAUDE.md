@@ -190,7 +190,7 @@ episode's description, read by the pure-Java `core/feed/DescriptionChapterParser
 chapters are parsed when chapters load, not at feed refresh). Besides the worker, `PlaybackServiceAdSkipper.onChaptersLoaded`
 stores the chapter segments of whatever chapters the service loaded (only when they changed, keeping
 segments the user switched off), so streamed and previously analysed episodes skip labelled breaks too;
-`AdSegmentMerger` gives manual > chapter > detected precedence, and `AdAnalyzer` is the facade. `AdAnalysisWorker` (WorkManager, unique per
+`AdSegmentMerger` gives manual > chapter > spliced > detected precedence, and `AdAnalyzer` is the facade. `AdAnalysisWorker` (WorkManager, unique per
 media id) is enqueued from `MediaDownloadedHandler` after a download and from
 `PlaybackServiceAdSkipper` the first time a downloaded episode that was never analysed starts playing,
 or when ads get switched on (globally or for its feed) while such an episode is playing
@@ -202,7 +202,7 @@ ticker next to the intro/ending skipper: it plays the start and the last 3 s of 
 boundaries that are a little off cost ad rather than show (segments too short to leave a 3 s jump just
 play). How much of the start plays is the user's choice, "Wait before skipping" in Settings > Ad
 skipping (`Prefs.adSkipDelayMs`, 0 to 5 s, default 3; episode time, so shorter at higher speeds, plus up
-to a second until the ticker comes round). The end (`END_MARGIN_MS`) and the gap that joins segments
+to a second until the ticker comes round). The end (`END_MARGIN_MS`; 0.3 s, `SPLICED_END_MARGIN_MS`, where a seam in the file marks it) and the gap that joins segments
 into one break (`CHAIN_GAP_MS`) are fixed and do not follow that setting. It only skips when
 playback *entered* the segment within a 3 s window after that wait, treats a seek into the middle
 as "let it play", and jumps over a whole break at once (`chainEnd`: segments that would be skipped and
@@ -218,7 +218,19 @@ host-read ads with no music bed (ATP-style) are invisible to it, and intro/outro
 in-show music segments are the likely false positives, which is why segments are drawn on
 the seek bar and can be disabled or deleted per episode.
 
-Transcripts are a third source, and the strongest. When an episode has a timed `<podcast:transcript>`
+Ads the hosting platform stitches into each download leave seams in the MP3, and `SpliceAdDetector`
+finds them without decoding any audio, in well under a second (`AdSegment.Source.SPLICED`, "Inserted
+ad"). `Mp3FrameIndex` reads what every frame's header and side information say, `Mp3Pieces` cuts the
+file into separately encoded pieces (the padding bit of a constant-bitrate encoder follows a fixed
+cycle that breaks at a join and resumes exactly where the show goes on; header flags, the bit
+reservoir and the filler bytes between frames add evidence), and the detector decides which pieces
+are the show. It is right to a fraction of a second, but only for this very file, so
+`DBWriter.deleteFeedMediaSynchronous` clears these segments with the download. It says nothing about
+ads that are part of the recording (host reads), M4A files, or hosts that encode the episode anew
+after inserting; `Result.seamless` means one encoder run, not "no ads". A show opening uploaded as a
+file of its own can look inserted. `AdAnalysisWorker` runs it first and stores its findings at once.
+
+Transcripts are another source, and the only one that sees host-read ads without music. When an episode has a timed `<podcast:transcript>`
 (`TranscriptLines`; untimed HTML/plain text and transcripts whose length does not match the audio are
 skipped), `TranscriptAdAnalysis` reads it for ads: by Claude Haiku 5.5 when the user has stored their
 own Anthropic API key (`ClaudeAdClient` is a plain OkHttp POST to the Messages API, no SDK;
@@ -232,7 +244,7 @@ name; a sponsor opener reaches a call to action up to 4 minutes later, for hosts
 threshold like `DETECTED`. `TranscriptAdFusion` then overrules the audio: a detection inside the
 transcript that no transcript ad supports is discounted (×0.3 after Claude, ×0.85 after the phone's
 reading, ×0.4 after the phone's reading when the words under it do not sound like an ad: `AdTalk`
-counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
+counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > SPLICED > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
 reads the transcript before decoding audio and stores its findings at once; a streamed episode gets
 the chapter and transcript passes only (enqueued on playback start, and by "Detect ads now"). Which
 reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `offline` /

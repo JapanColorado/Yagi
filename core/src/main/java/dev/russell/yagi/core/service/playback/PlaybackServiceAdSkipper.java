@@ -42,7 +42,8 @@ import io.reactivex.schedulers.Schedulers;
  * timestamp, dynamically inserted ads, the detector's estimate) costs a little ad rather than a
  * little show. At the start it is the listener's choice ({@link Prefs#getAdSkipDelayMs()}, "Wait
  * before skipping"): the skip is due that far into the segment. At the end it is always
- * {@link #END_MARGIN_MS}: the skip lands that far before the segment's end. A segment too short
+ * {@link #END_MARGIN_MS}: the skip lands that far before the segment's end
+ * ({@link #SPLICED_END_MARGIN_MS} when the end is a seam in the file). A segment too short
  * to leave {@link #MIN_SKIP_MS} between the two margins plays.
  *
  * <p>Segments that overlap or follow each other within {@link #CHAIN_GAP_MS} (one break found by
@@ -83,6 +84,13 @@ class PlaybackServiceAdSkipper {
      */
     @VisibleForTesting
     static final long END_MARGIN_MS = 3000;
+
+    /**
+     * {@link #END_MARGIN_MS} for a break that ends at a seam in the file
+     * ({@link AdSegment.Source#SPLICED}): the show starts right there, not a few seconds around it.
+     */
+    @VisibleForTesting
+    static final long SPLICED_END_MARGIN_MS = 300;
 
     /** A jump shorter than this is not worth doing; such a segment simply plays. */
     @VisibleForTesting
@@ -365,7 +373,7 @@ class PlaybackServiceAdSkipper {
             return;
         }
 
-        long target = skipTarget(breakEnd, duration);
+        long target = skipTarget(breakEnd, endMargin(segments, breakEnd), duration);
         if (target - position < MIN_SKIP_MS) {
             return;
         }
@@ -437,7 +445,7 @@ class PlaybackServiceAdSkipper {
             service.mediaPlayer.skip();
             return;
         }
-        long target = manualSkipTarget(breakEnd, position, duration);
+        long target = manualSkipTarget(breakEnd, endMargin(segments, breakEnd), position, duration);
         if (target <= position) {
             return;
         }
@@ -532,16 +540,32 @@ class PlaybackServiceAdSkipper {
     /** True when the segment leaves at least {@link #MIN_SKIP_MS} between its two margins. */
     @VisibleForTesting
     static boolean isLongEnoughToSkip(@NonNull AdSegment segment, long delayMs) {
-        return segment.getDurationMs() - delayMs - END_MARGIN_MS >= MIN_SKIP_MS;
+        return segment.getDurationMs() - delayMs - endMargin(segment) >= MIN_SKIP_MS;
+    }
+
+    private static long endMargin(@NonNull AdSegment segment) {
+        return segment.getSource() == AdSegment.Source.SPLICED ? SPLICED_END_MARGIN_MS : END_MARGIN_MS;
+    }
+
+    /** How long before {@code breakEnd} a skip lands: less when a seam in the file marks the end. */
+    @VisibleForTesting
+    static long endMargin(@NonNull List<AdSegment> segments, long breakEnd) {
+        long margin = END_MARGIN_MS;
+        for (AdSegment segment : segments) {
+            if (segment.isEnabled() && segment.getEndMs() == breakEnd) {
+                margin = Math.min(margin, endMargin(segment));
+            }
+        }
+        return margin;
     }
 
     /**
      * Where to seek to in order to leave a break ending at {@code endMs} behind:
-     * {@link #END_MARGIN_MS} before its end, and never past the very end of the episode.
+     * {@code marginMs} before its end, and never past the very end of the episode.
      */
     @VisibleForTesting
-    static long skipTarget(long endMs, long durationMs) {
-        return clampToEpisode(endMs - END_MARGIN_MS, durationMs);
+    static long skipTarget(long endMs, long marginMs, long durationMs) {
+        return clampToEpisode(endMs - marginMs, durationMs);
     }
 
     /**
@@ -550,8 +574,8 @@ class PlaybackServiceAdSkipper {
      * the listener asked to get past the ad.
      */
     @VisibleForTesting
-    static long manualSkipTarget(long endMs, long positionMs, long durationMs) {
-        long target = endMs - END_MARGIN_MS;
+    static long manualSkipTarget(long endMs, long marginMs, long positionMs, long durationMs) {
+        long target = endMs - marginMs;
         if (target <= positionMs) {
             target = endMs;
         }

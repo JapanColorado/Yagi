@@ -25,6 +25,7 @@ public class PlaybackServiceAdSkipperTest {
     private static final long ITEM_ID = 42;
     /** The default "Wait before skipping". */
     private static final long DELAY_MS = 3000;
+    private static final long MARGIN = PlaybackServiceAdSkipper.END_MARGIN_MS;
 
     private final SuppressedRanges suppressed = new SuppressedRanges();
 
@@ -216,32 +217,35 @@ public class PlaybackServiceAdSkipperTest {
     @Test
     public void theTargetLandsTheMarginBeforeTheEndOfTheSegment() {
         assertEquals(117_000,
-                PlaybackServiceAdSkipper.skipTarget(120_000, 3_600_000));
+                PlaybackServiceAdSkipper.skipTarget(120_000, MARGIN, 3_600_000));
     }
 
     @Test
     public void theTargetNeverGetsWithinASecondOfTheEndOfTheEpisode() {
         assertEquals(119_000,
-                PlaybackServiceAdSkipper.skipTarget(125_000, 120_000));
+                PlaybackServiceAdSkipper.skipTarget(125_000, MARGIN, 120_000));
     }
 
     @Test
     public void anUnknownDurationDoesNotClampTheTarget() {
         assertEquals(117_000,
-                PlaybackServiceAdSkipper.skipTarget(120_000, 0));
+                PlaybackServiceAdSkipper.skipTarget(120_000, MARGIN, 0));
     }
 
     @Test
     public void theSkipButtonLandsTheMarginBeforeTheEnd() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        assertEquals(117_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 60_500, 3_600_000));
+        assertEquals(117_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), MARGIN,
+                60_500, 3_600_000));
     }
 
     @Test
     public void theSkipButtonInsideTheClosingMarginGoesToTheEnd() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        assertEquals(120_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 118_000, 3_600_000));
-        assertEquals(119_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 118_000, 120_000));
+        assertEquals(120_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), MARGIN,
+                118_000, 3_600_000));
+        assertEquals(119_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), MARGIN,
+                118_000, 120_000));
     }
 
     @Test
@@ -280,6 +284,19 @@ public class PlaybackServiceAdSkipperTest {
                 segment(4, 0, hour, AdSegment.Source.CHAPTER, 1f), hour));
         // an unknown duration proves nothing
         assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(detected(5, 0, hour, 1f), 0));
+    }
+
+    @Test
+    public void aSkipLandsRightAtASeam() {
+        AdSegment guess = detected(1, 60_000, 118_000, 0.9f);
+        AdSegment seam = segment(2, 60_000, 120_000, AdSegment.Source.SPLICED, 0.95f);
+        long margin = PlaybackServiceAdSkipper.endMargin(list(guess, seam), 120_000);
+        assertEquals(PlaybackServiceAdSkipper.SPLICED_END_MARGIN_MS, margin);
+        assertEquals(119_700, PlaybackServiceAdSkipper.skipTarget(120_000, margin, 3_600_000));
+        assertEquals("a break that a guess ends keeps the wide margin",
+                MARGIN, PlaybackServiceAdSkipper.endMargin(list(guess, seam), 118_000));
+        assertTrue(PlaybackServiceAdSkipper.isLongEnoughToSkip(
+                segment(3, 0, 6_300, AdSegment.Source.SPLICED, 0.95f), DELAY_MS));
     }
 
     // ------------------------------------------------------------- breaks of several segments
