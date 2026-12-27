@@ -161,7 +161,9 @@ Buttons that do not apply are dimmed, never hidden. `layout-land` puts the dock 
 
 ### Ad auto-skip
 
-Ad skipping is opt-in. Its one on-device ML runtime is sherpa-onnx, which runs the speech recogniser (see below). It is a per-feed setting whose default is global:
+Ad skipping is opt-in. When its behaviour changes, change what the user reads too: "How ads are found"
+and the other summaries in Settings > Ad skipping (also in the Japanese and Chinese strings), the table in
+`README.md` and `PRIVACY.md`. Its one on-device ML runtime is sherpa-onnx, which runs the speech recogniser (see below). It is a per-feed setting whose default is global:
 `Prefs.isAdSkipEnabled` (default off, shown as "Detect ads" in Settings > Ad skipping) is only the default,
 and `FeedPreferences.getAdSkipOverride()` is a tri-state `Boolean` (null = follow the default, TRUE/FALSE
 = the user's choice for that feed, stored in `feeds.feed_ad_skip_override` as NULL/1/0). Never read the
@@ -279,8 +281,8 @@ no seam is a doubtful first piece (`AdCombination.isEnough`), `AdAnalysisWorker`
 the transcribing (`docs/AD_SKIP_TUNING.md`). "Detect ads now" and "Skip the show's own promotions" always
 go through the words, and `TranscriptAdAnalysis.methodDone` ignores the mark for a stream.
 
-Most podcasts publish no transcript, so the phone makes one ("Listen for ads the hosts read",
-`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts"). It uses sherpa-onnx
+Most podcasts publish no transcript, so the phone makes one ("Transcribe downloads when needed",
+`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Look for ads in the words", `Prefs.isAdSkipUseTranscripts`). It uses sherpa-onnx
 (JitPack AAR `com.github.k2-fsa.sherpa-onnx:sherpa-onnx`, native `libsherpa-onnx-jni.so` +
 `libonnxruntime.so` for arm64-v8a, armeabi-v7a and x86_64 only, see `abiFilters`; the AAR's C and C++
 API libraries are excluded in `app/build.gradle`, and `proguard.cfg` keeps its classes, whose fields the

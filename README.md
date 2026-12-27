@@ -8,7 +8,7 @@ Yagi started as FocusPodcast: this repository is an independent, F-Droid-style f
 - vendors its former submodules in-tree and keeps the whole codebase under `dev.russell.yagi.*`;
 - has an English-only source tree (translations for Chinese and Japanese are kept);
 - enforces a set of quality gates in CI-style checks: zero Kotlin `!!`, zero `printStackTrace`, no empty catch blocks, every Rx chain with an error handler, detekt with no baseline, and a JVM unit-test suite;
-- adds **ad auto-skip** from on-device audio analysis and transcripts, a **"Clear voice"** enhancer with its own FFT and de-esser, transcripts, bookmarks and a rebuilt video player;
+- adds **[ad skipping](#ad-skipping)** that runs on the phone, for downloads and streams, a **"Clear voice"** enhancer with its own FFT and de-esser, transcripts, bookmarks and a rebuilt video player;
 - is not published on Google Play. Upstream's F-Droid listing is not this fork; build it yourself or install a release APK from this repository.
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Screenshot 1" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Screenshot 2" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Screenshot 3" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Screenshot 4" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Screenshot 5" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Screenshot 6" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Screenshot 7" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" alt="Screenshot 8" height="200"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" alt="Screenshot 9" height="200">
@@ -26,6 +26,21 @@ Yagi started as FocusPodcast: this repository is an independent, F-Droid-style f
 - **Audio effects:** variable speed (audio and video), volume boost, skip silence, mono down-mix, custom fast-forward/rewind lengths, and skipping intros and outros.
 - **Automation:** scheduled feed refresh at a chosen frequency or time of day, automatic download of new episodes, automatic deletion after playback, low-storage clean-up, and Intent-based control from other apps.
 - **Other:** multi-language UI, tablet layout, full backup/restore of app data, playback history, full-text search over titles and show notes, and an Android 13 monochrome icon.
+
+## Ad skipping
+
+Off by default: turn on "Detect ads" in Settings > Ad skipping, or for a single podcast in its settings. The app then finds ads in three ways and jumps over them. It shows an Undo for ten seconds, and marks what it found on the seek bar.
+
+| Kind of ad | How it is found | Downloads | Streams |
+|---|---|---|---|
+| Inserted by the podcast's host | the joins in the MP3 file | yes | yes, once the ten minutes after the ad's start have loaded |
+| Labelled by the show | chapters titled as ads or sponsors | yes | yes |
+| Read by the hosts | the words, from the published transcript or one made on the phone | yes, English podcasts | only with a published transcript |
+
+- **It runs on the phone.** No account or key is needed, and no audio leaves the device. With your own Anthropic API key, Claude Haiku reads the transcripts instead and finds a few more ads; [PRIVACY.md](PRIVACY.md) says what is sent.
+- **Downloads are transcribed only when needed:** when the file and its chapters show no ads, or it is not clear whether the episode opens with one. This needs a 74 MB speech model, downloaded once on Wi-Fi.
+- **How well it works:** on 109 hours of 14 podcasts it skipped 192 of 216 ad breaks and 6 minutes of show, about half of that pauses between ads (measured with older, rougher transcripts than the app makes now). With a key, an earlier version skipped 200 and 4 minutes. [docs/AD_SKIP_TUNING.md](docs/AD_SKIP_TUNING.md) has all measurements.
+- **What it misses:** ads the hosts work into the conversation, inserted ads in formats other than MP3 or on hosts that encode the episode again, and, on mobile data, inserted ads in a stream resumed more than ten minutes in.
 
 ## Moving from FocusPodcast
 

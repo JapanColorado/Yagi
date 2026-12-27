@@ -495,13 +495,15 @@
   <!--On-Demand configuration-->
   <!-- Ad auto-skip -->
   <string name="detect_ads">広告を検出</string>
-  <string name="pref_ad_skip_enabled_sum">すべてのポッドキャストの既定値です。プレーヤーのオーディオエフェクトやポッドキャストの設定から、ポッドキャストごとにオン・オフを切り替えられます。文字起こしがあればそれを読み、広告枠の背景音楽とスポンサーのチャプターも検出してスキップしますが、広告を見逃したり、少し余分にスキップしたりすることがあります。</string>
-  <string name="pref_ad_skip_use_transcripts_title">文字起こしを読む</string>
-  <string name="pref_ad_skip_use_transcripts_sum">ポッドキャストが文字起こしを公開している場合、その中からスポンサーの読み上げ広告を探します。ストリーミング再生のエピソードにも使えます。</string>
+  <string name="pref_ad_skip_enabled_sum">広告を見つけてスキップします。すべてのポッドキャストの既定値です。ポッドキャストごとの変更は、そのポッドキャストの設定かプレーヤーのオーディオエフェクトで行えます。広告を見逃したり、番組を少しスキップしたりすることがあります。</string>
+  <string name="pref_ad_skip_how_title">広告の見つけ方</string>
+  <string name="pref_ad_skip_how_sum">挿入広告：多くの配信元は MP3 ファイルに広告をつなぎ込み、そのつなぎ目がファイルに残ります。ダウンロードにもストリーミングにも使えます。\n\n広告チャプター：広告やスポンサーという題名のチャプターです。\n\n出演者が読み上げる広告：話の内容から見つけます。ほとんどのポッドキャストではダウンロードが必要です。文字起こしができないダウンロードでは、代わりに広告の背景音楽を探しますが、精度は下がります。\n\nストリーミング中のエピソードは読み込みながら調べ、広告の始まりから 10 分先まで読み込むとスキップできます。モバイルデータ通信では、このために最大 16 分先まで読み込みます。10 分より先から再開した場合、挿入広告は探しません。\n\nClaude API キーを設定しない限り、すべて端末上で処理されます。</string>
+  <string name="pref_ad_skip_use_transcripts_title">話の内容から広告を探す</string>
+  <string name="pref_ad_skip_use_transcripts_sum">出演者が自分で読み上げる広告を見つけます。ポッドキャストが公開している文字起こし、またはダウンロードしたエピソードから端末で作った文字起こしを使います。下の 3 つの項目にはこの設定が必要です。</string>
   <string name="pref_ad_skip_claude_key_title">Claude API キー</string>
-  <string name="pref_ad_skip_claude_key_sum_unset">未設定。文字起こしは端末上で読み取ります。ご自身の Anthropic API キーを設定すると、代わりに Claude Haiku が文字起こしを読み、より多くの広告を見つけます。その場合、各エピソードの文字起こしが Anthropic に送信されます（音声 1 時間あたり約 0.75 米セント）。</string>
-  <string name="pref_ad_skip_claude_key_sum_set">設定済み。広告を探すため、文字起こしを Anthropic の Claude Haiku に送信します。</string>
-  <string name="claude_api_key_dialog_message">ご自身の Anthropic アカウントの API キーを貼り付けてください。キーは console.anthropic.com の API Keys で作成できます。キーはこの端末にのみ保存され、バックアップやエクスポートには含まれません。キーを設定すると、各エピソードの文字起こしが Anthropic に送信され、音声 1 時間あたり約 0.75 米セントがご自身のアカウントに請求されます。</string>
+  <string name="pref_ad_skip_claude_key_sum_unset">未設定：話の内容は端末上で調べます。ご自身の Anthropic API キーを設定すると、代わりに Claude Haiku が調べ、もう少し多くの広告を見つけます。その文字起こしは Anthropic に送信されます（音声 1 時間あたり約 0.75 米セント）。話の内容を調べなくても広告が見つかったダウンロードは送信されません。</string>
+  <string name="pref_ad_skip_claude_key_sum_set">設定済み。広告を見つけるのに話の内容が必要なエピソードは、文字起こしを Anthropic の Claude Haiku に送信します。</string>
+  <string name="claude_api_key_dialog_message">ご自身の Anthropic アカウントの API キーを貼り付けてください。キーは console.anthropic.com の API Keys で作成できます。キーはこの端末にのみ保存され、バックアップやエクスポートには含まれません。キーを設定すると、広告を見つけるのに話の内容が必要なエピソードの文字起こしが Anthropic に送信され、音声 1 時間あたり約 0.75 米セントがご自身のアカウントに請求されます。</string>
   <string name="claude_api_key_hint">API キー</string>
   <string name="claude_api_key_remove">削除</string>
   <string name="claude_api_key_checking">キーを確認しています\u2026</string>
@@ -509,17 +511,17 @@
   <string name="claude_api_key_saved">API キーを保存しました</string>
   <string name="claude_api_key_saved_unchecked">API キーを保存しましたが、確認できませんでした。接続を確認してください。</string>
   <string name="claude_api_key_removed">API キーを削除しました</string>
-  <string name="pref_ad_skip_on_device_title">端末で文字起こし</string>
-  <string name="pref_ad_skip_on_device_sum">文字起こしが公開されていないエピソードは、分析中に端末上で音声を文字にして、その中からもスポンサーの読み上げ広告を探します。初回に 74 MB の音声モデルをダウンロードします。文字起こしには音声 1 時間あたり数分の処理がかかります。</string>
+  <string name="pref_ad_skip_on_device_title">必要なときだけダウンロードを文字起こし</string>
+  <string name="pref_ad_skip_on_device_sum">ダウンロードに挿入広告も広告チャプターも見つからないとき、または冒頭が広告かどうかはっきりしないときに、端末で音声を文字にして広告を探します。英語のポッドキャストのみ。初回に 74 MB の音声モデルをダウンロードします。音声 1 時間の文字起こしには数分以上かかることがあります。</string>
   <string name="pref_ad_skip_on_device_downloading">音声モデルをダウンロード中\u2026 %1$d%%</string>
   <string name="pref_ad_skip_on_device_waiting">音声モデルをダウンロードするためネットワーク（ここでオンにした場合以外は Wi-Fi）を待っています</string>
-  <string name="pref_ad_skip_on_device_ready">オン。文字起こしのないダウンロード済みエピソードは、分析中に文字起こしされます。</string>
+  <string name="pref_ad_skip_on_device_ready">オン。英語のダウンロードに挿入広告も広告チャプターも見つからないとき、または冒頭が広告かどうかはっきりしないときに文字起こしします。</string>
   <string name="pref_ad_skip_on_device_failed">音声モデルをダウンロードできませんでした。後でもう一度お試しください。</string>
   <string name="pref_ad_skip_self_promo_title">番組自身の宣伝をスキップ</string>
-  <string name="pref_ad_skip_self_promo_sum">番組が自身への支援を呼びかける部分（メンバーシップ、Patreon、グッズ、ニュースレター）もスキップします。文字起こしが必要です。</string>
+  <string name="pref_ad_skip_self_promo_sum">番組が自身への支援を呼びかける部分（メンバーシップ、Patreon、グッズ、ニュースレター）もスキップします。話の内容からしかわからないため、英語のダウンロードはすべて文字起こしされます。広告によく似たものは、オフでもスキップされることがあります。</string>
   <string name="ad_segment_source_transcript_confidence">文字起こし %1$d%%</string>
   <string name="ad_segment_source_self_promo_confidence">番組の宣伝 %1$d%%</string>
-  <string name="ad_segments_empty">広告区間はまだありません。広告スキップがオンの場合、ダウンロード済みのエピソードと文字起こしのあるエピソードは自動的に分析されます。</string>
+  <string name="ad_segments_empty">広告はまだ見つかっていません。広告スキップがオンの場合、ダウンロードは完了時か最初の再生時に、ストリーミング中の MP3 は読み込みながら調べます。</string>
   <string name="feed_ad_skip_default_on">既定値を使用（オン）</string>
   <string name="feed_ad_skip_default_off">既定値を使用（オフ）</string>
   <string name="feed_ad_skip_on">オン</string>
@@ -580,7 +582,7 @@
   <string name="pref_episode_lists_category">エピソードリスト</string>
   <string name="pref_appearance_sum">テーマ、色、レイアウト、再生画面、スワイプ操作</string>
   <string name="pref_ad_skip_category">広告スキップ</string>
-  <string name="pref_ad_skip_sum">文字起こし、チャプター、音声から広告を検出してスキップ</string>
+  <string name="pref_ad_skip_sum">ダウンロードしたエピソードとストリーミング中のエピソードから広告を見つけてスキップ</string>
   <string name="pref_sync_backup_title">同期とバックアップ</string>
   <string name="pref_sync_backup_sum">gpodder.net または Nextcloud との同期、データベースのバックアップ、OPML のインポートとエクスポート</string>
   <string name="pref_downloads_storage_title">ダウンロードとストレージ</string>

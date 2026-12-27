@@ -1,8 +1,20 @@
 # Ad auto-skip: how the detector was tuned
 
-This records the measurement that produced the `AdDetector.Config` defaults, so that the next
-change to the detector is measured the same way instead of tuned by ear. Everything below ran on
-the JVM against real episodes; nothing needed a device.
+This records the measurements behind ad skipping, so that the next change is measured the same way
+instead of tuned by ear. Everything below ran on the JVM against real episodes unless it says otherwise.
+
+What the app does now, and where it was measured:
+
+| Step | Code | Used for | Measured in |
+|---|---|---|---|
+| Joins in the MP3 file | `SpliceAdDetector` | downloads and streams | "Shows nobody had used", "Seams in a stream" |
+| Ad chapters | `ChapterAdMatcher` | downloads and streams | with the seams |
+| The words, read on the phone | `AdReader` | English, when the first two are not enough | "The reader on the phone", "Listening only when needed" |
+| The words, read by Claude | `ClaudeAdClient` | with the user's key, in the same cases | "Results at medium sensitivity" |
+| Phrases, and the music under ads | `TranscriptAdHeuristic`, `AdDetector` | when the words cannot be transcribed or the reader does not know the language | the sections up to "The 2026-12 bench" |
+
+The document is in the order the work was done: the first half is about the music detector, which was all
+there was at first and is now the last resort.
 
 ## Ground truth
 
@@ -284,8 +296,9 @@ Direct Line have none it can read.
   (Omny) the published transcript is of the show as recorded: the inserted spots are not in it, and
   every time after the first insertion is late by its length. Claude reading it hit 9 of 46 breaks;
   reading the phone's transcript of the same downloads hit 48 of 50. `AdAnalysisWorker` therefore
-  uses the generated transcript for every downloaded English episode and reads the published one
-  only for streams and when listening fails.
+  uses the generated transcript for every downloaded English episode it listens to (since then only
+  those that need it, see "Listening only when needed") and reads the published one only for streams
+  and when listening fails.
 - **The audio detector cannot be trusted alone on these shows.** It skipped 190 minutes of content
   in 109 hours, mostly Distractible's music-backed bits and Freakonomics' scored segments.
   After the phone's reading, unsupported music under talk with no ad vocabulary (`AdTalk`: at

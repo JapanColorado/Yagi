@@ -898,14 +898,14 @@
     <!-- Ad auto-skip -->
     <string name="pref_ad_skip_category">Ad skipping</string>
     <string name="detect_ads">Detect ads</string>
-    <string name="pref_ad_skip_enabled_sum">Default for all podcasts. You can turn it on or off for a single podcast from the player\'s audio effects or the podcast\'s settings. Detection runs on the phone: it looks for ads the podcast host inserted into a downloaded or streamed episode, for sponsor chapters, and for sponsor reads in the words of the episode, and skips what it finds. It works best for podcasts in English, and it can miss an ad or skip a little too much.</string>
+    <string name="pref_ad_skip_enabled_sum">Find ads and skip them. This is the default for all podcasts; change it for one podcast in its settings or in the player\'s audio effects. It can miss an ad, or skip a little of the show.</string>
     <string name="pref_ad_skip_sensitivity_title">Detection sensitivity</string>
-    <string name="pref_ad_skip_sensitivity_sum">How eagerly detected ads are skipped: %1$s</string>
+    <string name="pref_ad_skip_sensitivity_sum">How readily uncertain finds are skipped: %1$s</string>
     <string name="ad_skip_sensitivity_low">Low (only clear ads)</string>
     <string name="ad_skip_sensitivity_medium">Medium</string>
     <string name="ad_skip_sensitivity_high">High (catches more, more mistakes)</string>
     <string name="pref_ad_skip_analyze_on_download_title">Analyse new downloads</string>
-    <string name="pref_ad_skip_analyze_on_download_sum">Look for ads as soon as an episode has finished downloading</string>
+    <string name="pref_ad_skip_analyze_on_download_sum">Look for ads as soon as an episode has finished downloading. When off, the app looks when you first play it.</string>
     <string name="ad_analysis_notification_title">Analysing for ads</string>
     <string name="pref_ad_skip_show_snackbar_title">Show a message when an ad is skipped</string>
     <string name="pref_ad_skip_show_snackbar_sum">The message offers an Undo action</string>
@@ -926,7 +926,7 @@
     <string name="ad_mark_start_discarded">The pending ad start was discarded</string>
     <string name="ad_skipped_snackbar">Skipped a %1$s ad</string>
     <string name="ad_segments_title">Ad segments</string>
-    <string name="ad_segments_empty">No ad segments yet. When ad skipping is on, downloaded episodes and episodes with a transcript are analysed automatically.</string>
+    <string name="ad_segments_empty">No ads found yet. With ad skipping on, a download is checked when it finishes or when you first play it, and a streamed MP3 while it loads.</string>
     <string name="ad_segment_range">%1$s \u2013 %2$s</string>
     <string name="ad_segment_source_chapter">Chapter</string>
     <string name="ad_segment_source_spliced">Inserted ad</string>
@@ -935,12 +935,12 @@
     <string name="ad_segment_source_detected_confidence">Detected %1$d%%</string>
     <string name="ad_segment_delete_label">Delete this ad segment</string>
     <string name="ad_segment_enabled_label">Skip this ad segment</string>
-    <string name="pref_ad_skip_use_transcripts_title">Read transcripts</string>
-    <string name="pref_ad_skip_use_transcripts_sum">Look for sponsor reads in the words of the episode: the transcript the podcast publishes, or the one the phone makes. With a published transcript this also works for streamed episodes.</string>
+    <string name="pref_ad_skip_use_transcripts_title">Look for ads in the words</string>
+    <string name="pref_ad_skip_use_transcripts_sum">Finds ads the hosts read themselves. Uses the transcript the podcast publishes or, for downloads, one made on the phone. The three options below need this.</string>
     <string name="pref_ad_skip_claude_key_title">Claude API key</string>
-    <string name="pref_ad_skip_claude_key_sum_unset">Not set. Transcripts are read on the phone. With your own Anthropic API key, Claude Haiku reads them instead; each episode\'s transcript is then sent to Anthropic (about three quarters of a US cent per hour of audio).</string>
-    <string name="pref_ad_skip_claude_key_sum_set">Set. Transcripts are sent to Anthropic\'s Claude Haiku to find ads.</string>
-    <string name="claude_api_key_dialog_message">Paste an API key from your own Anthropic account. You can create one at console.anthropic.com under API keys. The key stays on this phone and is left out of backups and exports. With a key, each episode\'s transcript is sent to Anthropic, which bills your account about three quarters of a US cent per hour of audio.</string>
+    <string name="pref_ad_skip_claude_key_sum_unset">Not set: the phone looks for ads in the words itself. With your own Anthropic API key, Claude Haiku does it instead and finds a few more. The transcripts it reads are sent to Anthropic, at about three quarters of a US cent per hour of audio. Downloads whose ads were found without the words are not sent.</string>
+    <string name="pref_ad_skip_claude_key_sum_set">Set. When an episode\'s words are needed to find its ads, its transcript is sent to Anthropic\'s Claude Haiku.</string>
+    <string name="claude_api_key_dialog_message">Paste an API key from your own Anthropic account. You can create one at console.anthropic.com under API keys. The key stays on this phone and is left out of backups and exports. With a key, the transcript of each episode whose words are needed to find its ads is sent to Anthropic, which bills your account about three quarters of a US cent per hour of audio.</string>
     <string name="claude_api_key_hint">API key</string>
     <string name="claude_api_key_remove">Remove</string>
     <string name="claude_api_key_checking">Checking the key\u2026</string>
@@ -948,14 +948,14 @@
     <string name="claude_api_key_saved">API key saved</string>
     <string name="claude_api_key_saved_unchecked">API key saved, but it could not be checked. Check your connection.</string>
     <string name="claude_api_key_removed">API key removed</string>
-    <string name="pref_ad_skip_on_device_title">Listen for ads the hosts read</string>
-    <string name="pref_ad_skip_on_device_sum">Transcribe a downloaded episode on the phone when the file and its chapters show no ads, or leave doubts, and look for sponsor reads in the words. Works for podcasts in English. Downloads a 74 MB speech model once; transcribing takes a few minutes of processing per hour of audio.</string>
+    <string name="pref_ad_skip_on_device_title">Transcribe downloads when needed</string>
+    <string name="pref_ad_skip_on_device_sum">When a download has no inserted ads or ad chapters, or it isn\'t clear whether it opens with an ad, the phone writes down what is said and looks for ads in it. English podcasts only. Downloads a 74 MB speech model once. Transcribing an hour of audio can take several minutes.</string>
     <string name="pref_ad_skip_on_device_downloading">Downloading the speech model\u2026 %1$d%%</string>
     <string name="pref_ad_skip_on_device_waiting">Waiting for a network (Wi-Fi unless switched on here) to download the speech model</string>
-    <string name="pref_ad_skip_on_device_ready">On. Downloaded episodes in English are transcribed when the file and its chapters show no ads, or leave doubts.</string>
+    <string name="pref_ad_skip_on_device_ready">On. An English download is transcribed when it has no inserted ads or ad chapters, or when it isn\'t clear whether it opens with an ad.</string>
     <string name="pref_ad_skip_on_device_failed">The speech model could not be downloaded. Try again later.</string>
     <string name="pref_ad_skip_self_promo_title">Skip the show\'s own promotions</string>
-    <string name="pref_ad_skip_self_promo_sum">Also skip the parts where the show asks for support for itself: memberships, Patreon, merchandise, newsletters. Needs a transcript.</string>
+    <string name="pref_ad_skip_self_promo_sum">Also skip the parts where a show asks for support for itself: memberships, Patreon, merchandise, newsletters. Only the words give these away, so every English download is then transcribed. Some sound so much like ads that they are skipped even when this is off.</string>
     <string name="ad_segment_source_transcript_confidence">Transcript %1$d%%</string>
     <string name="ad_segment_source_self_promo_confidence">Show promotion %1$d%%</string>
 
@@ -1011,7 +1011,7 @@
     <string name="pref_layout_navigation_category">Layout &amp; navigation</string>
     <string name="pref_episode_lists_category">Episode lists</string>
     <string name="pref_appearance_sum">Theme, colors, layout, player screen, swipe actions</string>
-    <string name="pref_ad_skip_sum">Detect and skip ads using transcripts, chapters and the audio</string>
+    <string name="pref_ad_skip_sum">Find ads in downloaded and streamed episodes and skip them</string>
     <string name="pref_sync_backup_title">Sync &amp; backup</string>
     <string name="pref_sync_backup_sum">Claude sync, gpodder.net or Nextcloud sync, database backup, OPML import and export</string>
     <string name="pref_downloads_storage_title">Downloads &amp; storage</string>

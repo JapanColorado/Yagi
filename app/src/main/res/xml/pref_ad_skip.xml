@@ -63,4 +63,11 @@
         android:key="pref_ad_skip_show_snackbar"
         android:summary="@string/pref_ad_skip_show_snackbar_sum"
         android:title="@string/pref_ad_skip_show_snackbar_title" />
+    <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+        android:layout="@layout/list_item_view"
+        android:key="pref_ad_skip_how"
+        android:persistent="false"
+        android:selectable="false"
+        android:summary="@string/pref_ad_skip_how_sum"
+        android:title="@string/pref_ad_skip_how_title" />
 </PreferenceScreen>
