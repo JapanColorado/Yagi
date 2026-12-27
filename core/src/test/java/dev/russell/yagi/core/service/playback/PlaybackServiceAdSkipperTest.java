@@ -374,4 +374,51 @@ public class PlaybackServiceAdSkipperTest {
         assertEquals(110_000, PlaybackServiceAdSkipper.undoTarget(
                 null, ITEM_ID, 125_000, 110_000, 20_000));
     }
+
+    // ------------------------------------------- ads found while they are already playing
+
+    @Test
+    public void aBreakFoundWhilePlaybackIsInItIsSkipped() {
+        AdSegment opening = segment(1, 0, 60_000, AdSegment.Source.SPLICED, 0.95f);
+        AdSegment inside = PlaybackServiceAdSkipper.foundInside(list(), list(opening), 1_000, 12_000);
+        assertSame(opening, inside);
+        assertSame(opening, PlaybackServiceAdSkipper.dueLate(inside, suppressed, 12_000,
+                MEDIUM_CONFIDENCE, DELAY_MS));
+        assertNull("the lead-in still plays", PlaybackServiceAdSkipper.dueLate(inside, suppressed,
+                2_000, MEDIUM_CONFIDENCE, DELAY_MS));
+        assertNull("over", PlaybackServiceAdSkipper.dueLate(inside, suppressed, 61_000,
+                MEDIUM_CONFIDENCE, DELAY_MS));
+    }
+
+    @Test
+    public void aListenerWhoSeekedIntoABreakBeforeItWasFoundHearsIt() {
+        AdSegment ad = segment(1, 600_000, 660_000, AdSegment.Source.SPLICED, 0.95f);
+        assertNull(PlaybackServiceAdSkipper.foundInside(list(), list(ad), 620_000, 625_000));
+        assertNull("not looked yet", PlaybackServiceAdSkipper.foundInside(list(), list(ad), -1, -1));
+    }
+
+    @Test
+    public void aBreakThatWasKnownIsNotFoundLate() {
+        AdSegment detected = detected(1, 601_000, 655_000, 0.7f);
+        AdSegment ad = segment(2, 600_000, 660_000, AdSegment.Source.SPLICED, 0.95f);
+        assertNull(PlaybackServiceAdSkipper.foundInside(list(detected), list(detected, ad),
+                1_000, 625_000));
+    }
+
+    @Test
+    public void anUndoneBreakIsNotSkippedLate() {
+        AdSegment ad = segment(1, 0, 60_000, AdSegment.Source.SPLICED, 0.95f);
+        suppressed.add(ad);
+        assertNull(PlaybackServiceAdSkipper.dueLate(ad, suppressed, 12_000, MEDIUM_CONFIDENCE, DELAY_MS));
+    }
+
+    @Test
+    public void tellsAJumpFromPlayingOn() {
+        assertFalse(PlaybackServiceAdSkipper.isJump(10_000, 11_000, 1_000, 1f));
+        assertFalse("double speed", PlaybackServiceAdSkipper.isJump(10_000, 12_100, 1_000, 2f));
+        assertFalse("a late look", PlaybackServiceAdSkipper.isJump(10_000, 70_000, 60_000, 1f));
+        assertFalse("buffering", PlaybackServiceAdSkipper.isJump(10_000, 10_000, 9_000, 1f));
+        assertTrue("fast forward", PlaybackServiceAdSkipper.isJump(10_000, 40_000, 1_000, 1f));
+        assertTrue("rewind", PlaybackServiceAdSkipper.isJump(40_000, 30_000, 1_000, 1f));
+    }
 }

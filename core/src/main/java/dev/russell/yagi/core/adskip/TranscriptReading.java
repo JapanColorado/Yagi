@@ -34,6 +34,12 @@ public final class TranscriptReading {
      */
     public static final String METHOD_NOTHING_HEARD = "unheard";
 
+    /**
+     * The download was not transcribed: its chapters or seams already showed the breaks
+     * ({@link AdCombination#isEnough}). Says nothing about a stream of the episode.
+     */
+    public static final String METHOD_NOT_NEEDED = "unneeded";
+
     @NonNull
     private final String method;
     @NonNull
@@ -141,6 +147,7 @@ public final class TranscriptReading {
             return false;
         }
         return done.equals(wanted) || METHOD_NONE.equals(done) || METHOD_NOTHING_HEARD.equals(done)
+                || METHOD_NOT_NEEDED.equals(done)
                 || (METHOD_READER.equals(wanted) && METHOD_CLAUDE.equals(done));
     }
 }

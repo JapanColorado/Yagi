@@ -416,6 +416,48 @@ promotions" says. Two skips were hard to call (a sponsor praised in mid-conversa
 bulletin); if both were show, the loss would be 4.0 s/h. Chapters are barely tested by either check. Both
 sets are used up: further tuning needs new shows.
 
+### Listening only when needed
+
+Transcribing costs minutes of work per episode. Seams and chapters cost a tenth of a second, and where
+they find something the reader adds little. Tried on the 88 development episodes and the 40 above
+(125.8 h, 349 breaks); the rule was chosen on these same episodes, so take the differences between the
+rows, not the values:
+
+| | Breaks skipped | Show lost | Hours transcribed |
+|---|---|---|---|
+| Seams and chapters alone | 308 | 1.3 s/h | 0 |
+| Listen to everything | 335 | 1.8 s/h | 125.8 |
+| Listen when they found nothing | 329 | 1.6 s/h | |
+| **Listen when they found nothing, or a doubtful first piece** (`AdCombination.isEnough`) | **334** | **0.8 s/h** | **77.7** |
+
+The user's own bench (`~/.cache/yagi-adbench`, 109.3 h, 216 breaks) agrees. Its audio was read by the
+shipped `SpliceAdDetector`; the reader got the *old* Vosk transcripts, with word times spread evenly over
+each cue, so its share is a lower limit:
+
+| | Breaks skipped | Show lost | Skips losing over 5 s |
+|---|---|---|---|
+| Before (Vosk, phrases and music-bed detector) | 71 | 37.8 min | |
+| Claude Haiku, two readings | 200 | 4.2 min | |
+| Seams alone | 167 | 3.8 min | 19 |
+| Seams and reader, everything read | 192 | 6.4 min (3.5) | 14 |
+| **Seams and reader, read when needed** | **192** | **6.2 min (3.3)** | 13 |
+
+In brackets: without the pauses of up to 5 s between two spots of a break, which that bench counts as show
+when they are not labelled (`score.py` does; the other rows are not corrected). About a quarter of the rest is one
+skip in Money Stuff where the transcript has a train company's and a shop's advertisements and the labels
+have none. Of the 24 misses, 7 are in Distractible and
+5 in Dwarkesh, mostly host reads, and 4 are Planet Money's 4-second spots, too short to skip.
+
+### Seams in a stream
+
+A break in a file that is still arriving can only be judged by what is there. On 57 development episodes
+with seams (205 breaks), the detector's answer for the first N minutes of a file was the final one for
+a break when this much of the file after its start was known: 1 minute, 28 breaks; 2, 66; 5, 182, with
+some show taken for ads; 10, 197, with none. So `detectWhileLoading` reports a break after ten minutes,
+or when the file is complete. Run as the app runs it over all 128 episodes, it reported 1 break of 310
+that the complete file changed later (from right to wrong). A player that stays 11 minutes behind the
+loading skipped the same 202 of 238 and 100 of 111 breaks as with the whole file.
+
 ### Re-running it
 
 ```sh

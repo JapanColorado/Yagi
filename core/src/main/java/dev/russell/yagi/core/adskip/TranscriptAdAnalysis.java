@@ -24,6 +24,7 @@ import dev.russell.yagi.core.util.TranscriptUtils;
 import dev.russell.yagi.model.feed.AdSegment;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.transcript.Transcript;
 
 /**
@@ -58,11 +59,24 @@ public final class TranscriptAdAnalysis {
      * Whether {@code item} has a transcript the current settings want read that has not been read
      * that way yet. Reads only preferences and the item, so it is cheap enough for playback start.
      */
-    public static boolean needsReading(@Nullable FeedItem item, long mediaId) {
+    public static boolean needsReading(@Nullable FeedItem item, @NonNull FeedMedia media) {
         if (item == null || !item.hasTranscript()) {
             return false;
         }
-        return !TranscriptReading.satisfies(Prefs.getTranscriptAdMethod(mediaId), wantedMethod());
+        return !TranscriptReading.satisfies(methodDone(media), wantedMethod());
+    }
+
+    /**
+     * How the words of an episode were read, null when they were not. That they were not needed
+     * holds for the download only, and not when the show's own promotions are wanted, which only
+     * the words give away.
+     */
+    @Nullable
+    static String methodDone(@NonNull FeedMedia media) {
+        String done = Prefs.getTranscriptAdMethod(media.getId());
+        boolean undecided = TranscriptReading.METHOD_NOT_NEEDED.equals(done)
+                && (!media.isDownloaded() || Prefs.isAdSkipSelfPromo());
+        return undecided ? null : done;
     }
 
     /**

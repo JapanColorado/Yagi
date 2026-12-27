@@ -1,11 +1,13 @@
 package dev.russell.yagi.core.adskip;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -110,5 +112,32 @@ public class AdCombinationTest {
         assertEquals(40_000, reading.longestShowMs(260_000, 500_000), 2_000);
         assertEquals("too few words", 0, reading.longestShowMs(280_000, 500_000));
         assertEquals(0, reading.longestShowMs(320_000, 500_000));
+    }
+
+    // ------------------------------------------------------- whether to listen to a download
+
+    private static AdSegment of(AdSegment.Source source, long start, long end, float confidence) {
+        return new AdSegment(7, start, end, source, confidence);
+    }
+
+    @Test
+    public void aBreakBetweenSeamsOrAnAdChapterIsEnough() {
+        List<AdSegment> none = Collections.emptyList();
+        assertTrue(AdCombination.isEnough(none, Collections.singletonList(
+                of(AdSegment.Source.SPLICED, 600_000, 660_000, 0.9f))));
+        assertTrue(AdCombination.isEnough(Collections.singletonList(
+                of(AdSegment.Source.CHAPTER, 600_000, 660_000, 1f)), none));
+        assertFalse(AdCombination.isEnough(none, none));
+        assertFalse("too weak to be skipped", AdCombination.isEnough(none, Collections.singletonList(
+                of(AdSegment.Source.SPLICED, 600_000, 660_000, 0.5f))));
+    }
+
+    @Test
+    public void aFirstPieceThatMayBeTheOpeningIsNotEnough() {
+        AdSegment certain = of(AdSegment.Source.SPLICED, 600_000, 660_000, 0.95f);
+        assertFalse(AdCombination.isEnough(Collections.<AdSegment>emptyList(), Arrays.asList(
+                of(AdSegment.Source.SPLICED, 0, 60_000, AdCombination.MAY_BE_OPENING), certain)));
+        assertTrue(AdCombination.isEnough(Collections.<AdSegment>emptyList(), Arrays.asList(
+                of(AdSegment.Source.SPLICED, 0, 60_000, 0.95f), certain)));
     }
 }

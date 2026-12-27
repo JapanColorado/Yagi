@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.SurfaceHolder;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultLoadControl;
@@ -52,6 +53,7 @@ import dev.russell.yagi.core.util.playback.DownMixAudioProcessor;
 import dev.russell.yagi.core.util.playback.IPlayer;
 import dev.russell.yagi.event.playback.VideoFirstFrameEvent;
 import dev.russell.yagi.event.playback.VideoSizeChangedEvent;
+import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.playback.ClearVoiceLevel;
 import dev.russell.yagi.model.playback.VolumeLeveling;
 import dev.russell.yagi.playback.base.PlaybackServiceMediaPlayer;
@@ -61,6 +63,7 @@ import io.reactivex.disposables.Disposable;
 import org.antennapod.audio.MediaPlayer;
 import org.greenrobot.eventbus.EventBus;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -92,6 +95,9 @@ public class ExoPlayerWrapper implements IPlayer {
     /** Kept so that a player made again by {@link #reset()} holds the same wake lock. */
     @C.WakeMode
     private int wakeMode = C.WAKE_MODE_NONE;
+    /** The stream that is searched for ads while it plays; null for anything else. */
+    @Nullable
+    private StreamFile streamFile;
 
 
     ExoPlayerWrapper(Context context) {
@@ -253,6 +259,7 @@ public class ExoPlayerWrapper implements IPlayer {
         if (exoPlayer != null) {
             exoPlayer.release();
         }
+        closeStreamFile();
         audioSeekCompleteListener = null;
         audioCompletionListener = null;
         audioErrorListener = null;
@@ -262,6 +269,7 @@ public class ExoPlayerWrapper implements IPlayer {
     @Override
     public void reset() {
         exoPlayer.release();
+        closeStreamFile();
         createPlayer();
     }
 
@@ -286,6 +294,11 @@ public class ExoPlayerWrapper implements IPlayer {
     public void setDataSource(String s, String user, String password)
             throws IllegalArgumentException, IllegalStateException {
         Log.d(TAG, "setDataSource -> " + s);
+        closeStreamFile();
+        setMediaSource(new DefaultDataSourceFactory(context, null, httpDataSourceFactory(user, password)), s);
+    }
+
+    private static OkHttpDataSource.Factory httpDataSourceFactory(String user, String password) {
         final OkHttpDataSource.Factory httpDataSourceFactory =
                 new OkHttpDataSource.Factory(PodcastHttpClient.getHttpClient())
                         .setUserAgent(ClientConfig.USER_AGENT);
@@ -298,7 +311,10 @@ public class ExoPlayerWrapper implements IPlayer {
             );
             httpDataSourceFactory.setDefaultRequestProperties(requestProperties);
         }
-        DataSource.Factory dataSourceFactory = new DefaultDataSourceFactory(context, null, httpDataSourceFactory);
+        return httpDataSourceFactory;
+    }
+
+    private void setMediaSource(DataSource.Factory dataSourceFactory, String s) {
         DefaultExtractorsFactory extractorsFactory = new DefaultExtractorsFactory();
         extractorsFactory.setConstantBitrateSeekingEnabled(true);
         extractorsFactory.setMp3ExtractorFlags(Mp3Extractor.FLAG_DISABLE_ID3_METADATA);
@@ -310,6 +326,35 @@ public class ExoPlayerWrapper implements IPlayer {
     @Override
     public void setDataSource(String s) throws IllegalArgumentException, IllegalStateException {
         setDataSource(s, null, null);
+    }
+
+    /**
+     * Streams an episode through a temporary file in which {@link StreamAdFinder} looks for ads
+     * while it plays. Falls back to plain streaming when that file cannot be made.
+     */
+    void setSearchedStream(@NonNull FeedMedia media, String user, String password) {
+        DataSource.Factory network = httpDataSourceFactory(user, password);
+        StreamFile file;
+        try {
+            file = new StreamFile(context.getCacheDir(), network, Uri.parse(media.getStreamUrl()),
+                    NetworkUtils::isNetworkRestricted);
+        } catch (IOException e) {
+            Log.w(TAG, "Streaming without a look for ads", e);
+            setDataSource(media.getStreamUrl(), user, password);
+            return;
+        }
+        closeStreamFile();
+        streamFile = file;
+        file.start();
+        StreamAdFinder.start(file, media);
+        setMediaSource(() -> new StreamFileDataSource(file, network), media.getStreamUrl());
+    }
+
+    private void closeStreamFile() {
+        if (streamFile != null) {
+            streamFile.close();
+            streamFile = null;
+        }
     }
 
     /**

@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -303,5 +304,44 @@ public class SpliceAdDetectorTest {
     @Test(expected = IOException.class)
     public void stopsWhenCancelled() throws IOException {
         SpliceAdDetector.detect(new ByteArrayInputStream(SyntheticMp3.join(show(1, 10_000))), () -> true);
+    }
+
+    /**
+     * While a file arrives, a break is reported once ten minutes after its start are there, and
+     * the last report is what the whole file says.
+     */
+    @Test
+    public void reportsBreaksOfAFileThatIsStillArriving() throws IOException {
+        List<byte[]> show = show(31, SyntheticMp3.framesIn(1500, 44100));
+        int cut = SyntheticMp3.framesIn(900, 44100);
+        byte[] file = SyntheticMp3.join(ad(32, 30), show.subList(0, cut), ad(33, 45),
+                show.subList(cut, show.size()));
+        List<Integer> found = new ArrayList<>();
+        List<Long> loaded = new ArrayList<>();
+        List<SpliceAdDetector.Stretch> last = new ArrayList<>();
+        SpliceAdDetector.detectWhileLoading(new ByteArrayInputStream(file), Cancellation.NEVER,
+                (stretches, loadedMs, mp3, complete) -> {
+                    assertTrue(mp3);
+                    assertEquals(complete, loadedMs > 1_570_000);
+                    found.add(stretches.size());
+                    loaded.add(loadedMs);
+                    last.clear();
+                    last.addAll(stretches);
+                });
+        for (int i = 0; i < found.size() - 1; i++) {
+            int expected = loaded.get(i) < 600_000 ? 0 : loaded.get(i) < 1_530_000 ? 1 : 2;
+            assertEquals("at " + loaded.get(i), expected, (int) found.get(i));
+        }
+        assertTrue(found.size() > 40);
+        assertEquals(detect(file).stretches.toString(), last.toString());
+        assertEquals(2, last.size());
+    }
+
+    @Test
+    public void saysThatAStreamIsNoMp3() throws IOException {
+        List<Boolean> reports = new ArrayList<>();
+        SpliceAdDetector.detectWhileLoading(new ByteArrayInputStream(new byte[2_000_000]),
+                Cancellation.NEVER, (stretches, loadedMs, mp3, complete) -> reports.add(mp3));
+        assertEquals(java.util.Collections.singletonList(false), reports);
     }
 }

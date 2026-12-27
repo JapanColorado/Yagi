@@ -66,6 +66,12 @@ public class AdAnalysisWorker extends Worker {
     /** Input data key: the id of the {@link FeedMedia} to analyse. */
     public static final String PARAM_MEDIA_ID = "mediaId";
 
+    /**
+     * Input data key: whether to listen to a download even when its chapters and seams seem to say
+     * enough. The user's own request does.
+     */
+    private static final String PARAM_THOROUGH = "thorough";
+
     /** Tag on every request, so the UI can observe or cancel all analysis work at once. */
     public static final String WORK_TAG = "ad-analysis";
 
@@ -158,10 +164,18 @@ public class AdAnalysisWorker extends Worker {
         // Ads stitched into the file show in its bytes. That takes a second, not minutes, and is
         // exact, so it too is published before anything slow starts.
         List<AdSegment> spliced = downloaded ? findSpliced(filePath, item) : null;
-        if (spliced != null && !store(item, AdSegmentMerger.merge(join(spliced,
-                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()))),
-                SPLICED_SOURCES, media)) {
+        List<AdSegment> adChapters = ChapterAdMatcher.match(chapters, media.getDuration(), item.getId());
+        boolean enough = spliced != null && AdCombination.isEnough(adChapters, spliced)
+                && !getInputData().getBoolean(PARAM_THOROUGH, false) && !Prefs.isAdSkipSelfPromo();
+        if (spliced != null && !store(item, AdSegmentMerger.merge(join(spliced, adChapters)),
+                enough ? SETTLED_SOURCES : SPLICED_SOURCES, media)) {
             return Result.failure();
+        }
+        if (enough) {
+            Prefs.markAdAnalyzed(mediaId);
+            Prefs.setTranscriptAdMethod(mediaId, TranscriptReading.METHOD_NOT_NEEDED);
+            Log.i(TAG, "Analysed " + media.getEpisodeTitle() + " without listening to it");
+            return Result.success();
         }
 
         // The transcript is quick to read (a download and at most one request to Claude), and for
@@ -308,6 +322,10 @@ public class AdAnalysisWorker extends Worker {
             AdSegment.Source.SELF_PROMO};
     /** What reading the file's seams replaces. */
     private static final AdSegment.Source[] SPLICED_SOURCES = {AdSegment.Source.SPLICED};
+    /** What seams and chapters replace when nothing else is going to look at the episode. */
+    private static final AdSegment.Source[] SETTLED_SOURCES = {
+            AdSegment.Source.SPLICED, AdSegment.Source.DETECTED, AdSegment.Source.TRANSCRIPT,
+            AdSegment.Source.SELF_PROMO};
     /** What a transcript reading replaces. */
     private static final AdSegment.Source[] TRANSCRIPT_SOURCES = {
             AdSegment.Source.TRANSCRIPT, AdSegment.Source.SELF_PROMO};
@@ -403,6 +421,23 @@ public class AdAnalysisWorker extends Worker {
     }
 
     /**
+     * Makes {@code found} the episode's {@link AdSegment.Source#SPLICED} segments, for a stream that
+     * is searched while it plays. Segments the listener deleted or switched off stay so. Reads
+     * the database on the caller's thread: call it off the main thread.
+     */
+    public static void storeSpliced(long feedItemId, @NonNull List<AdSegment> found) {
+        List<AdSegment> wanted = withoutDismissed(
+                DBReader.loadDismissedAdSegmentsOfFeedItem(feedItemId), found);
+        List<AdSegment> current = segmentsOf(DBReader.loadAdSegmentsOfFeedItem(feedItemId),
+                AdSegment.Source.SPLICED);
+        if (sameRanges(current, wanted)) {
+            return;
+        }
+        keepSwitchedOff(current, wanted);
+        DBWriter.replaceAdSegments(feedItemId, AdSegment.Source.SPLICED, wanted);
+    }
+
+    /**
      * Asks WorkManager to run the rest of this job inside its foreground service, with a quiet
      * progress notification. Best effort: on Android 12 and later the system refuses to start a
      * foreground service from a background app, and the analysis then simply runs as ordinary
@@ -461,11 +496,11 @@ public class AdAnalysisWorker extends Worker {
             return null;
         }
         boolean audioPending = media.isDownloaded() && !Prefs.isAdAnalyzed(media.getId());
-        boolean readingPending = TranscriptAdAnalysis.needsReading(media.getItem(), media.getId());
+        boolean readingPending = TranscriptAdAnalysis.needsReading(media.getItem(), media);
         FeedItem item = media.getItem();
         // A transcript made on the phone earlier may need reading again (a key was added since);
         // whether there is one is a file check, done off the main thread below.
-        String done = Prefs.getTranscriptAdMethod(media.getId());
+        String done = TranscriptAdAnalysis.methodDone(media);
         String wanted = TranscriptAdAnalysis.wantedMethod();
         boolean maybeHeard = item != null && !TranscriptReading.satisfies(done, wanted);
         // A download analysed before on-device transcription was on (or before the model was
@@ -473,6 +508,7 @@ public class AdAnalysisWorker extends Worker {
         final boolean wantsHearing = wanted != null && media.isDownloaded()
                 && Prefs.isAdSkipOnDeviceTranscripts()
                 && !TranscriptReading.METHOD_NOTHING_HEARD.equals(done)
+                && !TranscriptReading.METHOD_NOT_NEEDED.equals(done)
                 && item != null && SpeechModel.understands(item.getFeed());
         if (!audioPending && !readingPending && !maybeHeard && !wantsHearing) {
             return null;
@@ -591,7 +627,7 @@ public class AdAnalysisWorker extends Worker {
     }
 
     /** True when both lists cover the same ranges, in any order. */
-    static boolean sameRanges(@NonNull List<AdSegment> a, @NonNull List<AdSegment> b) {
+    public static boolean sameRanges(@NonNull List<AdSegment> a, @NonNull List<AdSegment> b) {
         if (a.size() != b.size()) {
             return false;
         }
@@ -627,7 +663,8 @@ public class AdAnalysisWorker extends Worker {
             return false;
         }
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(AdAnalysisWorker.class)
-                .setInputData(new Data.Builder().putLong(PARAM_MEDIA_ID, mediaId).build())
+                .setInputData(new Data.Builder().putLong(PARAM_MEDIA_ID, mediaId)
+                        .putBoolean(PARAM_THOROUGH, force).build())
                 // the user's own tap runs now; automatic runs wait while the battery is low
                 .setConstraints(new Constraints.Builder()
                         .setRequiresBatteryNotLow(!force)

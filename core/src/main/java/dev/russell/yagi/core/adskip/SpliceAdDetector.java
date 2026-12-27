@@ -44,6 +44,12 @@ public final class SpliceAdDetector {
     private static final double MOST_INSERTED = 0.4;
     private static final double SHORT_MS = 8_000;
     private static final double CHUNK_MS = 100_000;
+    /**
+     * How much of the file after the start of a break has to be known before the break is believed
+     * while the file is still arriving. With five minutes the show's own parts are sometimes taken
+     * for ads, with ten never (docs/AD_SKIP_TUNING.md).
+     */
+    static final long SETTLED_MS = 600_000;
 
     /** One piece the server inserted: a single ad, sting or promo. */
     public static final class Spot {
@@ -114,13 +120,18 @@ public final class SpliceAdDetector {
         /** The stretches as segments to store, one for each break. */
         @NonNull
         public List<AdSegment> toSegments(long feedItemId) {
-            List<AdSegment> segments = new ArrayList<>();
-            for (Stretch stretch : stretches) {
-                segments.add(new AdSegment(feedItemId, stretch.startMs, stretch.endMs,
-                        AdSegment.Source.SPLICED, stretch.confidence));
-            }
-            return segments;
+            return SpliceAdDetector.toSegments(stretches, feedItemId);
         }
+    }
+
+    @NonNull
+    public static List<AdSegment> toSegments(@NonNull List<Stretch> stretches, long feedItemId) {
+        List<AdSegment> segments = new ArrayList<>();
+        for (Stretch stretch : stretches) {
+            segments.add(new AdSegment(feedItemId, stretch.startMs, stretch.endMs,
+                    AdSegment.Source.SPLICED, stretch.confidence));
+        }
+        return segments;
     }
 
     private SpliceAdDetector() {
@@ -138,6 +149,39 @@ public final class SpliceAdDetector {
     @NonNull
     public static Result detect(@NonNull InputStream in, @NonNull Cancellation cancellation) throws IOException {
         return detect(Mp3FrameIndex.read(in, cancellation));
+    }
+
+    /** Told what is known of a file that is still arriving. */
+    public interface Listener {
+        /**
+         * Called on the reading thread, about every half minute of audio and at the end.
+         *
+         * @param stretches all breaks believed so far; they replace those of the call before
+         * @param loadedMs  how much of the episode was read
+         * @param mp3       false when the stream turned out to be something else than MP3 audio
+         * @param complete  whether this is the whole episode, and the last call
+         */
+        void onProgress(@NonNull List<Stretch> stretches, long loadedMs, boolean mp3, boolean complete);
+    }
+
+    /**
+     * {@link #detect(InputStream, Cancellation)} for a file that is still arriving: reports a break
+     * as soon as {@link #SETTLED_MS} of the file after its start are there.
+     */
+    public static void detectWhileLoading(@NonNull InputStream in, @NonNull Cancellation cancellation,
+                                          @NonNull Listener listener) throws IOException {
+        Mp3FrameIndex all = Mp3FrameIndex.read(in, cancellation, index -> {
+            Result result = detect(index);
+            List<Stretch> settled = new ArrayList<>();
+            for (Stretch stretch : result.stretches) {
+                if (stretch.startMs + SETTLED_MS <= result.durationMs) {
+                    settled.add(stretch);
+                }
+            }
+            listener.onProgress(settled, result.durationMs, true, false);
+        });
+        Result result = detect(all);
+        listener.onProgress(result.stretches, result.durationMs, result.mp3, true);
     }
 
     @NonNull

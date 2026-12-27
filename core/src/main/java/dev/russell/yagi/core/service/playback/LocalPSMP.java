@@ -193,10 +193,15 @@ public class LocalPSMP extends PlaybackServiceMediaPlayer {
                 if (playable instanceof FeedMedia) {
                     FeedMedia feedMedia = (FeedMedia) playable;
                     FeedPreferences preferences = feedMedia.getItem().getFeed().getPreferences();
-                    mediaPlayer.setDataSource(
-                            media.getStreamUrl(),
-                            preferences.getUsername(),
-                            preferences.getPassword());
+                    if (mediaPlayer instanceof ExoPlayerWrapper && StreamAdFinder.canSearch(feedMedia)) {
+                        ((ExoPlayerWrapper) mediaPlayer).setSearchedStream(feedMedia,
+                                preferences.getUsername(), preferences.getPassword());
+                    } else {
+                        mediaPlayer.setDataSource(
+                                media.getStreamUrl(),
+                                preferences.getUsername(),
+                                preferences.getPassword());
+                    }
                 } else {
                     mediaPlayer.setDataSource(media.getStreamUrl());
                 }

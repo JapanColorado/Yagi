@@ -898,7 +898,7 @@
     <!-- Ad auto-skip -->
     <string name="pref_ad_skip_category">Ad skipping</string>
     <string name="detect_ads">Detect ads</string>
-    <string name="pref_ad_skip_enabled_sum">Default for all podcasts. You can turn it on or off for a single podcast from the player\'s audio effects or the podcast\'s settings. Detection runs on the phone: it looks for ads the podcast host inserted into the file, for sponsor chapters, and for sponsor reads in the words of the episode, and skips what it finds. It works best for podcasts in English, and it can miss an ad or skip a little too much.</string>
+    <string name="pref_ad_skip_enabled_sum">Default for all podcasts. You can turn it on or off for a single podcast from the player\'s audio effects or the podcast\'s settings. Detection runs on the phone: it looks for ads the podcast host inserted into a downloaded or streamed episode, for sponsor chapters, and for sponsor reads in the words of the episode, and skips what it finds. It works best for podcasts in English, and it can miss an ad or skip a little too much.</string>
     <string name="pref_ad_skip_sensitivity_title">Detection sensitivity</string>
     <string name="pref_ad_skip_sensitivity_sum">How eagerly detected ads are skipped: %1$s</string>
     <string name="ad_skip_sensitivity_low">Low (only clear ads)</string>
@@ -948,11 +948,11 @@
     <string name="claude_api_key_saved">API key saved</string>
     <string name="claude_api_key_saved_unchecked">API key saved, but it could not be checked. Check your connection.</string>
     <string name="claude_api_key_removed">API key removed</string>
-    <string name="pref_ad_skip_on_device_title">Transcribe on the phone</string>
-    <string name="pref_ad_skip_on_device_sum">Listen for the words while a downloaded episode is analysed, so that sponsor reads can be found in them. Works for podcasts in English. Downloads a 74 MB speech model once; transcribing takes a few minutes of processing per hour of audio.</string>
+    <string name="pref_ad_skip_on_device_title">Listen for ads the hosts read</string>
+    <string name="pref_ad_skip_on_device_sum">Transcribe a downloaded episode on the phone when the file and its chapters show no ads, or leave doubts, and look for sponsor reads in the words. Works for podcasts in English. Downloads a 74 MB speech model once; transcribing takes a few minutes of processing per hour of audio.</string>
     <string name="pref_ad_skip_on_device_downloading">Downloading the speech model\u2026 %1$d%%</string>
     <string name="pref_ad_skip_on_device_waiting">Waiting for a network (Wi-Fi unless switched on here) to download the speech model</string>
-    <string name="pref_ad_skip_on_device_ready">On. Downloaded episodes in English are transcribed while they are analysed.</string>
+    <string name="pref_ad_skip_on_device_ready">On. Downloaded episodes in English are transcribed when the file and its chapters show no ads, or leave doubts.</string>
     <string name="pref_ad_skip_on_device_failed">The speech model could not be downloaded. Try again later.</string>
     <string name="pref_ad_skip_self_promo_title">Skip the show\'s own promotions</string>
     <string name="pref_ad_skip_self_promo_sum">Also skip the parts where the show asks for support for itself: memberships, Patreon, merchandise, newsletters. Needs a transcript.</string>

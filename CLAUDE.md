@@ -230,6 +230,20 @@ ads that are part of the recording (host reads), M4A files, or hosts that encode
 after inserting; `Result.seamless` means one encoder run, not "no ads". A show opening uploaded as a
 file of its own can look inserted. `AdAnalysisWorker` runs it first and stores its findings at once.
 
+Streams are searched the same way while they play. A host may answer every request with other ads, so
+the player and the search must read the very same bytes: `StreamFile` fetches a streamed MP3 once, into
+a temporary file in the cache directory (all of it on an unmetered connection; 11 to 16 minutes ahead of
+the player on a metered one, unless that starts more than 10 minutes ahead of what the file has),
+`StreamFileDataSource` is the player's view of it (places the file has not
+reached come straight from the network, and playback returns to the file when it has caught up), and
+`StreamAdFinder` runs `SpliceAdDetector.detectWhileLoading` over it. A break is believed once 10 minutes
+of the file after its start are there (`SETTLED_MS`; five are too few), so `PlaybackServiceAdSkipper`
+also skips a break that is found while playback, having come from before it, is already inside
+(`foundInside`). The segments fit this one stream: the next stream of the episode clears them first, a
+file of another length does too (`StreamFile.checkLength`), and `loadSegments` leaves out a download's
+seams while a stream still plays. Without a known length, or when it is no MP3, it plays as it did before.
+Never find ads by comparing two downloads of an episode: that method is patented.
+
 Transcripts are another source, and the only one that sees host-read ads without music. When an episode has a timed `<podcast:transcript>`
 (`TranscriptLines`; untimed HTML/plain text and transcripts whose length does not match the audio are
 skipped), `TranscriptAdAnalysis` reads it for ads: by Claude Haiku 5.5 when the user has stored their
@@ -250,7 +264,7 @@ threshold like `DETECTED`. `TranscriptAdFusion` then overrules the audio: a dete
 transcript that no transcript ad supports is discounted (×0.3 after Claude, ×0.85 after the phone's
 reading, ×0.4 after the phone's reading when the words under it do not sound like an ad: `AdTalk`
 counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > SPLICED > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
-reads the transcript before decoding audio and stores its findings at once; a streamed episode gets
+reads the transcript before decoding audio and stores its findings at once; for a streamed episode it does
 the chapter and transcript passes only (enqueued on playback start, and by "Detect ads now"). Which
 reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `reader` / `none`;
 `offline` is the phone's reading before `AdReader` existed), so adding a key later re-reads it, and so
@@ -259,7 +273,13 @@ does the first playback after the update that brought the reader. The key lives 
 Measured numbers, cost (about 0.75 US cents per hour of audio for the two readings) and the bench
 (`bench/adskip/`, 109 hours of 14 shows) are in `docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
 
-Most podcasts publish no transcript, so the phone makes one ("Transcribe on the phone",
+A download is only read or listened to when that is needed: when seams or ad chapters found a break and
+no seam is a doubtful first piece (`AdCombination.isEnough`), `AdAnalysisWorker` stops there and records
+`TranscriptReading.METHOD_NOT_NEEDED`. That keeps the breaks found, loses less show and saves a third of
+the transcribing (`docs/AD_SKIP_TUNING.md`). "Detect ads now" and "Skip the show's own promotions" always
+go through the words, and `TranscriptAdAnalysis.methodDone` ignores the mark for a stream.
+
+Most podcasts publish no transcript, so the phone makes one ("Listen for ads the hosts read",
 `Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts"). It uses sherpa-onnx
 (JitPack AAR `com.github.k2-fsa.sherpa-onnx:sherpa-onnx`, native `libsherpa-onnx-jni.so` +
 `libonnxruntime.so` for arm64-v8a, armeabi-v7a and x86_64 only, see `abiFilters`; the AAR's C and C++

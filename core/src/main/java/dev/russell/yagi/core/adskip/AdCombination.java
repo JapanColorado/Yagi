@@ -80,6 +80,23 @@ public final class AdCombination {
         return out;
     }
 
+    /**
+     * Whether chapters and seams say enough about a download, so that its words need not be heard:
+     * they found a break, and none of the seams is a first piece that may be the show's opening.
+     * Where they found something the words add very little (docs/AD_SKIP_TUNING.md), and hearing
+     * them takes minutes.
+     */
+    public static boolean isEnough(@NonNull List<AdSegment> chapters, @NonNull List<AdSegment> spliced) {
+        boolean found = !chapters.isEmpty();
+        for (AdSegment segment : spliced) {
+            if (segment.getStartMs() == 0 && segment.getConfidence() <= MAY_BE_OPENING) {
+                return false;
+            }
+            found |= segment.getConfidence() >= MIN_SPLICE_CONFIDENCE;
+        }
+        return found;
+    }
+
     /** True when the words say that a doubtful first piece of the file is the show's opening. */
     static boolean isOpening(@NonNull AdSegment spliced, @Nullable AdReader.Reading reading) {
         if (reading == null || spliced.getStartMs() > 0

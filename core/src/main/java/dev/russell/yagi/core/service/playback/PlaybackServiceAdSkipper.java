@@ -107,6 +107,9 @@ class PlaybackServiceAdSkipper {
     @VisibleForTesting
     static final long UNDO_WINDOW_MS = 30_000;
 
+    /** Differences between two looks at the position that do not make a jump. */
+    private static final long FOLLOW_SLACK_MS = 2500;
+
     /** Never seek to within this of the end of the episode; that is what skipping is for. */
     private static final long END_GUARD_MS = 1000;
 
@@ -121,6 +124,15 @@ class PlaybackServiceAdSkipper {
 
     /** Stretches that must not be skipped again while this episode plays. */
     private final SuppressedRanges suppressed = new SuppressedRanges();
+
+    /** Where playback has run on from without a jump, or -1 before the first look. */
+    private long playedFromMs = -1;
+    private long lastPositionMs = -1;
+    private long lastLookElapsedMs;
+
+    /** A segment that was found while playback, having come from before it, was already inside. */
+    @Nullable
+    private AdSegment foundInside;
 
     /** The last skip of this episode, for rewind-to-undo; null when there is none to undo. */
     @Nullable
@@ -333,21 +345,25 @@ class PlaybackServiceAdSkipper {
     void skipIfNecessary() {
         Playable playable = service.getPlayable();
         long itemId = itemIdOf(playable);
-        if (itemId == 0 || itemId != segmentsItemId || segments.isEmpty()) {
+        if (itemId == 0 || itemId != segmentsItemId) {
             return;
         }
-        if (!AdSkipUtils.isAdSkipEnabled(playable)) {
-            return;
-        }
-
         int position = service.getCurrentPosition();
         int duration = service.getDuration();
         if (position == PlaybackService.INVALID_TIME) {
             return;
         }
+        followPlayback(position);
+        if (segments.isEmpty() || !AdSkipUtils.isAdSkipEnabled(playable)) {
+            return;
+        }
         float minConfidence = Prefs.getAdSkipMinConfidence();
-        AdSegment segment = findSegmentToSkip(segments, suppressed, position,
-                service.getCurrentPlaybackSpeed(), minConfidence, Prefs.getAdSkipDelayMs());
+        AdSegment segment = dueLate(foundInside, suppressed, position, minConfidence,
+                Prefs.getAdSkipDelayMs());
+        if (segment == null) {
+            segment = findSegmentToSkip(segments, suppressed, position,
+                    service.getCurrentPlaybackSpeed(), minConfidence, Prefs.getAdSkipDelayMs());
+        }
         if (segment == null) {
             return;
         }
@@ -379,6 +395,74 @@ class PlaybackServiceAdSkipper {
         }
         Log.d(TAG, "Skipping ad segment " + segment + " to " + target);
         jump(itemId, segment, position, target, breakEnd);
+    }
+
+    /** Notes whether playback ran on since the last look or jumped. */
+    private void followPlayback(long positionMs) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (playedFromMs < 0 || isJump(lastPositionMs, positionMs, now - lastLookElapsedMs,
+                service.getCurrentPlaybackSpeed())) {
+            playedFromMs = positionMs;
+            foundInside = null;
+        }
+        lastPositionMs = positionMs;
+        lastLookElapsedMs = now;
+    }
+
+    /** True when playback cannot have got from one position to the other in that time by playing. */
+    @VisibleForTesting
+    static boolean isJump(long fromMs, long toMs, long elapsedMs, float speed) {
+        return toMs < fromMs - FOLLOW_SLACK_MS
+                || toMs > fromMs + elapsedMs * Math.max(1f, speed) + FOLLOW_SLACK_MS;
+    }
+
+    /**
+     * The segment of {@code fresh} that playback is in the middle of although the listener did not
+     * choose to be there: it was not known ({@code known}) when playback ran into it. The ads at
+     * the start of a stream are found when it has already been playing for some seconds.
+     */
+    @Nullable
+    @VisibleForTesting
+    static AdSegment foundInside(@NonNull List<AdSegment> known, @NonNull List<AdSegment> fresh,
+                                 long playedFromMs, long positionMs) {
+        for (AdSegment segment : fresh) {
+            if (playedFromMs < 0 || !segment.contains(positionMs)
+                    || playedFromMs > segment.getStartMs() + FOLLOW_SLACK_MS) {
+                continue;
+            }
+            boolean wasKnown = false;
+            for (AdSegment old : known) {
+                wasKnown |= old.contains(positionMs);
+            }
+            if (!wasKnown) {
+                return segment;
+            }
+        }
+        return null;
+    }
+
+    /** The segment of {@code loaded} with the range of {@code segment}, null when it is gone. */
+    @Nullable
+    private static AdSegment sameIn(@NonNull List<AdSegment> loaded, @Nullable AdSegment segment) {
+        for (AdSegment other : loaded) {
+            if (segment != null && other.getStartMs() == segment.getStartMs()
+                    && other.getEndMs() == segment.getEndMs()) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** {@code segment} if it is to be skipped now, wherever in it playback is. */
+    @Nullable
+    @VisibleForTesting
+    static AdSegment dueLate(@Nullable AdSegment segment, @NonNull SuppressedRanges suppressed,
+                             long positionMs, float minConfidence, long delayMs) {
+        boolean due = segment != null && segment.isEnabled() && !suppressed.covers(segment)
+                && segment.contains(positionMs) && positionMs >= segment.getStartMs() + delayMs
+                && isLongEnoughToSkip(segment, delayMs)
+                && AdSkipUtils.meetsThreshold(segment, minConfidence);
+        return due ? segment : null;
     }
 
     /** Seeks past a break, remembers the skip for Undo and announces it. */
@@ -611,16 +695,42 @@ class PlaybackServiceAdSkipper {
         if (segmentLoader != null) {
             segmentLoader.dispose();
         }
-        segmentLoader = Single.fromCallable(() -> DBReader.loadAdSegmentsOfFeedItem(itemId))
+        Playable playable = service.getPlayable();
+        long mediaId = playable instanceof FeedMedia && service.isStreaming() ? ((FeedMedia) playable).getId() : 0;
+        segmentLoader = Single.fromCallable(() -> loadSegments(itemId, mediaId))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(loaded -> {
                     if (itemId == segmentsItemId) {
+                        AdSegment inside = foundInside(segments, loaded, playedFromMs, lastPositionMs);
+                        foundInside = inside != null ? inside : sameIn(loaded, foundInside);
                         segments = loaded;
                         service.customActions.refreshIfChanged();
                     }
                 }, error -> Log.e(TAG, "Could not load the ad segments of episode " + itemId, error));
         service.addServiceDisposable(segmentLoader);
+    }
+
+    /**
+     * The stored segments. What was found between the seams of a download does not fit a stream of
+     * the episode that was started before the download was finished: the ads differ.
+     *
+     * @param streamedMediaId the media that is being streamed, 0 when a file is played
+     */
+    @NonNull
+    private static List<AdSegment> loadSegments(long itemId, long streamedMediaId) {
+        List<AdSegment> stored = DBReader.loadAdSegmentsOfFeedItem(itemId);
+        FeedMedia media = streamedMediaId != 0 ? DBReader.getFeedMedia(streamedMediaId) : null;
+        if (media == null || !media.isDownloaded()) {
+            return stored;
+        }
+        List<AdSegment> fitting = new ArrayList<>();
+        for (AdSegment segment : stored) {
+            if (segment.getSource() != AdSegment.Source.SPLICED) {
+                fitting.add(segment);
+            }
+        }
+        return fitting;
     }
 
     private void reset() {
@@ -636,6 +746,9 @@ class PlaybackServiceAdSkipper {
         segmentsItemId = 0;
         suppressed.clear();
         lastSkip = null;
+        playedFromMs = -1;
+        lastPositionMs = -1;
+        foundInside = null;
     }
 
     @Nullable

@@ -1,6 +1,7 @@
 package dev.russell.yagi.core.adskip;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,6 +39,7 @@ final class Mp3FrameIndex {
     private static final int RESERVOIR = 511;
     private static final int HISTORY = 1 << 15;
     private static final int MAX_VERSIONS = 15;
+    private static final int PROGRESS_FRAMES = 1024;
 
     private int size;
     private long[] packed = new long[1 << 15];
@@ -183,12 +185,28 @@ final class Mp3FrameIndex {
      */
     @NonNull
     static Mp3FrameIndex read(@NonNull InputStream in, @NonNull Cancellation cancellation) throws IOException {
+        return read(in, cancellation, null);
+    }
+
+    /** As {@link #read(InputStream, Cancellation)}, with a look at the index while it grows. */
+    @NonNull
+    static Mp3FrameIndex read(@NonNull InputStream in, @NonNull Cancellation cancellation,
+                              @Nullable Progress progress) throws IOException {
         Mp3FrameIndex index = new Mp3FrameIndex();
-        index.scan(new Input(in), cancellation);
+        index.scan(new Input(in), cancellation, progress);
         return index;
     }
 
-    private void scan(Input in, Cancellation cancellation) throws IOException {
+    /** Told about a file that is still being read. */
+    interface Progress {
+        /**
+         * Called every {@link #PROGRESS_FRAMES} frames (at least 25 s of sound), on the reading
+         * thread. The index describes what was read so far, and grows on after the call.
+         */
+        void onFrames(@NonNull Mp3FrameIndex index);
+    }
+
+    private void scan(Input in, Cancellation cancellation, @Nullable Progress progress) throws IOException {
         if (in.need(10) && in.at(0) == 'I' && in.at(1) == 'D' && in.at(2) == '3') {
             in.skip(10 + ((in.at(6) & 127) << 21 | (in.at(7) & 127) << 14 | (in.at(8) & 127) << 7 | in.at(9) & 127));
         }
@@ -315,6 +333,9 @@ final class Mp3FrameIndex {
             size++;
             if ((size & 0xfff) == 0 && cancellation.isCancelled()) {
                 throw new IOException("Cancelled");
+            }
+            if (progress != null && size % PROGRESS_FRAMES == 0) {
+                progress.onFrames(this);
             }
         }
     }
