@@ -388,6 +388,31 @@ network. `AdCombination` puts its finds together with ad chapters and the seams 
 - **Speed**: about 6 s of CPU per hour of audio on one core of an x86-64 server in plain Java. Not measured
   on a phone.
 
+### Shows nobody had used
+
+Everything above was chosen or looked at while building. Two checks were made on other shows with the
+finished system (seams, chapters and the reader), without changing it afterwards. Claude agents labelled
+and judged them from transcripts, show notes and chapters.
+
+| 40 episodes of 15 shows, 37.1 h, 111 breaks | Breaks skipped | Show lost |
+|---|---|---|
+| Before (phrase method and music-bed detector, Vosk) | 28 (25 %) | 26.0 s/h |
+| Seams and chapters alone | 100 (90 %) | 3.7 s/h |
+| **Seams, chapters and reader** | **107 (96 %; 90 % range over shows 93 to 99)** | 0.4 s/h |
+
+31 of the 33 host-read breaks were skipped. The 0.4 s/h is too good: the seams alone had been scored on
+these shows before, their one bad skip was a show's own opening, and the rule that now drops such openings
+was finished after that was known. Without the rule it is 4.1 s/h; the breaks stay the same.
+
+So show lost was measured again on one episode each of 70 chart shows (65.5 h) that had not been used for
+anything, by judging every skip blind: **2.2 s/h** (90 % range over shows 0.7 to 4.0), 2.5 without the two
+rules that overrule seams. 7 of 105 skips cost more than 5 s of show, the worst 57 s, and all seven came
+from the reader: openings, sign-offs, hosts talking about their own show. Another 2.6 s/h was the show
+promoting itself, which the reader does not tell from an ad and so skips whatever "Skip the show's own
+promotions" says. Two skips were hard to call (a sponsor praised in mid-conversation, a publisher's news
+bulletin); if both were show, the loss would be 4.0 s/h. Chapters are barely tested by either check. Both
+sets are used up: further tuning needs new shows.
+
 ### Re-running it
 
 ```sh
