@@ -42,6 +42,10 @@ public final class AdReader {
         static final int MIN_WORDS = 40;
         /** Words that {@link #peak} averages over, about ten seconds of talk. */
         private static final int PEAK_WORDS = 25;
+        /** Words that a stretch of show has at least for {@link #longestShowMs}. */
+        private static final int MIN_SHOW_WORDS = 60;
+        /** How far a word's time may be off the edges of the stretch asked about. */
+        private static final long TOLERANCE_MS = 250;
 
         /** The ads, in order. */
         @NonNull
@@ -84,6 +88,45 @@ public final class AdReader {
             }
             return (float) (best / PEAK_WORDS);
         }
+
+        /**
+         * The longest stretch between two times that reads like the show from end to end: at every
+         * word of it, the ten seconds of talk around it do not sound like advertising. 0 when
+         * there are too few words to tell.
+         */
+        public long longestShowMs(long fromMs, long toMs) {
+            int from = 0;
+            while (from < words.size() && words.get(from).startMs < fromMs - TOLERANCE_MS) {
+                from++;
+            }
+            int to = from;
+            while (to < words.size() && words.get(to).startMs < toMs - TOLERANCE_MS) {
+                to++;
+            }
+            int n = to - from;
+            if (n < MIN_SHOW_WORDS) {
+                return 0;
+            }
+            double[] sums = new double[n + 1];
+            for (int i = 0; i < n; i++) {
+                sums[i + 1] = sums[i] + probability(scores[from + i]);
+            }
+            long longest = 0;
+            int first = 0;
+            for (int i = 0; i <= n; i++) {
+                int around = Math.max(0, Math.min(i - PEAK_WORDS / 2, n - PEAK_WORDS));
+                if (i < n && (sums[around + PEAK_WORDS] - sums[around]) / PEAK_WORDS < 0.5) {
+                    continue;
+                }
+                if (i - first >= MIN_SHOW_WORDS) {
+                    long start = first == 0 ? fromMs : words.get(from + first).startMs;
+                    long end = i == n ? toMs : words.get(from + i).startMs;
+                    longest = Math.max(longest, end - start);
+                }
+                first = i + 1;
+            }
+            return longest;
+        }
     }
 
     /** A stretch that reads like advertising. */
@@ -110,7 +153,7 @@ public final class AdReader {
         /** Added to the score of words between traces of a sponsor the show notes name. */
         float sponsor = 4f;
         /** Price of entering or leaving a read where the network sees no edge. */
-        float turn = 10f;
+        float turn = 5f;
         long minMs = 15_000;
         long maxMs = 420_000;
     }

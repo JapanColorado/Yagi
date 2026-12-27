@@ -52,4 +52,7 @@
     <string name="ad_skip_delay_2">2 seconds</string>
     <string name="ad_skip_delay_3">3 seconds</string>
     <string name="ad_skip_delay_5">5 seconds</string>
+
+    <!-- About: opens the licences of the parts other projects made -->
+    <string name="third_party_notices">Third-party licenses</string>
 </resources>

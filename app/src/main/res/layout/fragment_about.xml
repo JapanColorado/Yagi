@@ -96,6 +96,19 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/third_party_notices"
+            style="@style/Widget.Yagi.AboutRow">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Widget.Yagi.AboutRow.Icon"
+                app:srcCompat="@drawable/ic_info" />
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Widget.Yagi.AboutRow.Label"
+                android:text="@string/third_party_notices" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/share_app"
             style="@style/Widget.Yagi.AboutRow">
 

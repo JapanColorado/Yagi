@@ -18,11 +18,12 @@ import dev.russell.yagi.model.feed.AdSegment;
  * parts of a read outside them. A part cut off beside one of them is mostly the reader's edge being
  * less exact than the seam, so it has to be long to count.
  *
- * <p>In one case the words overrule a seam. When the file starts with a piece that was encoded by
- * itself and nothing marks it as an ad, it may be the show's own opening, uploaded separately, and
- * {@link SpliceAdDetector} says so by a low confidence. Such a piece is dropped when enough words
- * were heard in it and nothing in them reads like advertising. Everywhere else a seam stands
- * whatever the words are: the reader misses some brand spots and trailers for other podcasts.
+ * <p>The words overrule a piece between seams in two cases. A piece that holds a long stretch of show
+ * is a second recording, a reading, or an ad encoded together with minutes of talk; the reader's own
+ * finds stand in for it. And a first piece of the file that nothing marks as an ad may be the show's own
+ * opening, uploaded separately; {@link SpliceAdDetector} says so by a low confidence, and it is
+ * dropped when nothing in its words reads like advertising. Everywhere else a piece stands whatever
+ * its words are: the reader misses some short brand spots and trailers for other podcasts.
  */
 public final class AdCombination {
 
@@ -32,6 +33,8 @@ public final class AdCombination {
     static final float MAY_BE_OPENING = 0.8f;
     /** An opening whose most ad-like ten seconds stay below this is the show. */
     static final float NOT_AN_AD = 0.5f;
+    /** Show inside a piece from which it is not taken as a whole; ads that sound like talk are shorter. */
+    static final long MAX_SHOW_MS = 70_000;
     /** Shortest part of a read worth keeping beside a chapter or a seam. */
     static final long MIN_REMNANT_MS = 10_000;
     /** Shortest read worth keeping when nothing was cut off it. */
@@ -54,7 +57,8 @@ public final class AdCombination {
                                           @Nullable AdReader.Reading reading, long feedItemId) {
         List<AdSegment> out = new ArrayList<>(chapters);
         for (AdSegment segment : spliced) {
-            if (segment.getConfidence() >= MIN_SPLICE_CONFIDENCE && !isOpening(segment, reading)) {
+            if (segment.getConfidence() >= MIN_SPLICE_CONFIDENCE && !isOpening(segment, reading)
+                    && !holdsShow(segment, reading)) {
                 out.add(segment);
             }
         }
@@ -84,6 +88,12 @@ public final class AdCombination {
         }
         float peak = reading.peak(spliced.getStartMs(), spliced.getEndMs());
         return peak >= 0 && peak < NOT_AN_AD;
+    }
+
+    /** True when the words say that a good part of a piece is not an ad. */
+    static boolean holdsShow(@NonNull AdSegment spliced, @Nullable AdReader.Reading reading) {
+        return reading != null && reading.longestShowMs(spliced.getStartMs(), spliced.getEndMs())
+                >= MAX_SHOW_MS;
     }
 
     /** The parts of a read outside {@code exact} that are long enough to keep. */

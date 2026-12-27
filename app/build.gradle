@@ -177,14 +177,15 @@ dependencies {
 }
 
 
-// The app bundles the project LICENSE as an asset. It is generated into the build
+// The app bundles the project LICENSE and the notices of the parts other projects made as
+// assets. They are generated into the build
 // directory rather than the source tree, and that directory is registered as an
 // extra assets source.
 task copyLicense(type: Copy) {
-    from "$rootDir/LICENSE"
+    from "$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.txt"
     into layout.buildDirectory.dir("generated/license-assets")
     rename { String fileName ->
-        fileName + ".txt"
+        fileName.endsWith(".txt") ? fileName : fileName + ".txt"
     }
 }
 

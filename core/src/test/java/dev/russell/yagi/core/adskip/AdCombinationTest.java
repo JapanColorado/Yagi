@@ -47,15 +47,15 @@ public class AdCombinationTest {
     @Test
     public void aReadElsewhereIsAdded() {
         assertEquals("S100-160 T300-360", times(AdCombination.combine(NONE,
-                spliced(100_000, 160_000, 0.97f), reading(-5, 300_000, 360_000), 7)));
+                spliced(100_000, 160_000, 0.97f), reading(5, 300_000, 360_000), 7)));
     }
 
     @Test
     public void whatSticksOutBesideASeamMustBeLong() {
         assertEquals("S100-160", times(AdCombination.combine(NONE,
-                spliced(100_000, 160_000, 0.97f), reading(-5, 95_000, 168_000), 7)));
+                spliced(100_000, 160_000, 0.97f), reading(5, 95_000, 168_000), 7)));
         assertEquals("S100-160 T160-190", times(AdCombination.combine(NONE,
-                spliced(100_000, 160_000, 0.97f), reading(-5, 95_000, 190_000), 7)));
+                spliced(100_000, 160_000, 0.97f), reading(5, 95_000, 190_000), 7)));
     }
 
     @Test
@@ -77,12 +77,38 @@ public class AdCombinationTest {
         assertEquals("reads like an ad", 1, AdCombination.combine(NONE,
                 spliced(0, 60_000, 0.8f), reading(5), 7).size());
         assertEquals("the file is sure", 1, AdCombination.combine(NONE,
-                spliced(0, 60_000, 0.95f), reading(-5), 7).size());
+                spliced(0, 50_000, 0.95f), reading(-5), 7).size());
         assertEquals("not at the start", 1, AdCombination.combine(NONE,
-                spliced(100_000, 160_000, 0.8f), reading(-5), 7).size());
+                spliced(100_000, 150_000, 0.8f), reading(-5), 7).size());
         assertEquals("too few words", 1, AdCombination.combine(NONE,
                 spliced(0, 15_000, 0.8f), reading(-5), 7).size());
         assertEquals("no words", 1, AdCombination.combine(NONE,
                 spliced(0, 60_000, 0.8f), null, 7).size());
+    }
+
+    @Test
+    public void aPieceWithMinutesOfShowGivesWayToTheReads() {
+        assertTrue(AdCombination.combine(NONE, spliced(100_000, 400_000, 0.97f), reading(-5), 7)
+                .isEmpty());
+        assertEquals("T100-130", times(AdCombination.combine(NONE,
+                spliced(100_000, 400_000, 0.97f), reading(-5, 100_000, 130_000), 7)));
+        assertEquals("S100-400", times(AdCombination.combine(NONE,
+                spliced(100_000, 400_000, 0.97f), reading(5), 7)));
+    }
+
+    @Test
+    public void showIsMeasuredBetweenTheAds() {
+        List<AdReader.Word> words = new ArrayList<>();
+        float[] scores = new float[1200];
+        for (int i = 0; i < scores.length; i++) {
+            words.add(new AdReader.Word("w", i * 500L, i * 500L + 400));
+            scores[i] = i >= 400 && i < 600 ? -8 : 8;
+        }
+        AdReader.Reading reading =
+                new AdReader.Reading(Collections.<AdReader.Read>emptyList(), words, scores);
+        assertEquals(100_000, reading.longestShowMs(100_000, 500_000), 2_000);
+        assertEquals(40_000, reading.longestShowMs(260_000, 500_000), 2_000);
+        assertEquals("too few words", 0, reading.longestShowMs(280_000, 500_000));
+        assertEquals(0, reading.longestShowMs(320_000, 500_000));
     }
 }

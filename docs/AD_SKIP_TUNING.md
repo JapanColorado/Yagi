@@ -352,24 +352,36 @@ network. `AdCombination` puts its finds together with ad chapters and the seams 
   notes) and from the files (stretches between encoder seams). Labels with no trace of an ad in their
   words were set to unknown. Nothing labelled by Claude and nothing from SponsorBlock was used. The
   episodes and transcripts were public but carry no licence for reuse, and are not in the repository.
-- **Settings** (`AdReader.Config`) were chosen on training shows kept out of the training: the most
-  breaks found for about 2.7 s of show lost per hour. There the reader alone finds 59 of 150 labelled
-  breaks at 2.75 s/h, 6 false finds in 54 hours.
+  `bench/adskip/reader/` has the scripts and describes the steps.
+- **More shows helped most.** The first shipped model had seen seams of 39 shows, the present one those of
+  302 more; it was trained from BERT-mini anew, which found more than going on from the first model (203
+  against 192 breaks, one run of each). A quarter of the shows was kept out of the training for choosing models and settings: the most
+  breaks found for at most 2.7 s of show lost per hour. There, the reader alone:
+
+  | labelled by | first model | present model |
+  |---|---|---|
+  | seams (256 breaks, 18 h of excerpts) | 111 | 169 |
+  | publishers, published transcript (99 breaks, 70 h) | 22 | 29 |
+  | publishers, phone's transcript (15 breaks, 3.5 h of excerpts) | 4 | 5 |
+  | **all** | 137 at 2.16 s/h, 9 false finds | **203 at 1.88 s/h, 9 false finds** |
+
 - **On the development set** (88 episodes of the fourteen shows above, 88.7 hours, 238 breaks, labelled
-  by Claude): 221 breaks at 1.7 s/h and 5 false finds together with seams and chapters, which alone find
-  208 at 0.3 s/h. The setting was not chosen on these shows, but they did decide which ideas were worth
-  following, so expect less on other shows.
-- **What it misses**: host reads that sound like the interview around them, brand spots that sell
-  nothing, trailers for other podcasts. **What it takes for ads by mistake**: scripted comedy intros,
-  promotions of the network.
-- **Overruling a seam**: only for a first piece that `SpliceAdDetector` itself doubts ("may open the
-  show"), and only with at least 40 words of which no 25 in a row average a probability of 0.5. Low
-  scores alone would have dropped real inserted ads, a brand spot and two trailers. On the training
-  shows the rule cost no inserted ad. No real opening that was wrongly taken for an ad was at hand, so
-  its use is shown only on stand-ins (the first minutes of transcripts: 53 % dropped on shows kept out of
-  the training). It never applied on the development set.
-- **The music-bed detector is left out** of every episode the reader read. Added to the result above at
-  the default sensitivity, it finds one more break (222) and loses 89 minutes of show instead of 2.5
+  by Claude), together with seams and chapters, which alone find 208 at 0.3 s/h: 228 breaks at 2.4 s/h
+  and 6 false finds (first model: 221 at 1.7 s/h and 5). No setting was chosen on these shows, but they
+  did decide which ideas were worth following, so expect less on other shows.
+- **What it misses**: host reads that sound like the interview around them (marks set by publishers are
+  mostly of these, see the table), brand spots that sell nothing, trailers for other podcasts. **What it
+  takes for ads by mistake**: scripted comedy intros, promotions of the network.
+- **Overruling a seam** (`AdCombination`). Among 809 pieces between seams from the training shows, 16 held a
+  minute or more of show: recaps, readings, a second recording, ads encoded together with minutes of
+  talk. A piece with 70 s of show or more therefore gives way to what the reader finds in it, and a first
+  piece that `SpliceAdDetector` itself doubts ("may open the show") is dropped when nothing in it reads like
+  an ad. Real ads that the reader does not recognise are nearly always shorter. On 248 pieces of the
+  shows kept out of the training this took off 5. One was wholly an ad (a trailer for another podcast) and
+  two held ads next to the show's opening, which the reader did not find either; so 1 to 3 of 248 (0.4 to
+  1.2 %) cost an ad. On the development set it took off none.
+- **The music-bed detector is left out** of every episode the reader read. Added to the first model's result
+  (221 breaks) at the default sensitivity, it finds one more break (222) and loses 89 minutes of show instead of 2.5
   (discounted by 0.85 as next to the phrase method: 75 minutes; by 0.7: 50). It still runs, and counts,
   where there are no words the reader can read: another language, no transcript and no speech model, or
   a recogniser that heard nothing.
