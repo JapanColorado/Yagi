@@ -4,7 +4,8 @@ import androidx.annotation.NonNull;
 
 /**
  * A time range inside an episode that the app treats as an advertisement and skips during
- * playback. Segments come from four sources: the offline audio analysis run after a download
+ * playback. Segments come from five sources: the seams of ads stitched into the downloaded file
+ * ({@link Source#SPLICED}), the offline audio analysis run after a download
  * ({@link Source#DETECTED}), chapter titles that look like sponsor breaks ({@link Source#CHAPTER}),
  * a reading of the episode's published transcript ({@link Source#TRANSCRIPT}), or the user marking
  * a range by hand in the player ({@link Source#MANUAL}). Manual segments always have a confidence
@@ -26,7 +27,12 @@ public class AdSegment {
          * chapter or transcript) segment that covered this range. Analysing the episode again
          * must not bring it back. Never skipped and never shown.
          */
-        DISMISSED(5);
+        DISMISSED(5),
+        /**
+         * Stitched into the downloaded file by the hosting platform: the file's own bytes show the
+         * seams (dev.russell.yagi.core.adskip.SpliceAdDetector). Exact to a fraction of a second.
+         */
+        SPLICED(6);
 
         private final int code;
 

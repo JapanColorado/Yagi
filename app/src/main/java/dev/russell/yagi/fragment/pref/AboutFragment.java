@@ -27,6 +27,10 @@ public class AboutFragment extends AppCompatDialogFragment {
         IntentUtils.openInBrowser(getActivity(), ProjectLinks.PRIVACY_POLICY);
     }
 
+    public void showThirdPartyNotices() {
+        IntentUtils.openInBrowser(getActivity(), ProjectLinks.THIRD_PARTY_NOTICES);
+    }
+
     public void showOpensource() {
         IntentUtils.openInBrowser(getActivity(), ProjectLinks.REPOSITORY);
     }
@@ -39,6 +43,7 @@ public class AboutFragment extends AppCompatDialogFragment {
 
         binding.shareApp.setOnClickListener(v -> shareMyApp());
         binding.privacyPolicy.setOnClickListener(v -> showPrivacyPolicy());
+        binding.thirdPartyNotices.setOnClickListener(v -> showThirdPartyNotices());
         binding.opensource.setOnClickListener(v -> showOpensource());
         return new AccentMaterialDialog(getContext(), R.style.MaterialAlertDialogTheme).setView(binding.getRoot()).create();
     }

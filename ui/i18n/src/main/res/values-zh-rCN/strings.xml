@@ -776,13 +776,15 @@
 
   <!-- Ad auto-skip -->
   <string name="detect_ads">检测广告</string>
-  <string name="pref_ad_skip_enabled_sum">所有播客的默认设置。你可以在播放器的音频效果或播客设置中为单个播客单独开启或关闭。检测会读取单集的文字稿（如有），识别广告时段下的背景音乐和赞助商章节，并跳过找到的内容；它可能漏掉广告，也可能多跳过一点。</string>
-  <string name="pref_ad_skip_use_transcripts_title">读取文字稿</string>
-  <string name="pref_ad_skip_use_transcripts_sum">播客提供文字稿时，在文字稿中查找赞助商口播广告。流式播放的单集也适用。</string>
+  <string name="pref_ad_skip_enabled_sum">查找并跳过广告。这是所有播客的默认设置；可在单个播客的设置或播放器的音频效果中单独更改。它可能漏掉广告，也可能多跳过一点节目内容。</string>
+  <string name="pref_ad_skip_how_title">如何找到广告</string>
+  <string name="pref_ad_skip_how_sum">插入的广告：许多播客托管商会把广告拼接进 MP3 文件，拼接处会在文件中留下痕迹。下载和流式播放均适用。\n\n广告章节：标题为广告或赞助商的章节。\n\n主持人口播的广告：从单集的话语中找出。对大多数播客来说，需要先下载单集。如果下载的单集无法转写，应用会改为识别广告下的背景音乐，但准确度较低。\n\n流式播放的单集会边加载边检查，广告开始后的十分钟内容加载完毕后即可跳过。使用移动数据时，应用会为此最多提前加载 16 分钟；如果从 10 分钟之后继续播放，则不会查找插入的广告。\n\n除非你添加 Claude API 密钥，否则一切都在手机上完成。</string>
+  <string name="pref_ad_skip_use_transcripts_title">在话语中查找广告</string>
+  <string name="pref_ad_skip_use_transcripts_sum">用于找出主持人自己口播的广告。使用播客公开的文字稿；对已下载的单集，也可使用手机生成的文字稿。下面三项都需要开启此项。</string>
   <string name="pref_ad_skip_claude_key_title">Claude API 密钥</string>
-  <string name="pref_ad_skip_claude_key_sum_unset">未设置。文字稿在手机上读取。使用你自己的 Anthropic API 密钥后，将改由 Claude Haiku 读取文字稿，能找到更多广告；届时每集的文字稿都会发送给 Anthropic（每小时音频约四分之三美分）。</string>
-  <string name="pref_ad_skip_claude_key_sum_set">已设置。文字稿会发送给 Anthropic 的 Claude Haiku 以查找广告。</string>
-  <string name="claude_api_key_dialog_message">请粘贴你自己 Anthropic 账户的 API 密钥，可在 console.anthropic.com 的 API Keys 页面创建。密钥只保存在本机，不会包含在备份和导出中。设置密钥后，每集的文字稿都会发送给 Anthropic，费用约为每小时音频四分之三美分，由你的账户支付。</string>
+  <string name="pref_ad_skip_claude_key_sum_unset">未设置：由手机自行在话语中查找广告。使用你自己的 Anthropic API 密钥后，将改由 Claude Haiku 查找，能多找到一些广告。它读取的文字稿会发送给 Anthropic（每小时音频约四分之三美分）。不看文字稿就已找到广告的下载不会发送。</string>
+  <string name="pref_ad_skip_claude_key_sum_set">已设置。需要通过话语查找广告的单集，其文字稿会发送给 Anthropic 的 Claude Haiku。</string>
+  <string name="claude_api_key_dialog_message">请粘贴你自己 Anthropic 账户的 API 密钥，可在 console.anthropic.com 的 API Keys 页面创建。密钥只保存在本机，不会包含在备份和导出中。设置密钥后，需要通过话语查找广告的单集，其文字稿会发送给 Anthropic，费用约为每小时音频四分之三美分，由你的账户支付。</string>
   <string name="claude_api_key_hint">API 密钥</string>
   <string name="claude_api_key_remove">移除</string>
   <string name="claude_api_key_checking">正在验证密钥\u2026</string>
@@ -790,17 +792,17 @@
   <string name="claude_api_key_saved">已保存 API 密钥</string>
   <string name="claude_api_key_saved_unchecked">已保存 API 密钥，但无法验证。请检查网络连接。</string>
   <string name="claude_api_key_removed">已移除 API 密钥</string>
-  <string name="pref_ad_skip_on_device_title">在手机上转写</string>
-  <string name="pref_ad_skip_on_device_sum">对于没有公开文字稿的单集，在分析时于手机上把语音转成文字，以便也能从中找出赞助商口播广告。首次需下载 40 MB 的语音模型；每小时音频的转写需要几分钟处理时间。</string>
+  <string name="pref_ad_skip_on_device_title">需要时转写已下载的单集</string>
+  <string name="pref_ad_skip_on_device_sum">如果下载的单集中没有找到插入的广告或广告章节，或无法确定开头是不是广告，手机会把语音转成文字并在其中查找广告。仅限英语播客。首次需下载 74 MB 的语音模型。转写一小时音频可能需要数分钟或更久。</string>
   <string name="pref_ad_skip_on_device_downloading">正在下载语音模型\u2026 %1$d%%</string>
   <string name="pref_ad_skip_on_device_waiting">正在等待网络（未在此处开启时为 Wi-Fi）以下载语音模型</string>
-  <string name="pref_ad_skip_on_device_ready">已开启。没有文字稿的已下载单集会在分析时转写。</string>
+  <string name="pref_ad_skip_on_device_ready">已开启。英语单集下载后，如果没有找到插入的广告或广告章节，或无法确定开头是不是广告，就会转写。</string>
   <string name="pref_ad_skip_on_device_failed">无法下载语音模型，请稍后重试。</string>
   <string name="pref_ad_skip_self_promo_title">跳过节目自身的推广</string>
-  <string name="pref_ad_skip_self_promo_sum">同时跳过节目为自己寻求支持的部分：会员、Patreon、周边商品、邮件通讯。需要文字稿。</string>
+  <string name="pref_ad_skip_self_promo_sum">同时跳过节目为自己寻求支持的部分：会员、Patreon、周边商品、邮件通讯。这些只能从话语中看出，因此所有英语下载都会转写。有些内容与广告非常相似，即使关闭此项也可能被跳过。</string>
   <string name="ad_segment_source_transcript_confidence">文字稿 %1$d%%</string>
   <string name="ad_segment_source_self_promo_confidence">节目推广 %1$d%%</string>
-  <string name="ad_segments_empty">暂无广告片段。开启跳过广告后，已下载的单集和有文字稿的单集会自动分析。</string>
+  <string name="ad_segments_empty">尚未找到广告。开启跳过广告后，已下载的单集会在下载完成或首次播放时检查，流式播放的 MP3 会在加载时检查。</string>
   <string name="feed_ad_skip_default_on">使用默认设置（开启）</string>
   <string name="feed_ad_skip_default_off">使用默认设置（关闭）</string>
   <string name="feed_ad_skip_on">开启</string>
@@ -861,7 +863,7 @@
   <string name="pref_episode_lists_category">单集列表</string>
   <string name="pref_appearance_sum">主题、颜色、布局、播放界面、滑动操作</string>
   <string name="pref_ad_skip_category">跳过广告</string>
-  <string name="pref_ad_skip_sum">通过文字稿、章节和音频检测并跳过广告</string>
+  <string name="pref_ad_skip_sum">在已下载和流式播放的单集中查找并跳过广告</string>
   <string name="pref_sync_backup_title">同步与备份</string>
   <string name="pref_sync_backup_sum">gpodder.net 或 Nextcloud 同步、数据库备份、OPML 导入和导出</string>
   <string name="pref_downloads_storage_title">下载与存储</string>

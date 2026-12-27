@@ -21,6 +21,7 @@ import androidx.work.WorkerParameters;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -64,6 +65,12 @@ public class AdAnalysisWorker extends Worker {
 
     /** Input data key: the id of the {@link FeedMedia} to analyse. */
     public static final String PARAM_MEDIA_ID = "mediaId";
+
+    /**
+     * Input data key: whether to listen to a download even when its chapters and seams seem to say
+     * enough. The user's own request does.
+     */
+    private static final String PARAM_THOROUGH = "thorough";
 
     /** Tag on every request, so the UI can observe or cancel all analysis work at once. */
     public static final String WORK_TAG = "ad-analysis";
@@ -154,6 +161,23 @@ public class AdAnalysisWorker extends Worker {
         storeChapterSegments(item, chapters);
         boolean hasChapters = chapters != null && !chapters.isEmpty();
 
+        // Ads stitched into the file show in its bytes. That takes a second, not minutes, and is
+        // exact, so it too is published before anything slow starts.
+        List<AdSegment> spliced = downloaded ? findSpliced(filePath, item) : null;
+        List<AdSegment> adChapters = ChapterAdMatcher.match(chapters, media.getDuration(), item.getId());
+        boolean enough = spliced != null && AdCombination.isEnough(adChapters, spliced)
+                && !getInputData().getBoolean(PARAM_THOROUGH, false) && !Prefs.isAdSkipSelfPromo();
+        if (spliced != null && !store(item, AdSegmentMerger.merge(join(spliced, adChapters)),
+                enough ? SETTLED_SOURCES : SPLICED_SOURCES, media)) {
+            return Result.failure();
+        }
+        if (enough) {
+            Prefs.markAdAnalyzed(mediaId);
+            Prefs.setTranscriptAdMethod(mediaId, TranscriptReading.METHOD_NOT_NEEDED);
+            Log.i(TAG, "Analysed " + media.getEpisodeTitle() + " without listening to it");
+            return Result.success();
+        }
+
         // The transcript is quick to read (a download and at most one request to Claude), and for
         // a streamed episode it is all there is; its findings are published before the audio's.
         Context context = getApplicationContext();
@@ -169,9 +193,11 @@ public class AdAnalysisWorker extends Worker {
         // When the phone is about to listen, the published text is read only if that fails:
         // its mistimed findings would otherwise be skipped until the listening is done.
         TranscriptReading transcript = heard != null
-                ? TranscriptAdAnalysis.readLines(heard, item)
-                : canHear ? null : TranscriptAdAnalysis.read(item, media.getDuration());
-        if (transcript != null && !storeTranscriptSegments(item, transcript, chapters, media)) {
+                ? TranscriptAdAnalysis.readLines(context, heard, null, item, this::isStopped)
+                : canHear ? null
+                : TranscriptAdAnalysis.read(context, item, media.getDuration(), this::isStopped);
+        if (transcript != null
+                && !storeTranscriptSegments(item, transcript, chapters, spliced, media)) {
             return Result.failure();
         }
         if (!downloaded) {
@@ -185,6 +211,16 @@ public class AdAnalysisWorker extends Worker {
                     + transcript.getMethod() + "): " + transcript.getSegments().size() + " segments");
             return Result.success();
         }
+        if (transcript != null && transcript.getWords() != null) {
+            // The words and the seams are known; decoding the audio would add nothing.
+            if (isStopped()) {
+                return Result.failure();
+            }
+            Prefs.markAdAnalyzed(mediaId);
+            Prefs.setTranscriptAdMethod(mediaId, transcript.getMethod());
+            Log.i(TAG, "Analysed " + media.getEpisodeTitle() + " from its transcript");
+            return Result.success();
+        }
 
         long started = System.currentTimeMillis();
         // The phone listens for the words itself while the audio is decoded for the music-bed
@@ -196,12 +232,13 @@ public class AdAnalysisWorker extends Worker {
             SpeechModelWorker.enqueueOnWifi(context);
         } else if (hearWords) {
             try {
-                transcriber = OnDeviceTranscriber.open(SpeechModel.dir(context).getPath());
+                transcriber = OnDeviceTranscriber.open(context);
             } catch (IOException e) {
                 // Not going to work next time either (no recognizer for this ABI, a broken
                 // model): switch it off rather than fail the same way on every episode.
                 Log.e(TAG, "Cannot transcribe on this phone, switching it off: " + e.getMessage());
                 Prefs.setAdSkipOnDeviceTranscripts(false);
+                SpeechModel.delete(context);
             }
         }
         setStage(transcriber != null ? STAGE_TRANSCRIBING : STAGE_LISTENING);
@@ -225,13 +262,15 @@ public class AdAnalysisWorker extends Worker {
                 GeneratedTranscripts.save(context, item.getId(), speech.toVtt());
                 Log.i(TAG, "Transcribed " + media.getEpisodeTitle() + " on the phone in "
                         + (System.currentTimeMillis() - started) / 1000 + " s");
-                transcript = TranscriptAdAnalysis.readLines(
-                        TranscriptLines.of(speech.toTranscript()), item);
+                transcript = TranscriptAdAnalysis.readLines(context,
+                        TranscriptLines.of(speech.toTranscript()), speech.toReaderWords(), item,
+                        this::isStopped);
             }
         }
         if (canHear && transcript == null && !isStopped() && detected != null) {
             // Listening failed or heard nothing: the published transcript is better than none.
-            transcript = TranscriptAdAnalysis.read(item, media.getDuration());
+            transcript = TranscriptAdAnalysis.read(context, item, media.getDuration(),
+                    this::isStopped);
         }
         long elapsedMs = System.currentTimeMillis() - started;
 
@@ -244,12 +283,17 @@ public class AdAnalysisWorker extends Worker {
         }
 
         List<AdSegment> segments = AdAnalyzer.combine(detected, transcript,
-                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()));
+                ChapterAdMatcher.match(chapters, media.getDuration(), item.getId()),
+                spliced != null ? spliced : new ArrayList<>());
         AdSegment.Source[] stored = transcript != null ? ALL_ANALYSED_SOURCES : AUDIO_SOURCES;
         if (!hasChapters) {
             // Chapters this run could not see (read from a streamed file by the player) keep
             // the segments the player stored for them.
             stored = without(stored, AdSegment.Source.CHAPTER);
+        }
+        if (spliced != null) {
+            // The words can overrule a seam.
+            stored = with(stored, AdSegment.Source.SPLICED);
         }
         if (!store(item, segments, stored, media)) {
             return Result.failure();
@@ -276,9 +320,47 @@ public class AdAnalysisWorker extends Worker {
     private static final AdSegment.Source[] ALL_ANALYSED_SOURCES = {
             AdSegment.Source.DETECTED, AdSegment.Source.CHAPTER, AdSegment.Source.TRANSCRIPT,
             AdSegment.Source.SELF_PROMO};
+    /** What reading the file's seams replaces. */
+    private static final AdSegment.Source[] SPLICED_SOURCES = {AdSegment.Source.SPLICED};
+    /** What seams and chapters replace when nothing else is going to look at the episode. */
+    private static final AdSegment.Source[] SETTLED_SOURCES = {
+            AdSegment.Source.SPLICED, AdSegment.Source.DETECTED, AdSegment.Source.TRANSCRIPT,
+            AdSegment.Source.SELF_PROMO};
     /** What a transcript reading replaces. */
     private static final AdSegment.Source[] TRANSCRIPT_SOURCES = {
             AdSegment.Source.TRANSCRIPT, AdSegment.Source.SELF_PROMO};
+
+    /**
+     * The ads the hosting platform stitched into the downloaded file, or null when the file could
+     * not be read or the run was stopped.
+     */
+    @Nullable
+    private List<AdSegment> findSpliced(@NonNull String filePath, @NonNull FeedItem item) {
+        try {
+            List<AdSegment> found = SpliceAdDetector.detect(new File(filePath), this::isStopped)
+                    .toSegments(item.getId());
+            Log.i(TAG, "Found " + found.size() + " stitched-in breaks in " + item.getTitle());
+            return isStopped() ? null : found;
+        } catch (IOException e) {
+            Log.w(TAG, "Could not look for seams in " + item.getTitle() + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    @NonNull
+    private static List<AdSegment> join(@NonNull List<AdSegment> a, @NonNull List<AdSegment> b) {
+        List<AdSegment> all = new ArrayList<>(a);
+        all.addAll(b);
+        return all;
+    }
+
+    @NonNull
+    private static AdSegment.Source[] with(@NonNull AdSegment.Source[] sources,
+                                           @NonNull AdSegment.Source added) {
+        AdSegment.Source[] all = Arrays.copyOf(sources, sources.length + 1);
+        all[sources.length] = added;
+        return all;
+    }
 
     @NonNull
     private static AdSegment.Source[] without(@NonNull AdSegment.Source[] sources,
@@ -292,15 +374,25 @@ public class AdAnalysisWorker extends Worker {
         return kept.toArray(new AdSegment.Source[0]);
     }
 
-    /** Stores the transcript's findings, trimmed where chapters overrule them. */
+    /** Stores the transcript's findings, trimmed where chapters and seams overrule them. */
     private static boolean storeTranscriptSegments(@NonNull FeedItem item,
                                                    @NonNull TranscriptReading transcript,
                                                    @Nullable List<Chapter> chapters,
+                                                   @Nullable List<AdSegment> spliced,
                                                    @NonNull FeedMedia media) {
         long durationMs = media.getDuration();
-        List<AdSegment> merged = AdSegmentMerger.merge(null, transcript.getSegments(),
-                ChapterAdMatcher.match(chapters, durationMs, item.getId()), null);
-        return store(item, merged, TRANSCRIPT_SOURCES, media);
+        List<AdSegment> merged = AdAnalyzer.combine(new ArrayList<>(), transcript,
+                ChapterAdMatcher.match(chapters, durationMs, item.getId()),
+                spliced != null ? spliced : new ArrayList<>());
+        AdSegment.Source[] stored = TRANSCRIPT_SOURCES;
+        if (spliced != null) {
+            stored = with(stored, AdSegment.Source.SPLICED);
+        }
+        if (transcript.getWords() != null) {
+            // What the audio gave an earlier run is overruled too, see AdAnalyzer.combine.
+            stored = with(stored, AdSegment.Source.DETECTED);
+        }
+        return store(item, merged, stored, media);
     }
 
     /**
@@ -326,6 +418,23 @@ public class AdAnalysisWorker extends Worker {
             Log.e(TAG, "Could not store the ad segments of " + media.getEpisodeTitle(), e);
             return false;
         }
+    }
+
+    /**
+     * Makes {@code found} the episode's {@link AdSegment.Source#SPLICED} segments, for a stream that
+     * is searched while it plays. Segments the listener deleted or switched off stay so. Reads
+     * the database on the caller's thread: call it off the main thread.
+     */
+    public static void storeSpliced(long feedItemId, @NonNull List<AdSegment> found) {
+        List<AdSegment> wanted = withoutDismissed(
+                DBReader.loadDismissedAdSegmentsOfFeedItem(feedItemId), found);
+        List<AdSegment> current = segmentsOf(DBReader.loadAdSegmentsOfFeedItem(feedItemId),
+                AdSegment.Source.SPLICED);
+        if (sameRanges(current, wanted)) {
+            return;
+        }
+        keepSwitchedOff(current, wanted);
+        DBWriter.replaceAdSegments(feedItemId, AdSegment.Source.SPLICED, wanted);
     }
 
     /**
@@ -387,11 +496,11 @@ public class AdAnalysisWorker extends Worker {
             return null;
         }
         boolean audioPending = media.isDownloaded() && !Prefs.isAdAnalyzed(media.getId());
-        boolean readingPending = TranscriptAdAnalysis.needsReading(media.getItem(), media.getId());
+        boolean readingPending = TranscriptAdAnalysis.needsReading(media.getItem(), media);
         FeedItem item = media.getItem();
         // A transcript made on the phone earlier may need reading again (a key was added since);
         // whether there is one is a file check, done off the main thread below.
-        String done = Prefs.getTranscriptAdMethod(media.getId());
+        String done = TranscriptAdAnalysis.methodDone(media);
         String wanted = TranscriptAdAnalysis.wantedMethod();
         boolean maybeHeard = item != null && !TranscriptReading.satisfies(done, wanted);
         // A download analysed before on-device transcription was on (or before the model was
@@ -399,6 +508,7 @@ public class AdAnalysisWorker extends Worker {
         final boolean wantsHearing = wanted != null && media.isDownloaded()
                 && Prefs.isAdSkipOnDeviceTranscripts()
                 && !TranscriptReading.METHOD_NOTHING_HEARD.equals(done)
+                && !TranscriptReading.METHOD_NOT_NEEDED.equals(done)
                 && item != null && SpeechModel.understands(item.getFeed());
         if (!audioPending && !readingPending && !maybeHeard && !wantsHearing) {
             return null;
@@ -517,7 +627,7 @@ public class AdAnalysisWorker extends Worker {
     }
 
     /** True when both lists cover the same ranges, in any order. */
-    static boolean sameRanges(@NonNull List<AdSegment> a, @NonNull List<AdSegment> b) {
+    public static boolean sameRanges(@NonNull List<AdSegment> a, @NonNull List<AdSegment> b) {
         if (a.size() != b.size()) {
             return false;
         }
@@ -553,7 +663,8 @@ public class AdAnalysisWorker extends Worker {
             return false;
         }
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(AdAnalysisWorker.class)
-                .setInputData(new Data.Builder().putLong(PARAM_MEDIA_ID, mediaId).build())
+                .setInputData(new Data.Builder().putLong(PARAM_MEDIA_ID, mediaId)
+                        .putBoolean(PARAM_THOROUGH, force).build())
                 // the user's own tap runs now; automatic runs wait while the battery is low
                 .setConstraints(new Constraints.Builder()
                         .setRequiresBatteryNotLow(!force)

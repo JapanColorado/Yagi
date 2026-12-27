@@ -25,6 +25,7 @@ public class PlaybackServiceAdSkipperTest {
     private static final long ITEM_ID = 42;
     /** The default "Wait before skipping". */
     private static final long DELAY_MS = 3000;
+    private static final long MARGIN = PlaybackServiceAdSkipper.END_MARGIN_MS;
 
     private final SuppressedRanges suppressed = new SuppressedRanges();
 
@@ -216,32 +217,35 @@ public class PlaybackServiceAdSkipperTest {
     @Test
     public void theTargetLandsTheMarginBeforeTheEndOfTheSegment() {
         assertEquals(117_000,
-                PlaybackServiceAdSkipper.skipTarget(120_000, 3_600_000));
+                PlaybackServiceAdSkipper.skipTarget(120_000, MARGIN, 3_600_000));
     }
 
     @Test
     public void theTargetNeverGetsWithinASecondOfTheEndOfTheEpisode() {
         assertEquals(119_000,
-                PlaybackServiceAdSkipper.skipTarget(125_000, 120_000));
+                PlaybackServiceAdSkipper.skipTarget(125_000, MARGIN, 120_000));
     }
 
     @Test
     public void anUnknownDurationDoesNotClampTheTarget() {
         assertEquals(117_000,
-                PlaybackServiceAdSkipper.skipTarget(120_000, 0));
+                PlaybackServiceAdSkipper.skipTarget(120_000, MARGIN, 0));
     }
 
     @Test
     public void theSkipButtonLandsTheMarginBeforeTheEnd() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        assertEquals(117_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 60_500, 3_600_000));
+        assertEquals(117_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), MARGIN,
+                60_500, 3_600_000));
     }
 
     @Test
     public void theSkipButtonInsideTheClosingMarginGoesToTheEnd() {
         AdSegment ad = detected(1, 60_000, 120_000, 0.9f);
-        assertEquals(120_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 118_000, 3_600_000));
-        assertEquals(119_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), 118_000, 120_000));
+        assertEquals(120_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), MARGIN,
+                118_000, 3_600_000));
+        assertEquals(119_000, PlaybackServiceAdSkipper.manualSkipTarget(ad.getEndMs(), MARGIN,
+                118_000, 120_000));
     }
 
     @Test
@@ -280,6 +284,19 @@ public class PlaybackServiceAdSkipperTest {
                 segment(4, 0, hour, AdSegment.Source.CHAPTER, 1f), hour));
         // an unknown duration proves nothing
         assertFalse(PlaybackServiceAdSkipper.isImplausiblyLong(detected(5, 0, hour, 1f), 0));
+    }
+
+    @Test
+    public void aSkipLandsRightAtASeam() {
+        AdSegment guess = detected(1, 60_000, 118_000, 0.9f);
+        AdSegment seam = segment(2, 60_000, 120_000, AdSegment.Source.SPLICED, 0.95f);
+        long margin = PlaybackServiceAdSkipper.endMargin(list(guess, seam), 120_000);
+        assertEquals(PlaybackServiceAdSkipper.SPLICED_END_MARGIN_MS, margin);
+        assertEquals(119_700, PlaybackServiceAdSkipper.skipTarget(120_000, margin, 3_600_000));
+        assertEquals("a break that a guess ends keeps the wide margin",
+                MARGIN, PlaybackServiceAdSkipper.endMargin(list(guess, seam), 118_000));
+        assertTrue(PlaybackServiceAdSkipper.isLongEnoughToSkip(
+                segment(3, 0, 6_300, AdSegment.Source.SPLICED, 0.95f), DELAY_MS));
     }
 
     // ------------------------------------------------------------- breaks of several segments
@@ -356,5 +373,52 @@ public class PlaybackServiceAdSkipperTest {
         // nothing to undo
         assertEquals(110_000, PlaybackServiceAdSkipper.undoTarget(
                 null, ITEM_ID, 125_000, 110_000, 20_000));
+    }
+
+    // ------------------------------------------- ads found while they are already playing
+
+    @Test
+    public void aBreakFoundWhilePlaybackIsInItIsSkipped() {
+        AdSegment opening = segment(1, 0, 60_000, AdSegment.Source.SPLICED, 0.95f);
+        AdSegment inside = PlaybackServiceAdSkipper.foundInside(list(), list(opening), 1_000, 12_000);
+        assertSame(opening, inside);
+        assertSame(opening, PlaybackServiceAdSkipper.dueLate(inside, suppressed, 12_000,
+                MEDIUM_CONFIDENCE, DELAY_MS));
+        assertNull("the lead-in still plays", PlaybackServiceAdSkipper.dueLate(inside, suppressed,
+                2_000, MEDIUM_CONFIDENCE, DELAY_MS));
+        assertNull("over", PlaybackServiceAdSkipper.dueLate(inside, suppressed, 61_000,
+                MEDIUM_CONFIDENCE, DELAY_MS));
+    }
+
+    @Test
+    public void aListenerWhoSeekedIntoABreakBeforeItWasFoundHearsIt() {
+        AdSegment ad = segment(1, 600_000, 660_000, AdSegment.Source.SPLICED, 0.95f);
+        assertNull(PlaybackServiceAdSkipper.foundInside(list(), list(ad), 620_000, 625_000));
+        assertNull("not looked yet", PlaybackServiceAdSkipper.foundInside(list(), list(ad), -1, -1));
+    }
+
+    @Test
+    public void aBreakThatWasKnownIsNotFoundLate() {
+        AdSegment detected = detected(1, 601_000, 655_000, 0.7f);
+        AdSegment ad = segment(2, 600_000, 660_000, AdSegment.Source.SPLICED, 0.95f);
+        assertNull(PlaybackServiceAdSkipper.foundInside(list(detected), list(detected, ad),
+                1_000, 625_000));
+    }
+
+    @Test
+    public void anUndoneBreakIsNotSkippedLate() {
+        AdSegment ad = segment(1, 0, 60_000, AdSegment.Source.SPLICED, 0.95f);
+        suppressed.add(ad);
+        assertNull(PlaybackServiceAdSkipper.dueLate(ad, suppressed, 12_000, MEDIUM_CONFIDENCE, DELAY_MS));
+    }
+
+    @Test
+    public void tellsAJumpFromPlayingOn() {
+        assertFalse(PlaybackServiceAdSkipper.isJump(10_000, 11_000, 1_000, 1f));
+        assertFalse("double speed", PlaybackServiceAdSkipper.isJump(10_000, 12_100, 1_000, 2f));
+        assertFalse("a late look", PlaybackServiceAdSkipper.isJump(10_000, 70_000, 60_000, 1f));
+        assertFalse("buffering", PlaybackServiceAdSkipper.isJump(10_000, 10_000, 9_000, 1f));
+        assertTrue("fast forward", PlaybackServiceAdSkipper.isJump(10_000, 40_000, 1_000, 1f));
+        assertTrue("rewind", PlaybackServiceAdSkipper.isJump(40_000, 30_000, 1_000, 1f));
     }
 }

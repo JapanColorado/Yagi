@@ -225,6 +225,11 @@ public class DBWriter {
             Db adapter = Db.getInstance();
             adapter.open();
             adapter.setMedia(media);
+            if (media.getItem() != null) {
+                // Exact to this very file: the host may stitch other ads into the stream.
+                adapter.replaceAdSegments(media.getItem().getId(), AdSegment.Source.SPLICED,
+                        new ArrayList<>());
+            }
             adapter.close();
 
             if (media.getId() == PlaybackPreferences.getCurrentlyPlayingFeedMediaId()) {

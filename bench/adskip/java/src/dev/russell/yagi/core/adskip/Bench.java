@@ -210,9 +210,12 @@ public final class Bench {
 
         Map<String, List<TranscriptLine>> sources = new LinkedHashMap<>();
         String base = ep.get("audio").getAsString().replaceAll("\\.mp3$", "");
-        File vosk = new File(base + ".vosk.vtt");
-        if (vosk.exists()) {
-            sources.put("vosk", linesOf(read(vosk), "text/vtt"));
+        // What the phone hears; "vosk" is the recogniser the app used before, for older data.
+        for (String recognizer : new String[]{"phone", "vosk"}) {
+            File vtt = new File(base + "." + recognizer + ".vtt");
+            if (vtt.exists()) {
+                sources.put(recognizer, linesOf(read(vtt), "text/vtt"));
+            }
         }
         if (ep.has("transcript_file") && !ep.get("transcript_file").isJsonNull()) {
             List<TranscriptLine> pub = linesOf(read(new File(ep.get("transcript_file").getAsString())),

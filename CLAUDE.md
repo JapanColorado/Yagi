@@ -161,7 +161,9 @@ Buttons that do not apply are dimmed, never hidden. `layout-land` puts the dock 
 
 ### Ad auto-skip
 
-Ad skipping is opt-in. Its one on-device ML runtime is the Vosk speech recogniser (see below). It is a per-feed setting whose default is global:
+Ad skipping is opt-in. When its behaviour changes, change what the user reads too: "How ads are found"
+and the other summaries in Settings > Ad skipping (also in the Japanese and Chinese strings), the table in
+`README.md` and `PRIVACY.md`. Its one on-device ML runtime is sherpa-onnx, which runs the speech recogniser (see below). It is a per-feed setting whose default is global:
 `Prefs.isAdSkipEnabled` (default off, shown as "Detect ads" in Settings > Ad skipping) is only the default,
 and `FeedPreferences.getAdSkipOverride()` is a tri-state `Boolean` (null = follow the default, TRUE/FALSE
 = the user's choice for that feed, stored in `feeds.feed_ad_skip_override` as NULL/1/0). Never read the
@@ -184,13 +186,13 @@ are re-placed on a 1.5 s average, runs closer than 10 s are merged, and confiden
 minutes; stings, transitions and hummy rooms produce runs under a minute). Do not tune thresholds by hand; the harness
 that produced the defaults (ffmpeg-decoded real episodes with sponsor chapters as ground truth,
 run through the real extractor and detector on the JVM) is described in `docs/AD_SKIP_TUNING.md`.
-`ChapterAdMatcher` flags chapters titled like sponsor breaks (chapters come from the feed, the
+`ChapterAdMatcher` flags chapters titled like sponsor breaks (a title has to read like a label, not a topic: "Durex Ad", not "Create the ads"; chapters over 7 minutes are ignored, because some files mark ad slots with chapters that run on over the show; chapters come from the feed, the
 file, the Podcasting 2.0 chapter file, or, when none of those has any, the "00:00 Intro" list in the
 episode's description, read by the pure-Java `core/feed/DescriptionChapterParser`; description
 chapters are parsed when chapters load, not at feed refresh). Besides the worker, `PlaybackServiceAdSkipper.onChaptersLoaded`
 stores the chapter segments of whatever chapters the service loaded (only when they changed, keeping
 segments the user switched off), so streamed and previously analysed episodes skip labelled breaks too;
-`AdSegmentMerger` gives manual > chapter > detected precedence, and `AdAnalyzer` is the facade. `AdAnalysisWorker` (WorkManager, unique per
+`AdSegmentMerger` gives manual > chapter > spliced > detected precedence, and `AdAnalyzer` is the facade. `AdAnalysisWorker` (WorkManager, unique per
 media id) is enqueued from `MediaDownloadedHandler` after a download and from
 `PlaybackServiceAdSkipper` the first time a downloaded episode that was never analysed starts playing,
 or when ads get switched on (globally or for its feed) while such an episode is playing
@@ -202,7 +204,7 @@ ticker next to the intro/ending skipper: it plays the start and the last 3 s of 
 boundaries that are a little off cost ad rather than show (segments too short to leave a 3 s jump just
 play). How much of the start plays is the user's choice, "Wait before skipping" in Settings > Ad
 skipping (`Prefs.adSkipDelayMs`, 0 to 5 s, default 3; episode time, so shorter at higher speeds, plus up
-to a second until the ticker comes round). The end (`END_MARGIN_MS`) and the gap that joins segments
+to a second until the ticker comes round). The end (`END_MARGIN_MS`; 0.3 s, `SPLICED_END_MARGIN_MS`, where a seam in the file marks it) and the gap that joins segments
 into one break (`CHAIN_GAP_MS`) are fixed and do not follow that setting. It only skips when
 playback *entered* the segment within a 3 s window after that wait, treats a seek into the middle
 as "let it play", and jumps over a whole break at once (`chainEnd`: segments that would be skipped and
@@ -218,38 +220,86 @@ host-read ads with no music bed (ATP-style) are invisible to it, and intro/outro
 in-show music segments are the likely false positives, which is why segments are drawn on
 the seek bar and can be disabled or deleted per episode.
 
-Transcripts are a third source, and the strongest. When an episode has a timed `<podcast:transcript>`
+Ads the hosting platform stitches into each download leave seams in the MP3, and `SpliceAdDetector`
+finds them without decoding any audio, in well under a second (`AdSegment.Source.SPLICED`, "Inserted
+ad"). `Mp3FrameIndex` reads what every frame's header and side information say, `Mp3Pieces` cuts the
+file into separately encoded pieces (the padding bit of a constant-bitrate encoder follows a fixed
+cycle that breaks at a join and resumes exactly where the show goes on; header flags, the bit
+reservoir and the filler bytes between frames add evidence), and the detector decides which pieces
+are the show. It is right to a fraction of a second, but only for this very file, so
+`DBWriter.deleteFeedMediaSynchronous` clears these segments with the download. It says nothing about
+ads that are part of the recording (host reads), M4A files, or hosts that encode the episode anew
+after inserting; `Result.seamless` means one encoder run, not "no ads". A show opening uploaded as a
+file of its own can look inserted. `AdAnalysisWorker` runs it first and stores its findings at once.
+
+Streams are searched the same way while they play. A host may answer every request with other ads, so
+the player and the search must read the very same bytes: `StreamFile` fetches a streamed MP3 once, into
+a temporary file in the cache directory (all of it on an unmetered connection; 11 to 16 minutes ahead of
+the player on a metered one, unless that starts more than 10 minutes ahead of what the file has),
+`StreamFileDataSource` is the player's view of it (places the file has not
+reached come straight from the network, and playback returns to the file when it has caught up), and
+`StreamAdFinder` runs `SpliceAdDetector.detectWhileLoading` over it. A break is believed once 10 minutes
+of the file after its start are there (`SETTLED_MS`; five are too few), so `PlaybackServiceAdSkipper`
+also skips a break that is found while playback, having come from before it, is already inside
+(`foundInside`). The segments fit this one stream: the next stream of the episode clears them first, a
+file of another length does too (`StreamFile.checkLength`), and `loadSegments` leaves out a download's
+seams while a stream still plays. Without a known length, or when it is no MP3, it plays as it did before.
+Never find ads by comparing two downloads of an episode: that method is patented.
+
+Transcripts are another source, and the only one that sees host-read ads without music. When an episode has a timed `<podcast:transcript>`
 (`TranscriptLines`; untimed HTML/plain text and transcripts whose length does not match the audio are
 skipped), `TranscriptAdAnalysis` reads it for ads: by Claude Haiku 5.5 when the user has stored their
 own Anthropic API key (`ClaudeAdClient` is a plain OkHttp POST to the Messages API, no SDK;
 `ClaudeAdPrompt` builds the structured-output request with the episode's show notes, at most 2500
 characters as plain text, and places each ad by line number plus quoted words; `TranscriptAdAnalysis`
 asks twice, `ClaudeAdClient.READS`, and keeps every ad either reading found), otherwise on the
-phone by `TranscriptAdHeuristic` (phrase scoring anchored on calls to action and the advertiser's
-name; a sponsor opener reaches a call to action up to 4 minutes later, for hosts who banter first). A failed Claude call falls back to the phone. Results are
+phone by `AdReader`: a fine-tuned BERT-mini in plain Java (`ReaderNet`, weights in `core/src/main/assets/adreader/`)
+that scores every word, helped by the sponsors the show notes name (`ReaderNotes`). `AdCombination` joins
+its reads with chapters and seams. Where it read the words, the music-bed detector's segments are dropped
+(they would add 1 break and lose 86 minutes of show on 89 hours). It knows English only: transcripts in
+other languages, or a reader that fails, get `TranscriptAdHeuristic` (phrase scoring anchored on calls to
+action and the advertiser's name), which also finds the self-promotions, and there the audio still counts.
+A failed Claude call falls back to the phone. Results are
 `AdSegment.Source.TRANSCRIPT` and, for the show promoting itself, `SELF_PROMO` (skipped only with
 "Skip the show's own promotions", `Prefs.isAdSkipSelfPromo`); both are gated by the sensitivity
 threshold like `DETECTED`. `TranscriptAdFusion` then overrules the audio: a detection inside the
 transcript that no transcript ad supports is discounted (×0.3 after Claude, ×0.85 after the phone's
 reading, ×0.4 after the phone's reading when the words under it do not sound like an ad: `AdTalk`
-counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
-reads the transcript before decoding audio and stores its findings at once; a streamed episode gets
+counts ad vocabulary, so a comedy bit with music under plain talk is not skipped). Merge ranking is MANUAL > CHAPTER > SPLICED > TRANSCRIPT > DETECTED > SELF_PROMO. `AdAnalysisWorker`
+reads the transcript before decoding audio and stores its findings at once; for a streamed episode it does
 the chapter and transcript passes only (enqueued on playback start, and by "Detect ads now"). Which
-reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `offline` /
-`none`), so adding a key later re-reads it. The key lives in its own SharedPreferences file
+reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `reader` / `none`;
+`offline` is the phone's reading before `AdReader` existed), so adding a key later re-reads it, and so
+does the first playback after the update that brought the reader. The key lives in its own SharedPreferences file
 `anthropic`, excluded from the settings export and from Auto Backup; `PRIVACY.md` says what is sent.
 Measured numbers, cost (about 0.75 US cents per hour of audio for the two readings) and the bench
 (`bench/adskip/`, 109 hours of 14 shows) are in `docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
 
-Most podcasts publish no transcript, so the phone makes one ("Transcribe on the phone",
-`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts"). It uses Vosk
-(`com.alphacephei:vosk-android` + JNA, native `libvosk.so` for arm64-v8a, armeabi-v7a and x86_64 only,
-see `abiFilters`) with the 40 MB `vosk-model-small-en-us-0.15`, which `SpeechModelWorker` downloads
-from alphacephei.com into `noBackupFilesDir/speech/` (`SpeechModel`: SHA-256 checked, unzipped with a
-zip-slip guard, `.installed` marker; on Wi-Fi when ad analysis needs it, on any network when the user
-switches the setting on; switching it off deletes the model). `AdAnalysisWorker` tees the decoded PCM
-it already makes for the music-bed detector into `OnDeviceTranscriber` (2-minute pieces with 3 s of
-overlap, recognised on up to three threads, joined by the pure-Java `RecognizedSpeech`), saves the
+A download is only read or listened to when that is needed: when seams or ad chapters found a break and
+no seam is a doubtful first piece (`AdCombination.isEnough`), `AdAnalysisWorker` stops there and records
+`TranscriptReading.METHOD_NOT_NEEDED`. That keeps the breaks found, loses less show and saves a third of
+the transcribing (`docs/AD_SKIP_TUNING.md`). "Detect ads now" and "Skip the show's own promotions" always
+go through the words, and `TranscriptAdAnalysis.methodDone` ignores the mark for a stream.
+
+Most podcasts publish no transcript, so the phone makes one ("Transcribe downloads when needed",
+`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Look for ads in the words", `Prefs.isAdSkipUseTranscripts`). It uses sherpa-onnx
+(JitPack AAR `com.github.k2-fsa.sherpa-onnx:sherpa-onnx`, native `libsherpa-onnx-jni.so` +
+`libonnxruntime.so` for arm64-v8a, armeabi-v7a and x86_64 only, see `abiFilters`; the AAR's C and C++
+API libraries are excluded in `app/build.gradle`, and `proguard.cfg` keeps its classes, whose fields the
+native code reads by name) with the 74 MB int8 `sherpa-onnx-zipformer-gigaspeech-2023-12-12`, which
+`SpeechModelWorker` downloads from Hugging Face into `noBackupFilesDir/speech/<name>/` (`SpeechModel`: four
+files at one pinned revision, because new exports are uploaded there under the same names all the time;
+sizes and SHA-256 checked, broken downloads resumed, `.installed` marker; on Wi-Fi when ad analysis
+needs it, on any network when the user switches the setting on; switching it off deletes the model).
+To change the model, change `SpeechModel.NAME` too: `PreferenceUpgrader` calls
+`SpeechModelWorker.replaceOldModel` at every start, which deletes every other directory there and, unless the
+setting is off, queues the new download (that is how phones got rid of the Vosk model used before).
+`AdAnalysisWorker` tees the decoded PCM it already makes for the music-bed detector into
+`OnDeviceTranscriber`: `SpeechPieces` cuts it into pieces of at most 28 s at the quietest 0.3 s of their
+last 6 s, up to three threads (fewer on phones with little RAM: a recogniser needs some 200 MB while it
+works) recognise a piece each, and the pure-Java `RecognizedSpeech` makes words of the recogniser's tokens,
+joins the pieces and splits the words into cues at pauses. `bench/adskip/transcribe.py phone` does the same
+and must be kept in step. The worker saves the
 result as WebVTT in `noBackupFilesDir/transcripts/<feedItemId>.vtt` (`GeneratedTranscripts`, deleted
 with the episode, and with the old file when an episode is downloaded again; the Transcript page shows
 it when the episode has no published transcript, and instead of the published one while the episode

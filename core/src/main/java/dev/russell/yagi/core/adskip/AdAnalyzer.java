@@ -128,12 +128,41 @@ public final class AdAnalyzer {
         return detector.detect(frames, effectiveDuration, feedItemId);
     }
 
-    /** Fuses the audio's segments with the transcript's and merges in the chapters. */
+    /** {@link #combine(List, TranscriptReading, List, List)} for a file without seams. */
     @NonNull
     public static List<AdSegment> combine(@NonNull List<AdSegment> detected,
                                    @Nullable TranscriptReading transcript,
                                    @NonNull List<AdSegment> fromChapters) {
+        return combine(detected, transcript, fromChapters, Collections.<AdSegment>emptyList());
+    }
+
+    /**
+     * Fuses the audio's segments with the transcript's and merges in the chapters and the ads
+     * found stitched into the file ({@link SpliceAdDetector}). When {@link AdReader} read the
+     * words, the audio's segments are left out: with the words and the seams known, what the
+     * music-bed detector adds is mostly show ({@link AdCombination}).
+     */
+    @NonNull
+    public static List<AdSegment> combine(@NonNull List<AdSegment> detected,
+                                   @Nullable TranscriptReading transcript,
+                                   @NonNull List<AdSegment> fromChapters,
+                                   @NonNull List<AdSegment> spliced) {
+        if (transcript != null && transcript.getWords() != null) {
+            long feedItemId = 0;
+            for (AdSegment segment : transcript.getSegments()) {
+                feedItemId = segment.getFeedItemId();
+            }
+            List<AdSegment> read = new ArrayList<>(AdCombination.combine(fromChapters, spliced,
+                    transcript.getWords(), feedItemId));
+            for (AdSegment segment : transcript.getSegments()) {
+                if (segment.getSource() == AdSegment.Source.SELF_PROMO) {
+                    read.add(segment);
+                }
+            }
+            return AdSegmentMerger.merge(read);
+        }
         List<AdSegment> all = new ArrayList<>(fromChapters);
+        all.addAll(spliced);
         if (transcript == null) {
             all.addAll(detected);
         } else {

@@ -9,7 +9,6 @@ CP=$(jar com.google.code.gson/gson):$(jar com.squareup.okhttp3/okhttp):$(jar com
 out="$here/build"
 rm -rf "$out" && mkdir -p "$out"
 srcs=$(ls "$repo"/core/src/main/java/dev/russell/yagi/core/adskip/*.java | grep -v -E 'AdAnalysisWorker|PcmDecoder|TranscriptAdAnalysis|PcmResampler|AdAnalyzer|SpeechModel|OnDeviceTranscriber|GeneratedTranscripts')
-srcs="$srcs $(ls "$repo"/core/src/main/java/dev/russell/yagi/core/adskip/Vosk*.java 2>/dev/null || true)"
 srcs="$srcs $repo/core/src/main/java/dev/russell/yagi/core/dsp/Fft.java"
 srcs="$srcs $repo/model/src/main/java/dev/russell/yagi/model/feed/AdSegment.java $repo/model/src/main/java/dev/russell/yagi/model/feed/Chapter.java $repo/model/src/main/java/dev/russell/yagi/model/feed/FeedComponent.java"
 srcs="$srcs $(ls "$repo"/model/src/main/java/dev/russell/yagi/model/transcript/*.java) $(ls "$repo"/parser/feed/src/main/java/dev/russell/yagi/parser/feed/transcript/*.java)"

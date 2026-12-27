@@ -1,8 +1,20 @@
 # Ad auto-skip: how the detector was tuned
 
-This records the measurement that produced the `AdDetector.Config` defaults, so that the next
-change to the detector is measured the same way instead of tuned by ear. Everything below ran on
-the JVM against real episodes; nothing needed a device.
+This records the measurements behind ad skipping, so that the next change is measured the same way
+instead of tuned by ear. Everything below ran on the JVM against real episodes unless it says otherwise.
+
+What the app does now, and where it was measured:
+
+| Step | Code | Used for | Measured in |
+|---|---|---|---|
+| Joins in the MP3 file | `SpliceAdDetector` | downloads and streams | "Shows nobody had used", "Seams in a stream" |
+| Ad chapters | `ChapterAdMatcher` | downloads and streams | with the seams |
+| The words, read on the phone | `AdReader` | English, when the first two are not enough | "The reader on the phone", "Listening only when needed" |
+| The words, read by Claude | `ClaudeAdClient` | with the user's key, in the same cases | "Results at medium sensitivity" |
+| Phrases, and the music under ads | `TranscriptAdHeuristic`, `AdDetector` | when the words cannot be transcribed or the reader does not know the language | the sections up to "The 2026-12 bench" |
+
+The document is in the order the work was done: the first half is about the music detector, which was all
+there was at first and is now the last resort.
 
 ## Ground truth
 
@@ -230,9 +242,11 @@ classes on the JVM.
   Complex Systems, Clearer Thinking, Conversations with Tyler, Astral Codex Ten (audio),
   LessWrong Curated (audio), Don't Worry About the Vase, Dwarkesh Podcast. 2026-12 fetch,
   109 hours of audio. The ads are whatever the hosts inserted for that download.
-- `transcribe.py vosk` transcribes every episode with the model the app downloads
-  (`vosk-model-small-en-us-0.15`) and the same 2-minute pieces as `OnDeviceTranscriber`, so the
-  transcripts are the ones a phone would make.
+- `transcribe.py` transcribed every episode with the recogniser the app used then
+  (`vosk-model-small-en-us-0.15`, `<id>.vosk.vtt`), so the results below are for the transcripts a
+  phone made at the time. The app has since changed its recogniser (see "The recogniser" below), and
+  `transcribe.py phone` now writes what it makes today (`<id>.phone.vtt`). `Bench` scores whichever of
+  the two exist; the tables below have not been measured again.
 - `label.py` has Claude Opus 5.5 (Message Batches API) read each transcript with its show notes
   and mark every ad, self-promotion and neutral stretch (credits, theme music) by line, with a
   certainty. `truth.py` turns that into `truth/<id>.json`. The labels were not adjudicated by
@@ -282,8 +296,9 @@ Direct Line have none it can read.
   (Omny) the published transcript is of the show as recorded: the inserted spots are not in it, and
   every time after the first insertion is late by its length. Claude reading it hit 9 of 46 breaks;
   reading the phone's transcript of the same downloads hit 48 of 50. `AdAnalysisWorker` therefore
-  uses the generated transcript for every downloaded English episode and reads the published one
-  only for streams and when listening fails.
+  uses the generated transcript for every downloaded English episode it listens to (since then only
+  those that need it, see "Listening only when needed") and reads the published one only for streams
+  and when listening fails.
 - **The audio detector cannot be trusted alone on these shows.** It skipped 190 minutes of content
   in 109 hours, mostly Distractible's music-backed bits and Freakonomics' scored segments.
   After the phone's reading, unsupported music under talk with no ad vocabulary (`AdTalk`: at
@@ -317,12 +332,151 @@ Direct Line have none it can read.
   the x86_64 emulator, sharing the CPU with the bench, needed 15 minutes for a 31-minute episode
   with two analyses running at once.
 
+### The recogniser
+
+The transcripts above were made with Vosk. The app now uses sherpa-onnx with an English zipformer
+transducer trained on GigaSpeech (`sherpa-onnx-zipformer-gigaspeech-2023-12-12`, int8). Four clips of
+150 s (Pivot, Dwarkesh, Money Stuff, Distractible), one thread on an x86-64 server; word errors are
+counted against the text of a far larger recogniser (a 650 MB transducer), not against a human's:
+
+| recogniser | CPU for 600 s of audio | word errors |
+|---|---|---|
+| Vosk small English 0.15 | 70.5 s | 30.2 % |
+| zipformer GigaSpeech int8 | 23.3 s | 10.3 % |
+
+It hears a piece at a time and gives no utterances, so `SpeechPieces` cuts the audio (at most 28 s, in
+the middle of the quietest 0.3 s of the last 6 s) and `RecognizedSpeech` makes the cues (a pause of
+1.2 s ends one, from 6 s on a pause of 0.3 s, and none is longer than 12 s; Vosk's were up to 20 s).
+Memory on the same server, for a whole Python process whose allocator gives large blocks back at once:
+at most 380 MB with one recogniser and 710 MB with three, with onnxruntime's memory arena off (590 and
+1200 MB with it on). Speed and memory on a phone have not been measured.
+
+### The reader on the phone
+
+`AdReader` reads the words of a transcript with a small neural network and needs no key and no
+network. `AdCombination` puts its finds together with ad chapters and the seams of `SpliceAdDetector`.
+
+- **Network**: Google's BERT-mini (`bert_uncased_L-4_H-256_A-4`, Apache-2.0; 4 layers, 256 wide),
+  fine-tuned to score each word for being in an ad, starting one, or following one. Besides the words
+  it sees the pause before each and where the talk is about a sponsor the show notes name
+  (`ReaderNotes`). `core/src/main/assets/adreader/model.bin` is 14.6 MB (word embeddings 8 bits, the
+  rest 16) and `vocab.txt` 0.2 MB.
+- **Training labels** come from publishers (chapters and time lists that say "Sponsor", sponsors in show
+  notes) and from the files (stretches between encoder seams). Labels with no trace of an ad in their
+  words were set to unknown. Nothing labelled by Claude and nothing from SponsorBlock was used. The
+  episodes and transcripts were public but carry no licence for reuse, and are not in the repository.
+  `bench/adskip/reader/` has the scripts and describes the steps.
+- **More shows helped most.** The first shipped model had seen seams of 39 shows, the present one those of
+  302 more; it was trained from BERT-mini anew, which found more than going on from the first model (203
+  against 192 breaks, one run of each). A quarter of the shows was kept out of the training for choosing models and settings: the most
+  breaks found for at most 2.7 s of show lost per hour. There, the reader alone:
+
+  | labelled by | first model | present model |
+  |---|---|---|
+  | seams (256 breaks, 18 h of excerpts) | 111 | 169 |
+  | publishers, published transcript (99 breaks, 70 h) | 22 | 29 |
+  | publishers, phone's transcript (15 breaks, 3.5 h of excerpts) | 4 | 5 |
+  | **all** | 137 at 2.16 s/h, 9 false finds | **203 at 1.88 s/h, 9 false finds** |
+
+- **On the development set** (88 episodes of the fourteen shows above, 88.7 hours, 238 breaks, labelled
+  by Claude), together with seams and chapters, which alone find 208 at 0.3 s/h: 228 breaks at 2.4 s/h
+  and 6 false finds (first model: 221 at 1.7 s/h and 5). No setting was chosen on these shows, but they
+  did decide which ideas were worth following, so expect less on other shows.
+- **What it misses**: host reads that sound like the interview around them (marks set by publishers are
+  mostly of these, see the table), brand spots that sell nothing, trailers for other podcasts. **What it
+  takes for ads by mistake**: scripted comedy intros, promotions of the network.
+- **Overruling a seam** (`AdCombination`). Among 809 pieces between seams from the training shows, 16 held a
+  minute or more of show: recaps, readings, a second recording, ads encoded together with minutes of
+  talk. A piece with 70 s of show or more therefore gives way to what the reader finds in it, and a first
+  piece that `SpliceAdDetector` itself doubts ("may open the show") is dropped when nothing in it reads like
+  an ad. Real ads that the reader does not recognise are nearly always shorter. On 248 pieces of the
+  shows kept out of the training this took off 5. One was wholly an ad (a trailer for another podcast) and
+  two held ads next to the show's opening, which the reader did not find either; so 1 to 3 of 248 (0.4 to
+  1.2 %) cost an ad. On the development set it took off none.
+- **The music-bed detector is left out** of every episode the reader read. Added to the first model's result
+  (221 breaks) at the default sensitivity, it finds one more break (222) and loses 89 minutes of show instead of 2.5
+  (discounted by 0.85 as next to the phrase method: 75 minutes; by 0.7: 50). It still runs, and counts,
+  where there are no words the reader can read: another language, no transcript and no speech model, or
+  a recogniser that heard nothing.
+- **Speed**: about 6 s of CPU per hour of audio on one core of an x86-64 server in plain Java, and about
+  three times that without vector instructions. Not measured on a phone. Time a build that is not
+  debuggable: checked with Android 11's `dex2oat` for x86-64, `ReaderNet.addRows` becomes vector
+  instructions in an ordinary compile and stays scalar with `--debuggable`, so a plain debug APK reads
+  slower than the released app.
+
+### Shows nobody had used
+
+Everything above was chosen or looked at while building. Two checks were made on other shows with the
+finished system (seams, chapters and the reader), without changing it afterwards. Claude agents labelled
+and judged them from transcripts, show notes and chapters.
+
+| 40 episodes of 15 shows, 37.1 h, 111 breaks | Breaks skipped | Show lost |
+|---|---|---|
+| Before (phrase method and music-bed detector, Vosk) | 28 (25 %) | 26.0 s/h |
+| Seams and chapters alone | 100 (90 %) | 3.7 s/h |
+| **Seams, chapters and reader** | **107 (96 %; 90 % range over shows 93 to 99)** | 0.4 s/h |
+
+31 of the 33 host-read breaks were skipped. The 0.4 s/h is too good: the seams alone had been scored on
+these shows before, their one bad skip was a show's own opening, and the rule that now drops such openings
+was finished after that was known. Without the rule it is 4.1 s/h; the breaks stay the same.
+
+So show lost was measured again on one episode each of 70 chart shows (65.5 h) that had not been used for
+anything, by judging every skip blind: **2.2 s/h** (90 % range over shows 0.7 to 4.0), 2.5 without the two
+rules that overrule seams. 7 of 105 skips cost more than 5 s of show, the worst 57 s, and all seven came
+from the reader: openings, sign-offs, hosts talking about their own show. Another 2.6 s/h was the show
+promoting itself, which the reader does not tell from an ad and so skips whatever "Skip the show's own
+promotions" says. Two skips were hard to call (a sponsor praised in mid-conversation, a publisher's news
+bulletin); if both were show, the loss would be 4.0 s/h. Chapters are barely tested by either check. Both
+sets are used up: further tuning needs new shows.
+
+### Listening only when needed
+
+Transcribing costs minutes of work per episode. Seams and chapters cost a tenth of a second, and where
+they find something the reader adds little. Tried on the 88 development episodes and the 40 above
+(125.8 h, 349 breaks); the rule was chosen on these same episodes, so take the differences between the
+rows, not the values:
+
+| | Breaks skipped | Show lost | Hours transcribed |
+|---|---|---|---|
+| Seams and chapters alone | 308 | 1.3 s/h | 0 |
+| Listen to everything | 335 | 1.8 s/h | 125.8 |
+| Listen when they found nothing | 329 | 1.6 s/h | |
+| **Listen when they found nothing, or a doubtful first piece** (`AdCombination.isEnough`) | **334** | **0.8 s/h** | **77.7** |
+
+The user's own bench (`~/.cache/yagi-adbench`, 109.3 h, 216 breaks) agrees. Its audio was read by the
+shipped `SpliceAdDetector`; the reader got the *old* Vosk transcripts, with word times spread evenly over
+each cue, so its share is a lower limit:
+
+| | Breaks skipped | Show lost | Skips losing over 5 s |
+|---|---|---|---|
+| Before (Vosk, phrases and music-bed detector) | 71 | 37.8 min | |
+| Claude Haiku, two readings | 200 | 4.2 min | |
+| Seams alone | 167 | 3.8 min | 19 |
+| Seams and reader, everything read | 192 | 6.4 min (3.5) | 14 |
+| **Seams and reader, read when needed** | **192** | **6.2 min (3.3)** | 13 |
+
+In brackets: without the pauses of up to 5 s between two spots of a break, which that bench counts as show
+when they are not labelled (`score.py` does; the other rows are not corrected). About a quarter of the rest is one
+skip in Money Stuff where the transcript has a train company's and a shop's advertisements and the labels
+have none. Of the 24 misses, 7 are in Distractible and
+5 in Dwarkesh, mostly host reads, and 4 are Planet Money's 4-second spots, too short to skip.
+
+### Seams in a stream
+
+A break in a file that is still arriving can only be judged by what is there. On 57 development episodes
+with seams (205 breaks), the detector's answer for the first N minutes of a file was the final one for
+a break when this much of the file after its start was known: 1 minute, 28 breaks; 2, 66; 5, 182, with
+some show taken for ads; 10, 197, with none. So `detectWhileLoading` reports a break after ten minutes,
+or when the file is complete. Run as the app runs it over all 128 episodes, it reported 1 break of 310
+that the complete file changed later (from right to wrong). A player that stays 11 minutes behind the
+loading skipped the same 202 of 238 and 100 of 111 breaks as with the whole file.
+
 ### Re-running it
 
 ```sh
 cd bench/adskip
 pixi run python -I fetch.py                       # episodes, show notes, published transcripts
-WORKERS=4 pixi run python -I transcribe.py vosk   # DATA/<show>/<id>.vosk.vtt (slow: real time per worker)
+WORKERS=4 pixi run python -I transcribe.py phone  # DATA/<show>/<id>.phone.vtt (fetches the app's speech model first)
 pixi run bash java/build.sh                       # compiles core/adskip + Bench against the module jars
 JOPTS=-Dthreads=4 ./pixi-java.sh extract          # features once per episode (needs ffmpeg on PATH)
 ANTHROPIC_API_KEY=... pixi run python -I label.py submit; ... label.py collect; pixi run python -I truth.py

@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import dev.russell.yagi.model.feed.AdSegment;
@@ -20,29 +19,54 @@ import dev.russell.yagi.model.feed.Chapter;
  * "Sponsor" or "Mid-roll", there is nothing to infer. Such segments carry a confidence of 1 and, in
  * {@link AdSegmentMerger}, override anything the audio analysis guessed in the same range.
  *
- * <p>Matching is case-insensitive and word-boundary aware, which is the whole difficulty: "ad" must
- * not fire on "advice", "adventure", "Adam", "broadcast" or "podcast". Every pattern is therefore
- * anchored with {@code \b} on both sides and spelled out with its real inflections rather than
- * relying on a prefix match.
+ * <p>The difficulty is telling a label from a topic. "Durex Ad", "Ad: Durex" and "Ad break" are
+ * labels; "Dr Amir Breaks Down Attachment Styles", "Create the Ads" and "A commercial roastery" are
+ * what the show is about, and skipping those loses minutes of it. So "sponsor" counts anywhere, but
+ * the other words count only where a label puts them: the whole title, in front of a colon or dash,
+ * or at the end of a title that does not read like a phrase. The rules were made against the 447
+ * titles containing any of these words in the chapters of 392 episodes (150 podcasts).
  */
 public final class ChapterAdMatcher {
 
     /**
-     * Word-boundary-anchored alternation of the labels publishers actually use. Kept as one pattern
-     * so the boundary anchors apply uniformly; the optional hyphens cover "mid-roll" / "midroll".
+     * A chapter that runs longer than this does not say how long its ads are. Some files mark where
+     * the ad slots of the original recording were, and then the "ad break" chapter runs on over the
+     * show until the next slot. Of 573 labelled chapters 98 % were shorter than 5.5 minutes.
      */
-    private static final Pattern AD_TITLE = Pattern.compile(
-            "\\b(?:"
-                    + "ads?"
-                    + "|advert(?:s|ise[sd]?|ising|isement|isements)?"
-                    + "|sponsor(?:s|ed|ing|ship|ships)?"
-                    + "|promo(?:s|tion|tions|tional)?"
-                    + "|commercials?"
-                    + "|mid-?rolls?"
-                    + "|pre-?rolls?"
-                    + "|post-?rolls?"
-                    + "|breaks?"
-                    + ")\\b",
+    static final long MAX_AD_CHAPTER_MS = 7 * 60_000L;
+
+    /** Words that make a label wherever they stand. */
+    private static final Pattern SURE = Pattern.compile(
+            "\\b(?:sponsors?|sponsored(?! content)|sponsorship by|brought to you by"
+                    + "|(?:mid|pre|post)-?rolls?"
+                    + "|(?:ads?|adverts?|advertising|advertisement|promo|promotional|commercial"
+                    + "|sponsorship) (?:breaks?|reads?|spots?|messages?|segments?))\\b"
+                    + "|[(\\[]ad[)\\]]",
+            Pattern.CASE_INSENSITIVE);
+
+    private static final String AD_WORD =
+            "(?:ads?|adverts?|advertising|advertisements?|sponsorships?|promos?|promotions?"
+                    + "|commercials?)";
+
+    /** "Ad", "Ads 2", "Promo: ...", "Ad - ...", but not "Ads for selling" or "ADS-B". */
+    private static final Pattern LEADING = Pattern.compile(
+            "^\\W*" + AD_WORD + "(?:\\W*$|\\W*\\d+\\b|\\s*[:|(\\[/]|\\s+[-\u2013\u2014]\\s)",
+            Pattern.CASE_INSENSITIVE);
+
+    /** "Durex Ad", when {@link #PHRASE} finds nothing. */
+    private static final Pattern TRAILING = Pattern.compile(
+            "\\b" + AD_WORD + "\\W*(?:\\d+\\W*)?$", Pattern.CASE_INSENSITIVE);
+
+    /** Words and signs of a title that talks about something: "Create the Ads". */
+    private static final Pattern PHRASE = Pattern.compile(
+            "\\b(?:the|an?|for|in|of|to|on|with|or|is|are|vs|from|about|how|why|what|when|who"
+                    + "|his|her|their|our|your|my|its|using|social|paid|online|digital|facebook"
+                    + "|google|tv)\\b|[?(\"\u201c]",
+            Pattern.CASE_INSENSITIVE);
+
+    /** "Break", "Short break", "Break 2", but not "Back from break". */
+    private static final Pattern BREAK = Pattern.compile(
+            "^\\W*(?:(?:a|short|quick|music|station) )*breaks?\\W*(?:\\d+\\W*)?$",
             Pattern.CASE_INSENSITIVE);
 
     private ChapterAdMatcher() {
@@ -53,8 +77,10 @@ public final class ChapterAdMatcher {
         if (title == null || title.trim().isEmpty()) {
             return false;
         }
-        Matcher matcher = AD_TITLE.matcher(title);
-        return matcher.find();
+        return SURE.matcher(title).find()
+                || LEADING.matcher(title).find()
+                || BREAK.matcher(title).find()
+                || TRAILING.matcher(title).find() && !PHRASE.matcher(title).find();
     }
 
     /**
@@ -62,7 +88,8 @@ public final class ChapterAdMatcher {
      *
      * <p>Each segment runs from its chapter's start to the start of the next chapter, or to the end
      * of the episode for the last one. Chapters have no declared length in any feed format, so the
-     * next start is the only end available.
+     * next start is the only end available. Chapters longer than {@link #MAX_AD_CHAPTER_MS} give no
+     * segment.
      *
      * @param chapters   the episode's chapters; need not be sorted, a sorted copy is taken.
      * @param durationMs episode duration, used as the end of the final chapter. Values that are not
@@ -108,7 +135,7 @@ public final class ChapterAdMatcher {
             if (durationMs > 0) {
                 end = Math.min(end, durationMs);
             }
-            if (end > start) {
+            if (end > start && end - start <= MAX_AD_CHAPTER_MS) {
                 out.add(new AdSegment(feedItemId, start, end, AdSegment.Source.CHAPTER, 1f));
             }
         }

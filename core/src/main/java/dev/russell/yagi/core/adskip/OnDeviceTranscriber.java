@@ -1,16 +1,25 @@
 package dev.russell.yagi.core.adskip;
 
+import android.app.ActivityManager;
+import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.vosk.Model;
-import org.vosk.Recognizer;
+import com.k2fsa.sherpa.onnx.OfflineModelConfig;
+import com.k2fsa.sherpa.onnx.OfflineRecognizer;
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OfflineRecognizerResult;
+import com.k2fsa.sherpa.onnx.OfflineStream;
+import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -19,14 +28,15 @@ import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
 
 /**
- * Transcribes an episode on the phone with the Vosk speech model ({@link SpeechModel}), so that
- * episodes without a published transcript can be read for ads too.
+ * Transcribes an episode on the phone with the speech model of {@link SpeechModel}, run by
+ * sherpa-onnx, so that episodes without a published transcript can be read for ads too.
  *
  * <p>It is a {@link PcmDecoder.Sink}: the audio analysis decodes the episode once and feeds both
- * the feature extractor and this. The audio is cut into pieces of {@link #PIECE_MS} that overlap
- * by {@link #OVERLAP_MS}, and a few recognizers work on pieces at the same time (recognition is
- * the slow part; decoding is not); {@link RecognizedSpeech} joins them again. The decoder blocks
- * while every recognizer is busy, so memory stays at a few pieces however long the episode is.
+ * the feature extractor and this. {@link SpeechPieces} cuts the audio at quiet places, up to
+ * {@link #threads(Context)} pieces are recognised at the same time (recognition is the slow part;
+ * decoding is not) and {@link RecognizedSpeech} joins them again. The decoder blocks while every
+ * recogniser is busy, so memory stays at one piece per recogniser and the one being filled,
+ * however long the episode is.
  *
  * <p>Use one instance per episode: {@link #open}, feed it, then {@link #finish} (or {@link #close}
  * to abandon it).
@@ -35,32 +45,36 @@ public final class OnDeviceTranscriber implements PcmDecoder.Sink, AutoCloseable
 
     private static final String TAG = "OnDeviceTranscriber";
 
-    static final long PIECE_MS = 120_000;
-    static final long OVERLAP_MS = 3_000;
-    private static final int RATE = PcmDecoder.TARGET_SAMPLE_RATE;
-    private static final int PIECE_SAMPLES = (int) (PIECE_MS * RATE / 1000);
-    private static final int OVERLAP_SAMPLES = (int) (OVERLAP_MS * RATE / 1000);
-    /** Samples handed to the recognizer per call. */
-    private static final int FEED_SAMPLES = 8000;
+    private static final int MAX_THREADS = 3;
+    /**
+     * Phones get one recogniser for this much memory: the model takes about 150 MB, and each
+     * recogniser another 200 MB while it works on a full piece.
+     */
+    private static final long RAM_PER_THREAD = 1_800_000_000L;
+
+    /** Turns one piece of audio into words. Called from several threads at once. */
+    interface Recognizer {
+        @NonNull
+        RecognizedSpeech.Piece recognize(@NonNull float[] samples, long startSample);
+
+        /** Frees the model; no call of {@link #recognize} is running or follows. */
+        void release();
+    }
 
     @NonNull
-    private final Model model;
+    private final Recognizer recognizer;
     @NonNull
     private final ExecutorService pool;
     @NonNull
     private final Semaphore slots;
+    private final SpeechPieces pieces = new SpeechPieces(this::submit);
     private final List<Future<RecognizedSpeech.Piece>> pending = new ArrayList<>();
-
-    /** The piece being filled: samples of the episode from {@link #bufferStartSample}. */
-    private short[] buffer = new short[PIECE_SAMPLES + OVERLAP_SAMPLES];
-    private int buffered;
-    private long bufferStartSample;
     private volatile boolean closed;
 
-    private OnDeviceTranscriber(@NonNull Model model, int threads) {
-        this.model = model;
+    OnDeviceTranscriber(@NonNull Recognizer recognizer, int threads) {
+        this.recognizer = recognizer;
         this.pool = Executors.newFixedThreadPool(threads);
-        this.slots = new Semaphore(threads + 1);
+        this.slots = new Semaphore(threads);
     }
 
     /**
@@ -69,46 +83,54 @@ public final class OnDeviceTranscriber implements PcmDecoder.Sink, AutoCloseable
      * @throws IOException when the model is not installed or cannot be loaded
      */
     @NonNull
-    public static OnDeviceTranscriber open(@NonNull String modelPath) throws IOException {
-        Model model;
-        try {
-            model = new Model(modelPath);
-        } catch (UnsatisfiedLinkError | RuntimeException e) {
-            // A device whose ABI the app does not ship the recognizer for.
-            throw new IOException("speech recognition is not available on this device", e);
-        }
-        return new OnDeviceTranscriber(model, threads());
+    public static OnDeviceTranscriber open(@NonNull Context context) throws IOException {
+        return open(SpeechModel.dir(context), threads(context));
     }
 
-    /** Half the cores, at most three: the analysis runs while the phone is in use. */
-    static int threads() {
-        int cores = Runtime.getRuntime().availableProcessors();
-        return Math.max(1, Math.min(3, cores / 2));
+    @NonNull
+    static OnDeviceTranscriber open(@NonNull File modelDir, int threads) throws IOException {
+        // The native library may end the process over a file it cannot read, so look first.
+        SpeechModel.requireComplete(modelDir);
+        Recognizer recognizer;
+        try {
+            recognizer = new SherpaRecognizer(modelDir);
+        } catch (LinkageError | RuntimeException e) {
+            // A device whose ABI the app does not ship the recogniser for.
+            throw new IOException("speech recognition is not available on this device", e);
+        }
+        return new OnDeviceTranscriber(recognizer, threads);
+    }
+
+    private static int threads(@NonNull Context context) {
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        ActivityManager manager =
+                (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager != null) {
+            manager.getMemoryInfo(memory);
+        }
+        return threads(Runtime.getRuntime().availableProcessors(), memory.totalMem);
+    }
+
+    /**
+     * Half the cores, at most three, and fewer on phones with little memory: the analysis runs
+     * while the phone is in use.
+     */
+    static int threads(int cores, long totalRam) {
+        long threads = Math.min(MAX_THREADS, Math.min(cores / 2, totalRam / RAM_PER_THREAD));
+        return (int) Math.max(1, threads);
     }
 
     @Override
     public void onPcm(@NonNull float[] samples, int offset, int length) {
-        int i = 0;
-        while (i < length && !closed) {
-            int n = Math.min(length - i, buffer.length - buffered);
-            for (int k = 0; k < n; k++) {
-                float v = samples[offset + i + k] * 32767f;
-                buffer[buffered + k] = (short) Math.max(-32768f, Math.min(32767f, v));
-            }
-            buffered += n;
-            i += n;
-            if (buffered == buffer.length) {
-                submit(buffer, buffered, bufferStartSample);
-                short[] next = new short[buffer.length];
-                System.arraycopy(buffer, PIECE_SAMPLES, next, 0, OVERLAP_SAMPLES);
-                buffer = next;
-                buffered = OVERLAP_SAMPLES;
-                bufferStartSample += PIECE_SAMPLES;
-            }
+        if (!closed) {
+            pieces.add(samples, offset, length);
         }
     }
 
-    private void submit(@NonNull short[] samples, int count, long startSample) {
+    private void submit(@NonNull float[] samples, long startSample) {
+        if (closed) {
+            return;
+        }
         try {
             slots.acquire();
         } catch (InterruptedException e) {
@@ -116,50 +138,30 @@ public final class OnDeviceTranscriber implements PcmDecoder.Sink, AutoCloseable
             closed = true;
             return;
         }
-        final long startMs = startSample * 1000 / RATE;
         pending.add(pool.submit(() -> {
             try {
-                return recognize(samples, count, startMs);
+                return closed ? RecognizedSpeech.Piece.of(startSample, null, null)
+                        : recognizer.recognize(samples, startSample);
             } finally {
                 slots.release();
             }
         }));
     }
 
-    @NonNull
-    private RecognizedSpeech.Piece recognize(@NonNull short[] samples, int count, long startMs)
-            throws IOException {
-        RecognizedSpeech.Piece piece = new RecognizedSpeech.Piece(startMs);
-        try (Recognizer recognizer = new Recognizer(model, RATE)) {
-            recognizer.setWords(true);
-            short[] feed = new short[FEED_SAMPLES];
-            for (int at = 0; at < count && !closed; at += FEED_SAMPLES) {
-                int n = Math.min(FEED_SAMPLES, count - at);
-                System.arraycopy(samples, at, feed, 0, n);
-                if (recognizer.acceptWaveForm(feed, n)) {
-                    piece.addResult(recognizer.getResult());
-                }
-            }
-            piece.addResult(recognizer.getFinalResult());
-        }
-        return piece;
-    }
-
     /**
-     * Recognizes the rest and joins the pieces.
+     * Recognises the rest and joins the pieces.
      *
-     * @return the speech, or null when the run was closed or a recognizer failed
+     * @return the speech, or null when the run was closed or a recogniser failed
      */
     @Nullable
     public RecognizedSpeech finish() {
-        if (!closed && buffered > 0) {
-            submit(buffer, buffered, bufferStartSample);
-            buffered = 0;
+        if (!closed) {
+            pieces.finish();
         }
-        List<RecognizedSpeech.Piece> pieces = new ArrayList<>(pending.size());
+        List<RecognizedSpeech.Piece> recognized = new ArrayList<>(pending.size());
         try {
             for (Future<RecognizedSpeech.Piece> future : pending) {
-                pieces.add(future.get());
+                recognized.add(future.get());
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -172,11 +174,10 @@ public final class OnDeviceTranscriber implements PcmDecoder.Sink, AutoCloseable
         }
         boolean wasClosed = closed;
         close();
-        return wasClosed ? null : RecognizedSpeech.join(pieces.isEmpty()
-                ? Collections.<RecognizedSpeech.Piece>emptyList() : pieces, OVERLAP_MS);
+        return wasClosed ? null : RecognizedSpeech.join(recognized);
     }
 
-    /** Stops the recognizers and frees the model. Safe to call more than once. */
+    /** Stops the recognisers and frees the model. Safe to call more than once. */
     @Override
     public void close() {
         if (pool.isShutdown()) {
@@ -184,19 +185,80 @@ public final class OnDeviceTranscriber implements PcmDecoder.Sink, AutoCloseable
         }
         closed = true;
         pool.shutdown();
-        try {
-            // Running recognizers stop at their next feed; wait for them before freeing the model.
-            for (Future<RecognizedSpeech.Piece> future : pending) {
+        // A running recogniser finishes its piece (a few seconds at most) and uses the model until
+        // then. An interrupt must not cut this wait short: the model would be freed under it.
+        boolean interrupted = false;
+        for (Future<RecognizedSpeech.Piece> future : pending) {
+            boolean done = false;
+            while (!done) {
                 try {
                     future.get();
+                    done = true;
+                } catch (InterruptedException e) {
+                    interrupted = true;
                 } catch (ExecutionException e) {
                     // Already reported by finish(), or irrelevant once closed.
-                    Log.d(TAG, "A recognizer ended with " + e.getCause());
+                    Log.d(TAG, "A recogniser ended with " + e.getCause());
+                    done = true;
                 }
             }
-        } catch (InterruptedException e) {
+        }
+        recognizer.release();
+        if (interrupted) {
             Thread.currentThread().interrupt();
         }
-        model.close();
+    }
+
+    /** The zipformer transducer, one CPU thread per piece; its sessions may run concurrently. */
+    private static final class SherpaRecognizer implements Recognizer {
+        /**
+         * onnxruntime otherwise holds on to the memory of the largest piece, once per recogniser,
+         * for the whole episode. Doing without costs a little speed; the words are the same.
+         */
+        private static final String SESSION_OPTIONS = "EnableCpuMemArena=0\n";
+
+        private final OfflineRecognizer recognizer;
+
+        SherpaRecognizer(@NonNull File modelDir) throws IOException {
+            // The library reads session options only from a file, and exits when it is missing.
+            File options = new File(modelDir, "session.cfg");
+            if (options.length() != SESSION_OPTIONS.length()) {
+                try (OutputStream out = new FileOutputStream(options)) {
+                    out.write(SESSION_OPTIONS.getBytes(StandardCharsets.US_ASCII));
+                }
+            }
+            OfflineTransducerModelConfig transducer = new OfflineTransducerModelConfig();
+            transducer.setEncoder(new File(modelDir, SpeechModel.ENCODER).getPath());
+            transducer.setDecoder(new File(modelDir, SpeechModel.DECODER).getPath());
+            transducer.setJoiner(new File(modelDir, SpeechModel.JOINER).getPath());
+            OfflineModelConfig model = new OfflineModelConfig();
+            model.setTransducer(transducer);
+            model.setTokens(new File(modelDir, SpeechModel.TOKENS).getPath());
+            model.setNumThreads(1);
+            model.setProvider("cpu:" + options.getPath());
+            OfflineRecognizerConfig config = new OfflineRecognizerConfig();
+            config.setModelConfig(model);
+            recognizer = new OfflineRecognizer(null, config);
+        }
+
+        @NonNull
+        @Override
+        public RecognizedSpeech.Piece recognize(@NonNull float[] samples, long startSample) {
+            OfflineStream stream = recognizer.createStream();
+            try {
+                stream.acceptWaveform(samples, SpeechPieces.RATE);
+                recognizer.decode(stream);
+                OfflineRecognizerResult result = recognizer.getResult(stream);
+                return RecognizedSpeech.Piece.of(startSample, result.getTokens(),
+                        result.getTimestamps());
+            } finally {
+                stream.release();
+            }
+        }
+
+        @Override
+        public void release() {
+            recognizer.release();
+        }
     }
 }

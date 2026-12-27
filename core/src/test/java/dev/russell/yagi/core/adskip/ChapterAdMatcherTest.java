@@ -33,6 +33,10 @@ public class ChapterAdMatcherTest {
                 "promotional message", "Commercial", "Commercials", "Midroll", "Mid-roll",
                 "MID-ROLL", "Preroll", "Pre-roll", "Break", "Sponsored by ACME",
                 "-- ADVERTISEMENT --", "[ad]", "Werbung / ad",
+                "Durex Ad", "AT&T Ad", "Ad 1", "AD BREAK 2", "Displate (Ad)", "Sandfly Security [ad]",
+                "Promo: Pop Culture Basement Podcast", "Commercial Break: ENDVR", "Sponsorship by ABMP",
+                "Ad - Shopify", "Sponsors: ElevenLabs | GiveWell", "Our Sponsor: EasyOptOuts!",
+                "Fall Cleanse Promo", "Xfinity Shield Ad Read", "Short break",
         };
         for (String title : positives) {
             assertTrue("expected a match for \"" + title + "\"",
@@ -47,7 +51,14 @@ public class ChapterAdMatcherTest {
                 "The Great Adventure", "Adam", "Adam and Eve", "Broadcast", "Broadcasting",
                 "Adaptation", "Adjacent", "Breaking news", "Breakfast", "Breakdown",
                 "Introduction", "Interview with Adam", "Sponge", "Commercialisation",
-                "Addendum", "Adoption", null, "", "   ",
+                "Addendum", "Adoption",
+                "Dr Amir Breaks Down the Three Main Attachment Styles", "Sam Roller Breaks",
+                "A commercial spa\u2019s dangerous valve arrangement", "Create The Ads",
+                "Advice when weight comes back after a break", "ADS-B flight track",
+                "Ads for Selling Your Plasma", "Breaking Down the \"Ad\"", "Google Ads vs Meta Ads",
+                "Gross Margins, Inventory Gluts, and Promotional Discipline",
+                "NFL Predictions (Polymarket ad)", "Using AI for Advertising",
+                "Sponsorships That Blur The Truth", null, "", "   ",
         };
         for (String title : negatives) {
             assertFalse("did not expect a match for \"" + title + "\"",
@@ -70,6 +81,16 @@ public class ChapterAdMatcherTest {
         assertEquals(AdSegment.Source.CHAPTER, segment.getSource());
         assertEquals(1f, segment.getConfidence(), 1e-6);
         assertEquals(7L, segment.getFeedItemId());
+    }
+
+    /** Money Stuff, "Lunch With Levine": the chapters mark ad slots and run on over the show. */
+    @Test
+    public void anAdChapterThatRunsForManyMinutesGivesNoSegment() {
+        List<Chapter> chapters = Arrays.asList(
+                chapter(0, "Lunch With Levine"),
+                chapter(1_466_788, "Ad Break 1"),
+                chapter(2_203_398, "AD BREAK 2"));
+        assertTrue(ChapterAdMatcher.match(chapters, 3_057_005, 1L).isEmpty());
     }
 
     @Test

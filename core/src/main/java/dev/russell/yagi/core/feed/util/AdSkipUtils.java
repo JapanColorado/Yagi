@@ -69,6 +69,7 @@ public final class AdSkipUtils {
                 return skipSelfPromo && segment.getConfidence() >= minConfidence;
             case DETECTED:
             case TRANSCRIPT:
+            case SPLICED:
             default:
                 return segment.getConfidence() >= minConfidence;
         }

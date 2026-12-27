@@ -13,10 +13,11 @@ import dev.russell.yagi.model.feed.AdSegment;
 /**
  * Reconciles ad segments coming from different sources into one sorted, non-overlapping list.
  *
- * <p>Four sources disagree in practice: the user's own marks, the publisher's chapter titles, the
- * reading of the transcript and the audio analysis. They are ranked MANUAL &gt; CHAPTER &gt;
- * TRANSCRIPT &gt; DETECTED, on the principle that a statement beats a label, a label beats what
- * was said, and what was said beats what it sounded like. The show's own promotions
+ * <p>Five sources disagree in practice: the user's own marks, the publisher's chapter titles, the
+ * seams in the downloaded file, the reading of the transcript and the audio analysis. They are
+ * ranked MANUAL &gt; CHAPTER &gt; SPLICED &gt; TRANSCRIPT &gt; DETECTED, on the principle that a
+ * statement beats a label, a label beats a seam, a seam beats what was said, and what was said
+ * beats what it sounded like. The show's own promotions
  * (SELF_PROMO) come last: they are not ads, and only fill gaps.
  *
  * <p>Within one source, overlapping or touching segments are unioned and keep the highest
@@ -80,8 +81,8 @@ public final class AdSegmentMerger {
         List<AdSegment> accepted = new ArrayList<>();
         // Highest rank first, so everything already accepted outranks what comes next.
         for (AdSegment.Source source : new AdSegment.Source[]{
-                AdSegment.Source.MANUAL, AdSegment.Source.CHAPTER, AdSegment.Source.TRANSCRIPT,
-                AdSegment.Source.DETECTED, AdSegment.Source.SELF_PROMO}) {
+                AdSegment.Source.MANUAL, AdSegment.Source.CHAPTER, AdSegment.Source.SPLICED,
+                AdSegment.Source.TRANSCRIPT, AdSegment.Source.DETECTED, AdSegment.Source.SELF_PROMO}) {
             List<AdSegment> tier = unionWithinSource(segments, source);
             for (AdSegment segment : tier) {
                 accepted.addAll(subtract(segment, accepted));

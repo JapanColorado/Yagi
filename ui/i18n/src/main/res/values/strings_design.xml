@@ -15,7 +15,7 @@
     <string name="speed_save_preset">Save as preset</string>
     <string name="playback_failed">Couldn\'t play the episode: %1$s</string>
     <string name="ad_detection_waiting">Waiting to start…</string>
-    <string name="ad_detection_reading">Reading the chapters and the transcript…</string>
+    <string name="ad_detection_reading">Checking the episode, its chapters and its transcript…</string>
     <string name="ad_detection_listening">Listening to the episode for ad breaks. This can take a few minutes.</string>
     <string name="ad_detection_transcribing">Transcribing the episode and listening for ad breaks. This can take several minutes.</string>
     <plurals name="ad_detection_done">
@@ -24,7 +24,7 @@
     </plurals>
     <string name="ad_detection_done_none">Done: no ads found</string>
     <string name="ad_detection_failed">Detection stopped before it finished. Try again.</string>
-    <string name="ad_detection_chapters_only">This episode is streamed and has no transcript, so only its chapter titles were checked. Download it to analyse the audio.</string>
+    <string name="ad_detection_chapters_only">Only the chapter titles were checked, because this episode is not downloaded and has no transcript. With ad skipping on, inserted ads are looked for while it plays. Download it for a full check.</string>
 
     <!-- The queue, next to the playlists -->
     <string name="queue_label">Queue</string>
@@ -47,9 +47,14 @@
     <!-- Settings > Ad skipping. The summary's %1$s is one of the choices below it. -->
     <string name="pref_ad_skip_delay_title">Wait before skipping</string>
     <string name="pref_ad_skip_delay_sum">How much of an ad plays before it is skipped, in case the show is still talking: %1$s</string>
+    <string name="pref_ad_skip_how_title">How ads are found</string>
+    <string name="pref_ad_skip_how_sum">Inserted ads: many podcast hosts splice ads into the MP3 file, and the joins show in it. Works for downloads and streams.\n\nAd chapters: chapters titled as ads or sponsors.\n\nAds the hosts read: found in the words of the episode. For most podcasts this needs a download. If a download can\'t be transcribed, the app listens for music under the ads instead, which is less reliable.\n\nA streamed episode is checked while it loads, and an ad is skipped once the ten minutes after its start have loaded. On mobile data the app loads up to 16 minutes ahead for this, and does not look for inserted ads if you resume more than 10 minutes in.\n\nAll of this happens on the phone, unless you add a Claude API key.</string>
     <string name="ad_skip_delay_none">None</string>
     <string name="ad_skip_delay_1">1 second</string>
     <string name="ad_skip_delay_2">2 seconds</string>
     <string name="ad_skip_delay_3">3 seconds</string>
     <string name="ad_skip_delay_5">5 seconds</string>
+
+    <!-- About: opens the licences of the parts other projects made -->
+    <string name="third_party_notices">Third-party licenses</string>
 </resources>
