@@ -129,6 +129,10 @@ public class MediaDownloadedHandler implements Runnable {
         if (item != null) {
             // Heard in the previous download: a new one may carry other inserted ads.
             GeneratedTranscripts.delete(context, Collections.singletonList(item.getId()));
+            // For the same reason nothing that was read from another file counts for this one: were
+            // it still marked as analysed, playing it would never start an analysis.
+            Prefs.forgetAdAnalysis(Collections.singletonList(media.getId()));
+            AdAnalysisWorker.refreshSpliced(media, Prefs.isAdSkipAnalyzeOnDownload());
         }
         if (item != null && Prefs.isAdSkipAnalyzeOnDownload()) {
             // Best effort: enqueue is a no-op when ad skipping is off for the app or this feed.

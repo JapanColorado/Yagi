@@ -5,6 +5,8 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -15,6 +17,7 @@ import dev.russell.yagi.core.adskip.AdAnalysisWorker;
 import dev.russell.yagi.core.adskip.SpliceAdDetector;
 import dev.russell.yagi.core.feed.util.AdSkipUtils;
 import dev.russell.yagi.core.storage.DBReader;
+import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent;
 import dev.russell.yagi.model.feed.AdSegment;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.playback.MediaType;
@@ -101,12 +104,18 @@ final class StreamAdFinder {
     }
 
     private void store(List<AdSegment> segments) {
+        stored = segments;
+        StreamAds.set(itemId, segments);
         FeedMedia media = DBReader.getFeedMedia(mediaId);
-        if (media == null || media.isDownloaded()) {
-            // Downloaded in the meantime: the stored segments are those of the download.
+        if (media == null) {
             return;
         }
-        stored = segments;
+        if (media.isDownloaded()) {
+            // Downloaded in the meantime: the stored segments are those of the download. The player
+            // takes this stream's from StreamAds.
+            EventBus.getDefault().post(new AdSegmentsChangedEvent(itemId));
+            return;
+        }
         AdAnalysisWorker.storeSpliced(itemId, segments);
     }
 }

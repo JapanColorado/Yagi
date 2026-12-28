@@ -14,6 +14,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -222,15 +223,23 @@ public class DBWriter {
             media.setDownloaded(false);
             media.setFile_url(null);
             media.setHasEmbeddedPicture(false);
+            final boolean stitched = media.getItem() != null && hasStitchedInAds(media.getItem().getId());
             Db adapter = Db.getInstance();
             adapter.open();
             adapter.setMedia(media);
-            if (media.getItem() != null) {
-                // Exact to this very file: the host may stitch other ads into the stream.
-                adapter.replaceAdSegments(media.getItem().getId(), AdSegment.Source.SPLICED,
-                        new ArrayList<>());
+            if (stitched) {
+                // Exact to this very file: the host stitches other ads into the stream or the next
+                // download. That moves everything after them, so what was heard in this file is at
+                // the wrong time there too.
+                for (AdSegment.Source source : FOUND_IN_FILE) {
+                    adapter.replaceAdSegments(media.getItem().getId(), source, new ArrayList<>());
+                }
             }
             adapter.close();
+            if (stitched) {
+                // Read the published transcript again, if there is one, when the episode is streamed.
+                Prefs.forgetAdAnalysis(Collections.singletonList(media.getId()));
+            }
 
             if (media.getId() == PlaybackPreferences.getCurrentlyPlayingFeedMediaId()) {
                 PlaybackPreferences.writeNoMediaPlaying();
@@ -1464,6 +1473,19 @@ public class DBWriter {
     // ---------------------------------------------------------------------------------------
     // Ad segments
     // ---------------------------------------------------------------------------------------
+
+    /** The segments that an analysis read from the downloaded file. */
+    private static final AdSegment.Source[] FOUND_IN_FILE = {AdSegment.Source.SPLICED,
+            AdSegment.Source.DETECTED, AdSegment.Source.TRANSCRIPT, AdSegment.Source.SELF_PROMO};
+
+    private static boolean hasStitchedInAds(final long feedItemId) {
+        for (AdSegment segment : DBReader.loadAdSegmentsOfFeedItem(feedItemId)) {
+            if (segment.getSource() == AdSegment.Source.SPLICED) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /**
      * Replaces the ad segments that one producer contributed for an episode. Segments from the

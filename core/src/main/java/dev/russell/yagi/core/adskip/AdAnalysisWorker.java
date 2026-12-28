@@ -163,7 +163,7 @@ public class AdAnalysisWorker extends Worker {
 
         // Ads stitched into the file show in its bytes. That takes a second, not minutes, and is
         // exact, so it too is published before anything slow starts.
-        List<AdSegment> spliced = downloaded ? findSpliced(filePath, item) : null;
+        List<AdSegment> spliced = downloaded ? findSpliced(filePath, item, this::isStopped) : null;
         List<AdSegment> adChapters = ChapterAdMatcher.match(chapters, media.getDuration(), item.getId());
         boolean enough = spliced != null && AdCombination.isEnough(adChapters, spliced)
                 && !getInputData().getBoolean(PARAM_THOROUGH, false) && !Prefs.isAdSkipSelfPromo();
@@ -335,14 +335,16 @@ public class AdAnalysisWorker extends Worker {
      * not be read or the run was stopped.
      */
     @Nullable
-    private List<AdSegment> findSpliced(@NonNull String filePath, @NonNull FeedItem item) {
+    private static List<AdSegment> findSpliced(@NonNull String filePath, @NonNull FeedItem item,
+                                               @NonNull Cancellation cancelled) {
         try {
-            List<AdSegment> found = SpliceAdDetector.detect(new File(filePath), this::isStopped)
+            List<AdSegment> found = SpliceAdDetector.detect(new File(filePath), cancelled)
                     .toSegments(item.getId());
             Log.i(TAG, "Found " + found.size() + " stitched-in breaks in " + item.getTitle());
-            return isStopped() ? null : found;
-        } catch (IOException e) {
-            Log.w(TAG, "Could not look for seams in " + item.getTitle() + ": " + e.getMessage());
+            return cancelled.isCancelled() ? null : found;
+        } catch (IOException | RuntimeException e) {
+            // A broken file must not take the download or the rest of the analysis down.
+            Log.w(TAG, "Could not look for seams in " + item.getTitle(), e);
             return null;
         }
     }
@@ -417,6 +419,45 @@ public class AdAnalysisWorker extends Worker {
         } catch (ExecutionException e) {
             Log.e(TAG, "Could not store the ad segments of " + media.getEpisodeTitle(), e);
             return false;
+        }
+    }
+
+    /**
+     * Replaces the episode's stitched-in ads with those of the file that was just downloaded: what
+     * is stored may come from a stream of the episode, or from an earlier download, and would skip
+     * the show in this one. The analysis does the same, but may have to wait for minutes behind
+     * others that transcribe, or for the battery to be charged. Takes about a second.
+     *
+     * <p>Stores an empty list when the file is not to be searched. Reads the file and the database
+     * on the caller's thread.
+     */
+    public static void refreshSpliced(@NonNull FeedMedia media, boolean search) {
+        FeedItem item = media.getItem();
+        String filePath = media.getFile_url();
+        if (item == null || filePath == null) {
+            return;
+        }
+        List<AdSegment> found = search && AdSkipUtils.isAdSkipEnabled(media)
+                ? findSpliced(filePath, item, Cancellation.NEVER) : null;
+        storeSpliced(item.getId(), found != null ? found : new ArrayList<>());
+    }
+
+    /**
+     * {@link #refreshSpliced} for a downloaded episode that starts to play before any analysis got
+     * to it, so that its stitched-in ads are skipped at once.
+     */
+    private static void findSplicedNow(long mediaId) {
+        FeedMedia media = DBReader.getFeedMedia(mediaId);
+        if (media == null || !media.isDownloaded() || media.getItem() == null
+                || media.getFile_url() == null || !new File(media.getFile_url()).exists()
+                || !segmentsOf(DBReader.loadAdSegmentsOfFeedItem(media.getItem().getId()),
+                        AdSegment.Source.SPLICED).isEmpty()) {
+            return;
+        }
+        List<AdSegment> found = findSpliced(media.getFile_url(), media.getItem(), Cancellation.NEVER);
+        // An analysis that finished meanwhile knows better: the words can overrule a seam.
+        if (found != null && !Prefs.isAdAnalyzed(mediaId)) {
+            storeSpliced(media.getItem().getId(), found);
         }
     }
 
@@ -518,6 +559,9 @@ public class AdAnalysisWorker extends Worker {
         final long itemId = item != null ? item.getId() : 0;
         final boolean pending = audioPending || readingPending;
         return Completable.fromAction(() -> {
+                    if (audioPending) {
+                        findSplicedNow(mediaId);
+                    }
                     if (pending || (maybeHeard && GeneratedTranscripts.exists(applicationContext, itemId))
                             || (wantsHearing && SpeechModel.isInstalled(applicationContext)
                                     && !GeneratedTranscripts.exists(applicationContext, itemId))) {
@@ -585,7 +629,7 @@ public class AdAnalysisWorker extends Worker {
      * Switches off every segment of {@code fresh} that replaces a switched-off segment of
      * {@code stored}: one of the same source that covers the same range.
      */
-    static void keepSwitchedOff(@NonNull List<AdSegment> stored, @NonNull List<AdSegment> fresh) {
+    public static void keepSwitchedOff(@NonNull List<AdSegment> stored, @NonNull List<AdSegment> fresh) {
         for (AdSegment segment : fresh) {
             for (AdSegment old : stored) {
                 if (!old.isEnabled() && old.getSource() == segment.getSource()
@@ -603,7 +647,7 @@ public class AdAnalysisWorker extends Worker {
      * (An analysis rarely lands on the very same millisecond twice.)
      */
     @NonNull
-    static List<AdSegment> withoutDismissed(@NonNull List<AdSegment> dismissed,
+    public static List<AdSegment> withoutDismissed(@NonNull List<AdSegment> dismissed,
                                             @NonNull List<AdSegment> fresh) {
         if (dismissed.isEmpty()) {
             return fresh;
@@ -659,6 +703,12 @@ public class AdAnalysisWorker extends Worker {
      * @return whether a run was queued (or one already queued is kept)
      */
     public static boolean enqueue(@NonNull Context context, long mediaId, boolean force) {
+        return enqueue(context, mediaId, force,
+                force ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP);
+    }
+
+    private static boolean enqueue(@NonNull Context context, long mediaId, boolean force,
+                                   @NonNull ExistingWorkPolicy existing) {
         if (!force && !shouldAnalyze(mediaId)) {
             return false;
         }
@@ -672,8 +722,7 @@ public class AdAnalysisWorker extends Worker {
                 .addTag(WORK_TAG)
                 .build();
         try {
-            WorkManager.getInstance(context).enqueueUniqueWork(workName(mediaId),
-                    force ? ExistingWorkPolicy.REPLACE : ExistingWorkPolicy.KEEP, request);
+            WorkManager.getInstance(context).enqueueUniqueWork(workName(mediaId), existing, request);
             return true;
         } catch (IllegalStateException e) {
             // WorkManager is not initialised: a unit test, or a process that never ran the
@@ -687,10 +736,13 @@ public class AdAnalysisWorker extends Worker {
      * {@link #enqueue} for an episode that has just been downloaded, by the download service while
      * it is still in the foreground. Call {@link #awaitForegroundStarts} before that service
      * leaves the foreground. Reads the database: call it off the main thread.
+     *
+     * <p>A run that is still queued or at work for this episode is replaced: it is about the stream,
+     * or about an earlier file, and keeping it would leave the new file unanalysed.
      */
     public static void enqueueAfterDownload(@NonNull Context context, long mediaId) {
         AWAITING_FOREGROUND.add(mediaId);
-        if (!enqueue(context, mediaId, false)) {
+        if (!enqueue(context, mediaId, false, ExistingWorkPolicy.REPLACE)) {
             foregroundAttempted(mediaId);
         }
     }

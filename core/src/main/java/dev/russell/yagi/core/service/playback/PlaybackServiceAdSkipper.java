@@ -15,6 +15,7 @@ import java.util.List;
 import dev.russell.yagi.core.adskip.AdAnalysisWorker;
 import dev.russell.yagi.core.adskip.ChapterAdMatcher;
 import dev.russell.yagi.core.feed.util.AdSkipUtils;
+import dev.russell.yagi.core.feed.util.VideoModeUtils;
 import dev.russell.yagi.core.pref.Prefs;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.event.adskip.AdSkipUndoEvent;
@@ -50,9 +51,10 @@ import io.reactivex.schedulers.Schedulers;
  * several sources, or spots back to back) are skipped as one, so a break costs one jump.
  *
  * <p>Three rules keep the feature from fighting the listener. A segment is only skipped when
- * playback <em>ran into</em> it, that is within {@link #ENTRY_WINDOW_MS} (scaled by the playback
- * speed) of the point where its skip is due; seeking into the middle of a segment is taken as
- * "I want to hear this" and suppresses it instead. A skipped stretch is suppressed immediately
+ * playback <em>ran into</em> it: it played on from before the segment without a jump
+ * ({@link #playedInto}), or is within {@link #ENTRY_WINDOW_MS} (scaled by the playback speed) of the
+ * point where the skip is due. Seeking into the middle of a segment is taken as "I want to hear this"
+ * and suppresses it instead. A skipped stretch is suppressed immediately
  * (as a time range, see {@link SuppressedRanges}), so undoing a skip cannot be undone again by the
  * next tick, by another segment of the same break, or by an analysis that replaces the segments
  * meanwhile. And going back into a stretch that was just skipped, with any rewind control (the
@@ -63,6 +65,11 @@ import io.reactivex.schedulers.Schedulers;
  * loaded (the feed's, the file's, the Podcasting 2.0 chapter file's or the description's), so
  * labelled breaks are skipped in streamed episodes and episodes analysed before their chapters
  * were known.
+ *
+ * <p>Ads that a host stitched in are only right for the bytes they were found in, and a stream and
+ * a download of one episode carry different ones. When playback goes on in the downloaded file
+ * everything is loaded afresh ({@link #onMediaChanged}); while a stream goes on after its episode was
+ * downloaded, the stream keeps its own ads ({@link #fitToStream}).
  *
  * <p>This class never shows UI. It posts {@link AdSkippedEvent} and the app layer decides whether
  * to show a snackbar with an Undo action.
@@ -110,6 +117,9 @@ class PlaybackServiceAdSkipper {
     /** Differences between two looks at the position that do not make a jump. */
     private static final long FOLLOW_SLACK_MS = 2500;
 
+    /** How long after playback starts or resumes the ticker looks at it for the first time. */
+    private static final long FIRST_LOOK_MS = 1000;
+
     /** Never seek to within this of the end of the episode; that is what skipping is for. */
     private static final long END_GUARD_MS = 1000;
 
@@ -122,17 +132,21 @@ class PlaybackServiceAdSkipper {
     /** The episode {@link #segments} belongs to, or 0 when nothing is loaded. */
     private long segmentsItemId = 0;
 
+    /** Whether {@link #segments} were loaded for a stream of the episode or for its file. */
+    private boolean segmentsStreamed;
+
     /** Stretches that must not be skipped again while this episode plays. */
     private final SuppressedRanges suppressed = new SuppressedRanges();
 
-    /** Where playback has run on from without a jump, or -1 before the first look. */
+    /**
+     * Where playback has run on from without a jump, or -1 before the first look. 0 after a change
+     * from the stream to the file: wherever that lands, the listener did not choose the place.
+     */
     private long playedFromMs = -1;
     private long lastPositionMs = -1;
     private long lastLookElapsedMs;
-
-    /** A segment that was found while playback, having come from before it, was already inside. */
-    @Nullable
-    private AdSegment foundInside;
+    /** Playback was paused since the last look, so the time in between was not played. */
+    private boolean pausedSinceLook;
 
     /** The last skip of this episode, for rewind-to-undo; null when there is none to undo. */
     @Nullable
@@ -175,7 +189,8 @@ class PlaybackServiceAdSkipper {
     /**
      * Loads the segments of a newly selected playable. Repeated calls for the episode that is
      * already loaded do nothing, so resuming playback does not forget which segments the user
-     * asked to keep.
+     * asked to keep; unless it now plays from its download instead of a stream, or the other way
+     * round: other segments fit then.
      */
     void onMediaChanged(@Nullable Playable playable) {
         long itemId = itemIdOf(playable);
@@ -183,11 +198,26 @@ class PlaybackServiceAdSkipper {
             reset();
             return;
         }
+        boolean streamed = service.isStreaming();
         if (itemId == segmentsItemId) {
-            return;
+            if (streamed == segmentsStreamed) {
+                return;
+            }
+            if (VideoModeUtils.isAudioOnlyDownload(playable)) {
+                // The file is the sound of the very same video: every time stays right.
+                segmentsStreamed = streamed;
+                load(itemId);
+                return;
+            }
+            Log.d(TAG, "Now playing " + (streamed ? "a stream" : "the download") + ", loading its ads");
+            boolean chosen = suppressed.contains(lastPositionMs);
+            reset();
+            playedFromMs = chosen ? -1 : 0;
+        } else {
+            reset();
         }
-        reset();
         segmentsItemId = itemId;
+        segmentsStreamed = streamed;
         load(itemId);
         enqueueAnalysisIfNeeded(playable);
         onChaptersLoaded(playable);
@@ -230,6 +260,11 @@ class PlaybackServiceAdSkipper {
         if (analysis != null) {
             service.addServiceDisposable(analysis);
         }
+    }
+
+    /** Playback was paused: the time until the next look is not time played. */
+    void onPlaybackPaused() {
+        pausedSinceLook = true;
     }
 
     /** Re-reads the segments of the current episode after they changed in the database. */
@@ -354,16 +389,13 @@ class PlaybackServiceAdSkipper {
             return;
         }
         followPlayback(position);
-        if (segments.isEmpty() || !AdSkipUtils.isAdSkipEnabled(playable)) {
+        if (segments.isEmpty() || isTailOfSkip(lastSkip, position)
+                || !AdSkipUtils.isAdSkipEnabled(playable)) {
             return;
         }
         float minConfidence = Prefs.getAdSkipMinConfidence();
-        AdSegment segment = dueLate(foundInside, suppressed, position, minConfidence,
-                Prefs.getAdSkipDelayMs());
-        if (segment == null) {
-            segment = findSegmentToSkip(segments, suppressed, position,
-                    service.getCurrentPlaybackSpeed(), minConfidence, Prefs.getAdSkipDelayMs());
-        }
+        AdSegment segment = findSegmentToSkip(segments, suppressed, position, playedFromMs,
+                service.getCurrentPlaybackSpeed(), minConfidence, Prefs.getAdSkipDelayMs());
         if (segment == null) {
             return;
         }
@@ -400,13 +432,15 @@ class PlaybackServiceAdSkipper {
     /** Notes whether playback ran on since the last look or jumped. */
     private void followPlayback(long positionMs) {
         long now = android.os.SystemClock.elapsedRealtime();
-        if (playedFromMs < 0 || isJump(lastPositionMs, positionMs, now - lastLookElapsedMs,
-                service.getCurrentPlaybackSpeed())) {
+        // Seeking forward during a long pause must not pass for playing on.
+        long played = pausedSinceLook ? FIRST_LOOK_MS : now - lastLookElapsedMs;
+        if (playedFromMs < 0 || lastPositionMs >= 0
+                && isJump(lastPositionMs, positionMs, played, service.getCurrentPlaybackSpeed())) {
             playedFromMs = positionMs;
-            foundInside = null;
         }
         lastPositionMs = positionMs;
         lastLookElapsedMs = now;
+        pausedSinceLook = false;
     }
 
     /** True when playback cannot have got from one position to the other in that time by playing. */
@@ -417,52 +451,22 @@ class PlaybackServiceAdSkipper {
     }
 
     /**
-     * The segment of {@code fresh} that playback is in the middle of although the listener did not
-     * choose to be there: it was not known ({@code known}) when playback ran into it. The ads at
-     * the start of a stream are found when it has already been playing for some seconds.
+     * True while the last stretch of a break that was just skipped plays, between where the skip
+     * landed and the end of the break. Playback is inside the segment then without having played
+     * into it, which must not be taken for the listener's wish to hear the ad.
      */
-    @Nullable
     @VisibleForTesting
-    static AdSegment foundInside(@NonNull List<AdSegment> known, @NonNull List<AdSegment> fresh,
-                                 long playedFromMs, long positionMs) {
-        for (AdSegment segment : fresh) {
-            if (playedFromMs < 0 || !segment.contains(positionMs)
-                    || playedFromMs > segment.getStartMs() + FOLLOW_SLACK_MS) {
-                continue;
-            }
-            boolean wasKnown = false;
-            for (AdSegment old : known) {
-                wasKnown |= old.contains(positionMs);
-            }
-            if (!wasKnown) {
-                return segment;
-            }
-        }
-        return null;
+    static boolean isTailOfSkip(@Nullable Skip skip, long positionMs) {
+        return skip != null && positionMs >= skip.toMs - 1000 && positionMs < skip.rangeEndMs;
     }
 
-    /** The segment of {@code loaded} with the range of {@code segment}, null when it is gone. */
-    @Nullable
-    private static AdSegment sameIn(@NonNull List<AdSegment> loaded, @Nullable AdSegment segment) {
-        for (AdSegment other : loaded) {
-            if (segment != null && other.getStartMs() == segment.getStartMs()
-                    && other.getEndMs() == segment.getEndMs()) {
-                return other;
-            }
-        }
-        return null;
-    }
-
-    /** {@code segment} if it is to be skipped now, wherever in it playback is. */
-    @Nullable
+    /**
+     * True when playback reached the inside of {@code segment} by playing on from before it, however
+     * long ago that was. The segment was found late then, or the ticker came late.
+     */
     @VisibleForTesting
-    static AdSegment dueLate(@Nullable AdSegment segment, @NonNull SuppressedRanges suppressed,
-                             long positionMs, float minConfidence, long delayMs) {
-        boolean due = segment != null && segment.isEnabled() && !suppressed.covers(segment)
-                && segment.contains(positionMs) && positionMs >= segment.getStartMs() + delayMs
-                && isLongEnoughToSkip(segment, delayMs)
-                && AdSkipUtils.meetsThreshold(segment, minConfidence);
-        return due ? segment : null;
+    static boolean playedInto(@NonNull AdSegment segment, long playedFromMs) {
+        return playedFromMs >= 0 && playedFromMs <= segment.getStartMs() + FOLLOW_SLACK_MS;
     }
 
     /** Seeks past a break, remembers the skip for Undo and announces it. */
@@ -579,6 +583,7 @@ class PlaybackServiceAdSkipper {
      * @param suppressed    stretches that are never skipped again; a segment the listener
      *                      seeked into the middle of is <em>added</em> here and then left alone
      * @param positionMs    the current playback position
+     * @param playedFromMs  where playback has run on from without a jump, -1 when not known
      * @param speed         the current playback speed; values that are not positive read as 1
      * @param minConfidence the confidence a detected segment needs, from the sensitivity setting
      * @param delayMs       how much of a segment plays before it is skipped, in media time
@@ -588,7 +593,8 @@ class PlaybackServiceAdSkipper {
     @VisibleForTesting
     static AdSegment findSegmentToSkip(@NonNull List<AdSegment> segments,
                                        @NonNull SuppressedRanges suppressed, long positionMs,
-                                       float speed, float minConfidence, long delayMs) {
+                                       long playedFromMs, float speed, float minConfidence,
+                                       long delayMs) {
         for (AdSegment segment : segments) {
             if (!segment.isEnabled() || suppressed.covers(segment)) {
                 continue;
@@ -610,7 +616,7 @@ class PlaybackServiceAdSkipper {
             }
             float effectiveSpeed = speed > 0 ? speed : 1f;
             long window = (long) (ENTRY_WINDOW_MS * effectiveSpeed);
-            if (positionMs - skipFrom <= window) {
+            if (positionMs - skipFrom <= window || playedInto(segment, playedFromMs)) {
                 return segment;
             }
             // The listener is in the middle of this segment without having played into it, so
@@ -678,8 +684,7 @@ class PlaybackServiceAdSkipper {
      */
     @VisibleForTesting
     static boolean isImplausiblyLong(@NonNull AdSegment segment, long durationMs) {
-        if (segment.getSource() == AdSegment.Source.MANUAL
-                || segment.getSource() == AdSegment.Source.CHAPTER) {
+        if (isExact(segment)) {
             return false;
         }
         return durationMs > 0 && segment.getDurationMs() * 2 > durationMs;
@@ -697,13 +702,12 @@ class PlaybackServiceAdSkipper {
         }
         Playable playable = service.getPlayable();
         long mediaId = playable instanceof FeedMedia && service.isStreaming() ? ((FeedMedia) playable).getId() : 0;
-        segmentLoader = Single.fromCallable(() -> loadSegments(itemId, mediaId))
+        List<AdSegment> known = segments;
+        segmentLoader = Single.fromCallable(() -> loadSegments(itemId, mediaId, known))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(loaded -> {
                     if (itemId == segmentsItemId) {
-                        AdSegment inside = foundInside(segments, loaded, playedFromMs, lastPositionMs);
-                        foundInside = inside != null ? inside : sameIn(loaded, foundInside);
                         segments = loaded;
                         service.customActions.refreshIfChanged();
                     }
@@ -712,25 +716,68 @@ class PlaybackServiceAdSkipper {
     }
 
     /**
-     * The stored segments. What was found between the seams of a download does not fit a stream of
-     * the episode that was started before the download was finished: the ads differ.
+     * The segments to skip: the stored ones, except for a stream that goes on after its episode was
+     * downloaded, see {@link #fitToStream}.
      *
      * @param streamedMediaId the media that is being streamed, 0 when a file is played
+     * @param known           the segments in use until now
      */
     @NonNull
-    private static List<AdSegment> loadSegments(long itemId, long streamedMediaId) {
+    private static List<AdSegment> loadSegments(long itemId, long streamedMediaId,
+                                                @NonNull List<AdSegment> known) {
         List<AdSegment> stored = DBReader.loadAdSegmentsOfFeedItem(itemId);
         FeedMedia media = streamedMediaId != 0 ? DBReader.getFeedMedia(streamedMediaId) : null;
-        if (media == null || !media.isDownloaded()) {
+        if (media == null || !media.isDownloaded() || media.isContentUri()
+                || media.isAudioOnlyDownload()) {
             return stored;
         }
-        List<AdSegment> fitting = new ArrayList<>();
+        return fitToStream(stored, DBReader.loadDismissedAdSegmentsOfFeedItem(itemId), known,
+                StreamAds.of(itemId));
+    }
+
+    /**
+     * The segments of a stream whose episode has been downloaded meanwhile. What is stored from
+     * then on was found in the download, where the host put other ads, so that everything after the
+     * first of them is at another time. Of the stored segments only the chapters' and the
+     * listener's own are taken; the stitched-in ads are those of this stream, and the guesses are
+     * the ones known before the download was finished.
+     *
+     * @param stored    the segments in the database, the download's
+     * @param dismissed the ranges the listener deleted
+     * @param known     the segments in use until now, the stream's
+     * @param stitched  the ads found in the stream itself so far
+     */
+    @NonNull
+    @VisibleForTesting
+    static List<AdSegment> fitToStream(@NonNull List<AdSegment> stored,
+                                       @NonNull List<AdSegment> dismissed,
+                                       @NonNull List<AdSegment> known,
+                                       @NonNull List<AdSegment> stitched) {
+        List<AdSegment> own = new ArrayList<>();
+        for (AdSegment segment : stitched) {
+            own.add(new AdSegment(segment.getFeedItemId(), segment.getStartMs(), segment.getEndMs(),
+                    segment.getSource(), segment.getConfidence()));
+        }
+        AdAnalysisWorker.keepSwitchedOff(known, own);
+        for (AdSegment segment : known) {
+            if (segment.getSource() != AdSegment.Source.SPLICED && !isExact(segment)) {
+                own.add(segment);
+            }
+        }
+        List<AdSegment> fitting = new ArrayList<>(AdAnalysisWorker.withoutDismissed(dismissed, own));
         for (AdSegment segment : stored) {
-            if (segment.getSource() != AdSegment.Source.SPLICED) {
+            if (isExact(segment)) {
                 fitting.add(segment);
             }
         }
+        Collections.sort(fitting, (a, b) -> Long.compare(a.getStartMs(), b.getStartMs()));
         return fitting;
+    }
+
+    /** True for segments that somebody stated rather than an analysis found. */
+    private static boolean isExact(@NonNull AdSegment segment) {
+        return segment.getSource() == AdSegment.Source.MANUAL
+                || segment.getSource() == AdSegment.Source.CHAPTER;
     }
 
     private void reset() {
@@ -748,7 +795,7 @@ class PlaybackServiceAdSkipper {
         lastSkip = null;
         playedFromMs = -1;
         lastPositionMs = -1;
-        foundInside = null;
+        pausedSinceLook = false;
     }
 
     @Nullable
