@@ -3,6 +3,7 @@ package dev.russell.yagi.core.service.playback;
 import static org.junit.Assert.assertEquals;
 
 import android.app.Application;
+import android.content.Context;
 
 import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
@@ -55,6 +56,10 @@ public class PlaybackServiceAdSkipperSourceTest {
         private boolean streaming;
         private int position;
         private final List<Integer> seeks = new ArrayList<>();
+
+        FakeService(Context context) {
+            attachBaseContext(context);
+        }
 
         @Override
         public Playable getPlayable() {
@@ -115,7 +120,7 @@ public class PlaybackServiceAdSkipperSourceTest {
         mediaId = media.getId();
         // No analysis is to be queued by these tests.
         Prefs.markAdAnalyzed(mediaId);
-        service = new FakeService();
+        service = new FakeService(context);
     }
 
     @After
