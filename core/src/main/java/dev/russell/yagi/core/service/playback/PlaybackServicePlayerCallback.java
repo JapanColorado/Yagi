@@ -86,6 +86,7 @@ class PlaybackServicePlayerCallback implements PlaybackServiceMediaPlayer.PSMPCa
                 service.taskManager.startChapterLoader(newInfo.playable);
                 break;
             case PAUSED:
+                service.adSkipper.onPlaybackPaused();
                 service.updateNotificationAndMediaSession(newInfo.playable);
                 if (!PlaybackService.isCasting()) {
                     service.stateManager.stopForeground(!Prefs.isPersistNotify());

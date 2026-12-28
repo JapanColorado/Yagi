@@ -38,6 +38,16 @@ final class SuppressedRanges {
         return false;
     }
 
+    /** True when {@code positionMs} lies in a suppressed range. */
+    boolean contains(long positionMs) {
+        for (long[] range : ranges) {
+            if (positionMs >= range[0] && positionMs < range[1]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     boolean isEmpty() {
         return ranges.isEmpty();
     }

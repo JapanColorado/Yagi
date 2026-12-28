@@ -206,7 +206,7 @@ play). How much of the start plays is the user's choice, "Wait before skipping" 
 skipping (`Prefs.adSkipDelayMs`, 0 to 5 s, default 3; episode time, so shorter at higher speeds, plus up
 to a second until the ticker comes round). The end (`END_MARGIN_MS`; 0.3 s, `SPLICED_END_MARGIN_MS`, where a seam in the file marks it) and the gap that joins segments
 into one break (`CHAIN_GAP_MS`) are fixed and do not follow that setting. It only skips when
-playback *entered* the segment within a 3 s window after that wait, treats a seek into the middle
+playback ran into the segment (played on from before it, `playedInto`, or is within 3 s after that wait), treats a seek into the middle
 as "let it play", and jumps over a whole break at once (`chainEnd`: segments that would be skipped and
 start within 6 s of the previous one's end). It posts `AdSkippedEvent` (the app shows a 10 s Undo
 snackbar and answers with `AdSkipUndoEvent`) and never shows UI itself. Undo works on time ranges
@@ -227,7 +227,8 @@ file into separately encoded pieces (the padding bit of a constant-bitrate encod
 cycle that breaks at a join and resumes exactly where the show goes on; header flags, the bit
 reservoir and the filler bytes between frames add evidence), and the detector decides which pieces
 are the show. It is right to a fraction of a second, but only for this very file, so
-`DBWriter.deleteFeedMediaSynchronous` clears these segments with the download. It says nothing about
+`DBWriter.deleteFeedMediaSynchronous` clears these segments with the download, and with them what was
+heard in that file. It says nothing about
 ads that are part of the recording (host reads), M4A files, or hosts that encode the episode anew
 after inserting; `Result.seamless` means one encoder run, not "no ads". A show opening uploaded as a
 file of its own can look inserted. `AdAnalysisWorker` runs it first and stores its findings at once.
@@ -241,9 +242,12 @@ reached come straight from the network, and playback returns to the file when it
 `StreamAdFinder` runs `SpliceAdDetector.detectWhileLoading` over it. A break is believed once 10 minutes
 of the file after its start are there (`SETTLED_MS`; five are too few), so `PlaybackServiceAdSkipper`
 also skips a break that is found while playback, having come from before it, is already inside
-(`foundInside`). The segments fit this one stream: the next stream of the episode clears them first, a
-file of another length does too (`StreamFile.checkLength`), and `loadSegments` leaves out a download's
-seams while a stream still plays. Without a known length, or when it is no MP3, it plays as it did before.
+(`playedInto`). The segments fit this one stream: the next stream of the episode clears them first, a
+file of another length does too (`StreamFile.checkLength`). When the episode is downloaded while the
+stream plays on, the database holds the download's segments from then on; the player keeps the stream's
+own (`StreamAds`, `PlaybackServiceAdSkipper.fitToStream`) until playback goes on in the file, and then
+loads everything afresh (`onMediaChanged` compares the source, not just the episode). `MediaDownloadedHandler`
+looks for seams itself (`AdAnalysisWorker.refreshSpliced`), as the analysis may have to wait behind others. Without a known length, or when it is no MP3, it plays as it did before.
 Never find ads by comparing two downloads of an episode: that method is patented.
 
 Transcripts are another source, and the only one that sees host-read ads without music. When an episode has a timed `<podcast:transcript>`

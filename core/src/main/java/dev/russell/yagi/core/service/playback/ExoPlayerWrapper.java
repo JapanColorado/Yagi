@@ -295,6 +295,7 @@ public class ExoPlayerWrapper implements IPlayer {
             throws IllegalArgumentException, IllegalStateException {
         Log.d(TAG, "setDataSource -> " + s);
         closeStreamFile();
+        StreamAds.forget();
         setMediaSource(new DefaultDataSourceFactory(context, null, httpDataSourceFactory(user, password)), s);
     }
 

@@ -237,6 +237,10 @@ public class AdSegmentStorageTest {
         await(DBWriter.replaceAdSegments(item.getId(), AdSegment.Source.SPLICED,
                 Collections.singletonList(
                         new AdSegment(item.getId(), 10_000, 40_000, AdSegment.Source.SPLICED, 0.95f))));
+        await(DBWriter.replaceAdSegments(item.getId(), AdSegment.Source.TRANSCRIPT,
+                Collections.singletonList(
+                        new AdSegment(item.getId(), 80_000, 99_000, AdSegment.Source.TRANSCRIPT, 0.9f))));
+        Prefs.markAdAnalyzed(media.getId());
         await(DBWriter.addAdSegment(
                 new AdSegment(item.getId(), 50_000, 60_000, AdSegment.Source.MANUAL, 1f)));
         assertEquals(AdSegment.Source.SPLICED,
@@ -247,6 +251,27 @@ public class AdSegmentStorageTest {
         assertFalse(file.exists());
         assertEquals("the stream may carry other ads at other times",
                 AdSegment.Source.MANUAL, onlySegment(item.getId()).getSource());
+        assertFalse("the next file has to be analysed itself", Prefs.isAdAnalyzed(media.getId()));
+    }
+
+    @Test
+    public void whatWasHeardInAFileWithoutSeamsStaysWhenItIsDeleted() throws Exception {
+        File file = File.createTempFile("episode", ".mp3");
+        Feed feed = subscribedFeed("Plain feed", "https://example.com/plain.xml");
+        FeedItem item = item(feed, "Plain episode");
+        FeedMedia media = new FeedMedia(item, "https://example.com/plain.mp3", 1, "audio/mpeg");
+        media.setFile_url(file.getPath());
+        media.setDownloaded(true);
+        item.setMedia(media);
+        feed.setItems(new ArrayList<>(Collections.singletonList(item)));
+        await(DBWriter.addNewFeed(context, feed));
+        await(DBWriter.replaceAdSegments(item.getId(), AdSegment.Source.TRANSCRIPT,
+                Collections.singletonList(
+                        new AdSegment(item.getId(), 80_000, 99_000, AdSegment.Source.TRANSCRIPT, 0.9f))));
+
+        await(DBWriter.deleteFeedMediaOfItem(context, media.getId()));
+
+        assertEquals(AdSegment.Source.TRANSCRIPT, onlySegment(item.getId()).getSource());
     }
 
     private FeedItem storedItem(String title) throws Exception {
