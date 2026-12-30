@@ -683,6 +683,9 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
         lateinit var lockS: SwitchCompat
         var lastIsLocked = false
         var lastIsQueueKeepSorted = false
+
+        /** Whether a sort was picked here: opening the dialog to lock the list must not sort it. */
+        private var sortPicked = false
         fun openDialog() {
             val lastSortOrder = Prefs.getListSortOrder(listId)
             selectedIndex = lastSortOrder.groupIndex
@@ -715,6 +718,7 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
             lockS.setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { buttonView, isChecked -> })
             orderGroup = layout.findViewById(R.id.order_group)
             orderGroup.check(if (!isDesc) R.id.asc_button else R.id.desc_button)
+            orderGroup.addOnButtonCheckedListener { _, _, _ -> sortPicked = true }
             val recyclerView = layout.findViewById<RecyclerView>(R.id.orders)
             //https://github.com/BelooS/ChipsLayoutManager
             val chipsLayoutManager = ChipsLayoutManager.newBuilder(context).build()
@@ -730,11 +734,14 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
             dialog.setView(layout)
             dialog.setTitle(R.string.sort)
             dialog.setPositiveButton(android.R.string.ok) { dialog, which ->
+                val sort = sortPicked || (keepSortS.isChecked && !lastIsQueueKeepSorted)
                 updateKeepSort()
                 toggleQueueLock()
-                val baseIndex =
-                    if (orderGroup.getCheckedButtonId() == R.id.asc_button) ASC_INDEX else DESC_INDEX
-                setSortOrder(sortValues[selectedIndex * 2 + baseIndex])
+                if (sort) {
+                    val baseIndex =
+                        if (orderGroup.getCheckedButtonId() == R.id.asc_button) ASC_INDEX else DESC_INDEX
+                    setSortOrder(sortValues[selectedIndex * 2 + baseIndex])
+                }
                 recyclerAdapter?.updateDragDropEnabled()
             }
             dialog.setNegativeButton(R.string.cancel_label, null)
@@ -747,7 +754,7 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
                 return
             }
             val keepSortedNew = keepSortS.isChecked
-            // the sort itself follows right after this
+            // turning it on also sorts, right after this
             Prefs.setListKeepSorted(listId, keepSortedNew)
         }
 
@@ -805,6 +812,7 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
                         return@setOnClickListener
                     }
                     selectedIndex = CHOICES[pos]
+                    sortPicked = true
                     adapter.notifyDataSetChanged()
                 }
             }
