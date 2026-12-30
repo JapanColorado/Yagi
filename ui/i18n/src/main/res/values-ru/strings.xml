@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Завершены</string>
   <string name="downloads_log_label">Журнал</string>
   <string name="subscriptions_label">Подписки</string>
-  <string name="subscriptions_list_label">Перечень подписок</string>
   <string name="cancel_download_label">Отменить загрузку</string>
   <string name="playback_history_label">История</string>
   <string name="gpodnet_main_label">gpodder.net</string>

@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Valmis</string>
   <string name="downloads_log_label">Loki</string>
   <string name="subscriptions_label">Tilaukset</string>
-  <string name="subscriptions_list_label">Tilauslista</string>
   <string name="cancel_download_label">Peruuta lataus</string>
   <string name="playback_history_label">Soittohistoria</string>
   <string name="gpodnet_main_label">gpodder.net</string>

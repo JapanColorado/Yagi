@@ -581,7 +581,7 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
         val shownId = listId
         disposable = Observable.fromCallable {
             val items = PlaybackOrder.itemsInPlayOrder(shownId)
-            val place = if (shownId == Playlist.QUEUE_ID) 0 else PlaybackPreferences.getPlaylistResume(shownId)
+            val place = if (shownId == Playlist.QUEUE_ID) 0L else PlaybackPreferences.getPlaylistResume(shownId)
             Content(items, PlaybackOrder.isShuffled(shownId), items.any { it.id == place })
         }
             .subscribeOn(Schedulers.io())

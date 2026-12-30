@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Complete</string>
   <string name="downloads_log_label">Jurnal</string>
   <string name="subscriptions_label">Abonamente</string>
-  <string name="subscriptions_list_label">Listă Abonamente</string>
   <string name="cancel_download_label">Anulează descărcarea</string>
   <string name="playback_history_label">Istorie ascultare</string>
   <string name="gpodnet_main_label">gpodder.net</string>

@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Fullført</string>
   <string name="downloads_log_label">Logg</string>
   <string name="subscriptions_label">Abonnementer</string>
-  <string name="subscriptions_list_label">Abonnementliste</string>
   <string name="cancel_download_label">Avbryt nedlastingen</string>
   <string name="playback_history_label">Avspillingshistorikk</string>
   <string name="gpodnet_main_label">gpodder.net</string>

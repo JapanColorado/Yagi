@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Končano</string>
   <string name="downloads_log_label">Dnevnik</string>
   <string name="subscriptions_label">Naročnine</string>
-  <string name="subscriptions_list_label">Seznam naročnin</string>
   <string name="cancel_download_label">Prekliči\Prenose</string>
   <string name="playback_history_label">Zgodovina predvajanja</string>
   <string name="gpodnet_main_label">gpodder.net</string>

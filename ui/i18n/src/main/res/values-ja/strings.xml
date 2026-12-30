@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">完了</string>
   <string name="downloads_log_label">ログ</string>
   <string name="subscriptions_label">購読</string>
-  <string name="subscriptions_list_label">購読リスト</string>
   <string name="cancel_download_label">ダウンロードをキャンセル</string>
   <string name="playback_history_label">再生履歴</string>
   <string name="gpodnet_main_label">gpodder.net</string>

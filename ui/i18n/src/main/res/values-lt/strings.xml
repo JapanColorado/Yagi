@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Užbaigti</string>
   <string name="downloads_log_label">Žurnalas</string>
   <string name="subscriptions_label">Prenumeratos</string>
-  <string name="subscriptions_list_label">Prenumeratų sąrašas</string>
   <string name="cancel_download_label">Atšaukti atsiuntimą</string>
   <string name="playback_history_label">Atkūrimo istorija</string>
   <string name="gpodnet_main_label">gpodder.net</string>

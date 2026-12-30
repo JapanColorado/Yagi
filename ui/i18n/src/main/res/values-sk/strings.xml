@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Dokončené</string>
   <string name="downloads_log_label">Záznam</string>
   <string name="subscriptions_label">Odbery</string>
-  <string name="subscriptions_list_label">Zoznam odberov</string>
   <string name="cancel_download_label">Zrušiť sťahovanie</string>
   <string name="playback_history_label">História prehrávania</string>
   <string name="gpodnet_main_label">gpodder.net</string>

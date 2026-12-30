@@ -16,7 +16,6 @@
   <string name="downloads_completed_label">已完成</string>
   <string name="downloads_log_label">日誌</string>
   <string name="subscriptions_label">訂閱</string>
-  <string name="subscriptions_list_label">訂閱列表</string>
   <string name="cancel_download_label">取消下載</string>
   <string name="playback_history_label">播放歷史</string>
   <string name="gpodnet_main_label">gpodder.net</string>

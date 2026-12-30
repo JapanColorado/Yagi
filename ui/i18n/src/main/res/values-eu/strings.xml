@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Osatuta</string>
   <string name="downloads_log_label">Jarduera</string>
   <string name="subscriptions_label">Harpidetzak</string>
-  <string name="subscriptions_list_label">Harpidetza zerrenda</string>
   <string name="cancel_download_label">Deskarga ezeztatu</string>
   <string name="playback_history_label">Erreprodukzio historia</string>
   <string name="gpodnet_main_label">gpodder.net</string>

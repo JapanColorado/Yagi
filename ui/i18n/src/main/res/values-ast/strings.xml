@@ -16,7 +16,6 @@
   <string name="downloads_completed_label">Completóse</string>
   <string name="downloads_log_label">Rexistru</string>
   <string name="subscriptions_label">Soscripciones</string>
-  <string name="subscriptions_list_label">Llista de soscripciones</string>
   <string name="cancel_download_label">Encaboxar la descarga</string>
   <string name="playback_history_label">Historial de reproducción</string>
   <string name="gpodnet_main_label">gpodder.net</string>

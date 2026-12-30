@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Voltooid</string>
   <string name="downloads_log_label">Logboek</string>
   <string name="subscriptions_label">Abonnementen</string>
-  <string name="subscriptions_list_label">Abonnementenlijst</string>
   <string name="cancel_download_label">Download afbreken</string>
   <string name="playback_history_label">Afspeelgeschiedenis</string>
   <string name="gpodnet_main_label">gpodder.net</string>

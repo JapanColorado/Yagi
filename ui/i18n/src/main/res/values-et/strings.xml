@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Lõpetatud</string>
   <string name="downloads_log_label">Logi</string>
   <string name="subscriptions_label">Tellimused</string>
-  <string name="subscriptions_list_label">Tellimuste nimekiri</string>
   <string name="cancel_download_label">Katkesta allalaadimine</string>
   <string name="playback_history_label">Esitamise ajalugu</string>
   <string name="gpodnet_main_label">gpodder.net</string>

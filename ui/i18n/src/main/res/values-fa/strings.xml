@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">تکمیل‌شده</string>
   <string name="downloads_log_label">گزارش</string>
   <string name="subscriptions_label">اشتراک‌ها</string>
-  <string name="subscriptions_list_label">فهرست اشتراک‌ها</string>
   <string name="cancel_download_label">لغو بارگیری</string>
   <string name="playback_history_label">تاریخچهٔ پخش</string>
   <string name="gpodnet_main_label">gpodder.net</string>

@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Terminé</string>
   <string name="downloads_log_label">Journal</string>
   <string name="subscriptions_label">Abonnements</string>
-  <string name="subscriptions_list_label">Liste des abonnements</string>
   <string name="cancel_download_label">Annuler le téléchargement</string>
   <string name="playback_history_label">Journal de lecture</string>
   <string name="gpodnet_main_label">gpodder.net</string>

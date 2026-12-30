@@ -18,7 +18,6 @@
   <string name="download_notification_title_episodes">正在下载单集</string>
   <string name="downloads_log_label">日志</string>
   <string name="subscriptions_label">订阅</string>
-  <string name="subscriptions_list_label">订阅列表</string>
   <string name="cancel_download_label">取消下载</string>
   <string name="playback_history_label">播放历史</string>
   <string name="gpodnet_main_label">gpodder.net</string>
