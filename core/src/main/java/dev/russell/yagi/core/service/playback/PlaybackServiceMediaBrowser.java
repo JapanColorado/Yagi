@@ -16,6 +16,7 @@ import java.util.List;
 
 import dev.russell.yagi.core.R;
 import dev.russell.yagi.core.storage.DBReader;
+import dev.russell.yagi.core.storage.PlaybackOrder;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedItemFilter;
@@ -137,10 +138,12 @@ class PlaybackServiceMediaBrowser {
             throws InterruptedException {
         List<MediaBrowserCompat.MediaItem> mediaItems = new ArrayList<>();
         if (parentId.equals(service.getResources().getString(R.string.app_name))) {
+            String queueName = service.getResources().getString(R.string.queue_label);
+            mediaItems.add(createBrowsableMediaItem(PLAYLIST_ID_PREFIX + Playlist.QUEUE_ID, queueName,
+                    R.drawable.ic_queue, DBReader.getQueueIDList().size()));
             for (Playlist playlist : DBReader.getPlaylists()) {
                 mediaItems.add(createBrowsableMediaItem(PLAYLIST_ID_PREFIX + playlist.getId(),
-                        playlist.getDisplayName(service.getResources().getString(R.string.queue_label)),
-                        R.drawable.ic_playlist, playlist.getSize()));
+                        playlist.getDisplayName(queueName), R.drawable.ic_playlist, playlist.getSize()));
             }
             mediaItems.add(createBrowsableMediaItem(R.string.downloads_label, R.drawable.ic_download,
                     DBReader.getDownloadedItems().size()));
@@ -157,7 +160,7 @@ class PlaybackServiceMediaBrowser {
         long playlistId = Playlist.NO_PLAYLIST;
         if (parentId.startsWith(PLAYLIST_ID_PREFIX)) {
             playlistId = Long.parseLong(parentId.substring(PLAYLIST_ID_PREFIX.length()));
-            feedItems = DBReader.getPlaylistItems(playlistId);
+            feedItems = PlaybackOrder.itemsInPlayOrder(playlistId);
         } else if (parentId.equals(service.getResources().getString(R.string.downloads_label))) {
             feedItems = DBReader.getDownloadedItems();
         } else if (parentId.equals(service.getResources().getString(R.string.episodes_label))) {

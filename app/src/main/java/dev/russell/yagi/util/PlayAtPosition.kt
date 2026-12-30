@@ -1,8 +1,5 @@
 package dev.russell.yagi.util
 
-import dev.russell.yagi.actionbuttons.PlayActionButton
-import dev.russell.yagi.actionbuttons.PlayLocalActionButton
-import dev.russell.yagi.actionbuttons.StreamActionButton
 import dev.russell.yagi.core.pref.PlaybackPreferences
 import dev.russell.yagi.core.service.playback.PlaybackService
 import dev.russell.yagi.core.storage.DBReader
@@ -10,6 +7,7 @@ import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.util.BookmarkUtils
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.model.feed.FeedItem
+import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.playback.base.PlayerStatus
 import android.app.Activity
 import android.util.Log
@@ -64,18 +62,8 @@ object PlayAtPosition {
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
-                { activity()?.let { startPlayback(it, item) } },
+                { activity()?.let { PlaylistPlayback.play(it, item, Playlist.NO_PLAYLIST) } },
                 { error: Throwable -> Log.e(TAG, "could not store the start position", error) }
             )
-    }
-
-    private fun startPlayback(activity: Activity, item: FeedItem) {
-        val media = item.media ?: return
-        val button = when {
-            item.feed?.isLocalFeed == true -> PlayLocalActionButton(item)
-            media.isDownloaded -> PlayActionButton(item)
-            else -> StreamActionButton(item)
-        }
-        button.onClick(activity)
     }
 }

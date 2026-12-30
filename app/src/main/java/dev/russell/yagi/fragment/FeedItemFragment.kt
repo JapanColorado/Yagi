@@ -21,7 +21,6 @@ import dev.russell.yagi.event.PlayerStatusEvent
 import dev.russell.yagi.event.UnreadItemsUpdateEvent
 import dev.russell.yagi.event.playback.PlaybackPositionEvent
 import dev.russell.yagi.model.feed.FeedItem
-import dev.russell.yagi.util.PlaylistPlayback
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.model.feed.Person
 import dev.russell.yagi.model.feed.Soundbite
@@ -121,13 +120,7 @@ class FeedItemFragment : Fragment() {
         })
         registerForContextMenu(binding.webvDescription)
         binding.imgvCover.setOnClickListener(View.OnClickListener { v: View? -> openPodcast() })
-        binding.butAction1.setOnClickListener {
-            val action = actionButton1
-            if (action is PlayActionButton || action is StreamActionButton || action is PlayLocalActionButton) {
-                item?.let { PlaylistPlayback.onStart(requireArguments().getLong(ARG_PLAYLIST_ID), it) }
-            }
-            action?.onClick(activity)
-        }
+        binding.butAction1.setOnClickListener { actionButton1?.onClick(activity) }
         binding.butAction2.setOnClickListener { actionButton2?.onClick(activity) }
         binding.skeletonLayout.showSkeleton()
 
@@ -302,14 +295,16 @@ class FeedItemFragment : Fragment() {
             actionButton2 = VisitWebsiteActionButton(item)
             binding.progbarPlayed.setVisibility(View.GONE)
         } else {
+            // the queue or playlist this page was opened from
+            val listId = requireArguments().getLong(ARG_PLAYLIST_ID)
             actionButton1 = if (FeedItemUtil.isCurrentlyPlaying(media)) {
                 PauseActionButton(item)
             } else if (item.feed.isLocalFeed) {
-                PlayLocalActionButton(item)
+                PlayLocalActionButton(item, listId)
             } else if (media.isDownloaded) {
-                PlayActionButton(item)
+                PlayActionButton(item, listId)
             } else {
-                StreamActionButton(item)
+                StreamActionButton(item, listId)
             }
             actionButton2 = if (DownloadService.isDownloadingFile(media.download_url)) {
                 CancelDownloadActionButton(item)

@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Завершены</string>
   <string name="downloads_log_label">Журнал</string>
   <string name="subscriptions_label">Подписки</string>
-  <string name="subscriptions_list_label">Перечень подписок</string>
   <string name="cancel_download_label">Отменить загрузку</string>
   <string name="playback_history_label">История</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Описание</string>
   <string name="shownotes_label">Примечания к выпуску</string>
   <string name="shownotes_contentdescription">чтобы прочесть примечания проведите вверх</string>
-  <string name="episodes_suffix">\u0020выпуск(ов)</string>
   <string name="close_label">Закрыть</string>
   <string name="retry_label">Повторить</string>
   <string name="auto_download_label">Добавить в автозагрузки</string>
@@ -319,7 +317,6 @@
   <string name="speed_presets">Заготовки</string>
   <string name="preset_already_exists">%1$.2fx такая заготовка уже есть.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Нет выпусков в очереди</string>
     <string name="no_shownotes_label">Этот выпуск не содержит примечаний.</string>
   <string name="no_comp_downloads_head_label">Нет загруженных выпусков</string>
   <string name="no_log_downloads_head_label">Нет журнала загрузки</string>

@@ -217,7 +217,7 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
         tabs.visibility = if (pages.size > 1) View.VISIBLE else View.GONE
     }
 
-    private fun showPage(page: PlayerPage, smooth: Boolean = true) {
+    internal fun showPage(page: PlayerPage, smooth: Boolean = true) {
         val index = pages.indexOf(page)
         if (index >= 0) {
             binding?.pager?.setCurrentItem(index, smooth)

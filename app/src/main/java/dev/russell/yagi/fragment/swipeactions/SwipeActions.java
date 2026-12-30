@@ -24,6 +24,7 @@ import dev.russell.yagi.dialog.SwipeActionsDialog;
 import dev.russell.yagi.fragment.EpisodesFragment;
 import dev.russell.yagi.fragment.FavoriteEpisodesFragment;
 import dev.russell.yagi.fragment.PlaylistFragment;
+import dev.russell.yagi.fragment.QueueFragment;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.common.util.ThemeUtils;
@@ -94,7 +95,11 @@ public class SwipeActions extends ItemTouchHelper.SimpleCallback implements Life
 
     private static Actions getPrefs(Context context, String tag, String defaultActions) {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String prefsString = prefs.getString(KEY_PREFIX_SWIPEACTIONS + tag, defaultActions);
+        String prefsString = prefs.getString(KEY_PREFIX_SWIPEACTIONS + tag,
+                tag.equals(QueueFragment.TAG)
+                        // from when the queue and the playlists shared a page, and this setting
+                        ? prefs.getString(KEY_PREFIX_SWIPEACTIONS + PlaylistFragment.TAG, defaultActions)
+                        : defaultActions);
 
         return new Actions(prefsString);
     }
@@ -109,6 +114,7 @@ public class SwipeActions extends ItemTouchHelper.SimpleCallback implements Life
             case FavoriteEpisodesFragment.TAG:
                 defaultActions = SwipeAction.MARK_FAV + "," + SwipeAction.MARK_FAV;
                 break;
+            case QueueFragment.TAG:
             case PlaylistFragment.TAG:
                 defaultActions = SwipeAction.MARK_FAV + "," + SwipeAction.REMOVE_FROM_QUEUE;
                 break;
@@ -123,7 +129,9 @@ public class SwipeActions extends ItemTouchHelper.SimpleCallback implements Life
 
     public static boolean isSwipeActionEnabled(Context context, String tag) {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return prefs.getBoolean(KEY_PREFIX_NO_ACTION + tag, true);
+        boolean defaultValue = !tag.equals(QueueFragment.TAG)
+                || prefs.getBoolean(KEY_PREFIX_NO_ACTION + PlaylistFragment.TAG, true);
+        return prefs.getBoolean(KEY_PREFIX_NO_ACTION + tag, defaultValue);
     }
 
     private boolean isSwipeActionEnabled() {

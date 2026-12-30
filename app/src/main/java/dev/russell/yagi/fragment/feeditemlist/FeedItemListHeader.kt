@@ -7,6 +7,7 @@ import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.storage.DBReader
 import dev.russell.yagi.core.storage.DBTasks
 import dev.russell.yagi.core.storage.DBWriter
+import dev.russell.yagi.core.storage.PlaybackOrder
 import dev.russell.yagi.dialog.RemoveFeedDialog.OnFeedRemovedListener
 import dev.russell.yagi.dialog.RemoveFeedDialog.show
 import dev.russell.yagi.menuprocess.FeedMenuProcess
@@ -21,8 +22,11 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import dev.russell.yagi.util.PlayAtPosition
+import dev.russell.yagi.util.PlaylistPlayback
+import dev.russell.yagi.util.SortOrderNames
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
+import com.google.android.material.button.MaterialButton
 import io.reactivex.Maybe
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
@@ -35,9 +39,11 @@ import io.reactivex.schedulers.Schedulers
  * About, Filter, Settings); the [SeriesDetailInfoView] with the description, which a preview shows
  * collapsed and "About" opens in full; and the information banner, which shows one notice at a
  * time: the last refresh failed (with Retry), the episodes are filtered (with Clear filter), or
- * updates are off. It never reads the fragment's state directly: the feed it renders is supplied
- * through the `currentFeed` provider, and it hands back only the actions that belong to the page
- * (filter, settings) and the navigation after a feed was removed.
+ * updates are off; the continue button, which plays the podcast from where the listener left it;
+ * and the sort button, which names the order the page shows and the podcast plays in. It never
+ * reads the fragment's state directly: the feed it renders is supplied through the `currentFeed`
+ * provider, and it hands back only the actions that belong to the page (filter, settings, sort)
+ * and the navigation after a feed was removed.
  */
 internal class FeedItemListHeader(
     private val fragment: Fragment,
@@ -45,6 +51,7 @@ internal class FeedItemListHeader(
     private val currentFeed: () -> Feed?,
     private val onFilter: () -> Unit,
     private val onSettings: () -> Unit,
+    private val onSort: () -> Unit,
     private val onFeedRemoved: () -> Unit
 ) {
     private val txtvTitle: TextView = root.findViewById(R.id.txtvTitle)
@@ -63,6 +70,10 @@ internal class FeedItemListHeader(
     private val tileSettings: View = root.findViewById(R.id.tileSettings)
 
     private val detailInfoView: SeriesDetailInfoView = root.findViewById(R.id.detailInfoView)
+
+    private val butContinue: MaterialButton = root.findViewById(R.id.butContinue)
+    private val butSort: MaterialButton = root.findViewById(R.id.butSort)
+    private var continueDisposable: Disposable? = null
 
     private val infoBanner: View = root.findViewById(R.id.infoBanner)
     private val infoBannerIcon: ImageView = root.findViewById(R.id.infoBannerIcon)
@@ -83,6 +94,11 @@ internal class FeedItemListHeader(
         tileAbout.setOnClickListener { openAbout() }
         tileFilter.setOnClickListener { onFilter() }
         tileSettings.setOnClickListener { onSettings() }
+        butSort.setOnClickListener { onSort() }
+        butContinue.setOnClickListener {
+            val activity = fragment.activity ?: return@setOnClickListener
+            currentFeed()?.let { playDisposables.add(PlaylistPlayback.playPodcast(activity, it.id)) }
+        }
         tileSubscribe.setOnClickListener {
             val feed = currentFeed() ?: return@setOnClickListener
             if (feed.isSubscribed) {
@@ -134,8 +150,36 @@ internal class FeedItemListHeader(
             )
     }
 
+    /**
+     * The continue button: "Continue" with the episode the listener is at or the one after it,
+     * "Play" with the first one for a podcast they have not started, and gone when nothing is
+     * left to play. A preview has none.
+     */
+    private fun loadContinue(feed: Feed) {
+        continueDisposable?.dispose()
+        if (feed.id <= 0 || !feed.isSubscribed) {
+            butContinue.visibility = View.GONE
+            return
+        }
+        continueDisposable = Maybe.fromCallable<FeedItem> { PlaybackOrder.continuePodcast(feed.id) }
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(
+                { item: FeedItem ->
+                    val started = (item.media?.position ?: 0) > 0 || feed.items?.any { it.isPlayed } == true
+                    butContinue.text = fragment.getString(
+                        if (started) R.string.continue_episode else R.string.play_episode, item.title.orEmpty()
+                    )
+                    butContinue.visibility = View.VISIBLE
+                },
+                { error: Throwable -> Log.e(TAG, "could not find the episode to go on with", error) },
+                { butContinue.visibility = View.GONE }
+            )
+    }
+
     /** Stops pending loads; called when the fragment's view goes away. */
     fun release() {
+        continueDisposable?.dispose()
         highlightDisposable?.dispose()
         playDisposables.clear()
     }
@@ -170,6 +214,8 @@ internal class FeedItemListHeader(
         tileFilter.isSelected = filtered
         imgFilter.setImageResource(if (filtered) R.drawable.ic_filter_disable else R.drawable.ic_filter)
         refreshBanner(feed)
+        butSort.text = SortOrderNames.of(fragment.requireContext(), feed.sortOrder)
+        loadContinue(feed)
     }
 
     private fun setSubscribed(subscribed: Boolean) {

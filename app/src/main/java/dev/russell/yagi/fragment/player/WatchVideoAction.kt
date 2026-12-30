@@ -41,7 +41,7 @@ internal class WatchVideoAction(
             !VideoModeUtils.isAudioOnlyDownload(media) -> watch(media)
             media !is FeedMedia -> watch(media)
             !NetworkUtils.isStreamingAllowed() ->
-                UseStreamConfirmDialog(fragment.requireContext(), media) { checkStreamThenWatch(media) }.show()
+                UseStreamConfirmDialog(fragment.requireContext(), media, onStream = { checkStreamThenWatch(media) }).show()
             else -> checkStreamThenWatch(media)
         }
     }

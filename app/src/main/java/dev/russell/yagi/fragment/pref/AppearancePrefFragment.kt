@@ -48,6 +48,7 @@ import dev.russell.yagi.fragment.EpisodesFragment
 import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.fragment.PlaylistFragment
+import dev.russell.yagi.fragment.QueueFragment
 import dev.russell.yagi.pref.AppLanguage
 import org.greenrobot.eventbus.EventBus
 
@@ -118,7 +119,8 @@ class AppearancePrefFragment : AbsSettingsFragment(),
 
     private fun setupSwipeActions() {
         bindSwipeActions(PREF_SWIPE_FEED, FeedItemlistFragment.TAG)
-        bindSwipeActions(PREF_SWIPE_QUEUE, PlaylistFragment.TAG)
+        bindSwipeActions(PREF_SWIPE_QUEUE, QueueFragment.TAG)
+        bindSwipeActions(PREF_SWIPE_PLAYLISTS, PlaylistFragment.TAG)
         bindSwipeActions(PREF_SWIPE_EPISODES, EpisodesFragment.TAG)
         bindSwipeActions(PREF_SWIPE_FAVORITE, FavoriteEpisodesFragment.TAG)
     }
@@ -193,6 +195,7 @@ class AppearancePrefFragment : AbsSettingsFragment(),
     companion object {
         private const val PREF_SWIPE_FEED = "prefSwipeFeed"
         private const val PREF_SWIPE_QUEUE = "prefSwipeQueue"
+        private const val PREF_SWIPE_PLAYLISTS = "pref_swipe_playlists"
         private const val PREF_SWIPE_EPISODES = "pref_swipe_episodes"
         private const val PREF_SWIPE_FAVORITE = "pref_swipe_favorite"
     }

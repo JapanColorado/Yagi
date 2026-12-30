@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Lõpetatud</string>
   <string name="downloads_log_label">Logi</string>
   <string name="subscriptions_label">Tellimused</string>
-  <string name="subscriptions_list_label">Tellimuste nimekiri</string>
   <string name="cancel_download_label">Katkesta allalaadimine</string>
   <string name="playback_history_label">Esitamise ajalugu</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Kirjeldus</string>
   <string name="shownotes_label">Saate märkmed</string>
   <string name="shownotes_contentdescription">saate märkmete lugemiseks pühi üles</string>
-  <string name="episodes_suffix">\u0020saadet</string>
   <string name="close_label">Sulge</string>
   <string name="retry_label">Proovi uuesti</string>
   <string name="auto_download_label">Lisa automaatsetesse allalaadimistesse</string>
@@ -277,7 +275,6 @@
   <string name="speed_presets">Eelseaded</string>
   <string name="preset_already_exists">%1$.2fx on juba eelseadena salvestatud.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Järjekorras ei ole saateid</string>
     <string name="no_shownotes_label">Sellel saatel pole märkuseid.</string>
   <string name="no_comp_downloads_head_label">Alla laaditud saateid ei ole</string>
   <string name="no_log_downloads_head_label">Allalaadimise logi on tühi</string>

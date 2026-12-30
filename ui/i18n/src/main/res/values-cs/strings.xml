@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Dokončeno</string>
   <string name="downloads_log_label">Log</string>
   <string name="subscriptions_label">Odběry</string>
-  <string name="subscriptions_list_label">Seznam odběrů</string>
   <string name="cancel_download_label">Zrušit stahování</string>
   <string name="playback_history_label">Historie přehrávání</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -72,7 +71,6 @@
   <string name="description_label">Popis</string>
   <string name="shownotes_label">Poznámky</string>
   <string name="shownotes_contentdescription">přejet prstem nahoru pro čtení poznámek</string>
-  <string name="episodes_suffix">\u0020epizod</string>
   <string name="close_label">Zavřít</string>
   <string name="retry_label">Zkusit znovu</string>
   <string name="auto_download_label">Zahrnout do automaticky stahovaných</string>
@@ -288,7 +286,6 @@
   <string name="speed_presets">Předvolby</string>
   <string name="preset_already_exists">%1$.2fx je již uloženo jako předvolba.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Žádné epizody ve frontě</string>
     <string name="no_shownotes_label">Tato epizoda neobsahuje žádné poznámky.</string>
   <string name="no_comp_downloads_head_label">Žádné stažené epizody</string>
   <string name="no_log_downloads_head_label">Žádné záznamy o stahování</string>

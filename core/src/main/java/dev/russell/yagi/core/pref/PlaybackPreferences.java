@@ -2,11 +2,13 @@ package dev.russell.yagi.core.pref;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 
 import android.util.Log;
+import dev.russell.yagi.core.util.LongList;
 import dev.russell.yagi.event.PlayerStatusEvent;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.playback.MediaType;
@@ -64,14 +66,32 @@ public class PlaybackPreferences implements SharedPreferences.OnSharedPreference
     private static final String PREF_VIDEO_MODE_MEDIA = "dev.russell.yagi.preferences.videoModeMedia";
     private static final String PREF_VIDEO_MODE_SHOW_VIDEO = "dev.russell.yagi.preferences.videoModeShowVideo";
     /**
-     * The episode of the current playlist that plays when the queue is empty: its id, or one of
-     * the two values below. {@code PlaybackOrder} keeps it.
+     * Where each playlist is at: the episode it goes on with, or one of the two values below.
+     * {@code PlaybackOrder} keeps it. The playlist's id follows the key; the key alone is from when
+     * only the current playlist had a place.
      */
     private static final String PREF_PLAYLIST_RESUME = "dev.russell.yagi.preferences.playlistResume";
-    /** The current playlist goes on with its first episode. */
+    /** The playlist goes on with its first episode. */
     public static final long PLAYLIST_RESUME_FIRST = 0;
-    /** The current playlist has been played to its end, so it does not go on. */
+    /** The playlist has been played to its end, so it does not go on. */
     public static final long PLAYLIST_RESUME_ENDED = -1;
+
+    /** The seed of a shuffled list's order ({@code ShuffleOrder}); the list's id follows the key. */
+    private static final String PREF_SHUFFLE_SEED = "dev.russell.yagi.preferences.shuffleSeed";
+    /** The seed of a list that plays in its own order. */
+    public static final long NOT_SHUFFLED = 0;
+
+    /** What "Play next" put before the rest of a shuffled queue: episode ids, comma separated. */
+    private static final String PREF_PLAY_NEXT = "dev.russell.yagi.preferences.playNext";
+
+    /**
+     * The podcast that goes on when the queue is empty, and the episode it goes on after. Only set
+     * when the user started an episode outside the queue and the playlists.
+     */
+    private static final String PREF_PODCAST_SOURCE = "dev.russell.yagi.preferences.podcastSource";
+    private static final String PREF_PODCAST_PLACE = "dev.russell.yagi.preferences.podcastPlace";
+    /** No podcast. */
+    public static final long NO_PODCAST = 0;
 
 
     /**
@@ -159,14 +179,68 @@ public class PlaybackPreferences implements SharedPreferences.OnSharedPreference
                 .apply();
     }
 
-    /** Remembers which episode of the current playlist plays when the queue is empty. */
-    public static void writePlaylistResume(long itemId) {
-        prefs.edit().putLong(PREF_PLAYLIST_RESUME, itemId).apply();
+    /** Remembers which episode a playlist goes on with. */
+    public static void writePlaylistResume(long playlistId, long itemId) {
+        prefs.edit().putLong(PREF_PLAYLIST_RESUME + "." + playlistId, itemId).apply();
     }
 
     /** An episode id, {@link #PLAYLIST_RESUME_FIRST} or {@link #PLAYLIST_RESUME_ENDED}. */
-    public static long getPlaylistResume() {
-        return prefs.getLong(PREF_PLAYLIST_RESUME, PLAYLIST_RESUME_FIRST);
+    public static long getPlaylistResume(long playlistId) {
+        return prefs.getLong(PREF_PLAYLIST_RESUME + "." + playlistId,
+                prefs.getLong(PREF_PLAYLIST_RESUME, PLAYLIST_RESUME_FIRST));
+    }
+
+    /** The seed of the order the list is shuffled into, or {@link #NOT_SHUFFLED}. */
+    public static long getShuffleSeed(long listId) {
+        return prefs.getLong(PREF_SHUFFLE_SEED + "." + listId, NOT_SHUFFLED);
+    }
+
+    public static void writeShuffleSeed(long listId, long seed) {
+        prefs.edit().putLong(PREF_SHUFFLE_SEED + "." + listId, seed).apply();
+    }
+
+    /** What a deleted playlist leaves behind here. */
+    public static void forgetPlaylist(long playlistId) {
+        prefs.edit()
+                .remove(PREF_PLAYLIST_RESUME + "." + playlistId)
+                .remove(PREF_SHUFFLE_SEED + "." + playlistId)
+                .apply();
+    }
+
+    /** The episodes that go before the rest of a shuffled queue, in order. */
+    @NonNull
+    public static LongList getPlayNext() {
+        LongList ids = new LongList();
+        for (String id : TextUtils.split(prefs.getString(PREF_PLAY_NEXT, ""), ",")) {
+            ids.add(Long.parseLong(id));
+        }
+        return ids;
+    }
+
+    public static void writePlayNext(@NonNull LongList itemIds) {
+        StringBuilder ids = new StringBuilder();
+        for (long id : itemIds.toArray()) {
+            ids.append(ids.length() == 0 ? "" : ",").append(id);
+        }
+        prefs.edit().putString(PREF_PLAY_NEXT, ids.toString()).apply();
+    }
+
+    /** The id of the podcast that goes on when the queue is empty, or {@link #NO_PODCAST}. */
+    public static long getPodcastSource() {
+        return prefs.getLong(PREF_PODCAST_SOURCE, NO_PODCAST);
+    }
+
+    /** The episode {@link #getPodcastSource} goes on after. */
+    public static long getPodcastPlace() {
+        return prefs.getLong(PREF_PODCAST_PLACE, 0);
+    }
+
+    public static void writePodcastSource(long feedId, long itemId) {
+        prefs.edit().putLong(PREF_PODCAST_SOURCE, feedId).putLong(PREF_PODCAST_PLACE, itemId).apply();
+    }
+
+    public static void clearPodcastSource() {
+        writePodcastSource(NO_PODCAST, 0);
     }
 
     public static int getCurrentPlayerStatus() {

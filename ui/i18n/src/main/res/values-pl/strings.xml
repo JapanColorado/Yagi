@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Ukończone</string>
   <string name="downloads_log_label">Dziennik</string>
   <string name="subscriptions_label">Subskrypcje</string>
-  <string name="subscriptions_list_label">Lista subskrypcji</string>
   <string name="cancel_download_label">Anuluj pobieranie</string>
   <string name="playback_history_label">Historia odtwarzania</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Opis</string>
   <string name="shownotes_label">Opis odcinka</string>
   <string name="shownotes_contentdescription">przesuń w górę, aby zobaczyć opis</string>
-  <string name="episodes_suffix">\u0020odcinków</string>
   <string name="close_label">Zamknij</string>
   <string name="retry_label">Spróbuj ponownie</string>
   <string name="auto_download_label">Dołącz do automatycznego pobierania</string>
@@ -320,7 +318,6 @@
   <string name="speed_presets">Nastawy</string>
   <string name="preset_already_exists">%1$.2fx już istnieje jako nastawa.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Brak odcinków w kolejce</string>
     <string name="no_shownotes_label">Ten odcinek nie ma notatek.</string>
   <string name="no_comp_downloads_head_label">Brak pobranych odcinków</string>
   <string name="no_log_downloads_head_label">Brak dziennika pobierań</string>

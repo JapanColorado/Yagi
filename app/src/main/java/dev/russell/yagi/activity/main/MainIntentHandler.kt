@@ -10,7 +10,8 @@ import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.fragment.LocalSearchFragment
 import dev.russell.yagi.fragment.PlaybackHistoryFragment
-import dev.russell.yagi.fragment.PlaylistFragment
+import dev.russell.yagi.fragment.PlaylistsFragment
+import dev.russell.yagi.fragment.QueueFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.fragment.TransitionEffect
 import dev.russell.yagi.model.feed.Feed
@@ -93,7 +94,8 @@ internal class MainIntentHandler(
                     "downloads" -> navigator.loadFragment(DownloadPagerFragment.TAG, null)
                     "history" -> navigator.loadFragment(PlaybackHistoryFragment.TAG, null)
                     "episodes" -> navigator.loadFragment(EpisodesFragment.TAG, null)
-                    "playlist" -> navigator.loadFragment(PlaylistFragment.TAG, null)
+                    "queue" -> navigator.loadFragment(QueueFragment.TAG, null)
+                    "playlist" -> navigator.loadFragment(PlaylistsFragment.TAG, null)
                     "subscriptions", "library" -> navigator.loadFragment(SubFeedsFragment.TAG, null)
                     "favorite" -> navigator.loadFragment(FavoriteEpisodesFragment.TAG, null)
                     "bookmarks" -> navigator.loadFragment(BookmarksFragment.TAG, null)

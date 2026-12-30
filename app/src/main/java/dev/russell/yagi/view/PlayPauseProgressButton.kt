@@ -1097,7 +1097,7 @@ class PlayPauseProgressButton : View, ItemActionButton {
                 //prompt before falling back to streaming
                 UsageStatistics.logAction(UsageStatistics.ACTION_STREAM)
                 if (!NetworkUtils.isStreamingAllowed()) {
-                    UseStreamConfirmDialog(context, media).show()
+                    UseStreamConfirmDialog(context, media, playlistId).show()
                     return
                 }
             }

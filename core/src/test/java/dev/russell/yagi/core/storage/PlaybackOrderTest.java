@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.database.sqlite.SQLiteDatabase;
 
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
@@ -34,15 +35,18 @@ import dev.russell.yagi.core.sync.SynchronizationSettings;
 import dev.russell.yagi.model.feed.Feed;
 import dev.russell.yagi.model.feed.FeedFilter;
 import dev.russell.yagi.model.feed.FeedItem;
+import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
 import dev.russell.yagi.model.feed.Playlist;
+import dev.russell.yagi.model.feed.SortOrder;
 import dev.russell.yagi.model.feed.VolumeAdaptionSetting;
+import dev.russell.yagi.playback.base.PlayerStatus;
 import dev.russell.yagi.storage.db.Db;
 
 /**
- * One queue, plus playlists that only the user adds to: what plays after an episode
- * ({@link PlaybackOrder}), what a finished episode is taken out of, and what ends up in the queue
+ * One queue, playlists that only the user adds to, and podcasts that go on by themselves: what
+ * plays after an episode ({@link PlaybackOrder}), shuffling ({@link DBWriter#setShuffled}), what a finished episode is taken out of, and what ends up in the queue
  * without being put there. Set up the same way as {@link QueuePlacementTest}.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -74,7 +78,8 @@ public class PlaybackOrderTest {
         feed.setItems(items);
         await(DBWriter.addNewFeed(context, feed));
         PlaybackPreferences.writeNoMediaPlaying();
-        PlaybackPreferences.writePlaylistResume(PlaybackPreferences.PLAYLIST_RESUME_FIRST);
+        PlaybackPreferences.clearPodcastSource();
+        await(DBWriter.setFeedItemSortOrder(feed.getId(), SortOrder.EPISODE_TITLE_A_Z));
 
         // "Best Of", which the user made, holds D, E and F; the queue is empty
         bestOf = DBWriter.createPlaylist("Best Of").get();
@@ -92,13 +97,15 @@ public class PlaybackOrderTest {
     // ------------------------------------------------------- what plays next
 
     @Test
-    public void theQueuePlaysInOrderAndThenPlaybackStops() throws Exception {
+    public void theQueuePlaysInOrderAndThenThePodcastGoesOn() throws Exception {
         await(DBWriter.addQueueItem(context, false, id("A"), id("B")));
+        await(DBWriter.startedFrom(Playlist.QUEUE_ID, item("A")));
 
         assertEquals("B", finish("A"));
-        assertNull("no playlist was started, so nothing follows", finish("B"));
+        assertEquals("the podcast of the queue's last episode", "C", finish("B"));
+        assertEquals("D", finish("C"));
         assertEquals(Collections.emptyList(), titles(Playlist.QUEUE_ID));
-        assertEquals(Arrays.asList("D", "E", "F"), titles(bestOf));
+        assertEquals("no playlist was played", Arrays.asList("D", "E", "F"), titles(bestOf));
     }
 
     @Test
@@ -124,13 +131,19 @@ public class PlaybackOrderTest {
     }
 
     @Test
-    public void anEpisodeFromOutsideThePlaylistDoesNotEndIt() throws Exception {
+    public void anEpisodeStartedElsewhereGoesOnInItsPodcastAndThePlaylistKeepsItsPlace() throws Exception {
         start(bestOf, "D");
         assertEquals("E", finish("D"));
+        await(DBWriter.markItemPlayed(FeedItem.PLAYED, id("D")));
 
-        // C is tapped somewhere else in the app while E plays
-        assertEquals("E, which was not finished", "E", finish("C"));
+        // A is tapped somewhere else in the app while E plays
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("A")));
+        assertEquals(Playlist.NO_PLAYLIST, DBReader.getCurrentPlaylistId());
+        assertEquals("B", finish("A"));
+        assertEquals("C", finish("B"));
+        assertEquals("E, as D has been played", "E", finish("C"));
         assertEquals(Arrays.asList("E", "F"), titles(bestOf));
+        assertEquals("E, which was not finished", "E", PlaybackOrder.startOf(bestOf).getTitle());
     }
 
     @Test
@@ -151,7 +164,7 @@ public class PlaybackOrderTest {
         await(DBWriter.addQueueItem(context, false, id("A"), id("B")));
 
         assertEquals("B", skipKeeping("A"));
-        assertNull(skipKeeping("B"));
+        assertEquals("not A again", "C", skipKeeping("B"));
         assertEquals(Arrays.asList("A", "B"), titles(Playlist.QUEUE_ID));
 
         // finished instead, it makes way for what is still waiting
@@ -177,20 +190,255 @@ public class PlaybackOrderTest {
         await(DBWriter.setCurrentPlaylist(bestOf, PlaybackPreferences.PLAYLIST_RESUME_FIRST));
 
         assertEquals("the episode that was playing is in it", "F", finish("E"));
-        PlaybackPreferences.writePlaylistResume(PlaybackPreferences.PLAYLIST_RESUME_FIRST);
+        PlaybackPreferences.writePlaylistResume(bestOf, PlaybackPreferences.PLAYLIST_RESUME_FIRST);
         assertEquals("the episode that was playing is not in it", "D", finish("A"));
     }
 
     @Test
     public void upNextListsWhatWouldPlay() throws Exception {
         start(bestOf, "D");
-        assertEquals(Arrays.asList("E", "F"), titlesOf(PlaybackOrder.upcomingFromPlaylist(id("D"))));
+        assertUpNext("D", UpNext.Source.PLAYLIST, Arrays.asList(), Arrays.asList("E", "F"));
         assertEquals("E", finish("D"));
-        assertEquals("while another episode plays",
-                Arrays.asList("E", "F"), titlesOf(PlaybackOrder.upcomingFromPlaylist(id("A"))));
+        assertUpNext("A", UpNext.Source.PLAYLIST, Arrays.asList(), Arrays.asList("E", "F"));
 
-        await(DBWriter.setCurrentPlaylist(Playlist.QUEUE_ID, 0));
-        assertTrue(PlaybackOrder.upcomingFromPlaylist(id("A")).isEmpty());
+        await(DBWriter.addQueueItem(context, false, id("F"), id("B")));
+        assertUpNext("E", UpNext.Source.PLAYLIST, Arrays.asList("F", "B"), Arrays.asList());
+
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("C")));
+        assertUpNext("C", UpNext.Source.PODCAST, Arrays.asList("F", "B"), Arrays.asList("D", "E"));
+        assertEquals("F", finish("C"));
+        assertEquals("B", finish("F"));
+        assertUpNext("B", UpNext.Source.PODCAST, Arrays.asList(), Arrays.asList("D", "E", "F"));
+        assertEquals("D", finish("B"));
+    }
+
+    // ------------------------------------------------- the podcast that goes on
+
+    @Test
+    public void aPodcastGoesOnDownItsPageAndPassesOverWhatIsNotLeftToPlay() throws Exception {
+        await(DBWriter.markItemPlayed(FeedItem.PLAYED, id("B")));
+        await(DBWriter.setItemsHidden(true, id("C")));
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("A")));
+
+        assertEquals("B is played and C is hidden", "D", finish("A"));
+        assertEquals("E", finish("D"));
+        assertEquals("F", finish("E"));
+        assertNull("the end of the page is the end", finish("F"));
+    }
+
+    @Test
+    public void aPodcastFollowsTheSortOfItsPage() throws Exception {
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("C")));
+        assertEquals("D", titlesOf(PlaybackOrder.upNext(id("C")).fromSource).get(0));
+
+        await(DBWriter.setFeedItemSortOrder(feed.getId(), SortOrder.EPISODE_TITLE_Z_A));
+        assertEquals(SortOrder.EPISODE_TITLE_Z_A, PlaybackOrder.upNext(id("C")).sourceSort);
+        assertEquals("B", finish("C"));
+        assertEquals("A", finish("B"));
+        assertNull(finish("A"));
+    }
+
+    @Test
+    public void aPodcastPlaysOnlyWhatThePageFilterShows() throws Exception {
+        await(DBWriter.addFavoriteItem(item("E")));
+        await(DBWriter.setFeedItemsFilter(feed.getId(), Collections.singleton(FeedItemFilter.IS_FAVORITE)));
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("B")));
+
+        assertEquals("E", finish("B"));
+        assertNull(finish("E"));
+    }
+
+    @Test
+    public void theQueuePlaysFirstAndThenThePodcastPicksUpAgain() throws Exception {
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("A")));
+        await(DBWriter.playNext(context, false, id("F")));
+
+        assertEquals("F", finish("A"));
+        assertEquals("after A, not after F", "B", finish("F"));
+    }
+
+    @Test
+    public void continuingAPodcastPicksUpWhereItWasLeft() throws Exception {
+        assertEquals("nothing was played yet", "A", PlaybackOrder.continuePodcast(feed.getId()).getTitle());
+        played("C", 100);
+        assertEquals("C", PlaybackOrder.continuePodcast(feed.getId()).getTitle());
+        await(DBWriter.markItemPlayed(FeedItem.PLAYED, id("C")));
+        assertEquals("D", PlaybackOrder.continuePodcast(feed.getId()).getTitle());
+        await(DBWriter.markItemPlayed(FeedItem.PLAYED, id("D"), id("E"), id("F")));
+        assertEquals("what was left behind", "A", PlaybackOrder.continuePodcast(feed.getId()).getTitle());
+        await(DBWriter.markItemPlayed(FeedItem.PLAYED, id("A"), id("B")));
+        assertNull(PlaybackOrder.continuePodcast(feed.getId()));
+        assertNull("no such podcast", PlaybackOrder.continuePodcast(feed.getId() + 1));
+    }
+
+    // ------------------------------------------------------------ "Not this one"
+
+    @Test
+    public void theEpisodeThatIsNextCanBePassedOver() throws Exception {
+        await(DBWriter.addQueueItem(context, false, id("F")));
+        await(DBWriter.startedFrom(Playlist.NO_PLAYLIST, item("A")));
+
+        await(DBWriter.passOverNext(context, id("A")));
+        assertEquals("one from the queue leaves it", Collections.emptyList(), titles(Playlist.QUEUE_ID));
+        await(DBWriter.passOverNext(context, id("A")));
+        assertUpNext("A", UpNext.Source.PODCAST, Arrays.asList(), Arrays.asList("C", "D", "E", "F"));
+        assertEquals("C", finish("A"));
+
+        start(bestOf, "D");
+        await(DBWriter.passOverNext(context, id("D")));
+        assertUpNext("D", UpNext.Source.PLAYLIST, Arrays.asList(), Arrays.asList("F"));
+        assertEquals("F", finish("D"));
+        assertEquals("it stays in the playlist", Arrays.asList("E", "F"), titles(bestOf));
+        await(DBWriter.passOverNext(context, id("F")));
+        assertNull("there is nothing after F to pass over", finish("F"));
+    }
+
+    // ----------------------------------------------------------------- shuffling
+
+    @Test
+    public void shufflingAPlaylistPlaysAllOfItAndKeepsTheOrderItWasMadeIn() throws Exception {
+        long all = DBWriter.createPlaylist("All").get();
+        await(DBWriter.addToPlaylist(context, all, id("A"), id("B"), id("C"), id("D"), id("E"), id("F")));
+        await(DBWriter.setShuffled(all, true));
+
+        assertTrue(PlaybackOrder.isShuffled(all));
+        assertFalse("each list has its own switch", PlaybackOrder.isShuffled(bestOf));
+        assertEquals("the saved order", Arrays.asList("A", "B", "C", "D", "E", "F"), titles(all));
+        List<String> shuffled = titlesOf(PlaybackOrder.itemsInPlayOrder(all));
+        assertEquals(6, shuffled.size());
+
+        // started in the middle, it goes round until every episode has been played
+        start(all, shuffled.get(3));
+        List<String> heard = new ArrayList<>();
+        for (String title = shuffled.get(3); title != null; title = finish(title)) {
+            heard.add(title);
+        }
+        List<String> expected = new ArrayList<>(shuffled.subList(3, 6));
+        expected.addAll(shuffled.subList(0, 3));
+        assertEquals(expected, heard);
+    }
+
+    @Test
+    public void switchingTheShuffleOffBringsTheOrderBack() throws Exception {
+        play("E");
+        start(bestOf, "E");
+        await(DBWriter.setShuffled(bestOf, true));
+        assertEquals("the episode that plays stays where playback is",
+                "E", PlaybackOrder.itemsInPlayOrder(bestOf).get(0).getTitle());
+        assertEquals(2, PlaybackOrder.upNext(id("E")).fromSource.size());
+
+        await(DBWriter.setShuffled(bestOf, false));
+        assertEquals(Arrays.asList("D", "E", "F"), titlesOf(PlaybackOrder.itemsInPlayOrder(bestOf)));
+        assertEquals("F", finish("E"));
+    }
+
+    @Test
+    public void playNextWorksInAShuffledQueue() throws Exception {
+        await(DBWriter.addQueueItem(context, false, id("A"), id("B"), id("C"), id("D")));
+        await(DBWriter.setShuffled(Playlist.QUEUE_ID, true));
+        List<String> shuffled = titlesOf(PlaybackOrder.itemsInPlayOrder(Playlist.QUEUE_ID));
+
+        await(DBWriter.playNext(context, false, id("F")));
+        await(DBWriter.playNext(context, false, id(shuffled.get(3)), id("E")));
+
+        List<String> expected = Arrays.asList(
+                shuffled.get(3), "E", "F", shuffled.get(0), shuffled.get(1), shuffled.get(2));
+        assertEquals(expected, titlesOf(PlaybackOrder.itemsInPlayOrder(Playlist.QUEUE_ID)));
+        assertEquals(expected.get(1), finish(expected.get(0)));
+        assertEquals(expected.get(2), finish(expected.get(1)));
+        assertEquals(expected.get(3), finish(expected.get(2)));
+    }
+
+    @Test
+    public void choosingASortEndsTheShuffle() throws Exception {
+        await(DBWriter.setShuffled(bestOf, true));
+        await(DBWriter.reorderPlaylist(bestOf, SortOrder.EPISODE_TITLE_Z_A));
+        assertFalse(PlaybackOrder.isShuffled(bestOf));
+        assertEquals(Arrays.asList("F", "E", "D"), titlesOf(PlaybackOrder.itemsInPlayOrder(bestOf)));
+    }
+
+    // ---------------------------------------------------------------- each its own
+
+    @Test
+    public void everyPlaylistKeepsItsPlace() throws Exception {
+        long review = DBWriter.createPlaylist("Review").get();
+        await(DBWriter.addToPlaylist(context, review, id("A"), id("B"), id("C")));
+        start(bestOf, "E");
+        start(review, "B");
+        assertEquals("C", finish("B"));
+
+        assertEquals("E", PlaybackOrder.startOf(bestOf).getTitle());
+        assertEquals("C", PlaybackOrder.startOf(review).getTitle());
+
+        await(DBWriter.deletePlaylist(review));
+        assertEquals("what it leaves behind", PlaybackPreferences.PLAYLIST_RESUME_FIRST,
+                PlaybackPreferences.getPlaylistResume(review));
+    }
+
+    @Test
+    public void theQueueIsNoPlaylistAndHasItsOwnSort() throws Exception {
+        assertEquals(1, DBReader.getPlaylists().size());
+        assertEquals("Best Of", DBReader.getPlaylists().get(0).getName());
+
+        Prefs.setListKeepSorted(Playlist.QUEUE_ID, true);
+        Prefs.setListSortOrder(Playlist.QUEUE_ID, SortOrder.EPISODE_TITLE_A_Z);
+        Prefs.setListLocked(Playlist.QUEUE_ID, true);
+        assertFalse(Prefs.isListKeepSorted(bestOf));
+        assertFalse(Prefs.isListLocked(bestOf));
+        await(DBWriter.addToPlaylist(context, bestOf, id("A")));
+        assertEquals("the queue's sort is not the playlist's",
+                Arrays.asList("D", "E", "F", "A"), titles(bestOf));
+        await(DBWriter.addQueueItem(context, false, id("B"), id("A")));
+        assertEquals(Arrays.asList("A", "B"), titles(Playlist.QUEUE_ID));
+    }
+
+    /**
+     * The update itself: a database and settings the way 2.11.0.274 left them. Every playlist and
+     * the queue have the same episodes in the same order, and the playlist that was being played
+     * goes on where it was.
+     */
+    @Test
+    public void theUpdateKeepsTheQueueAndEveryPlaylistInTheirOrder() throws Exception {
+        long review = DBWriter.createPlaylist("Review").get();
+        DBWriter.tearDownTests();
+        Db.tearDownTests();
+        try (SQLiteDatabase raw = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(Db.DATABASE_NAME).getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE)) {
+            assertEquals("the version that release wrote", 18, raw.getVersion());
+            raw.execSQL("DELETE FROM " + Db.TABLE_NAME_QUEUE);
+            Object[][] rows = {{"C", 1L}, {"F", bestOf}, {"A", 1L}, {"D", bestOf}, {"B", review}, {"E", bestOf}};
+            for (Object[] row : rows) {
+                raw.execSQL("INSERT INTO " + Db.TABLE_NAME_QUEUE + " (" + Db.KEY_FEEDITEM + ", " + Db.KEY_FEED + ", "
+                                + Db.KEY_PLAYLIST_ID + ") VALUES (?, ?, ?)",
+                        new Object[]{id((String) row[0]), feed.getId(), row[1]});
+            }
+            raw.execSQL("UPDATE " + Db.TABLE_NAME_PLAYLISTS + " SET " + Db.KEY_PLAYLIST_ACTIVE
+                    + " = (id = " + bestOf + ")");
+        }
+        // only the current playlist had a place, under a key without an id
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putLong("dev.russell.yagi.preferences.playlistResume", id("D"))
+                .putBoolean("pref_queue_Locked", true)
+                .commit();
+
+        assertEquals(Arrays.asList("C", "A"), titles(Playlist.QUEUE_ID));
+        assertEquals(Arrays.asList("F", "D", "E"), titles(bestOf));
+        assertEquals(Collections.singletonList("B"), titles(review));
+        List<String> names = new ArrayList<>();
+        for (Playlist playlist : DBReader.getPlaylists()) {
+            names.add(playlist.getName());
+        }
+        assertEquals(Arrays.asList("Best Of", "Review"), names);
+        assertEquals("nothing is shuffled", titles(bestOf), titlesOf(PlaybackOrder.itemsInPlayOrder(bestOf)));
+        assertEquals("D", PlaybackOrder.startOf(bestOf).getTitle());
+        assertEquals("B", PlaybackOrder.startOf(review).getTitle());
+        assertTrue("the setting was the queue's too", Prefs.isListLocked(Playlist.QUEUE_ID));
+
+        // the queue first, then the playlist from its place
+        assertEquals("C", finish("D"));
+        assertEquals("A", finish("C"));
+        assertEquals("E", finish("A"));
+        assertEquals(Arrays.asList("F", "E"), titles(bestOf));
     }
 
     @Test
@@ -269,6 +517,30 @@ public class PlaybackOrderTest {
     }
 
     // --------------------------------------------------------------- helpers
+
+    private void assertUpNext(String playing, UpNext.Source source, List<String> queue, List<String> after) {
+        UpNext upNext = PlaybackOrder.upNext(id(playing));
+        assertEquals(queue, titlesOf(upNext.queue));
+        assertEquals(source, upNext.source);
+        assertEquals(after, titlesOf(upNext.fromSource));
+    }
+
+    private FeedItem item(String title) {
+        return DBReader.getFeedItem(id(title));
+    }
+
+    /** The episode is the one in the player. */
+    private void play(String title) {
+        PlaybackPreferences.writeMediaPlaying(item(title).getMedia(), PlayerStatus.PLAYING);
+    }
+
+    /** The episode was listened to for a while at {@code time}. */
+    private void played(String title, long time) throws Exception {
+        FeedMedia media = item(title).getMedia();
+        media.setPosition(500);
+        media.setLastPlayedTime(time);
+        await(DBWriter.setFeedMedia(media));
+    }
 
     /** The user plays an episode out of a playlist. */
     private void start(long playlistId, String title) throws Exception {

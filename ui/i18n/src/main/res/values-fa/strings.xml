@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">تکمیل‌شده</string>
   <string name="downloads_log_label">گزارش</string>
   <string name="subscriptions_label">اشتراک‌ها</string>
-  <string name="subscriptions_list_label">فهرست اشتراک‌ها</string>
   <string name="cancel_download_label">لغو بارگیری</string>
   <string name="playback_history_label">تاریخچهٔ پخش</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">شرح</string>
   <string name="shownotes_label">متن نمایش</string>
   <string name="shownotes_contentdescription">برای خواندن متن نمایش به سمت بالا بکشید</string>
-  <string name="episodes_suffix">\u0020قسمت</string>
   <string name="close_label">بستن</string>
   <string name="retry_label">تلاش مجدد</string>
   <string name="auto_download_label">شامل بارگیری خودکار شود</string>
@@ -282,7 +280,6 @@
   <string name="speed_presets">از پیش نشاندن</string>
   <string name="preset_already_exists">%1$.2f قبلاً به عنوان یک پیش تنظیم ذخیره شده است.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">بدون قسمت صف‌شده</string>
     <string name="no_shownotes_label">این قسمت دارای توضیحات نیست.</string>
   <string name="no_comp_downloads_head_label">هیچ قسمت بارگیری‌شده‌ای نیست</string>
   <string name="no_log_downloads_head_label">بدون سیاههٔ بارگیری</string>

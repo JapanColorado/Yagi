@@ -136,7 +136,8 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
         header = FeedItemListHeader(
             this, root, { loader.feed },
             { menuController.filterFeedItems() },
-            { menuController.openSettings() }
+            { menuController.openSettings() },
+            { menuController.sortFeedItems() }
         ) {
             if (getParentFragmentManager().getBackStackEntryCount() > 0) {
                 getParentFragmentManager().popBackStack()

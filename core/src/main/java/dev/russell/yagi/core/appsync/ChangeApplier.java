@@ -185,7 +185,7 @@ public final class ChangeApplier {
             throw new ChangeFailure("the queue cannot be deleted");
         }
         library.deletePlaylist(playlist.id);
-        return playlist.current ? "it was the current playlist; nothing plays after the queue now" : null;
+        return playlist.current ? "it was the current playlist, so it does not go on after the queue any more" : null;
     }
 
     @Nullable

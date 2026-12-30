@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Completati</string>
   <string name="downloads_log_label">Registro</string>
   <string name="subscriptions_label">Iscrizioni</string>
-  <string name="subscriptions_list_label">Elenco iscrizioni</string>
   <string name="cancel_download_label">Annulla download</string>
   <string name="playback_history_label">Cronologia riproduzioni</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Descrizione</string>
   <string name="shownotes_label">Note episodio</string>
   <string name="shownotes_contentdescription">scorri verso l\'alto per leggere le note dello show</string>
-  <string name="episodes_suffix">\u0020episodi</string>
   <string name="close_label">Chiudi</string>
   <string name="retry_label">Riprova</string>
   <string name="auto_download_label">Includi nei download automatici</string>
@@ -291,7 +289,6 @@
   <string name="speed_presets">Preimpostazioni</string>
   <string name="preset_already_exists">%1$.2fx è già stato selezionato.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Nessun episodio in coda</string>
     <string name="no_shownotes_label">Questo episodio non ha note.</string>
   <string name="no_comp_downloads_head_label">Nessun episodio scaricato</string>
   <string name="no_log_downloads_head_label">Nessun registro</string>

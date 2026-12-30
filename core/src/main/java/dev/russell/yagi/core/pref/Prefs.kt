@@ -433,11 +433,10 @@ object Prefs {
     fun showExtraMiniButtons(): Boolean = UiPrefs.showExtraMiniButtons()
 
     @JvmStatic
-    var isPlaylistLocked: Boolean
-        get() = PlaybackPrefs.isPlaylistLocked
-        set(locked) {
-            PlaybackPrefs.isPlaylistLocked = locked
-        }
+    fun isListLocked(listId: Long): Boolean = PlaybackPrefs.isListLocked(listId)
+
+    @JvmStatic
+    fun setListLocked(listId: Long, locked: Boolean) = PlaybackPrefs.setListLocked(listId, locked)
 
     @JvmStatic
     fun setPlaybackSpeed(speed: Float) = PlaybackPrefs.setPlaybackSpeed(speed)
@@ -540,18 +539,19 @@ object Prefs {
         }
 
     @JvmStatic
-    var isPlaylistKeepSorted: Boolean
-        get() = PlaybackPrefs.isPlaylistKeepSorted
-        set(keepSorted) {
-            PlaybackPrefs.isPlaylistKeepSorted = keepSorted
-        }
+    fun isListKeepSorted(listId: Long): Boolean = PlaybackPrefs.isListKeepSorted(listId)
 
     @JvmStatic
-    var queueKeepSortedOrder: SortOrder?
-        get() = PlaybackPrefs.queueKeepSortedOrder
-        set(sortOrder) {
-            PlaybackPrefs.queueKeepSortedOrder = sortOrder
-        }
+    fun setListKeepSorted(listId: Long, keepSorted: Boolean) = PlaybackPrefs.setListKeepSorted(listId, keepSorted)
+
+    @JvmStatic
+    fun getListSortOrder(listId: Long): SortOrder = PlaybackPrefs.getListSortOrder(listId)
+
+    @JvmStatic
+    fun setListSortOrder(listId: Long, sortOrder: SortOrder) = PlaybackPrefs.setListSortOrder(listId, sortOrder)
+
+    @JvmStatic
+    fun forgetList(listId: Long) = PlaybackPrefs.forgetList(listId)
 
     @JvmStatic
     var subscriptionsFilter: SubscriptionsFilter

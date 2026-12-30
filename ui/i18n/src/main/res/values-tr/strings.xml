@@ -19,7 +19,6 @@
     <string name="downloads_completed_label">Tamamlananlar</string>
     <string name="downloads_log_label">Günlük</string>
     <string name="subscriptions_label">Abonelikler</string>
-    <string name="subscriptions_list_label">Abonelik Listesi</string>
     <string name="cancel_download_label">İndirmeyi İptal Et</string>
     <string name="playback_history_label">Oynatma Geçmişi</string>
     <string name="gpodnet_main_label">gpodder.net</string>
@@ -99,7 +98,6 @@
     <string name="description_label">Açıklama</string>
     <string name="shownotes_label">Gösteri Notları</string>
     <string name="shownotes_contentdescription">gösteri notlarını okumak için yukarı kaydırın</string>
-    <string name="episodes_suffix">\u0020bölümler</string>
     <string name="close_label">Kapat</string>
     <string name="retry_label">Tekrar Dene</string>
     <string name="auto_download_label">Otomatik İndirmeler</string>
@@ -323,7 +321,6 @@
     <string name="speed_presets">Ön Ayarlar</string>
     <string name="preset_already_exists">%1$.2fx ön ayar olarak zaten kaydedildi.</string>
     <!-- Boş liste etiketleri -->
-    <string name="no_items_header_label">Oynatma listeniz için bazı bölümler bulalım</string>
     <string name="no_shownotes_label">Bu bölümün açıklama notları yok</string>
     <string name="no_comp_downloads_head_label">Henüz hiçbir bölümü indirmediniz</string>
     <string name="no_log_downloads_head_label">Yaşasın! Sıra bekleyen indirme yok</string>

@@ -16,6 +16,8 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyEvent;
 
+import androidx.annotation.NonNull;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,6 +27,7 @@ import dev.russell.yagi.core.receiver.MediaButtonReceiver;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.storage.DBWriter;
 import dev.russell.yagi.core.storage.FeedSearcher;
+import dev.russell.yagi.core.storage.PlaybackOrder;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.Playlist;
@@ -114,7 +117,7 @@ class PlaybackServiceMediaSession {
     void loadQueue() {
         service.addServiceDisposable(Single.<List<MediaSessionCompat.QueueItem>>create(emitter -> {
             List<MediaSessionCompat.QueueItem> queueItems = new ArrayList<>();
-            for (FeedItem feedItem : DBReader.getQueue()) {
+            for (FeedItem feedItem : PlaybackOrder.itemsInPlayOrder(Playlist.QUEUE_ID)) {
                 if (feedItem.getMedia() != null) {
                     MediaDescriptionCompat mediaDescription = feedItem.getMedia().getMediaItem().getDescription();
                     queueItems.add(new MediaSessionCompat.QueueItem(mediaDescription, feedItem.getId()));
@@ -346,11 +349,16 @@ class PlaybackServiceMediaSession {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(media -> {
-                        if (playlistId != Playlist.NO_PLAYLIST && playlistId != Playlist.QUEUE_ID) {
-                            DBWriter.setCurrentPlaylist(playlistId, media.getItemId());
-                        }
+                        rememberSource(playlistId, media);
                         service.startPlaying(media, false);
                     }, error -> Log.e(TAG, "Could not load media " + id, error)));
+        }
+
+        /** What goes on after this episode: the list it was picked from, or its podcast. */
+        private void rememberSource(long listId, @NonNull FeedMedia media) {
+            if (media.getItem() != null) {
+                DBWriter.startedFrom(listId, media.getItem());
+            }
         }
 
         @Override
@@ -370,7 +378,10 @@ class PlaybackServiceMediaSession {
             })
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(media -> service.startPlaying(media, false),
+                    .subscribe(media -> {
+                                rememberSource(Playlist.NO_PLAYLIST, media);
+                                service.startPlaying(media, false);
+                            },
                             error -> {
                                 Log.e(TAG, "Search for \"" + query + "\" failed", error);
                                 onPlay();

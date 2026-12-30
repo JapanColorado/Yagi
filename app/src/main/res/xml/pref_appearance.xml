@@ -145,7 +145,11 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefSwipeQueue"
-            android:title="@string/playlist_label"/>
+            android:title="@string/queue_label"/>
+        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+            android:layout="@layout/list_item_view_no_title"
+            android:key="pref_swipe_playlists"
+            android:title="@string/playlists_label"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="pref_swipe_episodes"

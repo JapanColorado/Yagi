@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">הושלם</string>
   <string name="downloads_log_label">יומן</string>
   <string name="subscriptions_label">פודקאסטים</string>
-  <string name="subscriptions_list_label">רשימת פודקאסטים</string>
   <string name="cancel_download_label">ביטול הורדה</string>
   <string name="playback_history_label">היסטוריית ניגון</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">תיאור</string>
   <string name="shownotes_label">הערות הפרק</string>
   <string name="shownotes_contentdescription">החלקה למעלה מציגה את הערות הפרק</string>
-  <string name="episodes_suffix">\u0020פרקים</string>
   <string name="close_label">סגירה</string>
   <string name="retry_label">לנסות שוב</string>
   <string name="auto_download_label">לכלול בהורדות אוטומטיות</string>
@@ -319,7 +317,6 @@
   <string name="speed_presets">ערכות מוגדרות</string>
   <string name="preset_already_exists">%1$.2fx כבר נשמרה כערכה מוגדרת.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">אין פרקים בתור</string>
     <string name="no_shownotes_label">לפרק זה אין הערות פרק.</string>
   <string name="no_comp_downloads_head_label">לא ירדו פרקים</string>
   <string name="no_log_downloads_head_label">אין יומן הורדה</string>

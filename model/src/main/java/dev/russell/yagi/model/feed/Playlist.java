@@ -8,14 +8,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The queue, or one of the user's playlists. The queue is the playlist with {@link #QUEUE_ID}: it
- * always exists, it plays first, and "add to queue", "play next" and "play last" go there. The
- * others hold what the user puts in them and play when the user starts one; the one started last
- * is the current one ({@link #isCurrent()}), which goes on whenever the queue is empty.
+ * One of the user's playlists: it holds what the user puts in it and plays when the user starts
+ * it. The one being listened to is the current one ({@link #isCurrent()}).
+ *
+ * <p>The queue is not a playlist: it has its own page, and no list of playlists contains it. It is
+ * only stored next to them, as the row with {@link #QUEUE_ID}, so what works on any ordered list of
+ * episodes (reading, moving, removing, shuffling) takes a list id, which is that id for the queue.
  */
 public class Playlist {
 
-    /** The id of the queue. Every other playlist has a higher one. */
+    /** The list id of the queue. Every playlist has a higher one. */
     public static final long QUEUE_ID = 1;
 
     /** Stands for "no playlist" where a playlist id is expected. */
@@ -55,7 +57,7 @@ public class Playlist {
         return isQueue() || name == null || name.trim().isEmpty() ? queueName : name;
     }
 
-    /** True for the playlist the user is listening to: it goes on whenever the queue is empty. */
+    /** True for the playlist the user is listening to: it goes on when the queue is empty. */
     public boolean isCurrent() {
         return active && !isQueue();
     }

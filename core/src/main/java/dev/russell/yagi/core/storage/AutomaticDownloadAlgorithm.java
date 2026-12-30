@@ -61,9 +61,6 @@ public class AutomaticDownloadAlgorithm {
                 List<Playlist> playlists = DBReader.getPlaylists();
                 Collections.sort(playlists, (a, b) -> Boolean.compare(b.isCurrent(), a.isCurrent()));
                 for (Playlist playlist : playlists) {
-                    if (playlist.isQueue()) {
-                        continue;
-                    }
                     for (FeedItem item : DBReader.getPlaylistItems(playlist.getId())) {
                         if (!candidates.contains(item)) {
                             candidates.add(item);

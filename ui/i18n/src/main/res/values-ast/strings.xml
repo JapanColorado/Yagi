@@ -16,7 +16,6 @@
   <string name="downloads_completed_label">Completóse</string>
   <string name="downloads_log_label">Rexistru</string>
   <string name="subscriptions_label">Soscripciones</string>
-  <string name="subscriptions_list_label">Llista de soscripciones</string>
   <string name="cancel_download_label">Encaboxar la descarga</string>
   <string name="playback_history_label">Historial de reproducción</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -64,7 +63,6 @@
   <string name="chapter_duration">Duración: %1$s</string>
   <string name="description_label">Descripción</string>
   <string name="shownotes_label">Sinopsis</string>
-  <string name="episodes_suffix">\u0020episodios</string>
   <string name="close_label">Zarrar</string>
   <string name="retry_label">Retentar</string>
   <string name="auto_download_label">Incluyir nes descargues automátiques</string>
@@ -216,7 +214,6 @@
   <!--Variable Speed-->
   <string name="speed_presets">Preaxustes</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Nun hai episodios na cola</string>
   <string name="no_shownotes_label">Esti episodiu nun tien sinopsis.</string>
   <string name="no_comp_downloads_head_label">Nun hai episodios baxaos</string>
   <string name="no_log_downloads_head_label">Nun hai rexistru de descargues</string>

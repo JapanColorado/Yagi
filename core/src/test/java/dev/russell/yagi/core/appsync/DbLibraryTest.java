@@ -132,8 +132,8 @@ public class DbLibraryTest {
         assertEquals(Arrays.asList(id(showA, 0)), queue());
 
         List<Playlist> playlists = DBReader.getPlaylists();
-        assertEquals(2, playlists.size());
-        Playlist later = playlists.get(1);
+        assertEquals("the queue is none of them", 1, playlists.size());
+        Playlist later = playlists.get(0);
         assertEquals("Later", later.getName());
         assertEquals(2, later.getSize());
         assertEquals(id(showA, 0), DBReader.getPlaylistItemIds(later.getId()).get(0));
@@ -144,7 +144,7 @@ public class DbLibraryTest {
         assertTrue(apply("playlist_rename", "{\"playlist\": \"Later\", \"name\": \"Soon\"}").isApplied());
         ChangeResult deleted = apply("playlist_delete", "{\"playlist\": \"Soon\"}");
         assertTrue(String.valueOf(deleted), deleted.isApplied());
-        assertEquals(1, DBReader.getPlaylists().size());
+        assertEquals(0, DBReader.getPlaylists().size());
         assertEquals(Arrays.asList(id(showA, 0)), queue());
         assertFalse(apply("playlist_delete", "{\"playlist\": \"Queue\"}").isApplied());
     }

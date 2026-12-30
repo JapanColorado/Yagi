@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,6 +39,7 @@ import dev.russell.yagi.core.util.FeedItemPermutors;
 import dev.russell.yagi.core.util.IntentUtils;
 import dev.russell.yagi.core.util.LongList;
 import dev.russell.yagi.core.util.Permutor;
+import dev.russell.yagi.core.util.ShuffleOrder;
 import dev.russell.yagi.core.util.playback.PlayableUtils;
 import dev.russell.yagi.event.BookmarksChangedEvent;
 import dev.russell.yagi.event.FavoritesEvent;
@@ -600,7 +602,7 @@ public class DBWriter {
             }
         }
         if (queueModified) {
-            applySortOrder(queue, events);
+            applySortOrder(Playlist.QUEUE_ID, queue, events);
             adapter.setQueue(queue);
             for (QueueEvent event : events) {
                 EventBus.getDefault().post(event);
@@ -623,7 +625,8 @@ public class DBWriter {
      * preference, and items that are already queued are moved rather than left where they are.
      * The currently loaded episode itself is skipped. When the queue is kept sorted
      * ({@link #isQueueOrderAutomatic()}) the sort still wins, exactly as it does for
-     * {@link #addQueueItem}, so the call then only enqueues.
+     * {@link #addQueueItem}, so the call then only enqueues. In a shuffled queue they go before the
+     * shuffled rest.
      *
      * @param performAutoDownload true if an auto-download process should be started afterwards
      */
@@ -724,9 +727,21 @@ public class DBWriter {
                 events.add(QueueEvent.added(placed.get(i), insertPosition + i));
             }
         }
-        applySortOrder(queue, events);
+        applySortOrder(playlistId, queue, events);
         adapter.setQueue(playlistId, queue);
         adapter.close();
+        if (isQueue && next && PlaybackOrder.isShuffled(Playlist.QUEUE_ID)) {
+            LongList playNext = new LongList();
+            for (FeedItem item : placed) {
+                playNext.add(item.getId());
+            }
+            for (long id : PlaybackPreferences.getPlayNext().toArray()) {
+                if (!playNext.contains(id) && itemListContains(queue, id)) {
+                    playNext.add(id);
+                }
+            }
+            PlaybackPreferences.writePlayNext(playNext);
+        }
         if (isQueue) {
             for (QueueEvent event : events) {
                 EventBus.getDefault().post(event);
@@ -748,33 +763,36 @@ public class DBWriter {
     /**
      * True when the queue is kept sorted by a fixed order, so every change to it is re-sorted and
      * neither the enqueue location nor "play next" / "play last" decides where an episode lands.
-     * A random keep-sorted order is not re-applied on every change, so it does not count.
+     * A random keep-sorted order is not re-applied on every change, so it does not count. Nor does
+     * the sort of a queue that is shuffled: "Play next" has a place there.
      */
     public static boolean isQueueOrderAutomatic() {
-        if (!Prefs.isPlaylistKeepSorted()) {
+        return isOrderAutomatic(Playlist.QUEUE_ID) && !PlaybackOrder.isShuffled(Playlist.QUEUE_ID);
+    }
+
+    /** {@link #isQueueOrderAutomatic()} for any list; each has its own sort setting. */
+    private static boolean isOrderAutomatic(long listId) {
+        if (!Prefs.isListKeepSorted(listId)) {
             return false;
         }
-        SortOrder sortOrder = Prefs.getQueueKeepSortedOrder();
+        SortOrder sortOrder = Prefs.getListSortOrder(listId);
         return sortOrder != SortOrder.RANDOM && sortOrder != SortOrder.RANDOM_FAKE;
     }
 
     /**
-     * Sorts the queue depending on the configured sort order.
-     * If the queue is not in keep sorted mode, nothing happens.
+     * Sorts the queue or playlist by the sort order chosen for it.
+     * If it is not in keep sorted mode, nothing happens.
      *
-     * @param queue  The queue to be sorted.
+     * @param queue  The list to be sorted.
      * @param events Replaces the events by a single SORT event if the list has to be sorted automatically.
      */
-    private static void applySortOrder(List<FeedItem> queue, List<QueueEvent> events) {
-        if (!isQueueOrderAutomatic()) {
-            // queue is not in keep sorted mode (or shuffled once), there's nothing to do
+    private static void applySortOrder(long listId, List<FeedItem> queue, List<QueueEvent> events) {
+        if (!isOrderAutomatic(listId)) {
+            // the list is not in keep sorted mode, there's nothing to do
             return;
         }
 
-        // Sort queue by configured sort order
-        SortOrder sortOrder = Prefs.getQueueKeepSortedOrder();
-        Permutor<FeedItem> permutor = FeedItemPermutors.getPermutor(sortOrder);
-        permutor.reorder(queue);
+        FeedItemPermutors.getPermutor(Prefs.getListSortOrder(listId)).reorder(queue);
 
         // Replace ADDED events by a single SORTED event
         events.clear();
@@ -836,53 +854,54 @@ public class DBWriter {
         final boolean isQueue = playlistId == Playlist.QUEUE_ID;
         final List<FeedItem> queue = DBReader.getPlaylistItems(adapter, playlistId);
 
-        final boolean isCurrent = !isQueue && playlistId == adapter.getCurrentPlaylistId();
-        long resume = isCurrent
-                ? PlaybackPreferences.getPlaylistResume() : PlaybackPreferences.PLAYLIST_RESUME_FIRST;
+        // the order it plays in, for the episode that comes after a removed one
+        LongList playOrder = new LongList(queue.size());
+        for (FeedItem item : queue) {
+            playOrder.add(item.getId());
+        }
+        playOrder = PlaybackOrder.playOrder(playlistId, playOrder);
+        long resume = isQueue ? PlaybackPreferences.PLAYLIST_RESUME_FIRST
+                : PlaybackPreferences.getPlaylistResume(playlistId);
 
-        if (queue != null) {
-            boolean queueModified = false;
-            List<QueueEvent> events = new ArrayList<>();
-            List<FeedItem> updatedItems = new ArrayList<>();
-            for (long itemId : itemIds) {
-                int position = indexInItemList(queue, itemId);
-                if (position >= 0) {
-                    // the queue's own copy, fully loaded; reading the item again cost several
-                    // whole-table queries for each removed episode
-                    final FeedItem item = queue.remove(position);
-                    if (isQueue) {
-                        item.removeTag(FeedItem.TAG_QUEUE);
-                    }
-                    if (itemId == resume) {
-                        // the place in the playlist is now the episode that came after it
-                        resume = position < queue.size()
-                                ? queue.get(position).getId() : PlaybackPreferences.PLAYLIST_RESUME_ENDED;
-                    }
-                    events.add(QueueEvent.removed(item));
-                    updatedItems.add(item);
-                    queueModified = true;
-                } else {
-                    Log.v(TAG, "removeQueueItem - item  not in queue:" + itemId);
-                }
-            }
-            if (queueModified) {
-                adapter.setQueue(playlistId, queue);
-                if (isCurrent) {
-                    PlaybackPreferences.writePlaylistResume(resume);
-                }
+        boolean queueModified = false;
+        List<QueueEvent> events = new ArrayList<>();
+        List<FeedItem> updatedItems = new ArrayList<>();
+        for (long itemId : itemIds) {
+            int position = indexInItemList(queue, itemId);
+            if (position >= 0) {
+                // the queue's own copy, fully loaded; reading the item again cost several
+                // whole-table queries for each removed episode
+                final FeedItem item = queue.remove(position);
                 if (isQueue) {
-                    for (QueueEvent event : events) {
-                        EventBus.getDefault().post(event);
-                    }
-                    EventBus.getDefault().post(FeedItemEvent.updated(updatedItems));
-                } else {
-                    EventBus.getDefault().post(new PlaylistsChangedEvent());
+                    item.removeTag(FeedItem.TAG_QUEUE);
                 }
+                if (itemId == resume) {
+                    // the place in the playlist is now the episode that came after it
+                    resume = PlaybackOrder.following(itemId, playOrder, PlaybackOrder.isShuffled(playlistId));
+                }
+                playOrder.remove(itemId);
+                events.add(QueueEvent.removed(item));
+                updatedItems.add(item);
+                queueModified = true;
             } else {
-                Log.w(TAG, "Queue was not modified by call to removeQueueItem");
+                Log.v(TAG, "removeQueueItem - item  not in queue:" + itemId);
+            }
+        }
+        if (queueModified) {
+            adapter.setQueue(playlistId, queue);
+            if (!isQueue) {
+                PlaybackPreferences.writePlaylistResume(playlistId, resume);
+            }
+            if (isQueue) {
+                for (QueueEvent event : events) {
+                    EventBus.getDefault().post(event);
+                }
+                EventBus.getDefault().post(FeedItemEvent.updated(updatedItems));
+            } else {
+                EventBus.getDefault().post(new PlaylistsChangedEvent());
             }
         } else {
-            Log.e(TAG, "removeQueueItem: Could not load queue");
+            Log.w(TAG, "Queue was not modified by call to removeQueueItem");
         }
         adapter.close();
         if (performAutoDownload) {
@@ -923,7 +942,7 @@ public class DBWriter {
                 }
             }
             if (modified) {
-                applySortOrder(list, new ArrayList<>());
+                applySortOrder(playlistId, list, new ArrayList<>());
                 adapter.setQueue(playlistId, list);
             }
             adapter.close();
@@ -966,7 +985,7 @@ public class DBWriter {
 
     /**
      * Deletes a playlist and its entries (the episodes stay in the library). The queue cannot be
-     * deleted. Without the current playlist, playback stops once the queue is empty.
+     * deleted. If it was the current playlist, none is.
      */
     public static Future<?> deletePlaylist(final long playlistId) {
         return dbExec.submit(() -> {
@@ -977,14 +996,48 @@ public class DBWriter {
             adapter.open();
             adapter.deletePlaylist(playlistId);
             adapter.close();
+            PlaybackPreferences.forgetPlaylist(playlistId);
+            Prefs.forgetList(playlistId);
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
+        });
+    }
+
+    /**
+     * The user starts an episode: remembers what they started it from, which goes on once the queue
+     * is empty (see {@link PlaybackOrder}). To be called wherever an episode is started, before it
+     * plays. An episode that is in the player already only resumes, so what it was started from
+     * stays, unless it is started from a playlist now.
+     *
+     * @param listId the playlist it is started from, the queue's id for the queue, or
+     *               {@link Playlist#NO_PLAYLIST} for any other place: then its podcast goes on
+     */
+    public static Future<?> startedFrom(final long listId, final FeedItem item) {
+        if (listId != Playlist.NO_PLAYLIST && listId != Playlist.QUEUE_ID) {
+            return setCurrentPlaylist(listId, item.getId());
+        }
+        if (item.getMedia() != null
+                && item.getMedia().getId() == PlaybackPreferences.getCurrentlyPlayingFeedMediaId()) {
+            return dbExec.submit(() -> { });
+        }
+        final long itemId = item.getId();
+        final long feedId = item.getFeedId();
+        return dbExec.submit(() -> {
+            final Db adapter = Db.getInstance();
+            adapter.open();
+            adapter.setCurrentPlaylist(Playlist.QUEUE_ID); // which leaves no playlist current
+            adapter.close();
+            if (listId == Playlist.QUEUE_ID) {
+                PlaybackPreferences.clearPodcastSource();
+            } else {
+                PlaybackPreferences.writePodcastSource(feedId, itemId);
+            }
             EventBus.getDefault().post(new PlaylistsChangedEvent());
         });
     }
 
     /**
      * Makes a playlist the current one: it goes on whenever the queue is empty (see
-     * {@link PlaybackOrder}). Called when the user plays an episode of it. The queue's id leaves no
-     * playlist current.
+     * {@link PlaybackOrder}). The queue's id leaves no playlist current.
      *
      * @param itemId the episode of the playlist it goes on with, which can be the one being
      *               started, or 0 for its first
@@ -996,12 +1049,66 @@ public class DBWriter {
             final boolean exists = adapter.playlistExists(playlistId);
             if (exists) {
                 adapter.setCurrentPlaylist(playlistId);
-                PlaybackPreferences.writePlaylistResume(itemId);
+                PlaybackPreferences.clearPodcastSource();
+                if (playlistId != Playlist.QUEUE_ID) {
+                    PlaybackPreferences.writePlaylistResume(playlistId, itemId);
+                }
             }
             adapter.close();
             if (exists) {
                 EventBus.getDefault().post(new PlaylistsChangedEvent());
             }
+        });
+    }
+
+    /**
+     * Shuffles the queue or a playlist, in a new order each time, or lets it play in its own order
+     * again. The order it is saved in does not change. The episode that is playing stays where
+     * playback is: a shuffled list starts with it, and a list that is not shuffled any more goes on
+     * after it.
+     */
+    public static Future<?> setShuffled(final long listId, final boolean shuffled) {
+        return dbExec.submit(() -> {
+            LongList ids = DBReader.getPlaylistItemIds(listId);
+            FeedMedia playingMedia = DBReader.getFeedMedia(PlaybackPreferences.getCurrentlyPlayingFeedMediaId());
+            long playing = playingMedia == null ? 0 : playingMedia.getItemId();
+            if (listId == Playlist.QUEUE_ID) {
+                PlaybackPreferences.writePlayNext(new LongList());
+            }
+            PlaybackPreferences.writeShuffleSeed(listId, shuffled
+                    ? ShuffleOrder.newSeed(ids, playing, new Random()) : PlaybackPreferences.NOT_SHUFFLED);
+            if (listId != Playlist.QUEUE_ID
+                    && (!ids.contains(playing) || PlaybackPreferences.getPlaylistResume(listId) != playing)) {
+                // its place was one in the other order
+                PlaybackPreferences.writePlaylistResume(listId, PlaybackPreferences.PLAYLIST_RESUME_FIRST);
+            }
+            EventBus.getDefault().post(listId == Playlist.QUEUE_ID
+                    ? QueueEvent.sorted(PlaybackOrder.itemsInPlayOrder(listId)) : new PlaylistsChangedEvent());
+        });
+    }
+
+    /**
+     * "Not this one": passes over the episode that would play next. One that is in the queue
+     * leaves it; the playlist or podcast goes on with the episode after it instead.
+     */
+    public static Future<?> passOverNext(final Context context, final long playingItemId) {
+        return dbExec.submit(() -> {
+            UpNext upNext = PlaybackOrder.upNext(playingItemId);
+            FeedItem first = upNext.first();
+            if (first == null) {
+                return;
+            }
+            if (!upNext.queue.isEmpty()) {
+                removeQueueItemSynchronous(context, Playlist.QUEUE_ID, false, first.getId());
+                return;
+            }
+            if (upNext.source == UpNext.Source.PLAYLIST) {
+                PlaybackPreferences.writePlaylistResume(upNext.sourceId, upNext.fromSource.size() > 1
+                        ? upNext.fromSource.get(1).getId() : PlaybackPreferences.PLAYLIST_RESUME_ENDED);
+            } else {
+                PlaybackPreferences.writePodcastSource(upNext.sourceId, first.getId());
+            }
+            EventBus.getDefault().post(new PlaylistsChangedEvent());
         });
     }
 
@@ -1691,6 +1798,8 @@ public class DBWriter {
             return dbExec.submit(() -> { });
         }
         final Permutor<FeedItem> permutor = FeedItemPermutors.getPermutor(sortOrder);
+        // a list that has just been sorted is to be seen, and played, in that order
+        PlaybackPreferences.writeShuffleSeed(playlistId, PlaybackPreferences.NOT_SHUFFLED);
         return dbExec.submit(() -> {
             final Db adapter = Db.getInstance();
             adapter.open();

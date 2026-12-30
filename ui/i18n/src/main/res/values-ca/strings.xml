@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Completat</string>
   <string name="downloads_log_label">Registre</string>
   <string name="subscriptions_label">Subscripcions</string>
-  <string name="subscriptions_list_label">Llista de subscripcions</string>
   <string name="cancel_download_label">Cancelar descàrrega</string>
   <string name="playback_history_label">Historial de reproducció</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Descripció</string>
   <string name="shownotes_label">Notes</string>
   <string name="shownotes_contentdescription">Llisca amunt per llegir les notes</string>
-  <string name="episodes_suffix">\u0020episodis</string>
   <string name="close_label">Tanca</string>
   <string name="retry_label">Reintenta</string>
   <string name="auto_download_label">Inclou a baixades automàtiques</string>
@@ -282,7 +280,6 @@
   <string name="speed_presets">Valors predeterminats</string>
   <string name="preset_already_exists">%1$.2fx ja està guardat com a valor predeterminat.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">No hi ha episodis a la cua.</string>
   <string name="no_shownotes_label">Aquest episodi no té notes.</string>
   <string name="no_comp_downloads_head_label">Cap episodi baixat.</string>
   <string name="no_log_downloads_head_label">No hi ha registre de baixades</string>

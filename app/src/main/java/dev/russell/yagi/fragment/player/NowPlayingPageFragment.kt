@@ -27,14 +27,18 @@ import com.bumptech.glide.request.RequestOptions
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.LockScreenActivity
 import dev.russell.yagi.activity.MainActivity
+import dev.russell.yagi.fragment.AudioPlayerFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.common.extensions.textColorPrimary
 import dev.russell.yagi.common.util.TopSnackbarUtil
 import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
+import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.service.playback.EpisodeFinisher
 import dev.russell.yagi.core.storage.DBWriter
+import dev.russell.yagi.core.storage.PlaybackOrder
+import dev.russell.yagi.core.storage.UpNext
 import dev.russell.yagi.core.util.ChapterUtils
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.PlayerNowPlayingPageBinding
@@ -46,6 +50,8 @@ import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.model.playback.Playable
 import dev.russell.yagi.model.feed.EmbeddedChapterImage
+import dev.russell.yagi.model.feed.Playlist
+import dev.russell.yagi.util.SortOrderNames
 import io.reactivex.Completable
 import io.reactivex.Maybe
 import io.reactivex.android.schedulers.AndroidSchedulers
@@ -58,7 +64,8 @@ import org.greenrobot.eventbus.ThreadMode
 /**
  * The player's Playing page: the cover (or the picture of the chapter being played), the episode
  * title, the podcast's name and four one-tap actions for the episode: thumbs up, thumbs down,
- * add to a playlist, and "mark played and play next".
+ * add to a playlist, and "mark played and play next". Under them it says what plays next and why;
+ * a tap there opens the Up next page, and its button passes that episode over.
  *
  * A tap on the cover plays or pauses, a tap on the title shows it in full (long titles do not fit
  * here), a tap on the podcast's name opens the podcast; a long press on either text copies it.
@@ -70,6 +77,10 @@ class NowPlayingPageFragment : Fragment() {
     private var disposable: Disposable? = null
     private var media: Playable? = null
     private var displayedChapterIndex = NO_CHAPTER
+    private val upNextLoader = UpNextLoader { playingItemId, upNext -> showUpNext(playingItemId, upNext) }
+
+    /** Whether the page is tall enough to have the up next row next to a cover worth seeing. */
+    private var hasRoomForUpNext = false
 
     /** Not disposed with the page: leaving it must not stop the bookkeeping halfway. */
     private var finishDisposable: Disposable? = null
@@ -98,12 +109,25 @@ class NowPlayingPageFragment : Fragment() {
         tiles.tileDone.setOnClickListener { markPlayedAndPlayNext() }
         // The lock screen only plays, pauses and seeks.
         tiles.root.visibility = if (activity is LockScreenActivity) View.GONE else View.VISIBLE
+        ViewCompat.setBackgroundTintList(binding.upNextRow, container)
+        binding.upNextRow.setOnClickListener {
+            (parentFragment as? AudioPlayerFragment)?.showPage(PlayerPage.UP_NEXT)
+        }
+        binding.root.addOnLayoutChangeListener { page, _, _, _, _, _, _, _, _ ->
+            val hasRoom = page.height >= MIN_HEIGHT_FOR_UP_NEXT_DP * page.resources.displayMetrics.density
+            if (hasRoom != hasRoomForUpNext) {
+                hasRoomForUpNext = hasRoom
+                // after this layout pass, which the row would change
+                page.post { showUpNextRow() }
+            }
+        }
         return binding.root
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         binding = null
+        hasRoomForUpNext = false
     }
 
     override fun onStart() {
@@ -112,16 +136,19 @@ class NowPlayingPageFragment : Fragment() {
             override fun loadMediaInfo() {
                 // from the database, as in AudioPlayerFragment: the service's copy has stale ratings
                 this@NowPlayingPageFragment.loadMediaInfo(false, forceReload = true)
+                upNextLoader.load()
             }
         }
         this.controller = controller
         controller.init()
         loadMediaInfo(false)
+        upNextLoader.start()
         EventBus.getDefault().register(this)
     }
 
     override fun onStop() {
         super.onStop()
+        upNextLoader.stop()
         disposable?.dispose()
         controller?.release()
         controller = null
@@ -217,6 +244,46 @@ class NowPlayingPageFragment : Fragment() {
         for (tile in listOf(tiles.tileRateUp, tiles.tileRateDown, tiles.tilePlaylist, tiles.tileDone)) {
             tile.isEnabled = isEpisode
             tile.alpha = if (isEpisode) 1f else DISABLED_ALPHA
+        }
+    }
+
+    /** The row is not on the lock screen, which only plays, pauses and seeks. */
+    private fun showUpNextRow() {
+        binding?.upNextRow?.visibility =
+            if (hasRoomForUpNext && activity !is LockScreenActivity) View.VISIBLE else View.GONE
+    }
+
+    private fun showUpNext(playingItemId: Long, upNext: UpNext) {
+        val binding = this.binding ?: return
+        val next = if (Prefs.isFollowQueue) upNext.first() else null
+        binding.butNotThisOne.visibility = if (next == null) View.GONE else View.VISIBLE
+        if (next == null) {
+            binding.txtvUpNextWhy.setText(R.string.player_tab_up_next)
+            binding.txtvUpNextTitle.setText(
+                if (Prefs.isFollowQueue) R.string.up_next_empty else R.string.up_next_off
+            )
+        } else {
+            binding.txtvUpNextWhy.text =
+                getString(R.string.player_dot_separated, getString(R.string.player_tab_up_next), whyNext(upNext))
+            binding.txtvUpNextTitle.text = next.title
+            binding.butNotThisOne.setOnClickListener {
+                upNextLoader.passOverNext(requireActivity(), playingItemId, upNext)
+            }
+        }
+        showUpNextRow()
+    }
+
+    /** Where the next episode comes from: the queue, the playlist, or the podcast and its sort. */
+    private fun whyNext(upNext: UpNext): String {
+        val listId = if (upNext.queue.isEmpty()) upNext.sourceListId() else Playlist.QUEUE_ID
+        val name = if (upNext.queue.isEmpty()) upNext.sourceName.orEmpty() else getString(R.string.queue_label)
+        return when {
+            listId == Playlist.NO_PLAYLIST -> getString(
+                R.string.player_dot_separated, name, SortOrderNames.of(requireContext(), upNext.sourceSort)
+            )
+            PlaybackOrder.isShuffled(listId) ->
+                getString(R.string.player_dot_separated, name, getString(R.string.shuffled_label))
+            else -> name
         }
     }
 
@@ -336,5 +403,6 @@ class NowPlayingPageFragment : Fragment() {
         const val NO_CHAPTER = -1
         const val DISABLED_ALPHA = 0.38f
         const val COVER_RADIUS_DP = 24
+        const val MIN_HEIGHT_FOR_UP_NEXT_DP = 430
     }
 }

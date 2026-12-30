@@ -10,14 +10,14 @@ import dev.russell.yagi.R;
 import dev.russell.yagi.activity.MainActivity;
 import dev.russell.yagi.core.storage.DBReader;
 import dev.russell.yagi.core.storage.DBWriter;
-import dev.russell.yagi.fragment.PlaylistFragment;
+import dev.russell.yagi.fragment.OrderedEpisodesFragment;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedItemFilter;
 import dev.russell.yagi.model.feed.Playlist;
 
 /**
- * Takes the row's episode out of the list the Playlist page shows: the queue or a playlist. It is
- * offered on that page only.
+ * Takes the row's episode out of the list its page shows: the queue or a playlist. It is offered
+ * on those pages only.
  */
 public class RemoveFromQueueSwipeAction implements SwipeAction {
 
@@ -43,8 +43,8 @@ public class RemoveFromQueueSwipeAction implements SwipeAction {
 
     @Override
     public void performAction(FeedItem item, Fragment fragment, FeedItemFilter filter) {
-        long playlistId = fragment instanceof PlaylistFragment
-                ? ((PlaylistFragment) fragment).getShownPlaylistId() : Playlist.QUEUE_ID;
+        long playlistId = fragment instanceof OrderedEpisodesFragment
+                ? ((OrderedEpisodesFragment) fragment).getListId() : Playlist.QUEUE_ID;
         remove(item, fragment, playlistId, true);
     }
 

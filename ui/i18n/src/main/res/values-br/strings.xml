@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Echuet</string>
   <string name="downloads_log_label">Kerzhlevr</string>
   <string name="subscriptions_label">Koumanantoù</string>
-  <string name="subscriptions_list_label">Roll ar c\'houmanantoù</string>
   <string name="cancel_download_label">Nullañ ar pellgargadennoù</string>
   <string name="playback_history_label">Roll istor seniñ</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Deskrivadur</string>
   <string name="shownotes_label">Notennoù ar rann</string>
   <string name="shownotes_contentdescription">Riklit d\'an nec\'h evit lenn notennoù ar rann</string>
-  <string name="episodes_suffix">\u0020rannoù</string>
   <string name="close_label">Serriñ</string>
   <string name="retry_label">Klask en-dro</string>
   <string name="auto_download_label">Pellgargañ emgefreek</string>
@@ -330,7 +328,6 @@
   <string name="speed_presets">Rakreolamantoù</string>
   <string name="preset_already_exists">%1$.2fx a zo ur rakreolamant saveteet dija.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Rann ebet er roll len</string>
   <string name="no_shownotes_label">N\'eus notenn ebet evit ar rann-mañ.</string>
   <string name="no_comp_downloads_head_label">Rann ebet pellgarget</string>
   <string name="no_log_downloads_head_label">Pellgargadur ebet er roll istor</string>

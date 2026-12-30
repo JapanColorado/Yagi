@@ -17,7 +17,6 @@
   <string name="downloads_completed_label">Končano</string>
   <string name="downloads_log_label">Dnevnik</string>
   <string name="subscriptions_label">Naročnine</string>
-  <string name="subscriptions_list_label">Seznam naročnin</string>
   <string name="cancel_download_label">Prekliči\Prenose</string>
   <string name="playback_history_label">Zgodovina predvajanja</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -76,7 +75,6 @@
   <string name="description_label">Opis</string>
   <string name="shownotes_label">Predstavitve</string>
   <string name="shownotes_contentdescription">Podrsaj navzgor za prikaz predstavitev</string>
-  <string name="episodes_suffix">\u0020epizode</string>
   <string name="close_label">Zapri</string>
   <string name="retry_label">Ponovno poizkusi</string>
   <string name="auto_download_label">Vključi v samodejne prenose</string>
@@ -308,7 +306,6 @@
   <string name="speed_presets">Prednastavitve</string>
   <string name="preset_already_exists">%1$.2fx je že shranjeno kot prednastavitev.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Brez epizod v čakalni vrsti</string>
     <string name="no_shownotes_label">Ta epizoda nima opomb.</string>
   <string name="no_comp_downloads_head_label">Ni prenesenih epizod.</string>
   <string name="no_log_downloads_head_label">Brez dnevnika prenosov</string>

@@ -11,9 +11,15 @@ import dev.russell.yagi.core.util.NetworkUtils
 import dev.russell.yagi.dialog.UseStreamConfirmDialog
 import dev.russell.yagi.core.util.playback.PlaybackServiceStarter
 import dev.russell.yagi.core.service.playback.PlaybackService
+import dev.russell.yagi.model.feed.Playlist
+import dev.russell.yagi.util.PlaylistPlayback
 import android.app.Activity
 
-class StreamActionButton(val item: FeedItem) : ItemActionButton {
+/** [listId]: the queue or playlist the episode is started from, which goes on after it. */
+class StreamActionButton(
+    val item: FeedItem,
+    private val listId: Long = Playlist.NO_PLAYLIST
+) : ItemActionButton {
     @get:StringRes
     override val label: Int
         get() = R.string.stream_label
@@ -27,9 +33,10 @@ class StreamActionButton(val item: FeedItem) : ItemActionButton {
         val media: FeedMedia = item.getMedia() ?: return
         UsageStatistics.logAction(UsageStatistics.ACTION_STREAM)
         if (!NetworkUtils.isStreamingAllowed()) {
-            UseStreamConfirmDialog(activity, media).show()
+            UseStreamConfirmDialog(activity, media, listId).show()
             return
         }
+        PlaylistPlayback.onStart(listId, item)
         PlaybackServiceStarter(activity, media)
             .callEvenIfRunning(true)
             .start()

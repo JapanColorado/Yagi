@@ -16,7 +16,6 @@
   <string name="downloads_completed_label">已完成</string>
   <string name="downloads_log_label">日誌</string>
   <string name="subscriptions_label">訂閱</string>
-  <string name="subscriptions_list_label">訂閱列表</string>
   <string name="cancel_download_label">取消下載</string>
   <string name="playback_history_label">播放歷史</string>
   <string name="gpodnet_main_label">gpodder.net</string>
@@ -75,7 +74,6 @@
   <string name="chapters_label">章節</string>
   <string name="chapter_duration">時長： %1$s</string>
   <string name="description_label">描述</string>
-  <string name="episodes_suffix">\u0020單集</string>
   <string name="close_label">關閉</string>
   <string name="retry_label">重試</string>
   <string name="auto_download_label">自動下載</string>
@@ -269,7 +267,6 @@
   <string name="speed_presets">備選清單</string>
   <string name="preset_already_exists">目前備選清單裡已有 %1$.2fx </string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">為您的播放列表添加一些單集吧~</string>
   <string name="no_shownotes_label">本集沒有附註</string>
   <string name="no_comp_downloads_head_label">您還沒有下載任何劇集</string>
   <string name="no_log_downloads_head_label">耶！無等待下載的劇集</string>

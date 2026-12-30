@@ -8,9 +8,15 @@ import dev.russell.yagi.R
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.core.util.playback.PlaybackServiceStarter
 import dev.russell.yagi.core.service.playback.PlaybackService
+import dev.russell.yagi.model.feed.Playlist
+import dev.russell.yagi.util.PlaylistPlayback
 import android.app.Activity
 
-class PlayLocalActionButton(val item: FeedItem) : ItemActionButton {
+/** [listId]: the queue or playlist the episode is started from, which goes on after it. */
+class PlayLocalActionButton(
+    val item: FeedItem,
+    private val listId: Long = Playlist.NO_PLAYLIST
+) : ItemActionButton {
     @get:StringRes
     override val label: Int
         get() = R.string.play_label
@@ -22,6 +28,7 @@ class PlayLocalActionButton(val item: FeedItem) : ItemActionButton {
     override fun onClick(context: Activity?) {
         val activity = context ?: return
         val media: FeedMedia = item.getMedia() ?: return
+        PlaylistPlayback.onStart(listId, item)
         PlaybackServiceStarter(activity, media)
             .callEvenIfRunning(true)
             .start()
