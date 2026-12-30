@@ -65,6 +65,7 @@
     <string name="up_next_not_this_one">Not this one</string>
     <!-- %1$s: episode title -->
     <string name="up_next_passed_over">Won\'t play next: %1$s</string>
+    <string name="up_next_left_queue">Taken out of the queue: %1$s</string>
     <string name="open_label">Open</string>
 
     <!-- A podcast's page: the continue button (%1$s: episode title) and the sort button -->

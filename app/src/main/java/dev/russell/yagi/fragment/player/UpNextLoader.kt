@@ -1,9 +1,14 @@
 package dev.russell.yagi.fragment.player
 
+import android.app.Activity
 import android.util.Log
+import android.widget.Toast
+import dev.russell.yagi.R
+import dev.russell.yagi.common.util.TopSnackbarUtil
 import dev.russell.yagi.core.feed.FeedEvent
 import dev.russell.yagi.core.pref.PlaybackPreferences
 import dev.russell.yagi.core.storage.DBReader
+import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.storage.PlaybackOrder
 import dev.russell.yagi.core.storage.UpNext
 import dev.russell.yagi.event.PlaylistsChangedEvent
@@ -45,6 +50,14 @@ class UpNextLoader(private val onLoaded: (playingItemId: Long, upNext: UpNext) -
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe({ (playingItemId, upNext) -> onLoaded(playingItemId, upNext) },
                 { error -> Log.e(TAG, "could not load what plays next", error) })
+    }
+
+    /** "Not this one": passes over what plays next, and says what that did to it. */
+    fun passOverNext(activity: Activity, playingItemId: Long, upNext: UpNext) {
+        val item = upNext.first() ?: return
+        DBWriter.passOverNext(activity.applicationContext, playingItemId)
+        val message = if (upNext.queue.isEmpty()) R.string.up_next_passed_over else R.string.up_next_left_queue
+        TopSnackbarUtil.showSnack(activity, activity.getString(message, item.title.orEmpty()), Toast.LENGTH_SHORT)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

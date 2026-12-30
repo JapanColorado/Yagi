@@ -114,7 +114,7 @@ class NowPlayingPageFragment : Fragment() {
             (parentFragment as? AudioPlayerFragment)?.showPage(PlayerPage.UP_NEXT)
         }
         binding.root.addOnLayoutChangeListener { page, _, _, _, _, _, _, _, _ ->
-            val hasRoom = page.height >= MIN_HEIGHT_FOR_UP_NEXT_DP * resources.displayMetrics.density
+            val hasRoom = page.height >= MIN_HEIGHT_FOR_UP_NEXT_DP * page.resources.displayMetrics.density
             if (hasRoom != hasRoomForUpNext) {
                 hasRoomForUpNext = hasRoom
                 // after this layout pass, which the row would change
@@ -267,7 +267,7 @@ class NowPlayingPageFragment : Fragment() {
                 getString(R.string.player_dot_separated, getString(R.string.player_tab_up_next), whyNext(upNext))
             binding.txtvUpNextTitle.text = next.title
             binding.butNotThisOne.setOnClickListener {
-                DBWriter.passOverNext(requireContext().applicationContext, playingItemId)
+                upNextLoader.passOverNext(requireActivity(), playingItemId, upNext)
             }
         }
         showUpNextRow()
@@ -403,6 +403,6 @@ class NowPlayingPageFragment : Fragment() {
         const val NO_CHAPTER = -1
         const val DISABLED_ALPHA = 0.38f
         const val COVER_RADIUS_DP = 24
-        const val MIN_HEIGHT_FOR_UP_NEXT_DP = 400
+        const val MIN_HEIGHT_FOR_UP_NEXT_DP = 430
     }
 }

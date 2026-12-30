@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,7 +14,6 @@ import com.bumptech.glide.request.RequestOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
-import dev.russell.yagi.common.util.TopSnackbarUtil
 import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
 import dev.russell.yagi.core.pref.Prefs
@@ -48,6 +46,7 @@ class QueuePageFragment : Fragment() {
     private val loader = UpNextLoader { playingItemId, upNext -> show(playingItemId, upNext) }
     private val adapter = QueueAdapter()
     private var playingItemId = 0L
+    private var upNext: UpNext? = null
 
     /** A line of the list. */
     private sealed class Row {
@@ -98,6 +97,7 @@ class QueuePageFragment : Fragment() {
     private fun show(playingItemId: Long, upNext: UpNext) {
         val binding = this.binding ?: return
         this.playingItemId = playingItemId
+        this.upNext = upNext
         val rows = mutableListOf<Row>()
         if (Prefs.isFollowQueue) {
             if (upNext.queue.isNotEmpty()) {
@@ -140,13 +140,6 @@ class QueuePageFragment : Fragment() {
         return Row.Header(title, getString(why), upNext.sourceId) {
             it.loadChildFragment(PlaylistFragment.newInstance(upNext.sourceId, name))
         }
-    }
-
-    private fun passOver(item: FeedItem) {
-        DBWriter.passOverNext(requireContext().applicationContext, playingItemId)
-        TopSnackbarUtil.showSnack(
-            activity, getString(R.string.up_next_passed_over, item.title.orEmpty()), Toast.LENGTH_SHORT
-        )
     }
 
     private inner class QueueAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -254,7 +247,9 @@ class QueuePageFragment : Fragment() {
             if (episode.isNext) {
                 row.butSwap.setIconResource(R.drawable.ic_close)
                 row.butSwap.contentDescription = context.getString(R.string.up_next_not_this_one)
-                row.butSwap.setOnClickListener { passOver(item) }
+                row.butSwap.setOnClickListener {
+                    upNext?.let { loader.passOverNext(requireActivity(), playingItemId, it) }
+                }
             } else {
                 row.butSwap.setIconResource(R.drawable.ic_round_play_next_24)
                 row.butSwap.contentDescription = context.getString(R.string.play_next_label)
