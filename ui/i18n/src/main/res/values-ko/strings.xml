@@ -67,7 +67,6 @@
   <string name="chapters_label">챕터</string>
   <string name="chapter_duration">길이: %1$s</string>
   <string name="description_label">설명</string>
-  <string name="episodes_suffix">\u0020에피소드</string>
   <string name="close_label">닫기</string>
   <string name="retry_label">다시 시도</string>
   <string name="auto_download_label">자동 다운로드에 포함</string>
@@ -240,7 +239,6 @@
   <string name="speed_presets">프리셋</string>
   <string name="preset_already_exists">%1$.2f배속이 이미 프리셋으로 저장되었습니다.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">대기열의 에피소드 없음</string>
     <string name="no_shownotes_label">이 에피소드에는 쇼노트가 없습니다.</string>
   <string name="no_comp_downloads_head_label">다운로드한 에피소드 없음</string>
   <string name="no_log_downloads_head_label">다운로드 기록 없음</string>

@@ -385,9 +385,10 @@ public class DBReaderWriterTest {
 
         await(DBWriter.deletePlaylist(later));
         assertEquals(Playlist.NO_PLAYLIST, DBReader.getCurrentPlaylistId());
-        assertEquals(1, DBReader.getPlaylists().size());
+        assertEquals(0, DBReader.getPlaylists().size());
         await(DBWriter.deletePlaylist(Playlist.QUEUE_ID)); // the queue stays
-        assertEquals(1, DBReader.getPlaylists().size());
+        assertEquals(1, DBReader.getQueueAndPlaylists().size());
+        assertTrue(DBReader.getQueueAndPlaylists().get(0).isQueue());
     }
 
     @Test

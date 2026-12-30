@@ -9,6 +9,8 @@ import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.fragment.PlaybackHistoryFragment
 import dev.russell.yagi.fragment.PlaylistFragment
+import dev.russell.yagi.fragment.PlaylistsFragment
+import dev.russell.yagi.fragment.QueueFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 import dev.russell.yagi.fragment.TransitionEffect
 import android.os.Bundle
@@ -33,12 +35,15 @@ internal class MainFragmentNavigator(
      * @param args
      */
     fun loadFragment(tag: String?, args: Bundle?) {
-        var tag = tag
+        // PlaylistFragment was the page of the queue and the playlists together: a pinned launcher
+        // shortcut and the last page opened may still name it
+        var tag = if (tag == PlaylistFragment.TAG) QueueFragment.TAG else tag
         var args = args
         Log.d(TAG, "loadFragment -> tag: $tag args: $args")
         val fragment: Fragment
         when (tag) {
-            PlaylistFragment.TAG -> fragment = PlaylistFragment()
+            QueueFragment.TAG -> fragment = QueueFragment()
+            PlaylistsFragment.TAG -> fragment = PlaylistsFragment()
             EpisodesFragment.TAG -> fragment = EpisodesFragment()
             DownloadPagerFragment.TAG -> fragment = DownloadPagerFragment()
             SubFeedsFragment.TAG -> fragment =

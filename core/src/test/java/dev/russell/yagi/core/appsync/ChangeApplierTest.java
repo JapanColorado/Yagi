@@ -407,7 +407,7 @@ public class ChangeApplierTest {
 
         ChangeResult deleted = apply("playlist_delete", "{\"playlist\": \"Drive\"}");
         assertApplied(deleted);
-        assertTrue(deleted.getMessage(), deleted.getMessage().contains("nothing plays after the queue"));
+        assertTrue(deleted.getMessage(), deleted.getMessage().contains("does not go on after the queue any more"));
         assertApplied(apply("playlist_delete", "{\"playlist\": \"Bedtime\"}"));
         assertFailed(apply("playlist_delete", "{\"playlist\": \"Queue\"}"), "queue cannot be deleted");
         assertFailed(apply("playlist_rename", "{\"playlist\": \"Queue\", \"name\": \"x\"}"),

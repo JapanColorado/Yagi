@@ -349,9 +349,24 @@ public final class DBReader {
         }
     }
 
-    /** The queue, and every playlist in the order they were made, with their sizes. */
+    /** The user's playlists in the order they were made, with their sizes. The queue is none. */
     @NonNull
     public static List<Playlist> getPlaylists() {
+        List<Playlist> playlists = getQueueAndPlaylists();
+        for (int i = playlists.size() - 1; i >= 0; i--) {
+            if (playlists.get(i).isQueue()) {
+                playlists.remove(i);
+            }
+        }
+        return playlists;
+    }
+
+    /**
+     * {@link #getPlaylists()} with the queue before them, for Claude sync, whose protocol lists the
+     * queue among the playlists.
+     */
+    @NonNull
+    public static List<Playlist> getQueueAndPlaylists() {
         Db adapter = Db.getInstance();
         adapter.open();
         try (Cursor cursor = adapter.getPlaylistsCursor()) {

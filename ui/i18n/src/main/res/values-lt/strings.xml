@@ -76,7 +76,6 @@
   <string name="description_label">Aprašymas</string>
   <string name="shownotes_label">Laidos užrašai</string>
   <string name="shownotes_contentdescription">jei norite skaityti laidos užrašus, perbraukite pirštu į viršų</string>
-  <string name="episodes_suffix">\u0020epizodai</string>
   <string name="close_label">Užverti</string>
   <string name="retry_label">Bandyti vėl</string>
   <string name="auto_download_label">Įtraukti į automatinius atsiuntimus</string>
@@ -319,7 +318,6 @@
   <string name="speed_presets">Išsaugotos reikšmės</string>
   <string name="preset_already_exists">%1$.2fx jau yra tarp išsaugotų reikšmių.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Epizodų eilėje nėra</string>
     <string name="no_shownotes_label">Šis epizodas neturi užrašų.</string>
   <string name="no_comp_downloads_head_label">Atsisiųstų epizodų nėra</string>
   <string name="no_log_downloads_head_label">Nėra atsiuntimo žurnalų</string>

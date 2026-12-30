@@ -76,7 +76,6 @@
   <string name="description_label">Omschrijving</string>
   <string name="shownotes_label">Notities</string>
   <string name="shownotes_contentdescription">veeg omhoog om het wijzigingslog te bekijken</string>
-  <string name="episodes_suffix">\u0020afleveringen</string>
   <string name="close_label">Sluiten</string>
   <string name="retry_label">Opnieuw</string>
   <string name="auto_download_label">Meenemen bij automatisch downloaden</string>
@@ -291,7 +290,6 @@
   <string name="speed_presets">Voorinstellingen</string>
   <string name="preset_already_exists">%1$.2fx is al opgeslagen als voorinstelling.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Geen afleveringen in wachtrij</string>
     <string name="no_shownotes_label">Deze aflevering bevat geen aantekeningen.</string>
   <string name="no_comp_downloads_head_label">Geen gedownloade afleveringen</string>
   <string name="no_log_downloads_head_label">Geen downloadlogboek</string>

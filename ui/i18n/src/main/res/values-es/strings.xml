@@ -76,7 +76,6 @@
   <string name="description_label">Descripción</string>
   <string name="shownotes_label">Notas del programa</string>
   <string name="shownotes_contentdescription">deslice hacia arriba para leer las notas del programa</string>
-  <string name="episodes_suffix">\u0020episodios</string>
   <string name="close_label">Cerrar</string>
   <string name="retry_label">Reintentar</string>
   <string name="auto_download_label">Incluir en descargas automáticas</string>
@@ -284,7 +283,6 @@
   <string name="speed_presets">Presets</string>
   <string name="preset_already_exists">%1$.2fx ya existe como preset.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Sin episodios en la cola</string>
   <string name="no_shownotes_label">Este episodio no tiene notas del programa.</string>
   <string name="no_comp_downloads_head_label">No hay episodios descargados</string>
   <string name="no_log_downloads_head_label">Sin registro de descargas</string>

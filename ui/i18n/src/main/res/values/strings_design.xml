@@ -26,21 +26,56 @@
     <string name="ad_detection_failed">Detection stopped before it finished. Try again.</string>
     <string name="ad_detection_chapters_only">Only the chapter titles were checked, because this episode is not downloaded and has no transcript. With ad skipping on, inserted ads are looked for while it plays. Download it for a full check.</string>
 
-    <!-- The queue, next to the playlists -->
+    <!-- The Queue page and the Playlists pages -->
     <string name="queue_label">Queue</string>
+    <string name="playlists_label">Playlists</string>
+    <string name="queue_empty_title">Nothing in the queue</string>
+    <string name="queue_empty_message">Episodes you add here play next. When the queue is empty, the playlist or podcast you were in goes on.</string>
+    <string name="playlist_empty_title">This playlist is empty</string>
+    <string name="playlist_empty_message">Fill it with \"Add to playlist…\" in an episode\'s menu.</string>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_message">Make one for episodes you want to keep together. It plays from top to bottom and remembers where you were.</string>
+    <!-- Button of a playlist that was started before -->
+    <string name="continue_label">Continue</string>
     <!-- %1$s: name of a playlist -->
-    <string name="current_playlist_description">%1$s, plays after the queue</string>
+    <string name="play_playlist_description">Play %1$s</string>
+    <string name="shuffle_label">Shuffle</string>
+    <string name="shuffled_label">shuffled</string>
+    <string name="shuffle_on_message">Shuffled. Your own order is kept.</string>
+    <string name="shuffle_off_message">Back in your own order</string>
     <string name="clear_playlist_label">Clear playlist</string>
     <string name="clear_playlist_confirmation_msg">Take every episode out of this playlist? The episodes stay in your library.</string>
     <string name="remove_from_playlist_label">Remove from playlist</string>
-    <!-- Swipe action of the Playlist page, for the queue and for playlists -->
+    <!-- Swipe action of the Queue page and of a playlist's page -->
     <string name="remove_from_list_label">Remove from queue or playlist</string>
     <plurals name="removed_from_playlist_batch_label">
         <item quantity="one">%d episode removed from playlist</item>
         <item quantity="other">%d episodes removed from playlist</item>
     </plurals>
-    <!-- Up next, after the queue. %1$s: name of a playlist, %2$d: number of episodes -->
-    <string name="up_next_then_header">Then %1$s · %2$d</string>
+
+    <!-- What plays next, in the player. %1$s: Queue, or the name of a playlist or podcast; %2$d: number of episodes -->
+    <string name="up_next_from">%1$s · %2$d</string>
+    <string name="up_next_why_queue">Plays before anything else</string>
+    <string name="up_next_why_queue_shuffled">Plays before anything else, shuffled</string>
+    <string name="up_next_why_playlist">The playlist you were in goes on</string>
+    <string name="up_next_why_playlist_shuffled">The playlist you were in goes on, shuffled</string>
+    <!-- %1$s: the sort of the podcast's page, such as "Oldest first" -->
+    <string name="up_next_why_podcast">The podcast you were in goes on, sorted like its page: %1$s</string>
+    <string name="up_next_off">Playback stops after this episode, because continuous playback is off in Settings.</string>
+    <string name="up_next_not_this_one">Not this one</string>
+    <!-- %1$s: episode title -->
+    <string name="up_next_passed_over">Won\'t play next: %1$s</string>
+    <string name="open_label">Open</string>
+
+    <!-- A podcast's page: the continue button (%1$s: episode title) and the sort button -->
+    <string name="continue_episode">Continue: %1$s</string>
+    <string name="play_episode">Play: %1$s</string>
+    <string name="sort_newest_first">Newest first</string>
+    <string name="sort_oldest_first">Oldest first</string>
+    <string name="sort_longest_first">Longest first</string>
+    <string name="sort_shortest_first">Shortest first</string>
+    <string name="sort_track_order_reversed">Track order, reversed</string>
+
     <string name="feed_queue_new">Add new episodes to the queue</string>
     <string name="feed_queue_new_summary">Episodes this podcast publishes from now on join the queue by themselves</string>
 

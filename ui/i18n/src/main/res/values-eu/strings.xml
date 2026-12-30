@@ -76,7 +76,6 @@
   <string name="description_label">Deskribapena</string>
   <string name="shownotes_label">Programaren oharrak</string>
   <string name="shownotes_contentdescription">Igo eta irakurri notak.</string>
-  <string name="episodes_suffix">\u0020saio</string>
   <string name="close_label">Itxi</string>
   <string name="retry_label">Saiatu berriro</string>
   <string name="auto_download_label">Deskarga automatikoetan sartu</string>
@@ -282,7 +281,6 @@
   <string name="speed_presets">Aurrez ezarritakoak</string>
   <string name="preset_already_exists">%1$.2f dagoeneko aurrez ezarria dago.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Saiorik ez ilaran</string>
     <string name="no_shownotes_label">Saio honek ez du oharrik ikusgai.</string>
   <string name="no_comp_downloads_head_label">Ez dago deskargatutako saiorik</string>
   <string name="no_log_downloads_head_label">Ez dago deskargen erregistrorik</string>

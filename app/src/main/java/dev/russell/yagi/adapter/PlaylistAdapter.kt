@@ -3,6 +3,7 @@ package dev.russell.yagi.adapter
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
 import dev.russell.yagi.core.pref.Prefs
+import dev.russell.yagi.core.storage.PlaybackOrder
 import dev.russell.yagi.fragment.swipeactions.SwipeActions
 import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.viewholder.EpisodeItemViewHolder
@@ -14,23 +15,24 @@ import android.view.MotionEvent
 import android.view.View
 
 /**
- * List adapter for the Playlist page: the queue, or the playlist [shownPlaylist] says.
+ * List adapter for the Queue page and the page of a playlist: the list with the id [playlistId].
  */
 open class PlaylistAdapter(
     mainActivity: MainActivity,
     private val swipeActions: SwipeActions,
-    private val shownPlaylist: () -> Long
-) : EpisodeItemListAdapter(mainActivity, R.menu.playlist_action_menus) {
-    private var dragDropEnabled: Boolean
-
     override val playlistId: Long
-        get() = shownPlaylist()
+) : EpisodeItemListAdapter(mainActivity, R.menu.playlist_action_menus) {
+    private var dragDropEnabled = canMove()
 
     private val showsQueue: Boolean
         get() = playlistId == Playlist.QUEUE_ID
 
+    /** Not in a locked list, nor in one whose order comes from its sort or from shuffling. */
+    private fun canMove(): Boolean = !Prefs.isListLocked(playlistId)
+        && !Prefs.isListKeepSorted(playlistId) && !PlaybackOrder.isShuffled(playlistId)
+
     fun updateDragDropEnabled() {
-        dragDropEnabled = !(Prefs.isPlaylistKeepSorted || Prefs.isPlaylistLocked)
+        dragDropEnabled = canMove()
         notifyDataSetChanged()
     }
 
@@ -89,11 +91,11 @@ open class PlaylistAdapter(
             menu.findItem(R.id.move_to_bottom_item).isVisible = false
         } else if (!inActionMode()) {
             menu.findItem(R.id.multi_select).isVisible = true
-            val keepSorted = Prefs.isPlaylistKeepSorted
-            if (getItem(0).id == pressed.getId() || keepSorted) {
+            val fixedOrder = Prefs.isListKeepSorted(playlistId) || PlaybackOrder.isShuffled(playlistId)
+            if (getItem(0).id == pressed.getId() || fixedOrder) {
                 menu.findItem(R.id.move_to_top_item).isVisible = false
             }
-            if (getItem(itemCount - 1).id == pressed.getId() || keepSorted) {
+            if (getItem(itemCount - 1).id == pressed.getId() || fixedOrder) {
                 menu.findItem(R.id.move_to_bottom_item).isVisible = false
             }
         } else {
@@ -104,9 +106,5 @@ open class PlaylistAdapter(
 
     companion object {
         private const val TAG = "QueueRecyclerAdapter"
-    }
-
-    init {
-        dragDropEnabled = !(Prefs.isPlaylistKeepSorted || Prefs.isPlaylistLocked)
     }
 }

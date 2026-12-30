@@ -1,10 +1,10 @@
 package dev.russell.yagi.fragment.player
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,51 +15,48 @@ import com.bumptech.glide.request.RequestOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import dev.russell.yagi.R
 import dev.russell.yagi.activity.MainActivity
+import dev.russell.yagi.common.util.TopSnackbarUtil
 import dev.russell.yagi.core.feed.util.ImageResourceUtils
 import dev.russell.yagi.core.glide.ApGlideSettings
-import dev.russell.yagi.core.pref.PlaybackPreferences
-import dev.russell.yagi.core.storage.DBReader
+import dev.russell.yagi.core.pref.Prefs
+import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.storage.PlaybackOrder
+import dev.russell.yagi.core.storage.UpNext
 import dev.russell.yagi.core.util.Converter
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.PlayerQueueHeaderBinding
 import dev.russell.yagi.databinding.PlayerQueueItemBinding
 import dev.russell.yagi.databinding.PlayerQueuePageBinding
-import dev.russell.yagi.event.PlaylistsChangedEvent
-import dev.russell.yagi.event.QueueEvent
+import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.fragment.PlaylistFragment
+import dev.russell.yagi.fragment.QueueFragment
+import dev.russell.yagi.menuprocess.QueuePlacementUi
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.util.PlaylistPlayback
-import io.reactivex.Single
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
+import dev.russell.yagi.util.SortOrderNames
 
 /**
  * The player's Up next page: what plays after this episode, in that order: the rest of the queue,
- * then the current playlist from where it goes on ([PlaybackOrder]). A tap plays an episode;
- * reordering and removing stay on the Playlist page, which the button in the header opens.
+ * then the playlist or podcast that goes on, each under a heading that says where its episodes
+ * come from and opens that page ([PlaybackOrder]). A tap plays an episode. The one that is next
+ * can be passed over ("Not this one"), and any other can be made the next.
  */
 class QueuePageFragment : Fragment() {
     private var binding: PlayerQueuePageBinding? = null
     private var controller: PlaybackController? = null
-    private var disposable: Disposable? = null
+    private val loader = UpNextLoader { playingItemId, upNext -> show(playingItemId, upNext) }
     private val adapter = QueueAdapter()
+    private var playingItemId = 0L
 
-    /** What the page shows, read off the main thread. */
-    private class Content(
-        val queue: List<FeedItem>,
-        /** The current playlist, null when there is none. */
-        val playlist: Playlist?,
-        val fromPlaylist: List<FeedItem>,
-    )
+    /** A line of the list. */
+    private sealed class Row {
+        /** [listId]: what the episode is started from. */
+        class Episode(val item: FeedItem, val listId: Long, val isNext: Boolean) : Row()
 
-    /** A line of the list: an episode and the playlist it plays from, or the playlist's header. */
-    private class Row(val item: FeedItem?, val playlistId: Long, val header: String?)
+        /** [listId]: the queue or playlist that can be shuffled here; none for a podcast. */
+        class Header(val title: String, val why: String, val listId: Long, val open: (MainActivity) -> Unit) : Row()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -69,12 +66,6 @@ class QueuePageFragment : Fragment() {
         this.binding = binding
         binding.queueList.layoutManager = LinearLayoutManager(requireContext())
         binding.queueList.adapter = adapter
-        binding.butOpenPlaylist.setOnClickListener {
-            val activity = activity as? MainActivity ?: return@setOnClickListener
-            activity.bottomSheet.setState(BottomSheetBehavior.STATE_COLLAPSED)
-            // the Playlist page itself (top level, selected on the bar), not a copy pushed on top
-            activity.loadFragment(PlaylistFragment.TAG, null)
-        }
         return binding.root
     }
 
@@ -89,76 +80,73 @@ class QueuePageFragment : Fragment() {
         // Only used to hear that another episode started playing.
         val controller = object : PlaybackController(requireActivity()) {
             override fun loadMediaInfo() {
-                load()
+                loader.load()
             }
         }
         this.controller = controller
         controller.init()
-        EventBus.getDefault().register(this)
-        load()
+        loader.start()
     }
 
     override fun onStop() {
         super.onStop()
-        EventBus.getDefault().unregister(this)
+        loader.stop()
         controller?.release()
         controller = null
-        disposable?.dispose()
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onQueueChanged(@Suppress("UNUSED_PARAMETER") event: QueueEvent) {
-        load()
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onPlaylistsChanged(@Suppress("UNUSED_PARAMETER") event: PlaylistsChangedEvent) {
-        load()
-    }
-
-    private fun load() {
-        disposable?.dispose()
-        disposable = Single.fromCallable {
-            val playingItemId = DBReader.getFeedMedia(PlaybackPreferences.getCurrentlyPlayingFeedMediaId())
-                ?.itemId ?: 0L
-            val all = DBReader.getQueue()
-            val index = all.indexOfFirst { it.id == playingItemId }
-            // once the end of the queue is reached, what was before this episode is still to play
-            val queue = if (index >= 0) all.drop(index + 1) + all.take(index) else all
-            val queueIds = queue.map { it.id }.toSet()
-            Content(
-                queue,
-                DBReader.getPlaylists().firstOrNull { it.isCurrent },
-                PlaybackOrder.upcomingFromPlaylist(playingItemId).filter { it.id !in queueIds }
-            )
-        }
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe({ content -> show(content) },
-                { error -> Log.e(TAG, "could not load the playlist", error) })
-    }
-
-    private fun show(content: Content) {
+    private fun show(playingItemId: Long, upNext: UpNext) {
         val binding = this.binding ?: return
-        val playlist = content.playlist
-        val playlistName = playlist?.getDisplayName(getString(R.string.queue_label)).orEmpty()
-        val rows = content.queue.map { Row(it, Playlist.QUEUE_ID, null) }.toMutableList()
-        if (rows.isEmpty() && content.fromPlaylist.isNotEmpty()) {
-            binding.txtvQueueHeader.text =
-                getString(R.string.up_next_header, playlistName, content.fromPlaylist.size)
-        } else {
-            binding.txtvQueueHeader.text =
-                getString(R.string.up_next_header, getString(R.string.queue_label), content.queue.size)
-            if (content.fromPlaylist.isNotEmpty()) {
-                val header = getString(R.string.up_next_then_header, playlistName, content.fromPlaylist.size)
-                rows.add(Row(null, Playlist.NO_PLAYLIST, header))
+        this.playingItemId = playingItemId
+        val rows = mutableListOf<Row>()
+        if (Prefs.isFollowQueue) {
+            if (upNext.queue.isNotEmpty()) {
+                rows.add(queueHeader(upNext.queue.size))
+                upNext.queue.mapTo(rows) { Row.Episode(it, Playlist.QUEUE_ID, it === upNext.first()) }
             }
-        }
-        if (playlist != null) {
-            content.fromPlaylist.mapTo(rows) { Row(it, playlist.id, null) }
+            if (upNext.fromSource.isNotEmpty()) {
+                rows.add(sourceHeader(upNext))
+                upNext.fromSource.take(MAX_FROM_SOURCE)
+                    .mapTo(rows) { Row.Episode(it, upNext.sourceListId(), it === upNext.first()) }
+            }
+            binding.txtvQueueEmpty.setText(R.string.up_next_empty)
+        } else {
+            binding.txtvQueueEmpty.setText(R.string.up_next_off)
         }
         binding.txtvQueueEmpty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
         adapter.show(rows)
+    }
+
+    private fun queueHeader(count: Int): Row.Header {
+        val why = if (PlaybackOrder.isShuffled(Playlist.QUEUE_ID)) R.string.up_next_why_queue_shuffled
+        else R.string.up_next_why_queue
+        return Row.Header(
+            getString(R.string.up_next_from, getString(R.string.queue_label), count),
+            getString(why), Playlist.QUEUE_ID
+        ) { it.loadFragment(QueueFragment.TAG, null) }
+    }
+
+    private fun sourceHeader(upNext: UpNext): Row.Header {
+        val name = upNext.sourceName.orEmpty()
+        val title = getString(R.string.up_next_from, name, upNext.fromSource.size)
+        if (upNext.source == UpNext.Source.PODCAST) {
+            val sort = SortOrderNames.of(requireContext(), upNext.sourceSort)
+            return Row.Header(title, getString(R.string.up_next_why_podcast, sort), Playlist.NO_PLAYLIST) {
+                it.loadChildFragment(FeedItemlistFragment.newInstance(upNext.sourceId))
+            }
+        }
+        val why = if (PlaybackOrder.isShuffled(upNext.sourceId)) R.string.up_next_why_playlist_shuffled
+        else R.string.up_next_why_playlist
+        return Row.Header(title, getString(why), upNext.sourceId) {
+            it.loadChildFragment(PlaylistFragment.newInstance(upNext.sourceId, name))
+        }
+    }
+
+    private fun passOver(item: FeedItem) {
+        DBWriter.passOverNext(requireContext().applicationContext, playingItemId)
+        TopSnackbarUtil.showSnack(
+            activity, getString(R.string.up_next_passed_over, item.title.orEmpty()), Toast.LENGTH_SHORT
+        )
     }
 
     private inner class QueueAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -177,10 +165,14 @@ class QueuePageFragment : Fragment() {
 
         override fun getItemCount(): Int = rows.size
 
-        override fun getItemId(position: Int): Long = rows[position].item?.id ?: HEADER_ID
+        override fun getItemId(position: Int): Long = when (val row = rows[position]) {
+            is Row.Episode -> row.item.id
+            // -1 is RecyclerView.NO_ID
+            is Row.Header -> if (row.listId == Playlist.QUEUE_ID) -2L else -3L
+        }
 
         override fun getItemViewType(position: Int): Int =
-            if (rows[position].item == null) TYPE_HEADER else TYPE_EPISODE
+            if (rows[position] is Row.Header) TYPE_HEADER else TYPE_EPISODE
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
@@ -193,21 +185,44 @@ class QueuePageFragment : Fragment() {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val row = rows[position]
-            val item = row.item
-            if (holder is HeaderHolder) {
-                holder.header.root.text = row.header
-            } else if (holder is QueueHolder && item != null) {
-                holder.bind(item, row.playlistId)
+            if (holder is HeaderHolder && row is Row.Header) {
+                holder.bind(row)
+            } else if (holder is QueueHolder && row is Row.Episode) {
+                holder.bind(row)
             }
         }
     }
 
-    private class HeaderHolder(val header: PlayerQueueHeaderBinding) : RecyclerView.ViewHolder(header.root)
+    private inner class HeaderHolder(private val header: PlayerQueueHeaderBinding) :
+        RecyclerView.ViewHolder(header.root) {
+
+        fun bind(row: Row.Header) {
+            header.txtvSource.text = row.title
+            header.txtvWhy.text = row.why
+            val canShuffle = row.listId != Playlist.NO_PLAYLIST
+            header.butShuffleList.visibility = if (canShuffle) View.VISIBLE else View.GONE
+            if (canShuffle) {
+                val shuffled = PlaybackOrder.isShuffled(row.listId)
+                header.butShuffleList.isChecked = shuffled
+                header.butShuffleList.setOnClickListener {
+                    // the list answers with an event, which draws the button again
+                    header.butShuffleList.isChecked = shuffled
+                    DBWriter.setShuffled(row.listId, !shuffled)
+                }
+            }
+            header.butOpenSource.setOnClickListener {
+                val activity = activity as? MainActivity ?: return@setOnClickListener
+                activity.bottomSheet.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                row.open(activity)
+            }
+        }
+    }
 
     private inner class QueueHolder(private val row: PlayerQueueItemBinding) :
         RecyclerView.ViewHolder(row.root) {
 
-        fun bind(item: FeedItem, playlistId: Long) {
+        fun bind(episode: Row.Episode) {
+            val item = episode.item
             val context = row.root.context
             row.txtvTitle.text = item.title
             val podcast = item.feed?.title
@@ -234,16 +249,29 @@ class QueuePageFragment : Fragment() {
                 .apply(options)
                 .into(row.imgvCover)
             row.root.setOnClickListener {
-                activity?.let { PlaylistPlayback.play(it, item, playlistId) }
+                activity?.let { PlaylistPlayback.play(it, item, episode.listId) }
             }
+            if (episode.isNext) {
+                row.butSwap.setIconResource(R.drawable.ic_close)
+                row.butSwap.contentDescription = context.getString(R.string.up_next_not_this_one)
+                row.butSwap.setOnClickListener { passOver(item) }
+            } else {
+                row.butSwap.setIconResource(R.drawable.ic_round_play_next_24)
+                row.butSwap.contentDescription = context.getString(R.string.play_next_label)
+                row.butSwap.setOnClickListener { QueuePlacementUi.playNext(requireActivity(), item) }
+            }
+            // in a sorted queue an episode has its place already
+            row.butSwap.visibility =
+                if (episode.isNext || QueuePlacementUi.canPlace(item)) View.VISIBLE else View.INVISIBLE
         }
     }
 
     private companion object {
-        const val TAG = "QueuePageFragment"
         const val COVER_RADIUS_DP = 10
         const val TYPE_EPISODE = 0
         const val TYPE_HEADER = 1
-        const val HEADER_ID = -2L // -1 is RecyclerView.NO_ID
+
+        /** A long-running podcast can have hundreds left; the heading has their number. */
+        const val MAX_FROM_SOURCE = 100
     }
 }

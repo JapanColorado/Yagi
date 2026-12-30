@@ -137,6 +137,14 @@
         <item name="iconTint">?colorOnSurface</item>
     </style>
 
+    <!-- A tonal button that is a switch (shuffle): checked = filled, like a chip. -->
+    <style name="Widget.Yagi.Button.Toggle">
+        <item name="android:checkable">true</item>
+        <item name="backgroundTint">@color/yagi_chip_background</item>
+        <item name="android:textColor">@color/yagi_pill_text</item>
+        <item name="iconTint">@color/yagi_pill_text</item>
+    </style>
+
     <style name="Widget.Yagi.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">44dp</item>
         <item name="android:textSize">14sp</item>
@@ -150,6 +158,13 @@
     </style>
 
     <style name="Widget.Yagi.IconButton" parent="Widget.Material3.Button.IconButton" />
+
+    <!-- The same switch with an icon alone. -->
+    <style name="Widget.Yagi.IconButton.Toggle">
+        <item name="android:checkable">true</item>
+        <item name="backgroundTint">@color/yagi_chip_background</item>
+        <item name="iconTint">@color/yagi_pill_text</item>
+    </style>
 
     <!-- Chips are pills too. -->
     <style name="Widget.Yagi.Chip" parent="Widget.Material3.Chip.Filter">

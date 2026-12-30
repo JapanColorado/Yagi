@@ -166,7 +166,7 @@ public final class DbLibrary implements Library {
     public List<PlaylistInfo> playlists() {
         String queueName = context.getString(R.string.queue_label);
         List<PlaylistInfo> out = new ArrayList<>();
-        for (Playlist playlist : DBReader.getPlaylists()) {
+        for (Playlist playlist : DBReader.getQueueAndPlaylists()) {
             out.add(new PlaylistInfo(playlist.getId(), playlist.getDisplayName(queueName),
                     playlist.isQueue() ? playlist.getName() : null, playlist.isCurrent()));
         }
@@ -234,7 +234,10 @@ public final class DbLibrary implements Library {
 
     @Override
     public void activatePlaylist(long playlistId) throws ChangeFailure {
-        await(DBWriter.setCurrentPlaylist(playlistId, PlaybackPreferences.PLAYLIST_RESUME_FIRST),
+        // from where it was, unless it had been played to its end
+        long resume = PlaybackPreferences.getPlaylistResume(playlistId);
+        await(DBWriter.setCurrentPlaylist(playlistId, resume == PlaybackPreferences.PLAYLIST_RESUME_ENDED
+                        ? PlaybackPreferences.PLAYLIST_RESUME_FIRST : resume),
                 "switching the current playlist");
     }
 

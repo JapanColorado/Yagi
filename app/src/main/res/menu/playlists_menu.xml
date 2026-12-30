@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Playlists page (PlaylistsFragment). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/new_playlist"
+        android:icon="@drawable/ic_add"
+        android:title="@string/playlist_new"
+        app:showAsAction="always" />
+
+</menu>

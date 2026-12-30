@@ -68,7 +68,6 @@
   <string name="chapter_duration">時間: %1$s</string>
   <string name="description_label">説明</string>
   <string name="shownotes_label">ショーノート</string>
-  <string name="episodes_suffix">\u0020エピソード</string>
   <string name="close_label">閉じる</string>
   <string name="retry_label">再試行</string>
   <string name="auto_download_label">自動ダウンロードに含む</string>
@@ -251,7 +250,6 @@
   <string name="time_left_label">残り時間:\u0020</string>
   <!--Variable Speed-->
   <!--Empty list labels-->
-  <string name="no_items_header_label">エピソードはキューにありません</string>
     <string name="no_shownotes_label">このエピソードにショーノートはありません</string>
   <string name="no_comp_downloads_head_label">ダウンロード済のエピソードはありません</string>
   <string name="no_log_downloads_head_label">ダウンロードログはありません</string>

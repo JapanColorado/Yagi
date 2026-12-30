@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The Queue page and the page of one playlist (OrderedEpisodesFragment). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:custom="http://schemas.android.com/apk/res-auto">
 
@@ -14,13 +15,6 @@
         android:menuCategory="container"
         android:visible="false"
         android:title="@string/refresh_label"
-        custom:showAsAction="always" />
-
-    <item
-        android:id="@+id/play_playlist"
-        android:icon="@drawable/ic_play_24dp"
-        android:title="@string/play_label"
-        android:visible="false"
         custom:showAsAction="always" />
 
     <item

@@ -64,8 +64,6 @@ public class FeedMenuProcess {
             DBTasks.forceRefreshFeed(context, selectedFeed, true);
         } else if (itemId == R.id.refresh_complete_item) {
             DBTasks.forceRefreshCompleteFeed(context, selectedFeed);
-        } else if (itemId == R.id.sort_items) {
-            showSortDialog(context, selectedFeed);
         } else if (itemId == R.id.filter_items) {
             showFilterDialog(context, selectedFeed);
         } else if (itemId == R.id.mark_all_read_item) {

@@ -117,7 +117,6 @@
     <string name="description_label">Description</string>
     <string name="shownotes_label">Shownotes</string>
     <string name="shownotes_contentdescription">swipe up to read shownotes</string>
-    <string name="episodes_suffix">\u0020episodes</string>
     <string name="close_label">Close</string>
     <string name="retry_label">Retry</string>
     <string name="auto_download_label">Auto downloads</string>
@@ -398,7 +397,6 @@
     <string name="preset_already_exists">%1$.2fx is already saved as a preset.</string>
 
     <!-- Empty list labels -->
-    <string name="no_items_header_label">Let\'s find some episodes to play</string>
     <string name="no_shownotes_label">This episode has no shownotes</string>
     <string name="no_comp_downloads_head_label">You haven\'t downloaded any episodes yet</string>
     <string name="no_log_downloads_head_label">Yay! No Downloads are queued</string>
@@ -435,7 +433,7 @@
     <string name="button_action_rewind">Rewind</string>
     <string name="button_action_skip_episode">Skip episode</string>
     <string name="button_action_restart_episode">Restart episode</string>
-    <string name="pref_followQueue_sum">When an episode ends, play the next one in the queue, then go on with the playlist you were in</string>
+    <string name="pref_followQueue_sum">When an episode ends, play the next one in the queue, then go on with the playlist or podcast you were in</string>
     <string name="pref_audio_play_custom_title">Now playing Screen</string>
     <string name="pref_title_extra_controls">Extra controls</string>
     <string name="pref_summary_extra_controls">Add extra controls for mini player</string>
@@ -1231,7 +1229,5 @@
     <string name="player_dot_separated">%1$s · %2$s</string>
     <string name="time_left_minutes">%1$d min left</string>
     <string name="time_left_hours_minutes">%1$d h %2$d min left</string>
-    <string name="up_next_header">Up next in %1$s · %2$d</string>
     <string name="up_next_empty">Nothing plays after this episode.</string>
-    <string name="open_playlist_label">Open playlist</string>
 </resources>

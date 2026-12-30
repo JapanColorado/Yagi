@@ -12,7 +12,6 @@ import dev.russell.yagi.activity.MainActivity;
 import dev.russell.yagi.core.DownloadServiceCallbacks;
 import dev.russell.yagi.core.service.download.DownloadRequest;
 import dev.russell.yagi.fragment.DownloadPagerFragment;
-import dev.russell.yagi.fragment.PlaylistFragment;
 
 
 public class DownloadServiceCallbacksImpl implements DownloadServiceCallbacks {
@@ -56,7 +55,7 @@ public class DownloadServiceCallbacksImpl implements DownloadServiceCallbacks {
     @Override
     public PendingIntent getAutoDownloadReportNotificationContentIntent(Context context) {
         Intent intent = new Intent(context, MainActivity.class);
-        intent.putExtra(MainActivity.EXTRA_FRAGMENT_TAG, PlaylistFragment.TAG);
+        intent.putExtra(MainActivity.EXTRA_FRAGMENT_TAG, DownloadPagerFragment.TAG);
         return PendingIntent.getActivity(context, R.id.pending_intent_download_service_autodownload_report, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }

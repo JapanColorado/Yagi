@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The top bar of a podcast's page (FeedItemListMenu): search and refresh as icons, the rest in the
-    overflow. Subscribe, About, Filter and Settings are the header's tiles.
+    overflow. Subscribe, About, Filter and Settings are the header's tiles, and the sort is a
+    button in the heading of the episode list.
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:custom="http://schemas.android.com/apk/res-auto">
@@ -19,13 +20,6 @@
         android:menuCategory="container"
         android:title="@string/refresh_label"
         custom:showAsAction="always" />
-
-    <item
-        android:id="@+id/sort_items"
-        android:icon="@drawable/ic_sort"
-        android:menuCategory="container"
-        android:title="@string/sort"
-        custom:showAsAction="never" />
 
     <item
         android:id="@+id/refresh_complete_item"

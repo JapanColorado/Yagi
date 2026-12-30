@@ -15,17 +15,19 @@ import dev.russell.yagi.activity.MainActivity;
 import dev.russell.yagi.common.util.TopSnackbarUtil;
 import dev.russell.yagi.core.pref.PlaybackPreferences;
 import dev.russell.yagi.core.storage.DBWriter;
+import dev.russell.yagi.core.storage.PlaybackOrder;
 import dev.russell.yagi.core.util.LongList;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
+import dev.russell.yagi.model.feed.Playlist;
 
 /**
  * The UI side of "Play next" / "Play last": runs {@link DBWriter#playNext} or
  * {@link DBWriter#playLast} and confirms it with a short message.
  *
  * <p>When the queue is kept sorted ({@link DBWriter#isQueueOrderAutomatic()}) the sort decides the
- * position, so the message is the plain "Added to queue" instead of claiming a position the
- * episode did not get.</p>
+ * position, and in a shuffled queue there is no last place to give, so the message is the plain
+ * "Added to queue" instead of claiming a position the episode did not get.</p>
  */
 public final class QueuePlacementUi {
 
@@ -70,13 +72,18 @@ public final class QueuePlacementUi {
         }
         int count = ids.size();
         int pluralRes;
-        if (DBWriter.isQueueOrderAutomatic()) {
+        if (orderDecides(next)) {
             pluralRes = R.plurals.added_to_queue_batch_label;
         } else {
             pluralRes = next ? R.plurals.play_next_batch_label : R.plurals.play_last_batch_label;
         }
         TopSnackbarUtil.showSnack(activity,
                 activity.getResources().getQuantityString(pluralRes, count, count), Toast.LENGTH_LONG);
+    }
+
+    private static boolean orderDecides(boolean next) {
+        return DBWriter.isQueueOrderAutomatic()
+                || (!next && PlaybackOrder.isShuffled(Playlist.QUEUE_ID));
     }
 
     private static boolean isCurrent(@NonNull FeedMedia media) {
@@ -88,7 +95,7 @@ public final class QueuePlacementUi {
             return;
         }
         int textRes;
-        if (DBWriter.isQueueOrderAutomatic()) {
+        if (orderDecides(next)) {
             textRes = R.string.added_to_queue_label;
         } else {
             textRes = next ? R.string.playing_next_label : R.string.added_to_end_of_queue_label;

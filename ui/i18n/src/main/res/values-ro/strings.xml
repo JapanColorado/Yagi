@@ -76,7 +76,6 @@
   <string name="description_label">Descriere</string>
   <string name="shownotes_label">Descriere</string>
   <string name="shownotes_contentdescription">trageți cu degetul în sus pentru a citi descrierea</string>
-  <string name="episodes_suffix">\u0020episoade</string>
   <string name="close_label">închide</string>
   <string name="retry_label">Reîncearcă</string>
   <string name="auto_download_label">Include în descărcările automate</string>
@@ -305,7 +304,6 @@
   <string name="speed_presets">Presetări</string>
   <string name="preset_already_exists">%1$.2fx este deja o presetare salvată.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Fără episoade în coadă</string>
     <string name="no_shownotes_label">Acest episod nu are descriere.</string>
   <string name="no_comp_downloads_head_label">Nu există episoade descărcate</string>
   <string name="no_log_downloads_head_label">Fără loguri de descărcare</string>

@@ -33,6 +33,7 @@ import dev.russell.yagi.model.feed.FeedFilter;
 import dev.russell.yagi.model.feed.FeedItem;
 import dev.russell.yagi.model.feed.FeedMedia;
 import dev.russell.yagi.model.feed.FeedPreferences;
+import dev.russell.yagi.model.feed.Playlist;
 import dev.russell.yagi.model.feed.SortOrder;
 import dev.russell.yagi.model.feed.VolumeAdaptionSetting;
 import dev.russell.yagi.playback.base.PlayerStatus;
@@ -180,8 +181,8 @@ public class QueuePlacementTest {
 
     @Test
     public void aKeptSortedQueueWinsOverThePlacement() throws Exception {
-        Prefs.setPlaylistKeepSorted(true);
-        Prefs.setQueueKeepSortedOrder(SortOrder.EPISODE_TITLE_A_Z);
+        Prefs.setListKeepSorted(Playlist.QUEUE_ID, true);
+        Prefs.setListSortOrder(Playlist.QUEUE_ID, SortOrder.EPISODE_TITLE_A_Z);
         assertTrue(DBWriter.isQueueOrderAutomatic());
         await(DBWriter.addQueueItem(context, false, id("B"), id("D")));
         play("B");
@@ -195,8 +196,8 @@ public class QueuePlacementTest {
 
     @Test
     public void aRandomKeepSortedOrderDoesNotOverrideThePlacement() throws Exception {
-        Prefs.setPlaylistKeepSorted(true);
-        Prefs.setQueueKeepSortedOrder(SortOrder.RANDOM);
+        Prefs.setListKeepSorted(Playlist.QUEUE_ID, true);
+        Prefs.setListSortOrder(Playlist.QUEUE_ID, SortOrder.RANDOM);
         assertFalse(DBWriter.isQueueOrderAutomatic());
         await(DBWriter.addQueueItem(context, false, id("A"), id("B")));
 

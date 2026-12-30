@@ -76,7 +76,6 @@
   <string name="description_label">Leírás</string>
   <string name="shownotes_label">Adásnapló</string>
   <string name="shownotes_contentdescription">seperjen felfelé az adásnapló olvasáshoz</string>
-  <string name="episodes_suffix">\u0020epizód</string>
   <string name="close_label">Bezárás</string>
   <string name="retry_label">Újra</string>
   <string name="auto_download_label">Hozzáadás az automatikus letöltésekhez</string>
@@ -290,7 +289,6 @@
   <string name="speed_presets">Előbeállítások</string>
   <string name="preset_already_exists">Már mentve lett előbeállításként: %1$.2fx.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Nincsenek epizódok a sorban</string>
     <string name="no_shownotes_label">Ehhez az epizódhoz nem tartozik adásnapló.</string>
   <string name="no_comp_downloads_head_label">Nincsenek letöltött epizódok</string>
   <string name="no_log_downloads_head_label">Nincs letöltési napló</string>

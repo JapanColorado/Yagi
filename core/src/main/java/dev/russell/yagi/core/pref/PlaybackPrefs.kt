@@ -3,6 +3,7 @@ package dev.russell.yagi.core.pref
 import dev.russell.yagi.core.pref.PrefsStore.TAG
 import dev.russell.yagi.core.pref.PrefsStore.getString
 import dev.russell.yagi.core.pref.PrefsStore.prefs
+import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.model.feed.SortOrder
 import dev.russell.yagi.model.playback.ClearVoiceLevel
 import dev.russell.yagi.model.playback.MediaType
@@ -207,59 +208,45 @@ internal object PlaybackPrefs {
         }
 
     /**
-     * Whether the playlist is locked.
-     * @return
+     * The queue and each playlist have a lock and a sort of their own. The queue keeps the plain
+     * keys; the others have the playlist's id after them.
      */
-    var isPlaylistLocked: Boolean
-        get() = prefs.getBoolean(PREF_QUEUE_LOCKED, false)
-        set(locked) {
-            prefs.edit()
-                .putBoolean(PREF_QUEUE_LOCKED, locked)
-                .apply()
-        }
+    private fun keyOf(key: String, listId: Long): String =
+        if (listId == Playlist.QUEUE_ID) key else "$key.$listId"
 
-    /**
-     * Returns if the queue is in keep sorted mode.
-     *
-     * @see .getQueueKeepSortedOrder
-     */
-    /**
-     * Enables/disables the keep sorted mode of the queue.
-     *
-     * @see .setQueueKeepSortedOrder
-     */
-    var isPlaylistKeepSorted: Boolean
-        get() = prefs.getBoolean(Prefs.PREF_QUEUE_KEEP_SORTED, false)
-        set(keepSorted) {
-            prefs.edit()
-                .putBoolean(Prefs.PREF_QUEUE_KEEP_SORTED, keepSorted)
-                .apply()
-        }
+    /** Whether the list's order is locked: no dragging and no swiping. */
+    fun isListLocked(listId: Long): Boolean = prefs.getBoolean(keyOf(PREF_QUEUE_LOCKED, listId), false)
 
-    /**
-     * Returns the sort order for the queue keep sorted mode.
-     * Note: This value is stored independently from the keep sorted state.
-     *
-     * @see .isQueueKeepSorted
-     */
-    /**
-     * Sets the sort order for the queue keep sorted mode.
-     *
-     * @see .setQueueKeepSorted
-     */
-    var queueKeepSortedOrder: SortOrder?
-        get() {
-            val sortOrderStr = prefs.getString(Prefs.PREF_QUEUE_KEEP_SORTED_ORDER, "use-default")
-            return SortOrder.parseWithDefault(sortOrderStr, SortOrder.DATE_NEW_OLD)
-        }
-        set(sortOrder) {
-            if (sortOrder == null) {
-                return
-            }
-            prefs.edit()
-                .putString(Prefs.PREF_QUEUE_KEEP_SORTED_ORDER, sortOrder.name)
-                .apply()
-        }
+    fun setListLocked(listId: Long, locked: Boolean) {
+        prefs.edit().putBoolean(keyOf(PREF_QUEUE_LOCKED, listId), locked).apply()
+    }
+
+    /** Whether the list is sorted again by [getListSortOrder] whenever an episode joins it. */
+    fun isListKeepSorted(listId: Long): Boolean =
+        prefs.getBoolean(keyOf(Prefs.PREF_QUEUE_KEEP_SORTED, listId), false)
+
+    fun setListKeepSorted(listId: Long, keepSorted: Boolean) {
+        prefs.edit().putBoolean(keyOf(Prefs.PREF_QUEUE_KEEP_SORTED, listId), keepSorted).apply()
+    }
+
+    /** The sort last chosen for the list, whether or not it is kept sorted. */
+    fun getListSortOrder(listId: Long): SortOrder = SortOrder.parseWithDefault(
+        prefs.getString(keyOf(Prefs.PREF_QUEUE_KEEP_SORTED_ORDER, listId), "use-default"),
+        SortOrder.DATE_NEW_OLD
+    )
+
+    fun setListSortOrder(listId: Long, sortOrder: SortOrder) {
+        prefs.edit().putString(keyOf(Prefs.PREF_QUEUE_KEEP_SORTED_ORDER, listId), sortOrder.name).apply()
+    }
+
+    /** Drops the settings of a playlist that was deleted. */
+    fun forgetList(listId: Long) {
+        prefs.edit()
+            .remove(keyOf(PREF_QUEUE_LOCKED, listId))
+            .remove(keyOf(Prefs.PREF_QUEUE_KEEP_SORTED, listId))
+            .remove(keyOf(Prefs.PREF_QUEUE_KEEP_SORTED_ORDER, listId))
+            .apply()
+    }
 
     fun stereoToMono(): Boolean {
         return prefs.getBoolean(Prefs.PREF_STEREO_TO_MONO, false)

@@ -98,10 +98,8 @@ public class FeedItemPermutors {
     public static Permutor<FeedItem> getStablePermutor(@NonNull SortOrder sortOrder) {
         if (sortOrder == SortOrder.RANDOM || sortOrder == SortOrder.RANDOM_FAKE) {
             final long seed = shuffleSeed;
-            return list -> Collections.sort(list, (f1, f2) -> {
-                int result = Long.compare(mix(f1.getId() ^ seed), mix(f2.getId() ^ seed));
-                return result != 0 ? result : Long.compare(f1.getId(), f2.getId());
-            });
+            return list -> Collections.sort(list,
+                    (f1, f2) -> ShuffleOrder.compare(f1.getId(), f2.getId(), seed));
         }
         return getPermutor(sortOrder);
     }
@@ -109,14 +107,6 @@ public class FeedItemPermutors {
     /** Picks a new order for {@link #getStablePermutor}'s shuffle. */
     public static void reshuffle() {
         shuffleSeed = new Random().nextLong();
-    }
-
-    /** SplitMix64 finaliser: spreads consecutive ids over the whole long range. */
-    private static long mix(long z) {
-        z += 0x9E3779B97F4A7C15L;
-        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-        return z ^ (z >>> 31);
     }
 
     /**

@@ -11,12 +11,13 @@ import dev.russell.yagi.fragment.DownloadPagerFragment
 import dev.russell.yagi.fragment.EpisodesFragment
 import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.PlaybackHistoryFragment
-import dev.russell.yagi.fragment.PlaylistFragment
+import dev.russell.yagi.fragment.PlaylistsFragment
+import dev.russell.yagi.fragment.QueueFragment
 import dev.russell.yagi.fragment.SubFeedsFragment
 
 /**
  * MainActivity's navigation: the bar along the bottom (a rail at the side in the landscape
- * layout) with the four top-level pages, Library, Episodes, Playlist and Downloads. Favorites,
+ * layout) with the five top-level pages, Library, Episodes, Queue, Playlists and Downloads. Favorites,
  * History and Bookmarks are sections of Episodes ([dev.russell.yagi.view.EpisodeSections]), so
  * the bar shows Episodes for them. It also gives every fragment's toolbar its navigation icon:
  * none on a top-level page, the back arrow on a page opened from one.
@@ -74,7 +75,8 @@ internal class MainNavBar(
         private val TAG_OF_ITEM = mapOf(
             R.id.nav_library to SubFeedsFragment.TAG,
             R.id.nav_episodes to EpisodesFragment.TAG,
-            R.id.nav_playlist to PlaylistFragment.TAG,
+            R.id.nav_queue to QueueFragment.TAG,
+            R.id.nav_playlists to PlaylistsFragment.TAG,
             R.id.nav_downloads to DownloadPagerFragment.TAG
         )
 
@@ -86,7 +88,8 @@ internal class MainNavBar(
             FavoriteEpisodesFragment.TAG,
             PlaybackHistoryFragment.TAG,
             BookmarksFragment.TAG,
-            PlaylistFragment.TAG,
+            QueueFragment.TAG,
+            PlaylistsFragment.TAG,
             DownloadPagerFragment.TAG
         )
 
@@ -97,7 +100,8 @@ internal class MainNavBar(
             SubFeedsFragment.TAG -> R.id.nav_library
             EpisodesFragment.TAG, FavoriteEpisodesFragment.TAG, PlaybackHistoryFragment.TAG,
             BookmarksFragment.TAG -> R.id.nav_episodes
-            PlaylistFragment.TAG -> R.id.nav_playlist
+            QueueFragment.TAG -> R.id.nav_queue
+            PlaylistsFragment.TAG -> R.id.nav_playlists
             DownloadPagerFragment.TAG -> R.id.nav_downloads
             else -> null
         }

@@ -55,7 +55,7 @@ public final class SnapshotCollector {
         }
         String queueName = context.getString(R.string.queue_label);
         List<SnapshotBuilder.PlaylistEntry> playlists = new ArrayList<>();
-        for (Playlist playlist : DBReader.getPlaylists()) {
+        for (Playlist playlist : DBReader.getQueueAndPlaylists()) {
             LongList entries = DBReader.getPlaylistItemIds(playlist.getId());
             List<Long> entryIds = new ArrayList<>(entries.size());
             for (long id : entries.toArray()) {

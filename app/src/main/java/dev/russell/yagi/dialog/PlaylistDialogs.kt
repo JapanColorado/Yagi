@@ -18,8 +18,9 @@ import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
 
 /**
- * The dialogs around several playlists: asking for a name (new or renamed, never one another
- * playlist already has), making a playlist, and "Add to playlist…" for one or more episodes.
+ * The dialogs around playlists: asking for a name (new or renamed, never the queue's or one that
+ * another playlist already has), making a playlist, and "Add to playlist…" for one or more
+ * episodes.
  */
 object PlaylistDialogs {
     private const val TAG = "PlaylistDialogs"
@@ -51,8 +52,9 @@ object PlaylistDialogs {
             if (name.isEmpty()) {
                 return@setOnClickListener
             }
-            val queueName = activity.getString(R.string.queue_label)
-            if (Playlist.withName(playlists, name, queueName).any { it.id != ownId }) {
+            // the queue is no playlist, but one of the same name could not be told from it
+            val taken = playlists + Playlist(Playlist.QUEUE_ID, null, false, 0)
+            if (Playlist.withName(taken, name, activity.getString(R.string.queue_label)).any { it.id != ownId }) {
                 binding.urlEditText.error = activity.getString(R.string.playlist_name_taken)
                 return@setOnClickListener
             }
@@ -90,7 +92,7 @@ object PlaylistDialogs {
     }
 
     /**
-     * "Add to playlist…": a list of the queue, every playlist and "New playlist…";
+     * "Add to playlist…": a list of every playlist and "New playlist…";
      * the episodes are added to the end of the one picked.
      */
     fun addToPlaylist(activity: Activity, itemIds: LongArray) {

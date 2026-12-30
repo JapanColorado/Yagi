@@ -4,17 +4,22 @@ import dev.russell.yagi.common.views.AccentMaterialDialog
 import dev.russell.yagi.R
 import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.util.playback.PlaybackServiceStarter
+import dev.russell.yagi.model.feed.FeedMedia
+import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.model.playback.Playable
+import dev.russell.yagi.util.PlaylistPlayback
 import android.content.Context
 import android.content.DialogInterface
 
 /**
  * Asks before streaming on a metered network. [onStream] replaces the default action (start
  * [playable] from its stream), e.g. to switch an episode that is already playing to its video.
+ * [listId] is the queue or playlist the episode is started from.
  */
 class UseStreamConfirmDialog(
     private val context: Context,
     private val playable: Playable,
+    private val listId: Long = Playlist.NO_PLAYLIST,
     private val onStream: (() -> Unit)? = null,
 ) {
     fun show() {
@@ -39,6 +44,7 @@ class UseStreamConfirmDialog(
             action()
             return
         }
+        (playable as? FeedMedia)?.item?.let { PlaylistPlayback.onStart(listId, it) }
         PlaybackServiceStarter(context, playable)
             .callEvenIfRunning(true)
             .shouldStreamThisTime(true)

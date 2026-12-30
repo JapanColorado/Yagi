@@ -76,7 +76,6 @@
   <string name="description_label">Descrição</string>
   <string name="shownotes_label">Notas do episódio</string>
   <string name="shownotes_contentdescription">arraste para cima para ver as notas do episódio</string>
-  <string name="episodes_suffix">\u0020episódios</string>
   <string name="close_label">Fechar</string>
   <string name="retry_label">Tentar novamente</string>
   <string name="auto_download_label">Incluir em downloads automáticos</string>
@@ -287,7 +286,6 @@
   <string name="speed_presets">Presets</string>
   <string name="preset_already_exists">%1$.2fx foi salvo com um preset.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Nenhum episódio na fila</string>
     <string name="no_shownotes_label">Este episódio não possui notas.</string>
   <string name="no_comp_downloads_head_label">Nenhum episódios baixado</string>
   <string name="no_log_downloads_head_label">Sem registro de download</string>

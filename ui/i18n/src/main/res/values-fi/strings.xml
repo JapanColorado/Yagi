@@ -76,7 +76,6 @@
   <string name="description_label">Kuvaus</string>
   <string name="shownotes_label">Jaksomuistio</string>
   <string name="shownotes_contentdescription">pyyhkäise ylös nähdäksesi jaksomuistion</string>
-  <string name="episodes_suffix">\u0020jaksoa</string>
   <string name="close_label">Sulje</string>
   <string name="retry_label">Yritä uudelleen</string>
   <string name="auto_download_label">Lataa automaattisesti</string>
@@ -291,7 +290,6 @@
   <string name="speed_presets">Esiasetukset</string>
   <string name="preset_already_exists">%1$.2fx on jo tallennettu esiasetuksena.</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Ei jaksoja jonossa</string>
     <string name="no_shownotes_label">Jaksolla ei ole jaksomuistiota</string>
   <string name="no_comp_downloads_head_label">Ei ladattuja jaksoja</string>
   <string name="no_log_downloads_head_label">Ei latauslokia</string>

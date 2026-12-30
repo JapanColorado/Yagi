@@ -64,7 +64,6 @@
   <string name="chapter_duration">Duración: %1$s</string>
   <string name="description_label">Descripción</string>
   <string name="shownotes_label">Sinopsis</string>
-  <string name="episodes_suffix">\u0020episodios</string>
   <string name="close_label">Zarrar</string>
   <string name="retry_label">Retentar</string>
   <string name="auto_download_label">Incluyir nes descargues automátiques</string>
@@ -216,7 +215,6 @@
   <!--Variable Speed-->
   <string name="speed_presets">Preaxustes</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">Nun hai episodios na cola</string>
   <string name="no_shownotes_label">Esti episodiu nun tien sinopsis.</string>
   <string name="no_comp_downloads_head_label">Nun hai episodios baxaos</string>
   <string name="no_log_downloads_head_label">Nun hai rexistru de descargues</string>

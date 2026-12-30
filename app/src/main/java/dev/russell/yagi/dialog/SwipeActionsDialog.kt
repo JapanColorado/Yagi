@@ -8,6 +8,7 @@ import dev.russell.yagi.fragment.FavoriteEpisodesFragment
 import dev.russell.yagi.fragment.FeedItemlistFragment
 import dev.russell.yagi.fragment.PlaybackHistoryFragment
 import dev.russell.yagi.fragment.PlaylistFragment
+import dev.russell.yagi.fragment.QueueFragment
 import dev.russell.yagi.fragment.swipeactions.SwipeAction
 import dev.russell.yagi.fragment.swipeactions.SwipeActions
 import android.content.Context
@@ -38,15 +39,17 @@ class SwipeActionsDialog(private val context: Context, private val tag: String) 
                 forFragment = context.getString(R.string.favorite_episodes_label)
             PlaybackHistoryFragment.TAG ->
                 forFragment = context.getString(R.string.playback_history_label)
-            PlaylistFragment.TAG -> {
-                forFragment = context.getString(R.string.playlist_label)
+            QueueFragment.TAG, PlaylistFragment.TAG -> {
+                forFragment = context.getString(
+                    if (tag == QueueFragment.TAG) R.string.queue_label else R.string.playlists_label
+                )
                 keys = Stream.of<SwipeAction>(keys)
                     .filter { a: SwipeAction -> a.id != SwipeAction.ADD_TO_QUEUE }
                     .toList()
             }
             else -> {}
         }
-        if (tag != PlaylistFragment.TAG) {
+        if (tag != QueueFragment.TAG && tag != PlaylistFragment.TAG) {
             keys = Stream.of<SwipeAction>(keys)
                 .filter { a: SwipeAction -> a.id != SwipeAction.REMOVE_FROM_QUEUE }
                 .toList()

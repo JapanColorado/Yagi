@@ -83,7 +83,6 @@
   <string name="description_label">描述</string>
   <string name="shownotes_label">节目信息</string>
   <string name="shownotes_contentdescription">上滑阅读播客简介</string>
-  <string name="episodes_suffix">\u0020 单集</string>
   <string name="close_label">关闭</string>
   <string name="retry_label">重试</string>
   <string name="auto_download_label">自动下载</string>
@@ -304,7 +303,6 @@
   <string name="speed_presets">预设定</string>
   <string name="preset_already_exists">%1$.1fx 已被保存为一个预设定</string>
   <!--Empty list labels-->
-  <string name="no_items_header_label">为您的播放列表添加一些单集吧~</string>
   <string name="no_shownotes_label">无展示信息</string>
   <string name="no_comp_downloads_head_label">您还没有下载任何剧集</string>
   <string name="no_log_downloads_head_label">耶！无等待下载的剧集</string>

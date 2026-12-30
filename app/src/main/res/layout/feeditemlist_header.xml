@@ -3,7 +3,8 @@
     The header of a podcast page (FeedItemListHeader), scrolled away above the episode list: the
     cover with the title and author, a row of tiles for the page's main actions, the description
     (shown collapsed for a preview, and in full on "About"), one information banner (last refresh
-    failed, episodes filtered, updates off) and the heading of the list.
+    failed, episodes filtered, updates off), the continue button and the heading of the list with
+    its sort.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -252,8 +253,46 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        style="@style/Widget.Yagi.SectionHeader"
-        android:accessibilityHeading="true"
-        android:text="@string/episodes_label" />
+    <!-- Goes on with the episode the listener is at, or starts with the first one left to play. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/butContinue"
+        style="@style/Widget.Yagi.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/yagi_screen_margin"
+        android:layout_marginTop="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:visibility="gone"
+        app:icon="@drawable/ic_play_24dp"
+        app:iconGravity="textStart"
+        tools:text="Continue: The ferry that only runs on Tuesdays"
+        tools:visibility="visible" />
+
+    <!-- The heading of the list, with its sort: also the order the podcast plays in. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/yagi_screen_margin"
+        android:paddingEnd="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/episodes_label"
+            android:textAppearance="@style/TextAppearance.Yagi.Section" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/butSort"
+            style="@style/Widget.Yagi.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:icon="@drawable/ic_sort"
+            tools:text="Newest first" />
+    </LinearLayout>
 </LinearLayout>
