@@ -40,9 +40,10 @@ import io.reactivex.schedulers.Schedulers
  * collapsed and "About" opens in full; and the information banner, which shows one notice at a
  * time: the last refresh failed (with Retry), the episodes are filtered (with Clear filter), or
  * updates are off; the continue button, which plays the podcast from where the listener left it;
- * and the sort button, which names the order the page shows and the podcast plays in. It never reads the fragment's state directly: the feed it renders is supplied
- * through the `currentFeed` provider, and it hands back only the actions that belong to the page
- * (filter, settings, sort) and the navigation after a feed was removed.
+ * and the sort button, which names the order the page shows and the podcast plays in. It never
+ * reads the fragment's state directly: the feed it renders is supplied through the `currentFeed`
+ * provider, and it hands back only the actions that belong to the page (filter, settings, sort)
+ * and the navigation after a feed was removed.
  */
 internal class FeedItemListHeader(
     private val fragment: Fragment,
@@ -150,9 +151,9 @@ internal class FeedItemListHeader(
     }
 
     /**
-     * The continue button: "Continue" with the episode the listener is at, "Play" with the first
-     * one for a podcast they have not started, and gone when nothing is left to play. A preview
-     * has none.
+     * The continue button: "Continue" with the episode the listener is at or the one after it,
+     * "Play" with the first one for a podcast they have not started, and gone when nothing is
+     * left to play. A preview has none.
      */
     private fun loadContinue(feed: Feed) {
         continueDisposable?.dispose()
@@ -165,7 +166,7 @@ internal class FeedItemListHeader(
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
                 { item: FeedItem ->
-                    val started = (item.media?.position ?: 0) > 0
+                    val started = (item.media?.position ?: 0) > 0 || feed.items?.any { it.isPlayed } == true
                     butContinue.text = fragment.getString(
                         if (started) R.string.continue_episode else R.string.play_episode, item.title.orEmpty()
                     )

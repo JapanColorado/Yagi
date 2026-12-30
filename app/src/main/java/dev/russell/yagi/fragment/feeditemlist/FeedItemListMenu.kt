@@ -21,7 +21,8 @@ import androidx.fragment.app.Fragment
  * visible for the current feed, whether the refresh item shows a spinner (tracked in
  * [isUpdatingFeed], which the fragment compares against incoming download events), the menu item
  * clicks it can handle itself (search, rename, and everything [FeedMenuProcess] handles: refresh,
- * website, share), and the filter, sort, search and settings actions the header also uses. It reads the feed through the `currentFeed` provider and navigates through the hosting
+ * website, share), and the filter, sort, search and settings actions the header also uses. It
+ * reads the feed through the `currentFeed` provider and navigates through the hosting
  * [MainActivity]; it holds no state beyond the refresh flag.
  */
 internal class FeedItemListMenu(
