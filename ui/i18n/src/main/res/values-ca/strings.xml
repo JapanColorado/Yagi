@@ -80,7 +80,6 @@
   <string name="auto_download_label">Inclou a baixades automàtiques</string>
   <string name="auto_delete_label">Esborra episodi automàticament</string>
   <string name="feed_volume_reduction">Reducció de volum</string>
-  <string name="feed_volume_reduction_summary">Abaixa el volum pels episodis d\'aquest podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Off</string>
   <string name="feed_volume_reduction_light">Lleuger</string>
   <string name="feed_volume_reduction_heavy">Fort</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Carregant més...</string>
   <string name="episode_notification">Notificacions d\'episodi</string>
-  <string name="episode_notification_summary">Mostra una notificació quan es publiqui un episodi nou</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s té un nou episodi</item>
     <item quantity="other">%2$sté %1$d nou episodis</item>
@@ -302,28 +300,22 @@
   <string name="media_player">Reproductor multimèdia</string>
   <string name="pref_episode_cleanup_title">Neteja l\'episodi</string>
   <string name="pref_episode_cleanup_summary">Episodis que podrien eliminar-se si la Descàrrega Automàtica necessita espai per a episodis nous</string>
-  <string name="pref_pauseOnDisconnect_sum">Pausa la reproducció en desconnectar els auriculars o el bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Continua la reproducció en connectar novament els auriculars</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Continua la reproducció en connectar novament el bluetooth</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Pausa la reproducció en desconnectar els auriculars o el bluetooth</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Continua la reproducció en connectar novament els auriculars</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Continua la reproducció en connectar novament el bluetooth</string>
   <string name="pref_hardware_forward_button_title">Botó d\'avançament</string>
-  <string name="pref_hardware_forward_button_summary">Personalitza el comportament del botó d\'avançament</string>
   <string name="pref_hardware_previous_button_title">Botó d\'anterior</string>
-  <string name="pref_hardware_previous_button_summary">Personalitza el comportament del botó d\'anterior</string>
   <string name="button_action_fast_forward">Avança</string>
   <string name="button_action_rewind">Rebobina</string>
   <string name="button_action_skip_episode">Omet l\'episodi</string>
   <string name="button_action_restart_episode">Reinicia l\'episodi</string>
   <string name="pref_auto_delete_sum">Suprimeix l\'episodi quan s\'acabi de reproduir</string>
   <string name="pref_auto_delete_title">Esborrat automàtic</string>
-  <string name="pref_smart_mark_as_played_sum">Marca episodis com reproduïts, encara que quedi menys d\'una certa quantitat de segons de temps per escoltar</string>
   <string name="pref_smart_mark_as_played_title">Marca intel·ligent com a reproduït</string>
-  <string name="pref_skip_keeps_episodes_sum">Mantenir episodis quan són passats de llarg</string>
   <string name="pref_skip_keeps_episodes_title">Mantenir els episodis passats de llarg</string>
-  <string name="pref_favorite_keeps_episodes_sum">Conserva els episodis marcats com a preferits.</string>
   <string name="pref_favorite_keeps_episodes_title">Conserva els episodis preferits.</string>
   <string name="playback_pref">Reproducció</string>
   <string name="feed_refresh_title">Actualitza els podcasts</string>
-  <string name="feed_refresh_sum">Especifiqueu un interval o una hora específica per buscar episodis nous automàticament</string>
   <string name="feed_refresh_interval">Interval</string>
   <string name="feed_refresh_time">Temps</string>
   <string name="feed_refresh_never">Mai</string>
@@ -333,9 +325,6 @@
     <item quantity="other">Cada %d hores</item>
   </plurals>
   <string name="pref_followQueue_title">Reproducció continuada</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Desconnexió d’auriculars o Bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Connexió d\'auriculars</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Connexió de bluetooth</string>
   <string name="pref_mobileUpdate_title">Actualitzacions sobre xarxes mòbils</string>
   <string name="pref_mobileUpdate_sum">Selecciona què és permès a la connexió de la xarxa mòbil</string>
   <string name="pref_mobileUpdate_refresh">Refrescar podcast</string>
@@ -350,21 +339,16 @@
   <string name="pref_nav_drawer_feed_order_sum">Canvia l\'ordre de les subscripcions</string>
   <string name="pref_automatic_download_title">Baixada automàtica</string>
   <string name="pref_automatic_download_on_battery_title">Baixa mentre no es carrega</string>
-  <string name="pref_automatic_download_on_battery_sum">Permet les baixades automàtiques mentre la bateria no es carrega</string>
   <string name="pref_parallel_downloads_title">Baixades paral·leles</string>
   <string name="pref_episode_cache_title">Memòria cau d\'episodis</string>
-  <string name="pref_episode_cache_summary">Nombre total d\'episodis baixats al dispositiu. La baixada automàtica serà suspesa si s\'arriba a aquest nombre.</string>
   <string name="pref_episode_cover_title">Usa la coberta de l\'episodi</string>
-  <string name="pref_episode_cover_summary">Utilitza la portada específica de l\'episodi quan sigui possible. Si es desactiva, l\'aplicació utilitzarà sempre la portada del podcast.</string>
   <string name="pref_show_remain_time_title">Mostra el temps restant</string>
-  <string name="pref_show_remain_time_summary">Mostra el temps restant dels episodis quan està activat. Si es desactiva, mostra la durada total dels episodis.</string>
   <string name="pref_theme_title_use_system">Usa el tema del sistema</string>
   <string name="pref_theme_title_light">Clar</string>
   <string name="pref_theme_title_dark">Fosc</string>
   <string name="pref_theme_title_trueblack">Negra (per AMOLED)</string>
   <string name="pref_episode_cache_unlimited">Sense límits</string>
   <string name="pref_gpodnet_setlogin_information_title">Dades d\'inici de sessió</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Canvia les dades d\'inici de sessió del vostre compte de gpodder.net</string>
   <string name="pref_feed_skip">Auto Ometre</string>
   <string name="pref_feed_skip_sum">Omet introduccions i crèdits finals</string>
   <string name="pref_feed_skip_ending">Omet final (en segons):</string>
@@ -374,15 +358,11 @@
   <string name="pref_playback_time_respects_speed_title">Ajusta la informació dels medis a la velocitat de reproducció</string>
   <string name="pref_playback_time_respects_speed_sum">La posició i la duració son adaptades a la velocitat de reproducció</string>
   <string name="pref_fast_forward">Temps de salt de l\'Avanç ràpid</string>
-  <string name="pref_fast_forward_sum">Personalitzar el nombre de segons del salt endavant quan es prem el botó d\'Avanç ràpid.</string>
   <string name="pref_rewind">Temps de salt del Rebobinat</string>
-  <string name="pref_rewind_sum">Personalitza el nombre de segons del salt endarrere quan es prem el botó de Rebobinat</string>
   <string name="pref_expandNotify_title">Alta prioritat de notificacions</string>
-  <string name="pref_expandNotify_sum">Açò normalment expandeix la notificació per a mostrar botons de reproducció</string>
   <string name="pref_persistNotify_title">Botons de reproducció persistents</string>
   <string name="pref_persistNotify_sum">Manté els controls a l\'àrea de notificacions i pantalla de bloqueig quan la reproducció estigui aturada</string>
   <string name="pref_compact_notification_buttons_title">Estableix els botons de notificació compacta</string>
-  <string name="pref_compact_notification_buttons_sum">Canvieu els botons de reproducció quan es redueix la notificació. El botó de reproducció/pausa sempre s\'inclou.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Selecciona un màxim de %1$d elements.</string>
   <string name="pref_compact_notification_buttons_dialog_error">Només pots seleccionar un màxim de %1$d elements.</string>
   <string name="pref_lockscreen_background_title">Estableix el fons del bloqueig de pantalla</string>
@@ -396,13 +376,10 @@
     <string name="copy_to_clipboard">Còpia al porta-retalls </string>
   <string name="copied_to_clipboard">Copiat al porta-retalls</string>
     <string name="pref_media_player_message">Seleccioneu el reproductor multimèdia per a reproduir fitxers</string>
-  <string name="pref_current_value">Valor actual: %1$s</string>
   <string name="pref_proxy_title">Servidor intermediari</string>
-  <string name="pref_proxy_sum">Estableix un servidor intermediari</string>
   <string name="pref_no_browser_found">No s\'ha trobat cap navegador web.</string>
     <string name="pref_skip_silence_title">Omet Silenci en Audio</string>
   <string name="pref_back_button_behavior_title">Comportament del botó \"endarrere\"</string>
-  <string name="pref_back_button_behavior_sum">Canvia el comportament del botó \"endarrere\"</string>
   <string name="back_button_default">Per defecte</string>
   <string name="back_button_open_drawer">Obri el calaix de navegació</string>
   <string name="back_button_double_tap">Doble toc per a eixir</string>
@@ -420,7 +397,6 @@
   <string name="privacy_policy">Política de privacitat</string>
   <!--Search-->
   <string name="search_status_no_results">No s\'ha trobat cap resultat</string>
-  <string name="type_to_search">Escriu una consulta per buscar</string>
   <string name="search_label">Cerca</string>
   <string name="no_results_for_query">No s\'han trobat resultats per \"%1$s\"</string>
   <!--Synchronization-->
@@ -435,7 +411,6 @@
   <string name="opml_export_summary">Transfereix les teues subscripcions a un altra aplicació de podcast</string>
   <string name="opml_import_summary">Importa les teues subscripcions des d\'un altra aplicació de podcast</string>
   <string name="database_export_summary">Transfereix subscripcions i cola a Yagi en un altre dispositiu</string>
-  <string name="database_import_summary">Importa base de dades d\'Yagi des d\'un altre dispositiu</string>
   <string name="opml_import_label">Importació d\'OPML</string>
   <string name="opml_add_podcast_label">Importa llista de podcasts (OPML)</string>
   <string name="opml_reader_error">S\'ha produït un error en llegir el document OPML: </string>
@@ -506,7 +481,6 @@
     <string name="choose_data_directory_available_space">%1$s de %2$s lliures</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Pausa la reproducció en lloc de baixar el volum quan una altra app necessiti reproduir sons</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pausa en interrompre</string>
-  <string name="pref_resumeAfterCall_sum">Reprén la reproducció després d\'una trucada telefònica</string>
   <string name="pref_resumeAfterCall_title">Reprén després d\'una trucada</string>
   <!--Online feed view-->
   <string name="subscribe_label">Subscriu</string>
@@ -532,12 +506,10 @@
   <string name="feed_folders_include_root">Mostra a la llista principal</string>
   <string name="auto_download_settings_label">Opcions d\'Auto Descàrrega</string>
   <string name="episode_filters_label">Filtre d\'episodis</string>
-  <string name="episode_filters_description">Llistat de termes usats per decidir si un episodi s\'ha d\'incloure o excloure en descarregar automàticament</string>
   <string name="episode_filters_include">Inclou</string>
   <string name="episode_filters_exclude">Exclou</string>
   <string name="episode_filters_hint">Una paraula \"Diverses paraules\"</string>
   <string name="keep_updated">Manté actualitzat</string>
-  <string name="keep_updated_summary">Incloure aquest podcast quan (auto-)actualitzen tots els podcasts</string>
   <string name="auto_download_disabled_globally">La baixada automàtica està deshabilitada als ajustos generals d\'Yagi</string>
     <string name="statistics_space_used">Espai utilitzat:</string>
   <string name="statistics_view_all">Veure per tots els podcasts »</string>
@@ -599,19 +571,12 @@
   <string name="notification_group_errors">Errors</string>
   <string name="notification_group_news">Notícies</string>
   <string name="notification_channel_user_action">Acció necessària</string>
-  <string name="notification_channel_user_action_description">Mostrar si es requereix la vostra acció, per exemple si heu d\'entrar una contrasenya.</string>
   <string name="notification_channel_downloading">Baixant</string>
-  <string name="notification_channel_downloading_description">Mostrar durant baixades.</string>
   <string name="notification_channel_playing">Reproducció actual</string>
-  <string name="notification_channel_playing_description">Permet controlar la reproducció. Aquesta és la notificació principal que veureu durant la reproducció d\'un podcast.</string>
   <string name="notification_channel_download_error">Descàrrega fallida</string>
-  <string name="notification_channel_download_error_description">Mostrat quan falla la descàrrega o l\'actualització del feed.</string>
   <string name="notification_channel_sync_error">Sincronització fallida</string>
-  <string name="notification_channel_sync_error_description">Mostrat quan falla la sincronització de gpodder.</string>
   <string name="notification_channel_auto_download">Descàrrega automàtica completada</string>
-  <string name="notification_channel_episode_auto_download">Mostrat quan els episodis han sigut descarregats automàticament</string>
   <string name="notification_channel_new_episode">Episodi nou</string>
-  <string name="notification_channel_new_episode_description">Mostrat quan es troba un nou episodi d\'un podcast, on les notificacions estan activades</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Ajust actualitzar exitosament</string>

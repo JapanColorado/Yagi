@@ -130,7 +130,7 @@ public class FeedMultiSelectActionHandler {
     private void keepUpdatedPrefHandler() {
         PreferenceSwitchDialog preferenceSwitchDialog = new PreferenceSwitchDialog(activity,
                 activity.getString(R.string.kept_updated),
-                activity.getString(R.string.keep_updated_summary));
+                activity.getString(R.string.keep_updated));
         preferenceSwitchDialog.setOnPreferenceChangedListener(keepUpdated -> {
             saveFeedPreferences(feedPreferences -> {
                 feedPreferences.setKeepUpdated(keepUpdated);

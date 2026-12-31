@@ -80,7 +80,6 @@
   <string name="auto_download_label">Pellgargañ emgefreek</string>
   <string name="auto_delete_label">Dilemel ar rannoù ent emgefreek</string>
   <string name="feed_volume_reduction">Izelaat an ampled</string>
-  <string name="feed_volume_reduction_summary">Lakaat da vann ar son evit an degouezh-mañ eus ar podskign-mañ: %1$s</string>
   <string name="feed_volume_reduction_off">hini ebet</string>
   <string name="feed_volume_reduction_light">izel</string>
   <string name="feed_volume_reduction_heavy">pounner</string>
@@ -122,7 +121,6 @@
   </plurals>
   <string name="loading_more">O kargañ...</string>
   <string name="episode_notification">Rebuzadurioù ar rann</string>
-  <string name="episode_notification_summary">Diskouez ur rebuzadur pa vez embannet ur rann nevez</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">Ur rann nevez a zo gant %2$s</item>
     <item quantity="two">Ur rann nevez zo gant %2$s</item>
@@ -350,28 +348,22 @@
   <string name="media_player">Lenner liesvedia</string>
   <string name="pref_episode_cleanup_title">Naetaat ar rannoù</string>
   <string name="pref_episode_cleanup_summary">Ar rannoù a c\'hallfe bezañ dilamet ma vez ezhomm muioc\'h a egor dieub gant ar pellgargañ emgefreek.</string>
-  <string name="pref_pauseOnDisconnect_sum">Paouez gant al lenn pa vez diluget selaouelloù pe bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Kenderc\'hel al lenn pa vez adluget ar selaouelloù</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Adstagañ gant al lenn pa vez adkennasket ar bluetooth</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Paouez gant al lenn pa vez diluget selaouelloù pe bluetooth</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Kenderc\'hel al lenn pa vez adluget ar selaouelloù</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Adstagañ gant al lenn pa vez adkennasket ar bluetooth</string>
   <string name="pref_hardware_forward_button_title">Afell war-raok</string>
-  <string name="pref_hardware_forward_button_summary">Kefluniañ emzalc\'h afell war-raok</string>
   <string name="pref_hardware_previous_button_title">Afell kent</string>
-  <string name="pref_hardware_previous_button_summary">Kefluniañ emzalc\'h afell kent</string>
   <string name="button_action_fast_forward">Lamm en ar-raok</string>
   <string name="button_action_rewind">Lamm war-gil</string>
   <string name="button_action_skip_episode">Tremen ar rann</string>
   <string name="button_action_restart_episode">Adkregiñ ar rann</string>
   <string name="pref_auto_delete_sum">Dilemel ar rann p\'eo echuet gant al lenn</string>
   <string name="pref_auto_delete_title">Dilemel ent emgefreek</string>
-  <string name="pref_smart_mark_as_played_sum">Merket e vo ar rannoù evel lennet zoken ma chom un nebeud eilennoù da echuiñ</string>
   <string name="pref_smart_mark_as_played_title">Merkañ evel lennet speredek</string>
-  <string name="pref_skip_keeps_episodes_sum">Mirout ar rannoù pa vezont tremenet</string>
   <string name="pref_skip_keeps_episodes_title">Mirout ar rannoù tremenet</string>
-  <string name="pref_favorite_keeps_episodes_sum">Mirout ar rannoù pa vezont lakaet er sinedoù</string>
   <string name="pref_favorite_keeps_episodes_title">Mirout ar rannoù er sinedoù</string>
   <string name="playback_pref">Lenn</string>
   <string name="feed_refresh_title">Hizivaat ar podskignadoù</string>
-  <string name="feed_refresh_sum">Lakit un etremez pe un eur resis evit klask rannoù nevez ent emgefreek</string>
   <string name="feed_refresh_interval">Etremez</string>
   <string name="feed_refresh_time">Eur</string>
   <string name="feed_refresh_never">Morse</string>
@@ -384,9 +376,6 @@
     <item quantity="other">Bep %d eur</item>
   </plurals>
   <string name="pref_followQueue_title">Lenn kendalc\'hus</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Digennask ar selaouelloù pe ar bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Lugañ ar selaouelloù</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Adkennaskañ ar bluetooth</string>
   <string name="pref_mobileUpdate_title">Hizivadennoù hezoug</string>
   <string name="pref_mobileUpdate_sum">Dibab ar pezh a zo aotreet gant ar c\'hennask hezoug</string>
   <string name="pref_mobileUpdate_refresh">Hizivaat ar podskignadoù</string>
@@ -401,14 +390,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Kemmañ urzh ar c\'houmanantoù</string>
   <string name="pref_automatic_download_title">Pellgargañ emgefreek</string>
   <string name="pref_automatic_download_on_battery_title">Pellgargañ pa ne vez ket o kargañ</string>
-  <string name="pref_automatic_download_on_battery_sum">Aotren ar pellgargañ emgefreek pa ne vez ket ar benveg o kargañ</string>
   <string name="pref_parallel_downloads_title">Pellgargadurioù kenstur</string>
   <string name="pref_episode_cache_title">Niver a rannoù enrollet</string>
-  <string name="pref_episode_cache_summary">Niver hollek a rannoù pellgarget lakaet e krubuilh ar benveg. Diweredekaet e vo ar pellgargañ emgefreek mard eo tizhet an niver-mañ.</string>
   <string name="pref_episode_cover_title">Skeudenn ar rannoù</string>
-  <string name="pref_episode_cover_summary">Ober gant golo ar rann e listennoù pa vez dioutañ. Mard eo digevasket e vo graet gant golo ar podskignad.</string>
   <string name="pref_show_remain_time_title">Diskouez amzer a chom</string>
-  <string name="pref_show_remain_time_summary">Diskouez amzer ar rannoù a chom mard eo gweredekaet. Ma n\'eo ket e tiskouez padelezh ar rannoù. </string>
   <string name="pref_theme_title_use_system">Neuz ar reizhiad</string>
   <string name="pref_theme_title_light">Sklaer</string>
   <string name="pref_theme_title_dark">Teñval</string>
@@ -417,7 +402,6 @@
   <string name="synchronization_logout">Digennaskañ</string>
   <string name="pref_synchronization_logout_toast">Digennasket gant berzh</string>
   <string name="pref_gpodnet_setlogin_information_title">Kemmañ an titouroù kennaskañ</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Kemmañ ho titouroù kennaskañ evit ho kont gpodder.net.</string>
   <string name="synchronization_sync_changes_title">Goubredañ bremañ</string>
   <string name="synchronization_full_sync_title">Rediañ ur goubredañ klok</string>
   <string name="synchronization_login_status"><![CDATA[Kennasket evel <i>%1$s</i> war <i>%2$s</i>. <br/><br/>Ho pourchaser a c\'hellot dibab en-dro pa vioc\'h digennasket]]></string>
@@ -431,15 +415,11 @@
   <string name="pref_playback_time_respects_speed_title">Azasaat titouroù ar media hervez an tizh lenn</string>
   <string name="pref_playback_time_respects_speed_sum">Al lec\'hiadur hag ar padelezh diskouezet a zo azasaet d\'an tizh lenn</string>
   <string name="pref_fast_forward">Padelezh al lamm amzer</string>
-  <string name="pref_fast_forward_sum">Personelaat an niver a eilennoù da lammat war-raok pa vez pouezet war an afell war-raok.</string>
   <string name="pref_rewind">Padelezh al lamm a-dreñv</string>
-  <string name="pref_rewind_sum">Dibabit ar c\'hementad a eilennoù da lammat an a-dreñv pa vez pouezet war \'lamm a-dreñv\'</string>
   <string name="pref_expandNotify_title">Tevet rebuzadurioù a live uhel</string>
-  <string name="pref_expandNotify_sum">Sañset e brasa ar rebuzadur evit diskouez an afelloù lenn.</string>
   <string name="pref_persistNotify_title">Afelloù lenn peurzalc\'hus</string>
   <string name="pref_persistNotify_sum">Mirout ar rebuzadur ha reoliadurioù ar skramm prennañ p\'eo ehanet al lenn.</string>
   <string name="pref_compact_notification_buttons_title">Despizañ afelloù ar rebuzadurioù gwasket</string>
-  <string name="pref_compact_notification_buttons_sum">Kemmañ a ra an afelloù lenn pa vez gwasket ar rebuzadur. An afell lenn/ehan a vo diskouezet bepred.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Dibab %1$d elfenn d\'ar muiañ</string>
   <string name="pref_compact_notification_buttons_dialog_error">Gallout a rit dibab %1$d elfenn d\'ar muiañ.</string>
   <string name="pref_lockscreen_background_title">Kemmañ skramm-prennañ an drekleur</string>
@@ -453,13 +433,10 @@
     <string name="copy_to_clipboard">Eilañ er golver</string>
   <string name="copied_to_clipboard">Eilet er golver</string>
     <string name="pref_media_player_message">Dibab al lenner da implij evit lenn ar restroù</string>
-  <string name="pref_current_value">Talvoud bremanel: %1$s</string>
   <string name="pref_proxy_title">Proksi</string>
-  <string name="pref_proxy_sum">Arventennañ ur rouedad proksi</string>
   <string name="pref_no_browser_found">N\'eus bet kavet merdeer ebet.</string>
     <string name="pref_skip_silence_title">Tremen ar mareoù didrouz en aodio</string>
   <string name="pref_back_button_behavior_title">Emzalc\'h an afell Distreiñ</string>
-  <string name="pref_back_button_behavior_sum">Kemmañ a ra emzalc\'h an afell Distreiñ</string>
   <string name="back_button_default">Dre ziouer</string>
   <string name="back_button_open_drawer">Digeriñ ar stalaf merdeiñ</string>
   <string name="back_button_double_tap">Stokit 2 wech da guitaat</string>
@@ -477,7 +454,6 @@
   <string name="privacy_policy">Reolenn a-fet buhez prevez</string>
   <!--Search-->
   <string name="search_status_no_results">N\'eus bet kavet disoc\'h ebet</string>
-  <string name="type_to_search">Ouzhpennan ur reked evit klask</string>
   <string name="search_label">Klask</string>
   <string name="no_results_for_query">N\'eus bet kavet disoc\'h ebet evit \"%1$s\"</string>
   <!--Synchronization-->
@@ -492,7 +468,6 @@
   <string name="opml_export_summary">Treuzkas ho koumanantoù d\'un arload podskignad all</string>
   <string name="opml_import_summary">Enporzhiañ ho koumanantoù adalek un arload podskignad all</string>
   <string name="database_export_summary">Treuzkas ar c\'houmanantoù, ar rannoù lennet hag el lost da Yagi war ur benveg all</string>
-  <string name="database_import_summary">Enporzhiañ stlennvon Yagi adalek ur benveg all</string>
   <string name="opml_import_label">Enporzhiañ ur restr OPML</string>
   <string name="opml_add_podcast_label">Enporzhiañ ul listenn podskignadoù (OPML)</string>
   <string name="opml_reader_error">Degouezhet ez eus bet ur fazi en ul lenn ar restr OPML</string>
@@ -572,7 +547,6 @@
   <string name="choose_data_directory_available_space">%1$s war %2$s dieub</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Ehaniñ al lenn kentoc\'h eget izelaat ar son pa fell d\'un arload all ober sonioù</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Ehaniñ pa vez arsavet</string>
-  <string name="pref_resumeAfterCall_sum">Adstagañ gant al lenn ur wech echu gant ur bellgomzadenn</string>
   <string name="pref_resumeAfterCall_title">Adstagañ goude ur bellgomzadenn</string>
   <!--Online feed view-->
   <string name="subscribe_label">Koumanantiñ</string>
@@ -598,12 +572,10 @@
   <string name="feed_folders_include_root">Diskouez er roll pennañ</string>
   <string name="auto_download_settings_label">Arventennoù ar pellgargañ emgefreek</string>
   <string name="episode_filters_label">Sil ar rannoù</string>
-  <string name="episode_filters_description">Roll ar gerioù implijet evit dibab ma rank ur rann bezañ ebarzhet pe laosket a-gostez pa vez pellgarget ent emgefreek</string>
   <string name="episode_filters_include">Ebarzhiñ</string>
   <string name="episode_filters_exclude">Leuskel a-gostez</string>
   <string name="episode_filters_hint">Gerioù o-unan \"Meur a c\'her\"</string>
   <string name="keep_updated">Leuskel hizivaet</string>
-  <string name="keep_updated_summary">Ebarzhiñ ar podskignad pa vez hizivaet an holl bodskignadoù</string>
   <string name="auto_download_disabled_globally">N\'eo ket gweredekaet al lenn emgefreek e arventennoù pennañ Yagi</string>
     <string name="statistics_space_used">Plas implijet:</string>
   <string name="statistics_view_all">Diskouez an holl bodskignadoù »</string>
@@ -665,19 +637,12 @@
   <string name="notification_group_errors">Fazioù</string>
   <string name="notification_group_news">Nevez</string>
   <string name="notification_channel_user_action">Ober rekiz</string>
-  <string name="notification_channel_user_action_description">Skrammet e vo mard eo ret deoc\'h ober un dra bennak, enankañ ur ger-tremen da skouer.</string>
   <string name="notification_channel_downloading">O pellgargañ</string>
-  <string name="notification_channel_downloading_description">Diskouezet eo pa vez o pellgargañ.</string>
   <string name="notification_channel_playing">O lenn</string>
-  <string name="notification_channel_playing_description">Evit reoliañ al lenn. Ar rebuzadur pennañ an hini eo pa lennit ur podskignat.</string>
   <string name="notification_channel_download_error">C\'hwitadenn en ur bellgargañ</string>
-  <string name="notification_channel_download_error_description">Diskouezet pa vez c\'hwitet en ur bellgargañ pe en ur hizivaat.</string>
   <string name="notification_channel_sync_error">C\'hwitadenn en ur c\'houbredañ</string>
-  <string name="notification_channel_sync_error_description">Diskouezet pa vez c\'hwitet en ur c\'houbredañ gant gpodder.</string>
   <string name="notification_channel_auto_download">Pellgargañ emgefreek echuet</string>
-  <string name="notification_channel_episode_auto_download">Diskouezet eo pa vez pellgarget rannoù ent emgefreek</string>
   <string name="notification_channel_new_episode">Rann nevez</string>
-  <string name="notification_channel_new_episode_description">Diskouezet pa vez kavet ur rann nevez eus ur podskignad e lec\'h ma vez gweredekaet rebuzadurioù</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Arventenn hizivaet</string>

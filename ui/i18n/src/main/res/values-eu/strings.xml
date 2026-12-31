@@ -80,7 +80,6 @@
   <string name="auto_download_label">Deskarga automatikoetan sartu</string>
   <string name="auto_delete_label">Ezabatu saioa automatikoki</string>
   <string name="feed_volume_reduction">Bolumenaren kudeaketa</string>
-  <string name="feed_volume_reduction_summary">Murriztu bolumena podcast honen ataletarako: %1$s</string>
   <string name="feed_volume_reduction_off">Itzalita</string>
   <string name="feed_volume_reduction_light">Gozoa</string>
   <string name="feed_volume_reduction_heavy">Indartsua</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Kargatzen...</string>
   <string name="episode_notification">Saio jakinarazpenak</string>
-  <string name="episode_notification_summary">Erakutsi jakinarazpena saio berri bat kaleratzen denean.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s (e)k saio berri bat du</item>
     <item quantity="other">%2$s (e)k %1$d saio berri ditu</item>
@@ -302,28 +300,22 @@
   <string name="media_player">Media erreproduzigailua</string>
   <string name="pref_episode_cleanup_title">Saioen garbitzea</string>
   <string name="pref_episode_cleanup_summary">Deskarga automatikoak saio berrietarako lekua behar badu kentzeko eskubidea izan beharko luketen saioak</string>
-  <string name="pref_pauseOnDisconnect_sum">Erreprodukzioa gelditu entzungailu edo bluetootha kentzean</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Erreprodukzioa jarraitu entzungailu edo bluettota berriz konektatzean</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Erreprodukzioa jarraitu bluetootha berriz konektatzean</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Erreprodukzioa gelditu entzungailu edo bluetootha kentzean</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Erreprodukzioa jarraitu entzungailu edo bluettota berriz konektatzean</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Erreprodukzioa jarraitu bluetootha berriz konektatzean</string>
   <string name="pref_hardware_forward_button_title">Aurrera botoia</string>
-  <string name="pref_hardware_forward_button_summary">Pertsonalizatu aurrera botoiaren portaera</string>
   <string name="pref_hardware_previous_button_title">Atzera botoia</string>
-  <string name="pref_hardware_previous_button_summary">Pertsonalizatu atzera botoiaren portaera</string>
   <string name="button_action_fast_forward">Aurrera egin</string>
   <string name="button_action_rewind">Atzera egin</string>
   <string name="button_action_skip_episode">Baztertu saioa</string>
   <string name="button_action_restart_episode">Berrekarri saioa</string>
   <string name="pref_auto_delete_sum">Saioa ezabatu erreprodukzioa amaitzean</string>
   <string name="pref_auto_delete_title">Automatikoki ezabatu</string>
-  <string name="pref_smart_mark_as_played_sum">Erreproduzitutako saioak markatu nahiz bukatzeko segundo batzuk falta</string>
   <string name="pref_smart_mark_as_played_title">Erreproduzituta marka adimendua</string>
-  <string name="pref_skip_keeps_episodes_sum">Saioak gorde jaustean</string>
   <string name="pref_skip_keeps_episodes_title">Gorde jauzi egindako saioak</string>
-  <string name="pref_favorite_keeps_episodes_sum">Gorde saioak gogoko gisa markatzean</string>
   <string name="pref_favorite_keeps_episodes_title">Gorde gogoko saioak</string>
   <string name="playback_pref">Erreprodukzioa</string>
   <string name="feed_refresh_title">Eguneratu podcastak</string>
-  <string name="feed_refresh_sum">Zehaztu tarte bat edo denbora zehatz bat atal berriak automatikoki bilatzeko</string>
   <string name="feed_refresh_interval">Tartea</string>
   <string name="feed_refresh_time">Ordua</string>
   <string name="feed_refresh_never">Inoiz ez</string>
@@ -333,9 +325,6 @@
     <item quantity="other">%d orduro</item>
   </plurals>
   <string name="pref_followQueue_title">Etengabeko erreprodukzioa</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Entzungailu edo Bluetootharen deskonexioa</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Birkonektatu entzungailuez</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Birkonektatu bluetooth bidez</string>
   <string name="pref_mobileUpdate_title">Sare bidezko eguneraketak</string>
   <string name="pref_mobileUpdate_sum">Aukeratu datu mugikorrez deskarga daitekeena</string>
   <string name="pref_mobileUpdate_refresh">Jarri egunean podcastak</string>
@@ -350,21 +339,16 @@
   <string name="pref_nav_drawer_feed_order_sum">Aldatu harpidetzen ordena</string>
   <string name="pref_automatic_download_title">Deskarga automatikoa</string>
   <string name="pref_automatic_download_on_battery_title">Deskargatu kargatzen ari dela</string>
-  <string name="pref_automatic_download_on_battery_sum">Onartu deskarga bateria kargatzen ari ez denean</string>
   <string name="pref_parallel_downloads_title">Deskarga paraleloak</string>
   <string name="pref_episode_cache_title">Saioak gordetzea</string>
-  <string name="pref_episode_cache_summary">Gailuan katxeatutako saioen zenbatekoa. Deskarga automatikoa bertan behera utziko da zenbaki honetara heltzean.</string>
   <string name="pref_episode_cover_title">Saioaren azala erabili</string>
-  <string name="pref_episode_cover_summary">Erabili atalaren azal espezifikoa zerrendetan eskuragarri dagoenean. Desaktibatzen bada, aplikazioak podcastaren azala erabiliko du beti.</string>
   <string name="pref_show_remain_time_title">Erakutsi geratzen den denbora</string>
-  <string name="pref_show_remain_time_summary">Erakutsi saioen gelditzen denbora markatuta daudenean. Markatu gabe badaude, erakutsi saioen iraupen osoa.</string>
   <string name="pref_theme_title_use_system">Sistemaren gaia erabili</string>
   <string name="pref_theme_title_light">Argia</string>
   <string name="pref_theme_title_dark">Iluna</string>
   <string name="pref_theme_title_trueblack">Beltza (AMOLEDentzako)</string>
   <string name="pref_episode_cache_unlimited">Neurri gabe</string>
   <string name="pref_gpodnet_setlogin_information_title">Aldatu saio hasieraren informazioa</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Aldatu saio hasierako datuak zure gpodder.net-en kontuan.</string>
   <string name="pref_feed_skip">Salto automatikoa</string>
   <string name="pref_feed_skip_sum">Saltatu sarrera eta amaiera kredituak.</string>
   <string name="pref_feed_skip_ending">Saltatu azkena</string>
@@ -374,17 +358,11 @@
   <string name="pref_playback_time_respects_speed_title">Doitu medioaren informazioa erreprodukzio-abiaduraren arabera</string>
   <string name="pref_playback_time_respects_speed_sum">Posizioa eta iraupena erreprodukzio-abiadurara egokituta daude.</string>
   <string name="pref_fast_forward">Aurrera egiteko tartea</string>
-  <string name="pref_fast_forward_sum">Pertsonalizatu zenbat segundu egingo duen aurrera aurrera botoia sakatzean
-</string>
   <string name="pref_rewind">Atzera egiteko tartea</string>
-  <string name="pref_rewind_sum">Pertsonalizatu zenbat segundu egingo duen atzera atzera botoia sakatzean
-</string>
   <string name="pref_expandNotify_title">Jakinarazpenen lehentasuna</string>
-  <string name="pref_expandNotify_sum">Honek jakinarazpenak zabaltzen ditu erreprodukzio botoiak erakusteko</string>
   <string name="pref_persistNotify_title">Erreprodukzio kontrol iraunkorrak</string>
   <string name="pref_persistNotify_sum">Eutsi jakinarazpenak eta kontrolak blokeo pantailan erreprodukzioa gelditzean</string>
   <string name="pref_compact_notification_buttons_title">Aktibatu jakinarazpen-botoi trinkoak</string>
-  <string name="pref_compact_notification_buttons_sum">Aldatu botoiak jakinarazpena hartuta dagoenean. Erreproduzitu/eten botoia beti dago sartuta.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Aukeratu gehienez %1$d elementu</string>
   <string name="pref_compact_notification_buttons_dialog_error">Ezingo duzu %1$d elementu baino gehiago aukeratu.</string>
   <string name="pref_lockscreen_background_title">Ezarri blokeo pantailaren atzealdea</string>
@@ -398,13 +376,10 @@
     <string name="copy_to_clipboard">Kopiatu arbelean</string>
   <string name="copied_to_clipboard">Arbelean kopiatu da</string>
     <string name="pref_media_player_message">Aukeratu zein erreprozitzeko gailua erabili artxibategiak erreproduzitzeko</string>
-  <string name="pref_current_value">Egungo balioa: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Konfiguratu sareko proxya</string>
   <string name="pref_no_browser_found">Ez da web nabigatzailea aurkitu</string>
     <string name="pref_skip_silence_title">Jauzi egin ixilunea audioan</string>
   <string name="pref_back_button_behavior_title">Atzera botoiaren jokaera</string>
-  <string name="pref_back_button_behavior_sum">Aldatu atzera botoiaren jokaera</string>
   <string name="back_button_default">Aurrez zehaztua</string>
   <string name="back_button_open_drawer">Nabigatze kaxa ireki</string>
   <string name="back_button_double_tap">Sakatu bi aldiz irteteko</string>
@@ -422,7 +397,6 @@
   <string name="privacy_policy">Pribatutasun politika</string>
   <!--Search-->
   <string name="search_status_no_results">Ez da emaitzarik aurkitu</string>
-  <string name="type_to_search">Idatzi kontsulta bilatzeko</string>
   <string name="search_label">Bilatu</string>
   <string name="no_results_for_query">Ez da \"%1$s\"emaitzarik aurkitu</string>
   <!--Synchronization-->
@@ -437,7 +411,6 @@
   <string name="opml_export_summary">Zure harpidetzak podcast-en beste aplikazio batera transferitu</string>
   <string name="opml_import_summary">Ekarri zure harpidetzak podcast-en beste aplikazio batetik</string>
   <string name="database_export_summary">Bidali beste gailu batera harpidetzak, ikusitako saioak eta irakur zerrenda</string>
-  <string name="database_import_summary">Ekarri Yagiera datu basea beste gailu batetik</string>
   <string name="opml_import_label">Inportatu OPMLtik</string>
   <string name="opml_add_podcast_label">Podcasten zerrenda inportatu (OPML)</string>
   <string name="opml_reader_error">Errorea OPML dokkumentua irakurtzean:</string>
@@ -508,7 +481,6 @@
     <string name="choose_data_directory_available_space">%1$s  %2$s -tik libre</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Bolumena jaitsi beharrean erreprodukzioa geldiarazi beste aplikazio batek soinuak erreproduzitzen dituenean</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Gelditu etenaldiak daudenean</string>
-  <string name="pref_resumeAfterCall_sum">Jarraitu erreprodukzioa dei baten ondoren</string>
   <string name="pref_resumeAfterCall_title">Berrekin dei baten ondoren</string>
   <!--Online feed view-->
   <string name="subscribe_label">Harpidetu</string>
@@ -534,12 +506,10 @@
   <string name="feed_folders_include_root">Erakutsi zerrenda nagusian</string>
   <string name="auto_download_settings_label">Deskargatu automatikoko aukerak</string>
   <string name="episode_filters_label">Saioen iragazkia</string>
-  <string name="episode_filters_description">Saio bat deskarga automatikotik kanpo utzi behar den edo ez erabakitzeko erabilitako terminoen zerrenda</string>
   <string name="episode_filters_include">Gehitu</string>
   <string name="episode_filters_exclude">Baztertu</string>
   <string name="episode_filters_hint">Hitz solteak \"hitz anizkunak\"</string>
   <string name="keep_updated">Eguneratuta eduki</string>
-  <string name="keep_updated_summary">Sartu podcast hau (auto-) freskatzeko podcast guztiak</string>
   <string name="auto_download_disabled_globally">Deskarga automatikoa desgaituta dago Yagi-en lehentasun orokorretan</string>
     <string name="statistics_space_used">Erabilitako espazioa:</string>
   <string name="statistics_view_all">Podcast guztietarako ikusi »</string>
@@ -601,19 +571,12 @@
   <string name="notification_group_errors">Erroreak</string>
   <string name="notification_group_news">Berriak</string>
   <string name="notification_channel_user_action">Beharrezko ekintza</string>
-  <string name="notification_channel_user_action_description">Zure ekintza beharrezkoa den erakusten da, adibidez, pasahitz bat sartu behar duzun edo ez.</string>
   <string name="notification_channel_downloading">Deskargatzen</string>
-  <string name="notification_channel_downloading_description">Deskargatu bitartean erakusten da.</string>
   <string name="notification_channel_playing">Erreproduzitzen</string>
-  <string name="notification_channel_playing_description">Erreprodukzioa kontrolatzeko aukera ematen du. Podcast bat erreproduzitzen den bitartean ikusten den jakinarazpen nagusia da.</string>
   <string name="notification_channel_download_error">Deskargak huts egin du</string>
-  <string name="notification_channel_download_error_description">Deskargak edo jarioen eguneratzeak huts egiten duenean erakusten da.</string>
   <string name="notification_channel_sync_error">Sinkronizazioak huts egin du</string>
-  <string name="notification_channel_sync_error_description">Erakutsi gpoder -en sinkronizazioak huts egitean.</string>
   <string name="notification_channel_auto_download">Deskarga automatikoak osatuta</string>
-  <string name="notification_channel_episode_auto_download">Pasarteak automatikoki deskargatu direnean erakusten da.</string>
   <string name="notification_channel_new_episode">Saio berria</string>
-  <string name="notification_channel_new_episode_description">Saio berriak eskuragarri daudenean eta jakinarazpenak aktibatu direnean erakusten da</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Konfigurazio eguneratua, arrakastaz.</string>

@@ -80,7 +80,6 @@
   <string name="auto_download_label">לכלול בהורדות אוטומטיות</string>
   <string name="auto_delete_label">מחיקת פרק באופן אוטומטי</string>
   <string name="feed_volume_reduction">הנמכת עצמת שמע</string>
-  <string name="feed_volume_reduction_summary">הנמכת עצמת השמע לפרקים של הפודקאסט הזה: %1$s</string>
   <string name="feed_volume_reduction_off">כבוי</string>
   <string name="feed_volume_reduction_light">טיפה</string>
   <string name="feed_volume_reduction_heavy">מאוד</string>
@@ -118,7 +117,6 @@
   </plurals>
   <string name="loading_more">נטענים עוד…</string>
   <string name="episode_notification">התראות פרקים</string>
-  <string name="episode_notification_summary">להציג התראה כאשר יוצא פרק חדש.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">אצל %2$s יש פרק אחד חדש</item>
     <item quantity="two">אצל %2$s יש %1$d פרקים חדשים</item>
@@ -339,28 +337,22 @@
   <string name="media_player">נגן מדיה</string>
   <string name="pref_episode_cleanup_title">ניקוי פרקים</string>
   <string name="pref_episode_cleanup_summary">פרקים שמועמדים להסרה אם ההורדה האוטומטית צריכה מקום לפרקים חדשים</string>
-  <string name="pref_pauseOnDisconnect_sum">השהיית הנגינה כאשר האוזניות או ה־Bluetooth מנותקים</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">להמשיך את הניגון כשהאוזניות מחוברות מחדש</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">להמשיך את הנגינה עם חיבור מחדש של ה־Bluetooth</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">השהיית הנגינה כאשר האוזניות או ה־Bluetooth מנותקים</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">להמשיך את הניגון כשהאוזניות מחוברות מחדש</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">להמשיך את הנגינה עם חיבור מחדש של ה־Bluetooth</string>
   <string name="pref_hardware_forward_button_title">כפתור קדימה</string>
-  <string name="pref_hardware_forward_button_summary">להתאים את התנהגות הכפתור קדימה</string>
   <string name="pref_hardware_previous_button_title">כפתור אחורה</string>
-  <string name="pref_hardware_previous_button_summary">להתאים את התנהגות הכפתור אחורה</string>
   <string name="button_action_fast_forward">האצה קדימה</string>
   <string name="button_action_rewind">חזרה לאחור</string>
   <string name="button_action_skip_episode">דילוג על פרק</string>
   <string name="button_action_restart_episode">התחלת הפרק מחדש</string>
   <string name="pref_auto_delete_sum">מחיקת פרק כשהניגון מסתיים</string>
   <string name="pref_auto_delete_title">מחיקה אוטומטית</string>
-  <string name="pref_smart_mark_as_played_sum">סימון פרקים כנוגנו אפילו אם נשארו כמה שניות לנגינה</string>
   <string name="pref_smart_mark_as_played_title">סימון חכם כנוגנו</string>
-  <string name="pref_skip_keeps_episodes_sum">להשאיר פרקים למרות שדילגת עליהם</string>
   <string name="pref_skip_keeps_episodes_title">להשאיר פרקים שדולגו</string>
-  <string name="pref_favorite_keeps_episodes_sum">להשאיר פרקים שסומנו כמועדפים</string>
   <string name="pref_favorite_keeps_episodes_title">להשאיר פרקים מועדפים</string>
   <string name="playback_pref">ניגון</string>
   <string name="feed_refresh_title">רענון פודקאסטים</string>
-  <string name="feed_refresh_sum">יש לציין הפרש או מועד מסוים לחיפוש פרקים אוטומטית</string>
   <string name="feed_refresh_interval">הפרש</string>
   <string name="feed_refresh_time">מועד</string>
   <string name="feed_refresh_never">אף פעם לא</string>
@@ -372,9 +364,6 @@
     <item quantity="other">כל %d שעות</item>
   </plurals>
   <string name="pref_followQueue_title">ניגון מתמשך</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">ניתוק אוזניות או Bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">חיבור אוזניות מחדש</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">חיבור Bluetooth מחדש</string>
   <string name="pref_mobileUpdate_title">עדכון דרך רשת סלולרית</string>
   <string name="pref_mobileUpdate_sum">לבחור מה מותר דרך חיבור רשת סלולרית</string>
   <string name="pref_mobileUpdate_refresh">רענון פודקאסטים</string>
@@ -389,14 +378,10 @@
   <string name="pref_nav_drawer_feed_order_sum">שינוי סדר המינויים שלך</string>
   <string name="pref_automatic_download_title">הורדה אוטומטית</string>
   <string name="pref_automatic_download_on_battery_title">להוריד שלא בזמן טעינה</string>
-  <string name="pref_automatic_download_on_battery_sum">לאפשר הורדה אוטומטית כאשר הסוללה אינה בטעינה</string>
   <string name="pref_parallel_downloads_title">הורדות במקביל</string>
   <string name="pref_episode_cache_title">מטמון פרקים</string>
-  <string name="pref_episode_cache_summary">המספר הכולל של פרקים שהורדו ונשמרים במכשיר. הורדה אוטומטית תושבת אם הכמות הזאת הושגה.</string>
   <string name="pref_episode_cover_title">להשתמש בעטיפת הפרק</string>
-  <string name="pref_episode_cover_summary">להשתמש בעטיפת הפרק ברשימות כאשר ניתן. אם האפשרות לא סומנה היישומון ישתמש בתמונת העטיפה של הפודקאסט.</string>
   <string name="pref_show_remain_time_title">הצגת הזמן שנותר</string>
-  <string name="pref_show_remain_time_summary">הצגת הזמן שנותר לפרקים כאשר האפשרות מסומנת. אם אינה מסומנת, להציג את סך אורכם של הפרקים.</string>
   <string name="pref_theme_title_use_system">להשתמש בערכת העיצוב של המערכת</string>
   <string name="pref_theme_title_light">בהיר</string>
   <string name="pref_theme_title_dark">כהה</string>
@@ -405,15 +390,11 @@
   <string name="synchronization_logout">יציאה</string>
   <string name="pref_synchronization_logout_toast">היציאה הצליחה</string>
   <string name="pref_gpodnet_setlogin_information_title">שינוי פרטי הכניסה</string>
-  <string name="pref_gpodnet_setlogin_information_sum">שינוי פרטי הכניסה לחשבון ה־gpodder.net שלך.</string>
   <string name="synchronization_sync_changes_title">לסנכרן עכשיו</string>
   <string name="synchronization_full_sync_title">אילוץ סנכרון מלא</string>
   <string name="synchronization_login_status"><![CDATA[נכנסת בתור <i>%1$s</i> אל <i>%2$s</i>. <br/><br/>אפשר לבחור את שרת הסנכרון שלך שוב לאחר היציאה מהחשבון]]></string>
-  <string name="synchronization_summary_unchoosen">אפשר לבחור בין מגוון ספקית לסנכרון המינויים ומצב נגינ הפרקים שלך עם</string>
     <string name="synchronization_nextcloud_authenticate_browser">יש להעניק גישה באמצעות הדפדפן שנפתח ולחזור ל־Yagi.</string>
   <string name="synchronization_choose_title">בחירת ספק סנכרון</string>
-  <string name="synchronization_force_sync_summary">סנכרון המינוי ושינויי מצב הפרקים מחדש</string>
-  <string name="synchronization_sync_summary">סנכרון המינוי ושינויי מצב הפרקים</string>
   <string name="dialog_choose_sync_service_title">בחירת ספק סנכרון</string>
   <string name="pref_feed_skip">לדלג אוטומטית</string>
   <string name="pref_feed_skip_sum">לדלג על הקדמה ותודות בסיום.</string>
@@ -424,15 +405,11 @@
   <string name="pref_playback_time_respects_speed_title">להתאים את פרטי המדיה למהירות הנגינה</string>
   <string name="pref_playback_time_respects_speed_sum">המיקום המוצג והמשך מותאמים למהירות הנגינה</string>
   <string name="pref_fast_forward">זמן דילוג בהאצה קדימה</string>
-  <string name="pref_fast_forward_sum">התאמת מספר השניות של הקפיצה קדימה בעת לחיצה על כפתור ההאצה</string>
   <string name="pref_rewind">זמן בקפיצה אחורה</string>
-  <string name="pref_rewind_sum">התאמת מספר השניות של הקפיצה אחורה בעת לחיצה על כפתור החזרה</string>
   <string name="pref_expandNotify_title">עדיפות גבוהה להתראה</string>
-  <string name="pref_expandNotify_sum">הגדרה זו מרחיבה את ההתראה כדי שתציג גם כפתורי נגינה.</string>
   <string name="pref_persistNotify_title">פקדי נגינה קבועים</string>
   <string name="pref_persistNotify_sum">להשאיר את פקדי ההתרעות ומסך הנעילה גם כשהנגינה מושהית.</string>
   <string name="pref_compact_notification_buttons_title">הגדרת כפתורי התראה מוקטנים</string>
-  <string name="pref_compact_notification_buttons_sum">להחליף את כפתורי הנגינה כאשר ההתראה מצומצמת. כפתור נגינה/השהיה תמיד יופיע.</string>
   <string name="pref_compact_notification_buttons_dialog_title">בחירה עד %1$d פריטים</string>
   <string name="pref_compact_notification_buttons_dialog_error">ניתן לבחור עד %1$d פריטים.</string>
   <string name="pref_lockscreen_background_title">הגדרת רקע מסך הנעילה</string>
@@ -446,13 +423,10 @@
     <string name="copy_to_clipboard">העתקה ללוח הגזירים</string>
   <string name="copied_to_clipboard">הועתק ללוח הגזירים</string>
     <string name="pref_media_player_message">נא לבחור באיזה נגן מדיה להשתמש כדי לנגן קבצים</string>
-  <string name="pref_current_value">ערך נוכחי: %1$s</string>
   <string name="pref_proxy_title">מתווך</string>
-  <string name="pref_proxy_sum">הגדרת מתווך רשת</string>
   <string name="pref_no_browser_found">לא נמצא דפדפן.</string>
     <string name="pref_skip_silence_title">דילוג על שקט בקטעי ההאזנה</string>
   <string name="pref_back_button_behavior_title">התנהגות כפתור חזרה</string>
-  <string name="pref_back_button_behavior_sum">שינוי התנהגות כפתור החזרה.</string>
   <string name="back_button_default">בררת מחדל</string>
   <string name="back_button_open_drawer">פתיחת מגירת ניווט</string>
   <string name="back_button_double_tap">לחיצה כפולה ליציאה</string>
@@ -471,7 +445,6 @@
   <string name="privacy_policy">מדיניות פרטיות</string>
   <!--Search-->
   <string name="search_status_no_results">לא נמצאו תוצאות</string>
-  <string name="type_to_search">נא להקליד שאילתה כדי לחפש</string>
   <string name="search_label">חיפוש</string>
   <string name="no_results_for_query">לא נמצאו תוצאות עבור „%1$s”</string>
   <!--Synchronization-->
@@ -487,7 +460,6 @@
   <string name="opml_export_summary">העברת המינויים שלך ליישומון פודקאסטים אחר</string>
   <string name="opml_import_summary">ייבוא המינויים שלך מיישומון פודקאסטים אחר</string>
   <string name="database_export_summary">העברת מינויים, פרקים להם האזנת ותור נגינה לאנטנה־פ‎וֹד במכשיר אחר</string>
-  <string name="database_import_summary">ייבוא מסד הנתונים של אנטנה־פ‎וֹד ממכשיר אחר</string>
   <string name="opml_import_label">ייבוא OPML</string>
   <string name="opml_add_podcast_label">לייבא רשימת פודקאסטים (OPML)</string>
   <string name="opml_reader_error">אירעה שגיאה בעת קריאת מסמך ה־OPML:</string>
@@ -564,7 +536,6 @@
     <string name="choose_data_directory_available_space">%1$s מתוך %2$s פנויים</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">השהיית הניגון במקום הנמכת עצמת השמע כאשר יישומון אחר מעוניין לנגן צלילים</string>
   <string name="pref_pausePlaybackForFocusLoss_title">להשהות במהלך הפרעות</string>
-  <string name="pref_resumeAfterCall_sum">להמשיך בנגינה לאחר השלמת שיחת הטלפון</string>
   <string name="pref_resumeAfterCall_title">להמשיך לאחר שיחה</string>
   <!--Online feed view-->
   <string name="subscribe_label">הרשמה</string>
@@ -589,17 +560,14 @@
   <string name="authentication_label">אימות</string>
   <string name="authentication_descr">שינוי שם המשתמש והססמה שלך לפודקאסט הזה ולפרקים שלו.</string>
   <string name="feed_tags_label">תגיות</string>
-  <string name="feed_tags_summary">ניתן לערוך את תגיות הפודקאסט הזה כדי לסייע בארגון המינויים שלך</string>
   <string name="feed_folders_include_root">הצגה ברשימה הראשית</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} רק תגיות שמשותפות לכל המינויים הנבחרים מוצגות. תגיות אחרות לא משתתפות.</string>
   <string name="auto_download_settings_label">הגדרות הורדה אוטומטית</string>
   <string name="episode_filters_label">מסנן פרקים</string>
-  <string name="episode_filters_description">רשימת המונחים בהם יעשה שימוש כדי להחליט אם להכליל או להחריג פרק כלשהו במהלך הורדה אוטומטית</string>
   <string name="episode_filters_include">להכליל</string>
   <string name="episode_filters_exclude">להחריג</string>
   <string name="episode_filters_hint">מילים בודדות \n\"אוסף מילים\"</string>
   <string name="keep_updated">לשמור על עדכניות</string>
-  <string name="keep_updated_summary">לכלול את הפודקאסט בעת רענון (אוטומטי) של כל הפודקאסטים</string>
   <string name="auto_download_disabled_globally">הורדה אוטומטית מושבתת בהגדרות הראשיות של אנטנה־פּוֹד</string>
   <string name="statistics_space_used">מקום תפוס:</string>
     <string name="statistics_view_all">להציג לכל הפודקאסטים »</string>
@@ -665,19 +633,12 @@
   <string name="notification_group_errors">שגיאות</string>
   <string name="notification_group_news">חדשות</string>
   <string name="notification_channel_user_action">נדרשת פעולה</string>
-  <string name="notification_channel_user_action_description">מופיע אם נדרשת פעולה מצדך, למשך אם עליך להקליד ססמה.</string>
   <string name="notification_channel_downloading">הורדה</string>
-  <string name="notification_channel_downloading_description">מופיע בזמן שמתרחשת הורדה.</string>
   <string name="notification_channel_playing">מתנגן כעת</string>
-  <string name="notification_channel_playing_description">מאשר לשלוט בנגינה. זאת ההתראה הראשית שמופיעה בעת נגינת פודקאסט.</string>
   <string name="notification_channel_download_error">ההורדה נכשלה</string>
-  <string name="notification_channel_download_error_description">מופיע כאשר הורדה או עדכון הזנה נכשלים.</string>
   <string name="notification_channel_sync_error">הסנכרון נכשל</string>
-  <string name="notification_channel_sync_error_description">מופיע כאשר הסנכרון מול gpodder נכשל.</string>
   <string name="notification_channel_auto_download">ההורדה האוטומטית הושלמה</string>
-  <string name="notification_channel_episode_auto_download">מופיע כאשר פרקים התקבלו אוטומטית.</string>
   <string name="notification_channel_new_episode">פרק חדש</string>
-  <string name="notification_channel_new_episode_description">מופיע כאשר נמצא פרק חדש בפודקאסט, כאשר התראות פעילות</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">ההגדרות עודכנו בהצלחה.</string>

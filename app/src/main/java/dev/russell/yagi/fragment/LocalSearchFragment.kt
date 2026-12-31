@@ -347,7 +347,7 @@ class LocalSearchFragment constructor() : Fragment(), EpisodeSearchFilterSheet.H
         val query = searchView.getQuery()
         emptyViewHandler.clearActions()
         if (query.isEmpty()) {
-            emptyViewHandler.setMessage(R.string.type_to_search)
+            emptyViewHandler.setMessage("")
         } else if (!searchFeeds && searchOptions.isFiltering) {
             emptyViewHandler.setMessage(getString(R.string.search_no_results_filtered, query))
             emptyViewHandler.addAction(R.string.clear_filter_label, R.drawable.ic_filter_disable) {

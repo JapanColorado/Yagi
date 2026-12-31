@@ -80,7 +80,6 @@
   <string name="auto_download_label">Включити до автозавантаження</string>
   <string name="auto_delete_label">Автовидалення епізоду</string>
   <string name="feed_volume_reduction">Зменшення гучності</string>
-  <string name="feed_volume_reduction_summary">Зменшити гучність для епізодів цього подкасту: %1$s</string>
   <string name="feed_volume_reduction_off">Вимк.</string>
   <string name="feed_volume_reduction_light">Слабо</string>
   <string name="feed_volume_reduction_heavy">Сильно</string>
@@ -118,7 +117,6 @@
   </plurals>
   <string name="loading_more">Завантажити більше…</string>
   <string name="episode_notification">Сповіщення про епізоди</string>
-  <string name="episode_notification_summary">Показувати сповіщення, коли виходить нова серія.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s має новий епізод</item>
     <item quantity="few">%2$s має %1$d нових епізоди</item>
@@ -328,28 +326,22 @@
   <string name="media_player">Медіа програвач</string>
   <string name="pref_episode_cleanup_title">Очищення епізодів</string>
   <string name="pref_episode_cleanup_summary">Епізоди, які слід вилучати, якщо для автоматичного завантаження потрібен простір для нових епізодів</string>
-  <string name="pref_pauseOnDisconnect_sum">Зупиняти відтворення коли навушники або блютуз від’єднано</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Поновити відтворення коли навушники повторно під’єднано</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Поновити відтворення коли блютуз повторно під’єднано</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Зупиняти відтворення коли навушники або блютуз від’єднано</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Поновити відтворення коли навушники повторно під’єднано</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Поновити відтворення коли блютуз повторно під’єднано</string>
   <string name="pref_hardware_forward_button_title">Кнопка вперед</string>
-  <string name="pref_hardware_forward_button_summary">Налаштування кнопки вперед</string>
   <string name="pref_hardware_previous_button_title">Кнопка назад</string>
-  <string name="pref_hardware_previous_button_summary">Налаштування кнопки назад</string>
   <string name="button_action_fast_forward">Перемотати вперед</string>
   <string name="button_action_rewind">Перемотати назад</string>
   <string name="button_action_skip_episode">Пропустити епізод</string>
   <string name="button_action_restart_episode">Перезапустити епізод</string>
   <string name="pref_auto_delete_sum">Видалити епізод після повного відтворення</string>
   <string name="pref_auto_delete_title">Автовидалення</string>
-  <string name="pref_smart_mark_as_played_sum">Позначити епізоди як відтворені, навіть якщо залишилось менш ніж зазначене число секунд до кінця відтворення</string>
   <string name="pref_smart_mark_as_played_title">Розумне позначення прослуханих епізодів</string>
-  <string name="pref_skip_keeps_episodes_sum">Зберігати пропущені  епізоди при програванні  </string>
   <string name="pref_skip_keeps_episodes_title">Зберігати пропущені епізоди</string>
-  <string name="pref_favorite_keeps_episodes_sum">Зберігати епізоди що помічені як улюблені</string>
   <string name="pref_favorite_keeps_episodes_title">Зберігати улюблені епізоди</string>
   <string name="playback_pref">Відтворення</string>
   <string name="feed_refresh_title">Оновити подкасти</string>
-  <string name="feed_refresh_sum">Вкажіть інтервал або певний час для автоматичного пошуку нових епізодів</string>
   <string name="feed_refresh_interval">Інтервал</string>
   <string name="feed_refresh_time">Час</string>
   <string name="feed_refresh_never">Ніколи</string>
@@ -361,9 +353,6 @@
     <item quantity="other">Що %d годин</item>
   </plurals>
   <string name="pref_followQueue_title">Постійне відтворення</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Навушники або Bluetooth вимкнено</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Повторне під’єднання навушників</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Повторне під’єднання блютуз</string>
   <string name="pref_mobileUpdate_title">Мобільне оновлення</string>
   <string name="pref_mobileUpdate_sum">Виберіть, що має бути дозволено через мобільне з\'єднання для передачі даних</string>
   <string name="pref_mobileUpdate_refresh">Оновлення подкасту</string>
@@ -378,21 +367,16 @@
   <string name="pref_nav_drawer_feed_order_sum">Змінити порядок ваших підписок</string>
   <string name="pref_automatic_download_title">Автозавантаження</string>
   <string name="pref_automatic_download_on_battery_title">Завантаження без зарядного пристрою</string>
-  <string name="pref_automatic_download_on_battery_sum">Дозволити автозавантаження коли зарядний пристрій не підключений</string>
   <string name="pref_parallel_downloads_title">Паралельні завантаження</string>
   <string name="pref_episode_cache_title">Кеш епізодів</string>
-  <string name="pref_episode_cache_summary">Загальна кількість завантажених епізодів, кешованих на пристрої. Якщо цей номер буде досягнутий, автоматичне завантаження буде призупинено.</string>
   <string name="pref_episode_cover_title">Показувати обкладинку епізоду</string>
-  <string name="pref_episode_cover_summary">Використовуйте обкладинку для епізоду у списках, коли це можливо. Якщо цей прапорець не встановлено, програма завжди буде використовувати зображення обкладинки подкасту.</string>
   <string name="pref_show_remain_time_title">Показати час, що залишився</string>
-  <string name="pref_show_remain_time_summary">Відображати час, що залишився для епізодів, коли встановлено прапорець. Якщо цей прапорець не встановлено, відображається загальна тривалість епізодів.</string>
   <string name="pref_theme_title_use_system">Використовувати системну тему</string>
   <string name="pref_theme_title_light">Світла</string>
   <string name="pref_theme_title_dark">Темна</string>
   <string name="pref_theme_title_trueblack">Чорна (для AMOLED)</string>
   <string name="pref_episode_cache_unlimited">Без обмежень</string>
   <string name="pref_gpodnet_setlogin_information_title">Змінити інформацію для входу</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Змінити інформацію щодо облікового запису gpodder.net</string>
   <string name="pref_feed_skip">Автоматичний пропуск</string>
   <string name="pref_feed_skip_sum">Пропустити введення та кінцеві титри.</string>
   <string name="pref_feed_skip_ending">Пропуск в кінці</string>
@@ -402,15 +386,11 @@
   <string name="pref_playback_time_respects_speed_title">Налаштування метаданних під швидкість відтворення</string>
   <string name="pref_playback_time_respects_speed_sum">Відображувана позиція та тривалість адаптовані до швидкості відтворення</string>
   <string name="pref_fast_forward">Час, що пропускається кнопкою перемотки вперед</string>
-  <string name="pref_fast_forward_sum">Налаштувати кількість секунд, які пропускаються при натисканні кнопки перемотки вперед</string>
   <string name="pref_rewind">Час, що пропускається кнопкою відмотки назад</string>
-  <string name="pref_rewind_sum">Налаштувати кількість секунд які відмотуються при натисканні кнопки відмотки назад</string>
   <string name="pref_expandNotify_title">Високий пріоритет сповіщення</string>
-  <string name="pref_expandNotify_sum">Зазвичай це розширює сповіщення, щоб показати кнопки відтворення.</string>
   <string name="pref_persistNotify_title">Завжди показувати елементи керування відтворенням</string>
   <string name="pref_persistNotify_sum">Показувати повідомлення та елементи керування на екрані блокування в режимі паузи.</string>
   <string name="pref_compact_notification_buttons_title">Установка кнопки компактного сповіщення</string>
-  <string name="pref_compact_notification_buttons_sum">Змініть кнопки відтворення, коли сповіщення згорнуто. Кнопка відтворення/пауза завжди увімкнена.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Оберіть не більше ніж %1$d кнопок</string>
   <string name="pref_compact_notification_buttons_dialog_error">Ви можете обрати не більше ніж %1$d кнопок.</string>
   <string name="pref_lockscreen_background_title">Встановити фон екрана блокування</string>
@@ -424,13 +404,10 @@
     <string name="copy_to_clipboard">Копіювати</string>
   <string name="copied_to_clipboard">Скопійовано</string>
     <string name="pref_media_player_message">Оберіть медіа плеєр для програвання файлів</string>
-  <string name="pref_current_value">Поточне значення: %1$s</string>
   <string name="pref_proxy_title">Проксі</string>
-  <string name="pref_proxy_sum">Застосувати проксі сервер</string>
   <string name="pref_no_browser_found">Веб браузер не знайдено.</string>
     <string name="pref_skip_silence_title">Пропуск тиші</string>
   <string name="pref_back_button_behavior_title">Поведінка кнопки \"Назад\"</string>
-  <string name="pref_back_button_behavior_sum">Зміна поведінки кнопки \"Назад\".</string>
   <string name="back_button_default">За замовчуванням</string>
   <string name="back_button_open_drawer">Відкрити меню навігації</string>
   <string name="back_button_double_tap">Натисніть двічі, щоб вийти</string>
@@ -448,7 +425,6 @@
   <string name="privacy_policy">Політика конфіденційності</string>
   <!--Search-->
   <string name="search_status_no_results">Жодних результатів немає</string>
-  <string name="type_to_search">Введіть запит для пошуку</string>
   <string name="search_label">Пошук</string>
   <string name="no_results_for_query">Нічого не знайдено за запитом \"%1$s\"</string>
   <!--Synchronization-->
@@ -463,7 +439,6 @@
   <string name="opml_export_summary">Перенесіть свої підписки на інший додаток для подкастів</string>
   <string name="opml_import_summary">Імпортуйте свої підписки з іншого додатка для подкастів</string>
   <string name="database_export_summary">Перенесіть підписки, прослухані епізоди та чергу на Yagi в іншому пристрої</string>
-  <string name="database_import_summary">Імпортуйте базу даних Yagi з іншого пристрою</string>
   <string name="opml_import_label">OPML імпорт</string>
   <string name="opml_add_podcast_label">Імпортувати список подкастів (OPML)</string>
   <string name="opml_reader_error">Помилка при читанні документа OPML:</string>
@@ -540,7 +515,6 @@
     <string name="choose_data_directory_available_space">%1$s з %2$s вільно</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Призупиняти програвання замість зниження гучності коли інша програма хоче програти звук</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Пауза в разі переривання</string>
-  <string name="pref_resumeAfterCall_sum">Поновити відтворення після закінчення дзвінка</string>
   <string name="pref_resumeAfterCall_title">Поновити після дзвінка</string>
   <!--Online feed view-->
   <string name="subscribe_label">Підписатися</string>
@@ -566,12 +540,10 @@
   <string name="feed_folders_include_root">Показати в основному списку</string>
   <string name="auto_download_settings_label">Налаштування автозавантаження</string>
   <string name="episode_filters_label">Фільтр епізодів</string>
-  <string name="episode_filters_description">Перелік термінів, що використовуються для вирішення чи слід завантажувати епізод автоматично</string>
   <string name="episode_filters_include">Включити</string>
   <string name="episode_filters_exclude">Виключити</string>
   <string name="episode_filters_hint">Окремі слова \"Кілька слів\"</string>
   <string name="keep_updated">Підтримувати оновленим</string>
-  <string name="keep_updated_summary">Включати цей подкаст під час (автоматичного) оновлення всіх подкастів</string>
   <string name="auto_download_disabled_globally">Автозавантаження вимкнено в налаштуваннях Yagi</string>
     <string name="statistics_space_used">Використано простору:</string>
   <string name="statistics_view_all">Переглянути всі подкасти »</string>
@@ -633,19 +605,12 @@
   <string name="notification_group_errors">Помилки</string>
   <string name="notification_group_news">Новини</string>
   <string name="notification_channel_user_action">Потрібна дія</string>
-  <string name="notification_channel_user_action_description">Відображається, якщо потрібна ваша дія, наприклад, якщо потрібно ввести пароль.</string>
   <string name="notification_channel_downloading">Завантаження</string>
-  <string name="notification_channel_downloading_description">Показується під час завантаження.</string>
   <string name="notification_channel_playing">Відтворюється зараз</string>
-  <string name="notification_channel_playing_description">Дозволяє керувати відтворенням. Це сповіщення, яке ви бачите під час відтворення подкасту.</string>
   <string name="notification_channel_download_error">Не вдалося завантажити</string>
-  <string name="notification_channel_download_error_description">Відображається, коли не вдається завантажити або оновити канал.</string>
   <string name="notification_channel_sync_error">Помилка синхронізації</string>
-  <string name="notification_channel_sync_error_description">Відображається, коли не вдається синхронізувати gpodder.</string>
   <string name="notification_channel_auto_download">Автоматичне завантаження завершено</string>
-  <string name="notification_channel_episode_auto_download">Відображається, коли епізоди завантажуються автоматично.</string>
   <string name="notification_channel_new_episode">Новий епізод</string>
-  <string name="notification_channel_new_episode_description">Відображається, коли був знайдений новий епізод подкасту, де увімкнено сповіщення</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Налаштування успішно оновлено.</string>

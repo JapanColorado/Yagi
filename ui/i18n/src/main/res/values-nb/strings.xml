@@ -80,7 +80,6 @@
   <string name="auto_download_label">Inkluder i automatiske nedlastninger</string>
   <string name="auto_delete_label">Slett episode automatisk</string>
   <string name="feed_volume_reduction">Volumreduksjon</string>
-  <string name="feed_volume_reduction_summary">Demp volumet for episoder i denne strømmen: %1$s</string>
   <string name="feed_volume_reduction_off">Av</string>
   <string name="feed_volume_reduction_light">Lett</string>
   <string name="feed_volume_reduction_heavy">Tung</string>
@@ -102,7 +101,6 @@
   </plurals>
   <string name="loading_more">Laster inn mer...</string>
   <string name="episode_notification">Episode varslinger</string>
-  <string name="episode_notification_summary">Vis varsler når en nye episode har kommet ut.</string>
   <string name="new_episode_notification_group_text">Dine abonnementer har nye episoder.</string>
   <!--Actions on feeds-->
   <string name="mark_all_read_label">Marker alle som avspilt</string>
@@ -282,36 +280,27 @@
   <string name="media_player">Mediespiller</string>
   <string name="pref_episode_cleanup_title">Episodeopprydding</string>
   <string name="pref_episode_cleanup_summary">Episoder som kan bli utpekt for fjerning hvis Automatisk nedlastingen trenger plass til nye episoder</string>
-  <string name="pref_pauseOnDisconnect_sum">Sett playback på pause når hodetelefoner eller bluetooth er frakoblet</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Gjenoppta avspilling når hodetelefoner gjeninnkoples</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Fortsett avspilling når bluetooth er tilkoblet igjen</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Sett playback på pause når hodetelefoner eller bluetooth er frakoblet</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Gjenoppta avspilling når hodetelefoner gjeninnkoples</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Fortsett avspilling når bluetooth er tilkoblet igjen</string>
   <string name="pref_hardware_forward_button_title">Neste kapittel knapp</string>
-  <string name="pref_hardware_forward_button_summary">Tilpass aksjonen til neste kapittel knappen</string>
   <string name="pref_hardware_previous_button_title">Forrige kapittel knapp</string>
-  <string name="pref_hardware_previous_button_summary">Tilpass aksjonen av forrige kapittel knappen</string>
   <string name="button_action_fast_forward">Spol fremover</string>
   <string name="button_action_rewind">Spol tilbake</string>
   <string name="button_action_skip_episode">Skip episode</string>
   <string name="button_action_restart_episode">Omstart episode</string>
   <string name="pref_auto_delete_sum">Slett episode når avspillingen er ferdig</string>
   <string name="pref_auto_delete_title">Automatisk sletting</string>
-  <string name="pref_smart_mark_as_played_sum">Marker episoder som avspilt selv om det er X antall sekunder igjen av avspillingen</string>
   <string name="pref_smart_mark_as_played_title">Smart markering som avspilt</string>
-  <string name="pref_skip_keeps_episodes_sum">Behold episoder når de hoppes over</string>
   <string name="pref_skip_keeps_episodes_title">Behold episoder som er hoppet over</string>
-  <string name="pref_favorite_keeps_episodes_sum">Behold episoder når de er merket som favoritt</string>
   <string name="pref_favorite_keeps_episodes_title">Behold favorittepisoder</string>
   <string name="playback_pref">Avspilling</string>
   <string name="feed_refresh_title">Oppdater podkaster</string>
-  <string name="feed_refresh_sum">Spesifiser en intervall eller et spesifikt tidspunkt når det skal sjekkes automatisk for nye episoder</string>
   <string name="feed_refresh_interval">Intervall</string>
   <string name="feed_refresh_time">Tid</string>
   <string name="feed_refresh_never">Aldri</string>
   <string name="feed_refresh_interval_at">på %1$s</string>
   <string name="pref_followQueue_title">Kontinuerlig avspilling</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Koblet fra hodetelefoner eller Bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Gjeninnkopling av hodetelefoner</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Blutetooth tilkoblet igjen</string>
   <string name="pref_mobileUpdate_title">Mobiloppdateringer</string>
   <string name="pref_mobileUpdate_sum">Velg hva som skal tillates over mobildata</string>
   <string name="pref_mobileUpdate_refresh">Last podkast på nytt</string>
@@ -326,21 +315,16 @@
   <string name="pref_nav_drawer_feed_order_sum">Endre rekkefølgen på abonnementene dine</string>
   <string name="pref_automatic_download_title">Automatisk nedlasting</string>
   <string name="pref_automatic_download_on_battery_title">Last ned når enheten ikke lader</string>
-  <string name="pref_automatic_download_on_battery_sum">Tillat automatisk nedlasting når enheten ikke står til lading</string>
   <string name="pref_parallel_downloads_title">Parallelle nedlastinger</string>
   <string name="pref_episode_cache_title">Mellomlager for episoder</string>
-  <string name="pref_episode_cache_summary">Totalt antall nedlastede episoder bufret på enheten. Automatisk nedlasting vil bli stoppet hvis dette nummeret er nådd.</string>
   <string name="pref_episode_cover_title">Bruk episode-cover</string>
-  <string name="pref_episode_cover_summary">Bruk et episode-spesifikt cover hvis det er tilgjengelig. Hvis dette ikke er valgt vil appen alltid bruke podkastens cover-bilde.</string>
   <string name="pref_show_remain_time_title">Vis gjenværende tid</string>
-  <string name="pref_show_remain_time_summary">Vis gjenværende tid når krysset av. Hvis ikke krysset av, vi totalt gjenværende tid av alle episoder.</string>
   <string name="pref_theme_title_use_system">Bruk systemets tema</string>
   <string name="pref_theme_title_light">Lyst</string>
   <string name="pref_theme_title_dark">Mørkt</string>
   <string name="pref_theme_title_trueblack">Sort (AMOLED)</string>
   <string name="pref_episode_cache_unlimited">Ulimitert</string>
   <string name="pref_gpodnet_setlogin_information_title">Endre innloggingsinformasjon</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Endre innlogginsinformasjonen til din gpodder.net konto</string>
   <string name="pref_feed_skip">Automatisk hopp</string>
   <string name="pref_feed_skip_sum">Hopp over introer og \"rulletekster\"</string>
   <string name="pref_feed_skip_ending">Hopp over siste</string>
@@ -350,15 +334,11 @@
   <string name="pref_playback_time_respects_speed_title">Juster media-info til avspillingshastighet</string>
   <string name="pref_playback_time_respects_speed_sum">Vist posisjon og varighet tilpasses avspillingshastighet</string>
   <string name="pref_fast_forward">Hopp fremover</string>
-  <string name="pref_fast_forward_sum">Velg hvor mange sekunder som skal hoppes når du trykker på \"Spol fremover\"-knappen</string>
   <string name="pref_rewind">Hopp tilbake</string>
-  <string name="pref_rewind_sum">Velg hvor mange sekunder som skal hoppes tilbake når \"Spol tilbake\"-knappen trykkes</string>
   <string name="pref_expandNotify_title">Høy varsling-prioritet</string>
-  <string name="pref_expandNotify_sum">Dette utvider som regel varslingen for å vise kontroller.</string>
   <string name="pref_persistNotify_title">Vedvarende avspillingskontroller</string>
   <string name="pref_persistNotify_sum">Behold varsel- og låseskjermkontroller når avspilling er satt på pause.</string>
   <string name="pref_compact_notification_buttons_title">Set kompakte notifikasjonsknapper</string>
-  <string name="pref_compact_notification_buttons_sum">Endre kontrollene når varslinger er ikke kollapset. Spill/pause-knappen er alltid inkludert.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Velg opp til %1$d ting</string>
   <string name="pref_compact_notification_buttons_dialog_error">Du kan kun velge opp til %1$d ting.</string>
   <string name="pref_lockscreen_background_title">Angi som bakgrunn på låseskjermen</string>
@@ -372,13 +352,10 @@
     <string name="copy_to_clipboard">Kopier til utklippstavle</string>
   <string name="copied_to_clipboard">Kopiert til utklippstavlen</string>
     <string name="pref_media_player_message">Velg hvilken mediespiller som skal brukes for å spille filer</string>
-  <string name="pref_current_value">Valgt: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Velg en nettverk-proxy</string>
   <string name="pref_no_browser_found">Ingen nettleser funnet.</string>
     <string name="pref_skip_silence_title">Hopp over stillhet</string>
   <string name="pref_back_button_behavior_title">Tilbake-knappens oppførsel</string>
-  <string name="pref_back_button_behavior_sum">Endrer hva tilbake-knappen gjør</string>
   <string name="back_button_default">Standard</string>
   <string name="back_button_open_drawer">Åpne navigasjon-skuffen</string>
   <string name="back_button_double_tap">Dobbel-trykk for å lukke</string>
@@ -396,7 +373,6 @@
   <string name="privacy_policy">Personvern</string>
   <!--Search-->
   <string name="search_status_no_results">Ingen resultater ble funnet</string>
-  <string name="type_to_search">Begynn å tast inn noe for å lete</string>
   <string name="search_label">Søk</string>
   <string name="no_results_for_query">Ingen resultalter for \"%1$s\"</string>
   <!--Synchronization-->
@@ -411,7 +387,6 @@
   <string name="opml_export_summary">Overfør abonnementene dine til en annen podkast-app</string>
   <string name="opml_import_summary">Importer abonnementene dine fra en annen podkast-app</string>
   <string name="database_export_summary">Overfør abonnementer, avspilte episoder og kø til Yagi på en annen enhet</string>
-  <string name="database_import_summary">Importer Yagi-database fra en annen enhet</string>
   <string name="opml_import_label">OPML-import</string>
   <string name="opml_add_podcast_label">Importere podkast listen (OPML)</string>
   <string name="opml_reader_error">En feil oppstod ved lesing av OPML dokument: </string>
@@ -482,7 +457,6 @@
   <string name="choose_data_directory_available_space">%1$s av %2$s ledig</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Sett pause på playback istedenfor å skru ned volumet når en annen app har lyst å spille av lyder</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pause for avbrytelser</string>
-  <string name="pref_resumeAfterCall_sum">Gjenoppta avspilling etter at telefonsamtaler avsluttes</string>
   <string name="pref_resumeAfterCall_title">Gjenoppta etter samtale</string>
   <!--Online feed view-->
   <string name="subscribe_label">Abonner</string>
@@ -508,12 +482,10 @@
   <string name="feed_folders_include_root">Vis i hovet lista</string>
   <string name="auto_download_settings_label">Innstillinger for automatisk nedlastning</string>
   <string name="episode_filters_label">Episodefilter</string>
-  <string name="episode_filters_description">Nøkkelord som skal brukes for å avgjøre om en episode skal nedlastes automatisk eller ikke</string>
   <string name="episode_filters_include">Inkluder</string>
   <string name="episode_filters_exclude">Utelukk</string>
   <string name="episode_filters_hint">Enkelt-ord \"Flere ord\"</string>
   <string name="keep_updated">Hold oppdatert</string>
-  <string name="keep_updated_summary">Inkluder denne podkasten når alle podkaster oppdateres</string>
   <string name="auto_download_disabled_globally">Automatisk nedlasting er deaktivert i Yagi-innstillingene</string>
     <string name="statistics_space_used">Minne brukt:</string>
   <string name="statistics_view_all">Vis for alle podkaster »</string>
@@ -575,19 +547,12 @@
   <string name="notification_group_errors">Feiler</string>
   <string name="notification_group_news">Nyheter</string>
   <string name="notification_channel_user_action">Handling kreves</string>
-  <string name="notification_channel_user_action_description">Vises hvis handling kreves, for eksempel hvis et passord må skrives inn.</string>
   <string name="notification_channel_downloading">Laster ned</string>
-  <string name="notification_channel_downloading_description">Vises mens nedlasting foregår.</string>
   <string name="notification_channel_playing">Spilles nå</string>
-  <string name="notification_channel_playing_description">Kan styrre avspilling. Dette er hoved-varslingen du vil se mens en podkast spilles.</string>
   <string name="notification_channel_download_error">Nedlastingen feilet</string>
-  <string name="notification_channel_download_error_description">Vis når nedlastingen eller strøm oppdatering feilet.</string>
   <string name="notification_channel_sync_error">Synkronisering feilet</string>
-  <string name="notification_channel_sync_error_description">Vises når synkronisering mot gpodder feiler</string>
   <string name="notification_channel_auto_download">Automatisk nedlasting fullført</string>
-  <string name="notification_channel_episode_auto_download">Vises når episoder har blitt lastet ned automatisk</string>
   <string name="notification_channel_new_episode">Nye episoder</string>
-  <string name="notification_channel_new_episode_description">Vis når en ny episode av podkasten ble funnet, hvis varslinger er aktiv</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Innstillingen suksessfull oppdatert.</string>

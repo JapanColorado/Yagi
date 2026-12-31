@@ -80,7 +80,6 @@
   <string name="auto_download_label">Vključi v samodejne prenose</string>
   <string name="auto_delete_label">Avtomatsko brisanje epizode</string>
   <string name="feed_volume_reduction">Znižanje glasnosti.</string>
-  <string name="feed_volume_reduction_summary">Zmanjšajte glasnost za epizode tega podcasta: %1$s</string>
   <string name="feed_volume_reduction_off">Izklop</string>
   <string name="feed_volume_reduction_light">Lahko</string>
   <string name="feed_volume_reduction_heavy">Težko</string>
@@ -118,7 +117,6 @@
   </plurals>
   <string name="loading_more">Nalagam več ...</string>
   <string name="episode_notification">Obvestilo epizode</string>
-  <string name="episode_notification_summary">Pokaži obvestilo, ko je objavljena nova epizoda.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s ima novo epizodo</item>
     <item quantity="two">%2$s imata novo epizodo</item>
@@ -328,28 +326,22 @@
   <string name="media_player">Medijski predvajalnik</string>
   <string name="pref_episode_cleanup_title">Čiščenje epizode</string>
   <string name="pref_episode_cleanup_summary">Epizode, ki bi morale biti primerne za odstranitev, če samodejni prenos potrebuje prostor za nove epizode</string>
-  <string name="pref_pauseOnDisconnect_sum">Začasno ustavite predvajanje, ko se slušalke ali bluetooth odklopi</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Nadaljujte s predvajanjem, ko se slušalke znova priključijo</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Nadaljujte s predvajanjem, ko se bluetooth znova poveže</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Začasno ustavite predvajanje, ko se slušalke ali bluetooth odklopi</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Nadaljujte s predvajanjem, ko se slušalke znova priključijo</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Nadaljujte s predvajanjem, ko se bluetooth znova poveže</string>
   <string name="pref_hardware_forward_button_title">Gumb za naprej</string>
-  <string name="pref_hardware_forward_button_summary">Prilagodite obnašanje gumba za naprej</string>
   <string name="pref_hardware_previous_button_title">Gumb za nazaj</string>
-  <string name="pref_hardware_previous_button_summary">Prilagodite obnašanje gumba za nazaj</string>
   <string name="button_action_fast_forward">Hitro naprej</string>
   <string name="button_action_rewind">Previjanje nazaj</string>
   <string name="button_action_skip_episode">Preskoči epizodo</string>
   <string name="button_action_restart_episode">Znova zaženi predvajanje epizode</string>
   <string name="pref_auto_delete_sum">Izbrišite epizodo, ko se predvajanje konča</string>
   <string name="pref_auto_delete_title">Samodejno brisanje</string>
-  <string name="pref_smart_mark_as_played_sum">Epizode označite kot predvajano, tudi če je ostalo manj kot določeno število sekund časa predvajanja</string>
   <string name="pref_smart_mark_as_played_title">Pametno označi kot predvajano</string>
-  <string name="pref_skip_keeps_episodes_sum">Obdržite epizode, ki jih preskočite</string>
   <string name="pref_skip_keeps_episodes_title">Obdrži preskočene epizode</string>
-  <string name="pref_favorite_keeps_episodes_sum">Obdržite epizode, ki so označene kot priljubljene</string>
   <string name="pref_favorite_keeps_episodes_title">Obdrži priljubljene epizode</string>
   <string name="playback_pref">Predvajanje</string>
   <string name="feed_refresh_title">Osveži podcaste</string>
-  <string name="feed_refresh_sum">Določite interval ali določen čas za samodejno iskanje novih epizod</string>
   <string name="feed_refresh_interval">Interval</string>
   <string name="feed_refresh_time">Čas</string>
   <string name="feed_refresh_never">Nikoli</string>
@@ -361,9 +353,6 @@
     <item quantity="other">Vsake %d ure</item>
   </plurals>
   <string name="pref_followQueue_title">Neprekinjeno predvajanje</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Povezava s slušalkam ali Bluetoothom je prekinjena</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Ponovno povežite slušalke</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Ponovno povežite Bluetooth</string>
   <string name="pref_mobileUpdate_title">Posodobitve za mobilne naprave</string>
   <string name="pref_mobileUpdate_sum">Izberite, kaj naj bo dovoljeno prek mobilne podatkovne povezave</string>
   <string name="pref_mobileUpdate_refresh">Osvežitev podcasta</string>
@@ -378,21 +367,16 @@
   <string name="pref_nav_drawer_feed_order_sum">Spremenite vrstni red svojih naročnin</string>
   <string name="pref_automatic_download_title">Samodejni prenos</string>
   <string name="pref_automatic_download_on_battery_title">Prenesite, ko se ne polni</string>
-  <string name="pref_automatic_download_on_battery_sum">Dovoli samodejni prenos, ko se baterija ne polni</string>
   <string name="pref_parallel_downloads_title">Vzporedni prenosi</string>
   <string name="pref_episode_cache_title">Predpomnilnik epizod</string>
-  <string name="pref_episode_cache_summary">Skupno število prenesenih epizod, shranjenih v predpomnilniku naprave. Samodejni prenos bo prekinjen, če bo dosežena ta številka.</string>
   <string name="pref_episode_cover_title">Uporabite naslovnico epizode</string>
-  <string name="pref_episode_cover_summary">Uporabite naslovnico za posamezno epizodo na seznamih, kadar je na voljo. Če ta možnost ni izbrana, bo aplikacija vedno uporabljala naslovno sliko podcasta.</string>
   <string name="pref_show_remain_time_title">Prikaži preostali čas</string>
-  <string name="pref_show_remain_time_summary">Prikaži preostali čas epizod, ko je izbrano. Če ni potrjeno, prikaže skupno trajanje epizod.</string>
   <string name="pref_theme_title_use_system">Uporabi sistemsko temo</string>
   <string name="pref_theme_title_light">Svetlo</string>
   <string name="pref_theme_title_dark">Temno</string>
   <string name="pref_theme_title_trueblack">Črna (pripravljen za AMOLED)</string>
   <string name="pref_episode_cache_unlimited">Neomejeno</string>
   <string name="pref_gpodnet_setlogin_information_title">Spremenite podatke za prijavo</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Spremenite podatke za prijavo za svoj račun gpodder.net.</string>
   <string name="pref_feed_skip">Samodejni preskok</string>
   <string name="pref_feed_skip_sum">Preskočite uvodne in končne kredite.</string>
   <string name="pref_feed_skip_ending">Preskoči na zadnjo</string>
@@ -402,15 +386,11 @@
   <string name="pref_playback_time_respects_speed_title">Prilagodite informacije o hitrosti predvajanja medijev</string>
   <string name="pref_playback_time_respects_speed_sum">Prikazani položaj in trajanje sta prilagojena hitrosti predvajanja</string>
   <string name="pref_fast_forward">Hitro preskakovanje naprej</string>
-  <string name="pref_fast_forward_sum">Prilagodite število sekund za skok naprej, ko kliknete gumb za hitro previjanje naprej</string>
   <string name="pref_rewind">Čas preskoka nazaj</string>
-  <string name="pref_rewind_sum">Prilagodite število sekund za skok nazaj, ko kliknete gumb za previjanje nazaj</string>
   <string name="pref_expandNotify_title">Visoka prioriteta obveščanja</string>
-  <string name="pref_expandNotify_sum">To običajno razširi obvestilo, da prikaže gumbe za predvajanje.</string>
   <string name="pref_persistNotify_title">Kontrole za trajno predvajanje</string>
   <string name="pref_persistNotify_sum">Ko je predvajanje zaustavljeno, ohranite nastavitve za obvestila in zaklenjeni zaslon.</string>
   <string name="pref_compact_notification_buttons_title">Nastavite kompaktne gumbe za obveščanje</string>
-  <string name="pref_compact_notification_buttons_sum">Ko je obvestilo strnjeno, spremenite gumbe za predvajanje. Gumb za predvajanje/pavza je vedno vključen.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Izberite največ %1$d elementov</string>
   <string name="pref_compact_notification_buttons_dialog_error">Izberete lahko samo največ %1$d elementov.</string>
   <string name="pref_lockscreen_background_title">Nastavite ozadje zaklenjenega zaslona</string>
@@ -424,13 +404,10 @@
     <string name="copy_to_clipboard">Kopirati v odložišče</string>
   <string name="copied_to_clipboard">Kopirano v odložišče</string>
     <string name="pref_media_player_message">Izberite, kateri predstavnostni predvajalnik želite uporabiti za predvajanje datotek</string>
-  <string name="pref_current_value">Trenutna vrednost: %1$s</string>
   <string name="pref_proxy_title">Zastopnik (proxy)</string>
-  <string name="pref_proxy_sum">Nastavite omrežni proxy</string>
   <string name="pref_no_browser_found">Najden ni bil noben spletni brskalnik.</string>
     <string name="pref_skip_silence_title">Preskoči tišino v zvoku</string>
   <string name="pref_back_button_behavior_title">Obnašanje gumba za nazaj</string>
-  <string name="pref_back_button_behavior_sum">Spremenite obnašanje gumba za nazaj.</string>
   <string name="back_button_default">Privzeto</string>
   <string name="back_button_open_drawer">Odprite navigacijski predal</string>
   <string name="back_button_double_tap">Dvakrat tapnite za izhod</string>
@@ -448,7 +425,6 @@
   <string name="privacy_policy">Politika zasebnosti</string>
   <!--Search-->
   <string name="search_status_no_results">Ni rezultatov</string>
-  <string name="type_to_search">Vnesite poizvedbo za iskanje</string>
   <string name="search_label">Išči</string>
   <string name="no_results_for_query">Ni rezultatov za \"%1$s\"</string>
   <!--Synchronization-->
@@ -463,7 +439,6 @@
   <string name="opml_export_summary">Prenesite svoje naročnine v drugo aplikacijo za podcaste</string>
   <string name="opml_import_summary">Uvozite svoje naročnine iz druge aplikacije za podcaste</string>
   <string name="database_export_summary">Prenesite naročnine, poslušane epizode in čakalno vrsto na Yagi, na drugo napravo</string>
-  <string name="database_import_summary">Uvozite bazo podatkov Yagi iz druge naprave</string>
   <string name="opml_import_label">Uvoz OPML</string>
   <string name="opml_add_podcast_label">Uvozite podcast seznam (OPML)</string>
   <string name="opml_reader_error">Pri branju dokumenta OPML je prišlo do napake:</string>
@@ -540,7 +515,6 @@
     <string name="choose_data_directory_available_space">%1$s od %2$s prostega</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Začasno ustavite predvajanje, namesto da zmanjšate glasnost, ko želi druga aplikacija predvajati zvoke</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Premor med prekinitvami</string>
-  <string name="pref_resumeAfterCall_sum">Nadaljujte s predvajanjem po končanem telefonskem klicu</string>
   <string name="pref_resumeAfterCall_title">Nadaljevanje po klicu</string>
   <!--Online feed view-->
   <string name="subscribe_label">Naročite se</string>
@@ -566,12 +540,10 @@
   <string name="feed_folders_include_root">Prikaži na glavnem seznamu</string>
   <string name="auto_download_settings_label">Nastavitve samodejnega prenosa</string>
   <string name="episode_filters_label">Filter epizod</string>
-  <string name="episode_filters_description">Seznam izrazov, ki se uporabljajo za odločitev, ali je treba epizodo vključiti ali izključiti pri samodejnem prenosu</string>
   <string name="episode_filters_include">Vključi</string>
   <string name="episode_filters_exclude">Izključi</string>
   <string name="episode_filters_hint">Posamezne besede \"Več besed\"</string>
   <string name="keep_updated">Ostanite posodobljeni</string>
-  <string name="keep_updated_summary">Vključite osveževanje tega podcasta pri (samodejnem) osveževanju vseh podcastov</string>
   <string name="auto_download_disabled_globally">Samodejni prenos je onemogočen v glavnih nastavitvah Yagi</string>
     <string name="statistics_space_used">Porabljen prostor:</string>
   <string name="statistics_view_all">Poglej za vse podcaste »</string>
@@ -633,19 +605,12 @@
   <string name="notification_group_errors">Napake</string>
   <string name="notification_group_news">Novice</string>
   <string name="notification_channel_user_action">Potrebno je ukrepanje</string>
-  <string name="notification_channel_user_action_description">Prikazano, če je vaše dejanje potrebno, na primer, če morate vnesti geslo.</string>
   <string name="notification_channel_downloading">Prenašanje</string>
-  <string name="notification_channel_downloading_description">Prikazano med trenutnim prenosom.</string>
   <string name="notification_channel_playing">Trenutno se predvaja</string>
-  <string name="notification_channel_playing_description">Omogoča nadzor predvajanja. To je glavno obvestilo, ki ga vidite med predvajanjem podcasta.</string>
   <string name="notification_channel_download_error">Prenos ne uspešen</string>
-  <string name="notification_channel_download_error_description">Prikazano, ko prenos ali posodobitev vira ne uspe.</string>
   <string name="notification_channel_sync_error">Sinhronizacija ni uspela</string>
-  <string name="notification_channel_sync_error_description">Prikazano, ko sinhronizacija gpodderja ne uspe.</string>
   <string name="notification_channel_auto_download">Samodejni prenos je končan</string>
-  <string name="notification_channel_episode_auto_download">Prikazano, ko so epizode samodejno prenesene.</string>
   <string name="notification_channel_new_episode">Nove epizode</string>
-  <string name="notification_channel_new_episode_description">Prikazano, ko je najdena nova epizoda podcasta, kjer so omogočena obvestila</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Nastavitev je bila uspešno posodobljena.</string>

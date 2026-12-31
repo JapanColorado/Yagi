@@ -80,7 +80,6 @@
   <string name="auto_download_label">Meenemen bij automatisch downloaden</string>
   <string name="auto_delete_label">Aflevering automatisch verwijderen</string>
   <string name="feed_volume_reduction">Volumebeperking</string>
-  <string name="feed_volume_reduction_summary">Volume verlagen voor afleveringen uit deze podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Uit</string>
   <string name="feed_volume_reduction_light">Gematigd</string>
   <string name="feed_volume_reduction_heavy">Aanzienlijk</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Bezig met laden...</string>
   <string name="episode_notification">Afleveringsmeldingen</string>
-  <string name="episode_notification_summary">Toon een melding als er een nieuwe aflevering is uitgebracht.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">Er zijn één nieuwe aflevering van %2$s</item>
     <item quantity="other">Er zijn %1$d nieuwe afleveringen van %2$s</item>
@@ -311,28 +309,22 @@
   <string name="media_player">Mediaspeler</string>
   <string name="pref_episode_cleanup_title">Aflevering opschonen</string>
   <string name="pref_episode_cleanup_summary">Afleveringen verwijderd mogen worden als \'Automatisch downloaden\' ruimte nodig heeft voor nieuwe afleveringen</string>
-  <string name="pref_pauseOnDisconnect_sum">Afspelen pauzeren als de koptelefoon wordt losgekoppeld of de bluetoothverbinding verbroken</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Afspelen hervatten als de koptelefoon weer wordt aangesloten</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Afspelen hervatten als de bluetoothverbinding hersteld is</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Afspelen pauzeren als de koptelefoon wordt losgekoppeld of de bluetoothverbinding verbroken</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Afspelen hervatten als de koptelefoon weer wordt aangesloten</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Afspelen hervatten als de bluetoothverbinding hersteld is</string>
   <string name="pref_hardware_forward_button_title">Vooruitknop</string>
-  <string name="pref_hardware_forward_button_summary">Pas het gedrag van de vooruitknop aan</string>
   <string name="pref_hardware_previous_button_title">Terugknop</string>
-  <string name="pref_hardware_previous_button_summary">Pas het gedrag van de terugknop aan</string>
   <string name="button_action_fast_forward">Vooruitspoelen</string>
   <string name="button_action_rewind">Terugspoelen</string>
   <string name="button_action_skip_episode">Aflevering overslaan</string>
   <string name="button_action_restart_episode">Afleveringen herstarten</string>
   <string name="pref_auto_delete_sum">Afleveringen verwijderen als ze zijn afgespeeld</string>
   <string name="pref_auto_delete_title">Automatisch verwijderen</string>
-  <string name="pref_smart_mark_as_played_sum">Afleveringen als afgespeeld markeren als deze nog maar een bepaald aantal seconden duren</string>
   <string name="pref_smart_mark_as_played_title">Slimme afgespeeld-markering</string>
-  <string name="pref_skip_keeps_episodes_sum">Afleveringen bewaren als ze worden overgeslagen</string>
   <string name="pref_skip_keeps_episodes_title">Overgeslagen afleveringen bewaren</string>
-  <string name="pref_favorite_keeps_episodes_sum">Afleveringen bewaren als ze als favoriet gemarkeerd zijn</string>
   <string name="pref_favorite_keeps_episodes_title">Favoriete afleveringen bewaren</string>
   <string name="playback_pref">Afspelen</string>
   <string name="feed_refresh_title">Podcasts verversen</string>
-  <string name="feed_refresh_sum">Stel een tussenpoos of tijdstip in waarop automatisch nieuwe afleveringen worden opgehaald</string>
   <string name="feed_refresh_interval">Met tussenpozen</string>
   <string name="feed_refresh_time">Op tijdstip</string>
   <string name="feed_refresh_never">Nooit</string>
@@ -342,9 +334,6 @@
     <item quantity="other">Elke%d uur</item>
   </plurals>
   <string name="pref_followQueue_title">Doorlopend afspelen</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Koptelefoon- of bluetoothverbinding verbroken</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Opnieuw aansluiten van hoofdtelefoon</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Opnieuw verbinden met bluetooth</string>
   <string name="pref_mobileUpdate_title">Bijwerken via mobiel internet</string>
   <string name="pref_mobileUpdate_sum">Kies wat je wilt toestaan via mobiel internet</string>
   <string name="pref_mobileUpdate_refresh">Podcast verversen</string>
@@ -359,14 +348,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Stel de volgorde van je abonnementen in</string>
   <string name="pref_automatic_download_title">Automatisch downloaden</string>
   <string name="pref_automatic_download_on_battery_title">Downloaden als niet wordt opgeladen</string>
-  <string name="pref_automatic_download_on_battery_sum">Automatisch downloaden toestaan als niet wordt opgeladen</string>
   <string name="pref_parallel_downloads_title">Gelijktijdige downloads</string>
   <string name="pref_episode_cache_title">Afleveringscache</string>
-  <string name="pref_episode_cache_summary">Totaal aantal gedownloade afleveringen in de cache op het toestel. Automatisch downloaden wordt opgeschort als dit aantal is bereikt.</string>
   <string name="pref_episode_cover_title">Omslag van aflevering gebruiken</string>
-  <string name="pref_episode_cover_summary">Gebruik de aflevering-specifieke omslag in lijsten indien beschikbaar. Indien uitgevinkt, zal de app altijd de podcast omslag afbeelding gebruiken.</string>
   <string name="pref_show_remain_time_title">Resterende tijd tonen</string>
-  <string name="pref_show_remain_time_summary">Schakel in om de resterende tijd van afleveringen te tonen. Schakel uit om de totale duur van afleveringen te tonen.</string>
   <string name="pref_theme_title_use_system">Systeemthema gebruiken</string>
   <string name="pref_theme_title_light">Licht</string>
   <string name="pref_theme_title_dark">Donker</string>
@@ -375,15 +360,11 @@
   <string name="synchronization_logout">Uitloggen</string>
   <string name="pref_synchronization_logout_toast">Uitgelogd</string>
   <string name="pref_gpodnet_setlogin_information_title">Inloggegevens wijzigen</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Wijzig de inloggegevens van je gpodder.net-account.</string>
   <string name="synchronization_sync_changes_title">Nu synchroniseren</string>
   <string name="synchronization_full_sync_title">Volledige synchronisatie afdwingen</string>
   <string name="synchronization_login_status"><![CDATA[Ingelogd als <i>%1$s</i> op <i>%2$s</i>. <br/><br/>Na het uitloggen kun je een synchronizatiedienst kiezen]]></string>
-  <string name="synchronization_summary_unchoosen">Er is keuze uit meerdere aanbieders om de abonnementen en aflevering-stand mee te synchroniseren</string>
     <string name="synchronization_nextcloud_authenticate_browser">Verleen toegang in de geopende webbrowser en keer terug naar Yagi.</string>
   <string name="synchronization_choose_title">Kies een synchronisatiedienst</string>
-  <string name="synchronization_force_sync_summary">Alle abonnementen en afspeelstatussen opnieuw synchroniseren</string>
-  <string name="synchronization_sync_summary">Alle gewijzigde abonnementen en afspeelstatussen opnieuw synchroniseren</string>
   <string name="dialog_choose_sync_service_title">Kies een synchronisatiedienst</string>
   <string name="pref_feed_skip">Automatisch overslaan</string>
   <string name="pref_feed_skip_sum">Sla introducties en aftitelingen over.</string>
@@ -394,15 +375,11 @@
   <string name="pref_playback_time_respects_speed_title">Media-informatie aanpassen aan afspeelsnelheid</string>
   <string name="pref_playback_time_respects_speed_sum">Getoonde positie en duur worden aangepast aan de afspeelsnelheid</string>
   <string name="pref_fast_forward">Snelheid van vooruitspoelen</string>
-  <string name="pref_fast_forward_sum">Pas het aantal seconden aan waarmee wordt vooruitgespoeld per klik op de knop</string>
   <string name="pref_rewind">Snelheid van terugspoelen</string>
-  <string name="pref_rewind_sum">Pas het aantal seconden aan waarmee wordt teruggespoeld per klik op de knop</string>
   <string name="pref_expandNotify_title">Melding met hoge prioriteit</string>
-  <string name="pref_expandNotify_sum">Dit klapt meestal de melding uit zodat de bedieningsknoppen kunnen worden getoond.</string>
   <string name="pref_persistNotify_title">Bedieningsknoppen behouden</string>
   <string name="pref_persistNotify_sum">Ook bedieningsknoppen op het meldings- en vergrendelscherm behouden als het afspelen gepauzeerd wordt.</string>
   <string name="pref_compact_notification_buttons_title">Kleine meldingsknoppen gebruiken</string>
-  <string name="pref_compact_notification_buttons_sum">Kies de bedieningsknoppen in het geval de melding is ingeklapt. De afspeel/pauze knop is altijd opgenomen.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Kies maximaal %1$d knoppen</string>
   <string name="pref_compact_notification_buttons_dialog_error">Je kunt maximaal %1$d knoppen kiezen.</string>
   <string name="pref_lockscreen_background_title">Achtergrondafbeelding vergrendelscherm</string>
@@ -416,13 +393,10 @@
     <string name="copy_to_clipboard">Kopiëren naar klembord</string>
   <string name="copied_to_clipboard">Gekopieerd naar het klembord</string>
   <string name="pref_media_player_message">Kies welke mediaspeler u wilt gebruiken om bestanden af te spelen</string>
-  <string name="pref_current_value">Huidige instelling: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Netwerkproxy instellen</string>
   <string name="pref_no_browser_found">Geen browser aangetroffen.</string>
     <string name="pref_skip_silence_title">Audiostiltes overslaan</string>
   <string name="pref_back_button_behavior_title">Gedrag van terugknop</string>
-  <string name="pref_back_button_behavior_sum">Pas het gedrag van de terugknop aan.</string>
   <string name="back_button_default">Standaard</string>
   <string name="back_button_open_drawer">Navigatielade openen</string>
   <string name="back_button_double_tap">Dubbeltik om af te sluiten</string>
@@ -441,7 +415,6 @@
   <string name="privacy_policy">Privacybeleid</string>
   <!--Search-->
   <string name="search_status_no_results">Er zijn geen resultaten gevonden</string>
-  <string name="type_to_search">Typ een zoekopdracht</string>
   <string name="search_label">Zoeken</string>
   <string name="no_results_for_query">Geen resultaten gevonden voor  \"%1$s\"</string>
   <!--Synchronization-->
@@ -457,7 +430,6 @@
   <string name="opml_export_summary">Abonnementen overzetten naar een andere podcast-app</string>
   <string name="opml_import_summary">Abonnementen importeren uit andere podcast-app</string>
   <string name="database_export_summary">Abonnementen, beluisterde afleveringen en wachtrij overzetten naar Yagi op een ander toestel</string>
-  <string name="database_import_summary">Yagi database van een ander toestel importeren</string>
   <string name="opml_import_label">OPML importeren</string>
   <string name="opml_add_podcast_label">Podcastlijst (opml) importeren</string>
   <string name="opml_reader_error">Er is iets misgegaan tijdens het lezen van het OPML-bestand:</string>
@@ -528,7 +500,6 @@
     <string name="choose_data_directory_available_space">%1$s van %2$s beschikbaar</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Het afspelen onderbreken in plaats van het volume te verlagen als een andere app geluiden wil afspelen</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pauzeren bij onderbrekingen</string>
-  <string name="pref_resumeAfterCall_sum">Afspelen hervatten na beëindigen van telefoongesprek</string>
   <string name="pref_resumeAfterCall_title">Hervatten na gesprek</string>
   <!--Online feed view-->
   <string name="subscribe_label">Abonneren</string>
@@ -553,17 +524,14 @@
   <string name="authentication_label">Authenticatie</string>
   <string name="authentication_descr">Gebruikersnaam en wachtwoord wijzigen voor deze podcast en bijbehorende afleveringen.</string>
   <string name="feed_tags_label">Labels</string>
-  <string name="feed_tags_summary">Wijzig de labels van deze podcast om je abonnementen te organiseren</string>
   <string name="feed_folders_include_root">Tonen op overzicht</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} Er worden alleen algemene labels getoond. Andere labels worden niet aangepast.</string>
   <string name="auto_download_settings_label">Instellingen voor Automatisch downloaden</string>
   <string name="episode_filters_label">Afleveringsfilter</string>
-  <string name="episode_filters_description">Lijst van zoektermen die bepalen of een aflevering meegenomen of uitgesloten wordt bij automatisch downloaden</string>
   <string name="episode_filters_include">Meenemen</string>
   <string name="episode_filters_exclude">Uitsluiten</string>
   <string name="episode_filters_hint">Losse woorden \"Meerdere tussen aanhalingstekens\"</string>
   <string name="keep_updated">Bijgewerkt houden</string>
-  <string name="keep_updated_summary">Deze podcast meenemen bij het (automatisch) verversen van alle podcasts</string>
   <string name="auto_download_disabled_globally">Automatisch downloaden is uitgeschakeld in de Yagi-instellingen</string>
   <string name="statistics_space_used">Gebruikte ruimte:</string>
     <string name="statistics_view_all">Alle podcasts tonen »</string>
@@ -629,19 +597,12 @@
   <string name="notification_group_errors">Foutmeldingen</string>
   <string name="notification_group_news">Nieuws</string>
   <string name="notification_channel_user_action">Actie vereist</string>
-  <string name="notification_channel_user_action_description">Tonen als een actie vereist is, bijvoorbeeld als je een wachtwoord moet invoeren.</string>
   <string name="notification_channel_downloading">Bezig met downloaden...</string>
-  <string name="notification_channel_downloading_description">Tonen als er iets wordt gedownload.</string>
   <string name="notification_channel_playing">Nu aan het afspelen</string>
-  <string name="notification_channel_playing_description">Hiermee kun je het afspelen bedienen. Dit is de voornaamste melding tijdens het afspelen van een podcast.</string>
   <string name="notification_channel_download_error">Downloaden mislukt</string>
-  <string name="notification_channel_download_error_description">Wordt getoond als er iets misgaat, zoals het downloaden of het bijwerken van de feed.</string>
   <string name="notification_channel_sync_error">Synchronisatie mislukt</string>
-  <string name="notification_channel_sync_error_description">Worden getoond als gpodder-synchronisatie mislukt.</string>
   <string name="notification_channel_auto_download">Automatisch downloaden voltooid</string>
-  <string name="notification_channel_episode_auto_download">Wordt getoond als afleveringen automatisch zijn gedownload.</string>
   <string name="notification_channel_new_episode">Nieuwe aflevering</string>
-  <string name="notification_channel_new_episode_description">Wordt getoond als er een nieuwe aflevering beschikbaar is en meldingen zijn ingeschakeld.</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">De instelling is aangepast.</string>

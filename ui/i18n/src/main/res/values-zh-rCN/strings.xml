@@ -87,7 +87,6 @@
   <string name="auto_download_label">自动下载</string>
   <string name="auto_delete_label">自动删除剧集</string>
   <string name="feed_volume_reduction">音量下调</string>
-  <string name="feed_volume_reduction_summary">调低音量：%1$s</string>
   <string name="feed_volume_reduction_off">关闭</string>
   <string name="feed_volume_reduction_light">轻微</string>
   <string name="feed_volume_reduction_heavy">显著</string>
@@ -113,7 +112,6 @@
   </plurals>
   <string name="loading_more">正加载更多…</string>
   <string name="episode_notification">节目通知</string>
-  <string name="episode_notification_summary">当有新节目发布时，发送通知</string>
   <plurals name="new_episode_notification_message">
     <item quantity="other">%2$s有 %1$d 期新节目</item>
   </plurals>
@@ -310,7 +308,6 @@
   <string name="no_new_episodes_head_label">没有新的单集</string>
   <string name="no_fav_episodes_head_label">您还没有收藏任何单集</string>
   <string name="no_subscriptions_head_label">是时候添加一些播客了</string>
-  <string name="no_subscriptions_label">试试底部发现按钮，将喜欢的播客收入囊中</string>
   <!--Preferences-->
   <string name="automation">自动化</string>
   <string name="import_export_pref">导入/导出</string>
@@ -326,13 +323,11 @@
   <string name="media_player">媒体播放器</string>
   <string name="pref_episode_cleanup_title">清理单集</string>
   <string name="pref_episode_cleanup_summary">当自动下载发现空间不足时，应该被删除的旧单集</string>
-  <string name="pref_pauseOnDisconnect_sum">有线耳机或蓝牙断开连接时暂停播放</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">当有线耳机重新连接时恢复播放</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">当蓝牙重新连接时恢复播放</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">有线耳机或蓝牙断开连接时暂停播放</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">当有线耳机重新连接时恢复播放</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">当蓝牙重新连接时恢复播放</string>
   <string name="pref_hardware_forward_button_title">快进按钮</string>
-  <string name="pref_hardware_forward_button_summary">自定义快进按钮行为</string>
   <string name="pref_hardware_previous_button_title">“上一个” 按钮</string>
-  <string name="pref_hardware_previous_button_summary">自定义“上一个”按钮行为</string>
   <string name="button_action_fast_forward">快进</string>
   <string name="button_action_rewind">倒退</string>
   <string name="button_action_skip_episode">跳过剧集</string>
@@ -343,21 +338,16 @@
   <string name="pref_summary_wallpaper_accent">从壁纸中提取主题色</string>
   <string name="pref_title_wallpaper_accent">壁纸主题色</string>
   <string name="accent_color">强调色</string>
-  <string name="accent_color_desc">主题强调色</string>
   <string name="pref_title_desaturated_color">低饱和颜色</string>
   <string name="pref_summary_desaturated_color">根据质感设计规范，深色模式下应使用低饱和度颜色</string>
   <string name="pref_title_app_shortcuts">着色应用快捷方式</string>
   <string name="pref_summary_colored_app_shortcuts">将快捷方式颜色更改为强调色，每次颜色更改后需要切换一下该设置才能生效</string>
   <string name="pref_auto_delete_title">自动删除</string>
-  <string name="pref_smart_mark_as_played_sum">当单集的剩余未播放时长小于设定值时将其标记为已播放</string>
   <string name="pref_smart_mark_as_played_title">智能标记为已播放</string>
-  <string name="pref_skip_keeps_episodes_sum">当剧集被跳过时保留它们</string>
   <string name="pref_skip_keeps_episodes_title">保留跳过的剧集</string>
-  <string name="pref_favorite_keeps_episodes_sum">当剧集被收藏时保留它们</string>
   <string name="pref_favorite_keeps_episodes_title">保留收藏的剧集</string>
   <string name="playback_pref">播放</string>
   <string name="feed_refresh_title">刷新播客</string>
-  <string name="feed_refresh_sum">指定一个间隔或特定的时间来自动刷新播客</string>
   <string name="feed_refresh_interval">间隔</string>
   <string name="feed_refresh_time">时间</string>
   <string name="feed_refresh_never">永不</string>
@@ -370,9 +360,6 @@
   <string name="pref_title_extra_controls">额外控件</string>
   <string name="pref_summary_extra_controls">给迷你播放器添加额外控件</string>
   <string name="pref_title_circle_button">圆形播放按钮</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">有线耳机或蓝牙断开</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">有线耳机重新连接</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">蓝牙重新连接</string>
   <string name="pref_mobileUpdate_title">更新</string>
   <string name="pref_mobileUpdate_sum">使用移动网络时允许的操作</string>
   <string name="pref_mobileUpdate_refresh">播客刷新 </string>
@@ -382,7 +369,6 @@
   <string name="pref_mobileUpdate_streaming">在线播放</string>
   <string name="pref_general_title">通用</string>
   <string name="pref_podcast_search_engine_title">选择播客搜索引擎</string>
-  <string name="pref_podcast_search_engine_sum">您可以选择适合自己的播客搜索引擎，如果选择了多个，能够搜索出更多的结果，但是这样会使搜索时间变长</string>
   <string name="pref_summary_lock_screen">使用自定义锁屏</string>
   <string name="pref_title_lock_screen">全屏控件</string>
   <string name="pref_set_theme_title">主题选择</string>
@@ -391,25 +377,17 @@
   <string name="pref_nav_drawer_feed_order_title">设置订阅的排序方式</string>
   <string name="pref_nav_drawer_feed_order_sum">改变您的订阅的排序方式</string>
   <string name="pref_nav_drawer_episodes_counter_title">单集计数器</string>
-  <string name="pref_nav_drawer_episodes_counter_sum">更改单集计数器的计数方式</string>
   <string name="pref_automatic_download_title">自动下载</string>
   <string name="pref_refresh_on_start_title">启动时同步</string>
   <string name="pref_mobile_network">移动网络</string>
   <string name="pref_automatic_download_on_battery_title">未充电时下载</string>
-  <string name="pref_automatic_download_on_battery_sum">未充电时允许自动下载</string>
   <string name="pref_parallel_downloads_title">并行下载</string>
   <string name="pref_episode_cache_title">单集缓存</string>
   <string name="pref_homepage_title">自定义首页</string>
   <string name="pref_title_toggle_full_screen">全屏应用</string>
-  <string name="pref_homepage_sum">选择app默认主页</string>
-  <string name="pref_summary_toggle_full_screen">沉浸模式</string>
-  <string name="pref_episode_cache_summary">在设备上的已下载剧集总数超过设定的值，自动下载将被暂停</string>
   <string name="pref_episode_cover_title">使用单集封面图</string>
-  <string name="pref_episode_cover_summary">使用单集的封面图，而不是播客封面图</string>
   <string name="pref_show_episode_cover_in_feed_title">播客单集列表显示封面图</string>
-  <string name="pref_show_episode_cover_in_feed_summary">在播客的单集列表界面显示封面图</string>
   <string name="pref_show_remain_time_title">显示剩余时间</string>
-  <string name="pref_show_remain_time_summary">显示剧集的剩余时间而不是持续时间</string>
   <string name="pref_theme_title_use_system">使用系统主题</string>
   <string name="pref_theme_title_light">浅色</string>
   <string name="pref_theme_title_dark">暗色</string>
@@ -418,17 +396,13 @@
   <string name="synchronization_logout">退出登录</string>
   <string name="pref_synchronization_logout_toast">成功退出登录</string>
   <string name="pref_gpodnet_setlogin_information_title">改变登录信息</string>
-  <string name="pref_gpodnet_setlogin_information_sum">改变 gpodder.net 账户登录信息</string>
   <string name="synchronization_sync_changes_title">立即同步</string>
   <string name="synchronization_full_sync_title">强制完整同步</string>
   <string name="synchronization_login_status"><![CDATA[登录为 <i>%2$s</i>上的 <i>%1$s</i><br/><br/>退出后，您可以再次选择同步提供商]]></string>
-  <string name="synchronization_summary_unchoosen">从多个提供商中选择一个用来同步订阅和剧集</string>
   <string name="synchronization_episodes_sync">剧集和订阅同步</string>
-  <string name="gpodsync_synchronization_sum">Gpoddersync 是一个开源的 Nextcloud 应用程序，您需要在自己的服务器上部署，如果您足够了解那么可以继续</string>
+  <string name="gpodsync_synchronization_sum">Nextcloud</string>
   <string name="synchronization_nextcloud_authenticate_browser">使用打开的网页浏览器授予访问权限，然后返回到 Yagi</string>
   <string name="synchronization_choose_title">选择同步供应商</string>
-  <string name="synchronization_force_sync_summary">重新同步所有订阅和剧集状态</string>
-  <string name="synchronization_sync_summary">同步订阅和剧集状态更改</string>
   <string name="dialog_choose_sync_service_title">选择同步提供商</string>
   <string name="pref_feed_skip">自动跳过</string>
   <string name="pref_feed_skip_sum">跳过开头和结尾</string>
@@ -439,15 +413,11 @@
   <string name="pref_playback_time_respects_speed_title">根据播放速度调整媒体信息</string>
   <string name="pref_playback_time_respects_speed_sum">播放位置和时长根据播放速度进行调整</string>
   <string name="pref_fast_forward">快进跳过时间</string>
-  <string name="pref_fast_forward_sum">自定义每次快进剧集的秒数</string>
   <string name="pref_rewind">倒退跳过时间</string>
-  <string name="pref_rewind_sum">自定义每次倒退剧集的秒数</string>
   <string name="pref_expandNotify_title">高通知优先级</string>
-  <string name="pref_expandNotify_sum">这通常会拓展通知以显示播放按钮</string>
   <string name="pref_persistNotify_title">保持播放控制</string>
   <string name="pref_persistNotify_sum">在暂停时保持通知和锁屏界面的控制</string>
   <string name="pref_compact_notification_buttons_title">设置紧凑的通知按钮</string>
-  <string name="pref_compact_notification_buttons_sum">当通知被折叠时，更改播放按钮，播放/暂停按钮总是包含在内</string>
   <string name="pref_compact_notification_buttons_dialog_title">最多同时选择%1$d项</string>
   <string name="pref_compact_notification_buttons_dialog_error">您最多只能同时选择%1$d项</string>
   <string name="pref_lockscreen_background_title">设置锁屏背景</string>
@@ -461,13 +431,10 @@
     <string name="copy_to_clipboard">复制到剪贴板</string>
   <string name="copied_to_clipboard">已复制到剪贴板</string>
   <string name="pref_media_player_message">选择使用哪个媒体播放器来播放文件</string>
-  <string name="pref_current_value">当前值：%1$s</string>
   <string name="pref_proxy_title">代理</string>
-  <string name="pref_proxy_sum">选择一个网络代理</string>
   <string name="pref_no_browser_found">无网络浏览器</string>
   <string name="pref_skip_silence_title">跳过没有声音的音频</string>
   <string name="pref_back_button_behavior_title">返回键行为</string>
-  <string name="pref_back_button_behavior_sum">改变返回键的行为</string>
   <string name="back_button_default">默认</string>
   <string name="back_button_open_drawer">打开导航抽屉</string>
   <string name="back_button_double_tap">双击退出</string>
@@ -490,7 +457,6 @@
   <string name="privacy_policy">隐私政策</string>
   <!--Search-->
   <string name="search_status_no_results">没有找到任何结果</string>
-  <string name="type_to_search">输入要搜索的查询</string>
   <string name="search_label">搜索</string>
   <string name="no_results_for_query">未找到关于 \"%1$s\" 的结果</string>
   <!--Synchronization-->
@@ -506,7 +472,6 @@
   <string name="opml_export_summary">将您的订阅转移到另一个播客应用 </string>
   <string name="opml_import_summary">从另一个播客应用导入您的订阅</string>
   <string name="database_export_summary">将订阅、剧集和播放列表转移到另一台设备上的Yagi</string>
-  <string name="database_import_summary">从另一台设备导入Yagi数据库 </string>
   <string name="opml_import_label">OPML 导入</string>
   <string name="opml_add_podcast_label">导入播客列表 (OPML)</string>
   <string name="opml_reader_error">读取 OPML 文档时发生错误</string>
@@ -561,7 +526,7 @@
   <string name="create_account">创建账户</string>
   <string name="username_label">用户名</string>
   <string name="password_label">密码</string>
-  <string name="gpodnetauth_sum">Gpodder.net 是一个的开源播客同步服务，您可能需要在自己的服务器上部署，如果您足够了解那么可以继续</string>
+  <string name="gpodnetauth_sum">gpodder.net</string>
   <string name="gpodnetauth_server_official">官方 gpodder.net 服务器</string>
   <string name="gpodnetauth_server_custom">自定义服务器</string>
   <string name="gpodnetauth_host">主机名</string>
@@ -582,7 +547,6 @@
   <string name="choose_data_directory_available_space">%2$s中%1$s可用</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">当另一个应用程序（比如闹钟、导航指示等等）要播放声音时暂停播放, 而不是降低音量</string>
   <string name="pref_pausePlaybackForFocusLoss_title">在其他应用程序短暂的声音响起时暂停播放</string>
-  <string name="pref_resumeAfterCall_sum">通话结束后恢复播放</string>
   <string name="pref_resumeAfterCall_title">通话后恢复</string>
   <!--Online feed view-->
   <string name="subscribe_label">订阅</string>
@@ -607,17 +571,14 @@
   <string name="authentication_label">验证</string>
   <string name="authentication_descr">仅当播客需要认证时需要填写</string>
   <string name="feed_tags_label">标签</string>
-  <string name="feed_tags_summary">用自定义标签管理您的订阅</string>
   <string name="feed_folders_include_root">在主列表中显示</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} 只显示来自所有选定订阅的常见标记，其他标记不受影响</string>
   <string name="auto_download_settings_label">自动下载</string>
   <string name="episode_filters_label">单集过滤器</string>
-  <string name="episode_filters_description">自动下载时包括或排除某一集</string>
   <string name="episode_filters_include">包含</string>
   <string name="episode_filters_exclude">排除</string>
   <string name="episode_filters_hint">单个单词  “多个单词”</string>
   <string name="keep_updated">保持最新</string>
-  <string name="keep_updated_summary">自动刷新所有播客时包括此播客 </string>
   <string name="auto_download_disabled_globally">Yagi主设置中已禁用自动下载</string>
   <string name="statistics_space_used">占用的空间: </string>
     <string name="statistics_view_all">所有播客视图 »</string>
@@ -693,19 +654,12 @@
   <string name="notification_group_errors">错误</string>
   <string name="notification_group_news">新单集</string>
   <string name="notification_channel_user_action">需要操作</string>
-  <string name="notification_channel_user_action_description">显示是否需要您的操作，比如是否需要您输入一个密码</string>
   <string name="notification_channel_downloading">正在下载</string>
-  <string name="notification_channel_downloading_description">下载时显示</string>
   <string name="notification_channel_playing">当前播放</string>
-  <string name="notification_channel_playing_description">播放播客时的通知，允许控制回放</string>
   <string name="notification_channel_download_error">下载失败</string>
-  <string name="notification_channel_download_error_description">当下载或订阅更新失败时显示</string>
   <string name="notification_channel_sync_error">同步失败</string>
-  <string name="notification_channel_sync_error_description">gpodder 同步出错时显示</string>
   <string name="notification_channel_auto_download">自动下载完成</string>
-  <string name="notification_channel_episode_auto_download">当剧集自动下载完成时显示</string>
   <string name="notification_channel_new_episode">新剧集</string>
-  <string name="notification_channel_new_episode_description">当发现一个播客的新剧集时显示，前提是已在播客设置中启用通知</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">成功更新设置</string>

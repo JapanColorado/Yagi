@@ -68,9 +68,7 @@ class SubscriptionsPrefFragment : AbsSettingsFragment(),
                 context.getString(R.string.feed_refresh_never)
             }
         }
-        findPreference<Preference>(Prefs.PREF_UPDATE_INTERVAL)?.summary =
-            context.getString(R.string.feed_refresh_sum) + "\n" +
-                context.getString(R.string.pref_current_value, value)
+        findPreference<Preference>(Prefs.PREF_UPDATE_INTERVAL)?.summary = value
     }
 
     override fun invalidateSettings() {}

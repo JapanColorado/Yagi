@@ -80,7 +80,6 @@
   <string name="auto_download_label">Inkludera i automatiska nedladdningar</string>
   <string name="auto_delete_label">Automatisk episodränsning</string>
   <string name="feed_volume_reduction">Volymreducering</string>
-  <string name="feed_volume_reduction_summary">Sänk volymen för episoder av denna podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Av</string>
   <string name="feed_volume_reduction_light">Lätt</string>
   <string name="feed_volume_reduction_heavy">Tungt</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Laddar mer...</string>
   <string name="episode_notification">Episodaviseringar</string>
-  <string name="episode_notification_summary">Visa en avisering när en episod släpps.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s har en ny episod</item>
     <item quantity="other">%2$s har %1$d nya episoder</item>
@@ -311,28 +309,22 @@
   <string name="media_player">Mediaspelare</string>
   <string name="pref_episode_cleanup_title">Episodupprensning</string>
   <string name="pref_episode_cleanup_summary">Episoder som får tas bort om Automatisk Nedladdning behöver mer utrymme för nya episoder</string>
-  <string name="pref_pauseOnDisconnect_sum">Pausa uppspelningen när hörlurar eller bluetooth kopplas ifrån.</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Fortsätt uppspelningen när hörlurarna återansluts</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Fortsätt uppspelningen när bluetooth återansluts</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Pausa uppspelningen när hörlurar eller bluetooth kopplas ifrån.</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Fortsätt uppspelningen när hörlurarna återansluts</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Fortsätt uppspelningen när bluetooth återansluts</string>
   <string name="pref_hardware_forward_button_title">Knappen nästa</string>
-  <string name="pref_hardware_forward_button_summary">Ändra beteendet för knappen nästa</string>
   <string name="pref_hardware_previous_button_title">Knappen föregående</string>
-  <string name="pref_hardware_previous_button_summary">Ändra beteendet för knappen föregående</string>
   <string name="button_action_fast_forward">Snabbspola framåt</string>
   <string name="button_action_rewind">Backa</string>
   <string name="button_action_skip_episode">Hoppa över episod</string>
   <string name="button_action_restart_episode">Starta om episod</string>
   <string name="pref_auto_delete_sum">Ta bort episoden när uppspelningen är klar</string>
   <string name="pref_auto_delete_title">Automatisk borttagning</string>
-  <string name="pref_smart_mark_as_played_sum">Markera episoder som spelade även om mindre än ett visst antal sekunder är kvar</string>
   <string name="pref_smart_mark_as_played_title">Smart markera som spelad</string>
-  <string name="pref_skip_keeps_episodes_sum">Ta inte bort episoder när de hoppas över</string>
   <string name="pref_skip_keeps_episodes_title">Behåll överhoppade episoder</string>
-  <string name="pref_favorite_keeps_episodes_sum">Behåll episoder när de är favoritmarkerade</string>
   <string name="pref_favorite_keeps_episodes_title">Behåll favoritepisoder</string>
   <string name="playback_pref">Uppspelning</string>
   <string name="feed_refresh_title">Uppdatera podcasts</string>
-  <string name="feed_refresh_sum">Ange ett intervall eller en specifik tid på dagen för att söka efter nya episoder automatiskt</string>
   <string name="feed_refresh_interval">Intervall</string>
   <string name="feed_refresh_time">Tid</string>
   <string name="feed_refresh_never">Aldrig</string>
@@ -342,9 +334,6 @@
     <item quantity="other">Var %dtimmar</item>
   </plurals>
   <string name="pref_followQueue_title">Kontinuerlig uppspelning</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Hörlurar eller Bluetooth kopplas bort</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Hörlurar återanslutna</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Blutetooth återansluts</string>
   <string name="pref_mobileUpdate_title">Mobila uppdateringar</string>
   <string name="pref_mobileUpdate_sum">Välj vad som ska tillåtas över mobila dataanslutningar</string>
   <string name="pref_mobileUpdate_refresh">Uppdatera podcasts</string>
@@ -359,14 +348,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Ändra ordningen på dina prenumerationer</string>
   <string name="pref_automatic_download_title">Automatisk nedladdning</string>
   <string name="pref_automatic_download_on_battery_title">Nedladdning vid batteridrift</string>
-  <string name="pref_automatic_download_on_battery_sum">Tillåt automatisk nedladdning när batteriet inte laddas</string>
   <string name="pref_parallel_downloads_title">Parallella nedladdningar</string>
   <string name="pref_episode_cache_title">Episodcache</string>
-  <string name="pref_episode_cache_summary">Totalt antal nedladdade epidoder som ligger i enhetens cache. Automatisk nedladdning kommer att vänta om detta antal nås.</string>
   <string name="pref_episode_cover_title">Använd episodomslag</string>
-  <string name="pref_episode_cover_summary">Använd episodspecifika omslag i listan när de är tillgängliga. Om urkryssat kommer appen alltid använda podcastens omslagsbild.</string>
   <string name="pref_show_remain_time_title">Visa återstående tid</string>
-  <string name="pref_show_remain_time_summary">Visa kvarvarande tid för episoder när ikryssad. Om urkryssad visas totala tiden för episoder.</string>
   <string name="pref_theme_title_use_system">Använd systemtemat</string>
   <string name="pref_theme_title_light">Ljust</string>
   <string name="pref_theme_title_dark">Mörkt</string>
@@ -375,15 +360,11 @@
   <string name="synchronization_logout">Logga ut</string>
   <string name="pref_synchronization_logout_toast">Utloggning lyckades</string>
   <string name="pref_gpodnet_setlogin_information_title">Ändra inloggningsinformation</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Ändra inloggningsinformationen för ditt gpodder.net konto.</string>
   <string name="synchronization_sync_changes_title">Synkronisera nu</string>
   <string name="synchronization_full_sync_title">Tvinga full synkronisering</string>
   <string name="synchronization_login_status"><![CDATA[Inloggad som <i>%1$s</i> på <i>%2$s</i>. <br/><br/> Du kan välja en ny synkroniseringsleverantör när du har loggat ut]]></string>
-  <string name="synchronization_summary_unchoosen">Du kan välja från flera leverantörer att synkronisera dina prenumerationer och episoders uppspelningsstatus med</string>
     <string name="synchronization_nextcloud_authenticate_browser">Get tillåtelse med webbläsaren som öppnades och kom tillbaka till Yagi.</string>
   <string name="synchronization_choose_title">Välj din synkroniseringsleverantör</string>
-  <string name="synchronization_force_sync_summary">Synkronisera om alla prenumerationer och episodstatusar</string>
-  <string name="synchronization_sync_summary">Synkronisera ändringar i prenumerationer och episodstatusar</string>
   <string name="dialog_choose_sync_service_title">Välj synkroniseringsleverantör</string>
   <string name="pref_feed_skip">Automatisk överhoppning</string>
   <string name="pref_feed_skip_sum">Hoppa över intron och outron.</string>
@@ -394,15 +375,11 @@
   <string name="pref_playback_time_respects_speed_title">Justera mediainfo till uppspelningshastigheten</string>
   <string name="pref_playback_time_respects_speed_sum">Visad position och totallängd anpassas till uppspelningshastigheten</string>
   <string name="pref_fast_forward">Snabbspolningslängd</string>
-  <string name="pref_fast_forward_sum">Anpassa antalet sekunder att hoppa framåt när snabbspolningsknappen används</string>
   <string name="pref_rewind">Snabbspolningslängd bakåt</string>
-  <string name="pref_rewind_sum">Anpassa antalet sekunder att hoppa bakåt när snabbspolningsknappen bakåt används</string>
   <string name="pref_expandNotify_title">Hög aviseringsprioritet</string>
-  <string name="pref_expandNotify_sum">Detta expanderar oftast notifieringen och visar uppspelningskontroller.</string>
   <string name="pref_persistNotify_title">Bestående uppspelningskontroller</string>
   <string name="pref_persistNotify_sum">Behåll avisering och kontroller på låsskärmen när uppspelningen pausas.</string>
   <string name="pref_compact_notification_buttons_title">Kompakta aviseringsknappar</string>
-  <string name="pref_compact_notification_buttons_sum">Ändra uppspelningsknapparna när notifieringen är kollapsad. Spela/paus-knappen visas alltid.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Välj maximalt %1$d st.</string>
   <string name="pref_compact_notification_buttons_dialog_error">Du kan bara välja maximalt %1$d st.</string>
   <string name="pref_lockscreen_background_title">Välj låsskärmens bakgrund</string>
@@ -416,13 +393,10 @@
     <string name="copy_to_clipboard">Kopiera till urklipp</string>
   <string name="copied_to_clipboard">Kopierat till urklipp</string>
     <string name="pref_media_player_message">Välj vilken mediaspelare som ska spela filer</string>
-  <string name="pref_current_value">Nuvarande värde: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Använd en nätverksproxy</string>
   <string name="pref_no_browser_found">Ingen webbläsare hittades.</string>
   <string name="pref_skip_silence_title">Hoppa över tystnad i ljud</string>
   <string name="pref_back_button_behavior_title">Tillbakaknappens beteende</string>
-  <string name="pref_back_button_behavior_sum">Byt tillbakaknappens beteende.</string>
   <string name="back_button_default">Standard</string>
   <string name="back_button_open_drawer">Öppna navigerinsmenyn</string>
   <string name="back_button_double_tap">Dubbeltryck för att avsluta</string>
@@ -441,7 +415,6 @@
   <string name="privacy_policy">Integritetspolicy</string>
   <!--Search-->
   <string name="search_status_no_results">Inga resultat hittades</string>
-  <string name="type_to_search">Skriv en fråga för att söka</string>
   <string name="search_label">Sök</string>
   <string name="no_results_for_query">Inga resultat hittades för \"%1$s\"</string>
   <!--Synchronization-->
@@ -457,7 +430,6 @@
   <string name="opml_export_summary">Överför dina prenumerationer till en annan podcastapp</string>
   <string name="opml_import_summary">Importera dina prenumerationer från en annan podcastapp</string>
   <string name="database_export_summary">Överför prenumerationer, spelade episoder och kön till Yagi på en annan enhet</string>
-  <string name="database_import_summary">Importera Yagis databas från en annan enhet</string>
   <string name="opml_import_label">OPML importering</string>
   <string name="opml_add_podcast_label">Importera podcastlista (OPML)</string>
   <string name="opml_reader_error">Ett fel uppstod vid läsning av OPML dokumentet:</string>
@@ -528,7 +500,6 @@
     <string name="choose_data_directory_available_space">%1$s av %2$s ledigt</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Pausa uppspelning istället för att sänka volymen när en annan app vill spela ljud</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pausa vid avbrott</string>
-  <string name="pref_resumeAfterCall_sum">Återuppta uppspelning när ett telefonsamtal avslutas</string>
   <string name="pref_resumeAfterCall_title">Fortsätt efter samtal</string>
   <!--Online feed view-->
   <string name="subscribe_label">Prenumerera</string>
@@ -553,17 +524,14 @@
   <string name="authentication_label">Autentisering</string>
   <string name="authentication_descr">Byt ditt användarnamn och lösenord för den här podcasten och dess episoder.</string>
   <string name="feed_tags_label">Etiketter</string>
-  <string name="feed_tags_summary">Ändra etiketterna för denna podcast för att organisera prenumerationerna</string>
   <string name="feed_folders_include_root">Visa i huvudlistan</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} Bara etiketter gemensamma med alla valda prenumerationer visas. Andra etiketter påverkas inte.</string>
   <string name="auto_download_settings_label">Automatisk nedladdningsinställningar</string>
   <string name="episode_filters_label">Episodfilter</string>
-  <string name="episode_filters_description">Lista av termer som används för att avgöra om en episod ska inkluderas eller exkluderas vid automatisk nedladdning</string>
   <string name="episode_filters_include">Inkludera</string>
   <string name="episode_filters_exclude">Exkludera</string>
   <string name="episode_filters_hint">Enstaka ord \"Flera ord\"</string>
   <string name="keep_updated">Håll uppdaterad</string>
-  <string name="keep_updated_summary">Inkludera detta flöde vid (auto-)uppdatering av alla podcasts</string>
   <string name="auto_download_disabled_globally">Automatisk nedladdning är avstängt i Yagis huvudinställningar</string>
   <string name="statistics_space_used">Använt utrymme:</string>
     <string name="statistics_view_all">Visa för alla podcasts »</string>
@@ -629,19 +597,12 @@
   <string name="notification_group_errors">Fel</string>
   <string name="notification_group_news">Nyheter</string>
   <string name="notification_channel_user_action">Åtgärd krävs</string>
-  <string name="notification_channel_user_action_description">Visas om din åtgärd är obligatorisk, till exempel om du behöver ange ett lösenord.</string>
   <string name="notification_channel_downloading">Laddar ner</string>
-  <string name="notification_channel_downloading_description">Visas under tiden som nedladdning pågår.</string>
   <string name="notification_channel_playing">Uppspelning pågår</string>
-  <string name="notification_channel_playing_description">Tillåt kontroll över uppspelning. Detta är huvudaviseringen som du ser när en podcast spelas.</string>
   <string name="notification_channel_download_error">Nedladdning misslyckads</string>
-  <string name="notification_channel_download_error_description">Visas när nedladdning eller flödesuppdatering misslyckas.</string>
   <string name="notification_channel_sync_error">Synkronisering misslyckades</string>
-  <string name="notification_channel_sync_error_description">Visas när synkronisering med gpodder misslyckas.</string>
   <string name="notification_channel_auto_download">Automatisk nedladdning klar</string>
-  <string name="notification_channel_episode_auto_download">Visas när episoder har laddats ner automatiskt.</string>
   <string name="notification_channel_new_episode">Ny Episod</string>
-  <string name="notification_channel_new_episode_description">Visas när en ny episod av en podcast hittades, när aviseringar är aktiverade</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Inställningen sparad.</string>

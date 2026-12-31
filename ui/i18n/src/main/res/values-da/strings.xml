@@ -80,7 +80,6 @@
   <string name="auto_download_label">Inkludér i automatiske overførsler</string>
   <string name="auto_delete_label">Slet afsnit automatisk</string>
   <string name="feed_volume_reduction">Lydstyrkereduktion</string>
-  <string name="feed_volume_reduction_summary">Skru ned for lydstyrken i afsnit fra denne podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Fra</string>
   <string name="feed_volume_reduction_light">Lidt</string>
   <string name="feed_volume_reduction_heavy">Meget</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Indlæser mere ...</string>
   <string name="episode_notification">Notifikationer om afsnit</string>
-  <string name="episode_notification_summary">Vis en notifikation når der er nye afsnit</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s har et nyt afsnit</item>
     <item quantity="other">%2$s har %1$d nye afsnit</item>
@@ -311,28 +309,22 @@
   <string name="media_player">Medieafspiller</string>
   <string name="pref_episode_cleanup_title">Oprydning i afsnit</string>
   <string name="pref_episode_cleanup_summary">Afsnit der kan fjernes, hvis Automatisk overførsel har brug for plads til nye afsnit.</string>
-  <string name="pref_pauseOnDisconnect_sum">Sæt afspilning på pause, hvis hovedtelefoner eller bluetooth afkobles</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Genoptag afspilning når hovedtelefonerne tilsluttes igen</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Genoptag afspilning når bluetooth forbinder igen</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Sæt afspilning på pause, hvis hovedtelefoner eller bluetooth afkobles</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Genoptag afspilning når hovedtelefonerne tilsluttes igen</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Genoptag afspilning når bluetooth forbinder igen</string>
   <string name="pref_hardware_forward_button_title">Fremadknap</string>
-  <string name="pref_hardware_forward_button_summary">Konfigurer fremadknap</string>
   <string name="pref_hardware_previous_button_title">Tilbageknap</string>
-  <string name="pref_hardware_previous_button_summary">Konfigurer tilbageknap</string>
   <string name="button_action_fast_forward">Spol frem</string>
   <string name="button_action_rewind">Spol tilbage</string>
   <string name="button_action_skip_episode">Spring afsnit over</string>
   <string name="button_action_restart_episode">Genstart afsnit</string>
   <string name="pref_auto_delete_sum">Slet afsnit når afspilningen er færdig</string>
   <string name="pref_auto_delete_title">Slet automatisk</string>
-  <string name="pref_smart_mark_as_played_sum">Marker afsnit som værende afspillet, selv om op til et angivet antal sekunders spilletid stadig mangler</string>
   <string name="pref_smart_mark_as_played_title">Smart markering af afspillet</string>
-  <string name="pref_skip_keeps_episodes_sum">Behold afsnit når de bliver sprunget over</string>
   <string name="pref_skip_keeps_episodes_title">Behold oversprungne afsnit</string>
-  <string name="pref_favorite_keeps_episodes_sum">Behold afsnit, som er markeret som favorit</string>
   <string name="pref_favorite_keeps_episodes_title">Behold favoritafsnit</string>
   <string name="playback_pref">Afspilning</string>
   <string name="feed_refresh_title">Opdater podcasts</string>
-  <string name="feed_refresh_sum">Specificer et interval eller et bestemt tidspunkt at automatisk tjekke for nye afsnit</string>
   <string name="feed_refresh_interval">Interval</string>
   <string name="feed_refresh_time">Tid</string>
   <string name="feed_refresh_never">Aldrig</string>
@@ -342,9 +334,6 @@
     <item quantity="other">Hver %d time</item>
   </plurals>
   <string name="pref_followQueue_title">Kontinuerlig afspilning</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Hovedtelefoner eller bluetooth afbrudt</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Tilslutning af hovedtelefoner igen</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth forbundet igen</string>
   <string name="pref_mobileUpdate_title">Mobile opdateringer</string>
   <string name="pref_mobileUpdate_sum">Vælg hvad der skal være tilladt via mobil dataforbindelse</string>
   <string name="pref_mobileUpdate_refresh">Opdatere podcast</string>
@@ -359,14 +348,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Ændr rækkefølgen af dine abonnementer</string>
   <string name="pref_automatic_download_title">Automatisk overførsel</string>
   <string name="pref_automatic_download_on_battery_title">Tillad overførsel ved batteridrift</string>
-  <string name="pref_automatic_download_on_battery_sum">Tillad automatisk overførsel, når batteriet ikke oplades</string>
   <string name="pref_parallel_downloads_title">Parallelle overførsler</string>
   <string name="pref_episode_cache_title">Mellemlager for afsnit</string>
-  <string name="pref_episode_cache_summary">Totalt antal af overførte afsnit gemt på din enhed. Automatisk overførsel stilles i bero, når dette nummer nåes.</string>
   <string name="pref_episode_cover_title">Brug afsnitbillede</string>
-  <string name="pref_episode_cover_summary">Brug det afsnitspecifikke cover i lister når muligt. Hvis dette slås fra, vil appen altid bruge podcastens coverbillede.</string>
   <string name="pref_show_remain_time_title">Hvis tilbageværende tid</string>
-  <string name="pref_show_remain_time_summary">Vis resterende tid for afsnit når valgt. Hvis ikke valgt vises den samlede varighed af afsnit.</string>
   <string name="pref_theme_title_use_system">Brug systemtema</string>
   <string name="pref_theme_title_light">Lys</string>
   <string name="pref_theme_title_dark">Mørk</string>
@@ -375,15 +360,11 @@
   <string name="synchronization_logout">Log ud</string>
   <string name="pref_synchronization_logout_toast">Det er lykkedes at logge af</string>
   <string name="pref_gpodnet_setlogin_information_title">Ændr loginoplysninger</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Ændr din gpodder.net-kontos loginoplysninger.</string>
   <string name="synchronization_sync_changes_title">Synkroniser nu</string>
   <string name="synchronization_full_sync_title">Fremtving fuld synkronisering</string>
   <string name="synchronization_login_status"><![CDATA[Logget ind som <i>%1$s</i> på <i>%2$s</i>. <br/><br/>Du kan vælge din synkroniseringsudbyder igen, når du har logget ud]]></string>
-  <string name="synchronization_summary_unchoosen">Du kan vælge mellem flere udbydere til at synkronisere dine abonnementer og afspilningsstatus for afsnit med</string>
   <string name="synchronization_nextcloud_authenticate_browser">Giv adgang ved hjælp af den åbne internetbrowser, og vend tilbage til Yagi.</string>
   <string name="synchronization_choose_title">Vælg synkroniseringsudbyder</string>
-  <string name="synchronization_force_sync_summary">Re-synkroniser alle abonnementer og afspilningsstatus for afsnit</string>
-  <string name="synchronization_sync_summary">Synkroniser ændringer i abonnement og afsnitstilstand</string>
   <string name="dialog_choose_sync_service_title">Vælg synkroniseringsudbyder</string>
   <string name="pref_feed_skip">Overspring automatisk</string>
   <string name="pref_feed_skip_sum">Overspring introduktioner og slut kreditter.</string>
@@ -394,15 +375,11 @@
   <string name="pref_playback_time_respects_speed_title">Afpas medieinformation til afspilningshastighed</string>
   <string name="pref_playback_time_respects_speed_sum">Vist position og varighed er tilpasset afspilningshastighed</string>
   <string name="pref_fast_forward">Tidshop for fremadspoling</string>
-  <string name="pref_fast_forward_sum">Indstil antallet af sekunder, der skal springes fremad, når der trykkes på fremadspolingsknappen</string>
   <string name="pref_rewind">Tidshop for tilbagespoling</string>
-  <string name="pref_rewind_sum">Indstil antallet af sekunder, der skal springes tilbage, når der trykkes på tilbagespolingsknappen</string>
   <string name="pref_expandNotify_title">Høj prioritet for notifikation</string>
-  <string name="pref_expandNotify_sum">Dette udvider normalt notifikationen til at vise afspilningsknapper.</string>
   <string name="pref_persistNotify_title">Vedholdende afspilningsknapper</string>
   <string name="pref_persistNotify_sum">Behold notifikation og knapper på låseskærmen, når afspilningen sættes på pause.</string>
   <string name="pref_compact_notification_buttons_title">Indstil kompakte notifikationsknapper</string>
-  <string name="pref_compact_notification_buttons_sum">Ændr afspilningsknapperne når notifikationen minimeres. Afspil/pause-knappen vises altid.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Vælg højst %1$d knapper</string>
   <string name="pref_compact_notification_buttons_dialog_error">Du kan højst vælge %1$d knapper.</string>
   <string name="pref_lockscreen_background_title">Indstil baggrund på låseskærmen</string>
@@ -416,13 +393,10 @@
     <string name="copy_to_clipboard">Kopier til udklipsholder</string>
   <string name="copied_to_clipboard">Kopieret til udklipsholder</string>
     <string name="pref_media_player_message">Vælg hvilken medieafspiller der skal bruges for at afspille filer</string>
-  <string name="pref_current_value">Nuværende værdi: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Indstil en netværksproxy</string>
   <string name="pref_no_browser_found">Ingen webbrowser fundet</string>
   <string name="pref_skip_silence_title">Overspring stilhed i lyd</string>
   <string name="pref_back_button_behavior_title">Funktion for tilbageknappen</string>
-  <string name="pref_back_button_behavior_sum">Ændr tilbageknappens funktion.</string>
   <string name="back_button_default">Standard</string>
   <string name="back_button_open_drawer">Åbn navigationsskuffen</string>
   <string name="back_button_double_tap">Dobbelttryk for at afslutte</string>
@@ -441,7 +415,6 @@
   <string name="privacy_policy">Privatlivspolitik</string>
   <!--Search-->
   <string name="search_status_no_results">Fandt ingen resultater</string>
-  <string name="type_to_search">Indtast en forespørgsel for at søge</string>
   <string name="search_label">Søg</string>
   <string name="no_results_for_query">Ingen resultater fundet for \"%1$s\"</string>
   <!--Synchronization-->
@@ -457,7 +430,6 @@
   <string name="opml_export_summary">Flyt abonnementer til anden podcast program</string>
   <string name="opml_import_summary">Importér dine abonnementer fra et andet podcast-program</string>
   <string name="database_export_summary">Flyt abonnementer, aflyttede afsnit og kø til Yagi på en anden enhed</string>
-  <string name="database_import_summary">Importér Yagi-database fra en anden enhed</string>
   <string name="opml_import_label">OPML-import</string>
   <string name="opml_add_podcast_label">Importér podcastliste (OPML)</string>
   <string name="opml_reader_error">Der opstod en fejl, da OPML-dokumentet blev forsøgt indlæst:</string>
@@ -528,7 +500,6 @@
     <string name="choose_data_directory_available_space">%1$s af %2$s ledig</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Sæt afspilning på pause i stedet for at sænke lydniveauet, når en anden app vil afspille lyde</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Sæt på pause ved afbrydelser</string>
-  <string name="pref_resumeAfterCall_sum">Genoptag afspilning når et telefonkald afsluttes</string>
   <string name="pref_resumeAfterCall_title">Genoptag efter opkald</string>
   <!--Online feed view-->
   <string name="subscribe_label">Abonner</string>
@@ -553,17 +524,14 @@
   <string name="authentication_label">Godkendelse</string>
   <string name="authentication_descr">Ændr dit brugernavn og adgangskode for denne podcast og dens afsnit.</string>
   <string name="feed_tags_label">Etiketter</string>
-  <string name="feed_tags_summary">Ændr etiketterne for denne podcast for at hjælpe med organiseringen af dine abonnementer</string>
   <string name="feed_folders_include_root">Vis i hovedlisten</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} Kun fælles etiketter fra alle valgte abonnementer vises. Andre etiketter forbliver upåvirkede.</string>
   <string name="auto_download_settings_label">Indstillinger for Automatisk overførsel</string>
   <string name="episode_filters_label">Afsnitsfilter</string>
-  <string name="episode_filters_description">Liste af ord, der bliver brugt til at beslutte, om et afsnit skal medtages eller udelades ved automatisk overførsel</string>
   <string name="episode_filters_include">Medtag</string>
   <string name="episode_filters_exclude">Udelad</string>
   <string name="episode_filters_hint">Enkelte ord \"Flere ord\"</string>
   <string name="keep_updated">Hold opdateret</string>
-  <string name="keep_updated_summary">Inkludere denne podcast når alle podcast genindlæses</string>
   <string name="auto_download_disabled_globally">Automatisk download slået fra i de generelle Yagi indstilinger</string>
   <string name="statistics_space_used">Plads brugt:</string>
     <string name="statistics_view_all">Vis for alle podcasts »</string>
@@ -629,19 +597,12 @@
   <string name="notification_group_errors">Fejl</string>
   <string name="notification_group_news">Nyheder</string>
   <string name="notification_channel_user_action">Handling påkrævet</string>
-  <string name="notification_channel_user_action_description">Vist hvis din handling er nødvendig, for eksempel hvis du skal skrive et kodeord.</string>
   <string name="notification_channel_downloading">Henter</string>
-  <string name="notification_channel_downloading_description">Vises samtidig med den hentes.</string>
   <string name="notification_channel_playing">Spiller nu</string>
-  <string name="notification_channel_playing_description">Giver adgang til at kontrollere afspilning. Dette er den mest normale notifikation du vil se, mens du afspiller en podcast.</string>
   <string name="notification_channel_download_error">Overførsel mislykkedes</string>
-  <string name="notification_channel_download_error_description">Vis når overførsel eller opdatering af feed mislykkes.</string>
   <string name="notification_channel_sync_error">Synkronisering mislykkedes</string>
-  <string name="notification_channel_sync_error_description">Vises når gpodder-synkronisering fejler.</string>
   <string name="notification_channel_auto_download">Automatisk overførsel fuldført</string>
-  <string name="notification_channel_episode_auto_download">Vises når afsnit er blevet automatisk downloadet.</string>
   <string name="notification_channel_new_episode">Nyt afsnit</string>
-  <string name="notification_channel_new_episode_description">Vis når et ny afsnit af en podcast blev fundet, hvor notifikationer er aktiveret.</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Indstilling opdateret.</string>

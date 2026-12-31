@@ -80,7 +80,6 @@
   <string name="auto_download_label">تضمين فى التنزيل التلقائي</string>
   <string name="auto_delete_label">مسح الحلقات تلقائيا</string>
   <string name="feed_volume_reduction">تقليل شدة الصوت</string>
-  <string name="feed_volume_reduction_summary">قلل شدة الصوت لحلقات هذه القناة: %1$s</string>
   <string name="feed_volume_reduction_off">بدون</string>
   <string name="feed_volume_reduction_light">خفيف</string>
   <string name="feed_volume_reduction_heavy">شديد</string>
@@ -126,7 +125,6 @@
   </plurals>
   <string name="loading_more">تحميل المزيد...</string>
   <string name="episode_notification">تنبيهات الحلقات</string>
-  <string name="episode_notification_summary">اظهر تنبيه عند صدور حلقه جديدة</string>
   <plurals name="new_episode_notification_message">
     <item quantity="zero">لا توجد حلقات جديده لدى %2$s %1$d </item>
     <item quantity="one">حلقة جديدة من %2$s</item>
@@ -355,28 +353,22 @@
   <string name="media_player">مشغل وسائط</string>
   <string name="pref_episode_cleanup_title">مسح تلقائى</string>
   <string name="pref_episode_cleanup_summary">الحلقات المؤهلة للإزالة إذا كان التنزيل التلقائي يحتاج إلى مساحة للحلقات الجديدة</string>
-  <string name="pref_pauseOnDisconnect_sum">ايقاف التشغيل عند نزع سماعات الأذن او البلوتوث</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">استكمال التشغيل عند ايصال سماعات الأذن او البلوتوث</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">عاود التشغيل عند إيصال سماعات البلوتوث</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">ايقاف التشغيل عند نزع سماعات الأذن او البلوتوث</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">استكمال التشغيل عند ايصال سماعات الأذن او البلوتوث</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">عاود التشغيل عند إيصال سماعات البلوتوث</string>
   <string name="pref_hardware_forward_button_title">زر التخطي للأمام</string>
-  <string name="pref_hardware_forward_button_summary">تخصيص سلوك زر التخطي للأمام</string>
   <string name="pref_hardware_previous_button_title">زر الرجوع للسابق</string>
-  <string name="pref_hardware_previous_button_summary">تخصيص سلوك زر الرجوع للسابق</string>
   <string name="button_action_fast_forward">التقدم السريع</string>
   <string name="button_action_rewind">التخطى للخلف</string>
   <string name="button_action_skip_episode">تخطي حلقة</string>
   <string name="button_action_restart_episode">إعادة تشغيل حلقة</string>
   <string name="pref_auto_delete_sum">أمسح الحلقة عندما ينتهي تشغيلها</string>
   <string name="pref_auto_delete_title">مسح تلقائي</string>
-  <string name="pref_smart_mark_as_played_sum">علم على الحلقات على أنها إنتهت حتى لو بقي أقل من مقدار ثوانٍ معين من وقت التشغيل</string>
   <string name="pref_smart_mark_as_played_title">علم بذكاء أنها انتهت</string>
-  <string name="pref_skip_keeps_episodes_sum">تعليم الحلقة كمفضلة يبقيها على الجهاز</string>
   <string name="pref_skip_keeps_episodes_title">الاحتفاظ بالحلقات التي تم تخطيها</string>
-  <string name="pref_favorite_keeps_episodes_sum">تعليم الحلقة كمفضلة يبقيها على الجهاز</string>
   <string name="pref_favorite_keeps_episodes_title">إبقاء الحلقات المفضلة</string>
   <string name="playback_pref">تشغيل</string>
   <string name="feed_refresh_title">حدث البودكاستات</string>
-  <string name="feed_refresh_sum">حدد مدة  زمنية أو وقتًا محددًا للبحث عن الحلقات الجديدة تلقائيًا</string>
   <string name="feed_refresh_interval">مدة</string>
   <string name="feed_refresh_time">الوقت</string>
   <string name="feed_refresh_never">أبداً</string>
@@ -390,9 +382,6 @@
     <item quantity="other">كل %d ساعة</item>
   </plurals>
   <string name="pref_followQueue_title">تشغيل مستمر</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">قطع اتصال سماعات الرأس أو البلوتوث</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">إعادة توصيل سماعات الرأس</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">إعادة توصيل البلوتوث</string>
   <string name="pref_mobileUpdate_title">التحديث على شبكة الجوال</string>
   <string name="pref_mobileUpdate_sum">حدد ما يجب السماح به أثناء الاتصال على شبكة الجوال</string>
   <string name="pref_mobileUpdate_refresh">تحديث البودكاست</string>
@@ -407,21 +396,16 @@
   <string name="pref_nav_drawer_feed_order_sum">غير ترتيب إشتراكاتك</string>
   <string name="pref_automatic_download_title">تنزيل تلقائي</string>
   <string name="pref_automatic_download_on_battery_title">التنزيل عند عدم الشحن الجهاز</string>
-  <string name="pref_automatic_download_on_battery_sum">السماح بالتنزيل التلقائي عندما لا يتم شحن البطارية</string>
   <string name="pref_parallel_downloads_title">التنزيلات المتوازية</string>
   <string name="pref_episode_cache_title">تخزين الحلقات</string>
-  <string name="pref_episode_cache_summary">العدد الإجمالي للحلقات التي تم تنزيلها والمخزنة مؤقتًا على الجهاز. سيتم تعليق التنزيل التلقائي إذا تم الوصول إلى هذا الرقم.</string>
   <string name="pref_episode_cover_title">استخدم صورة غلاف الحلقة</string>
-  <string name="pref_episode_cover_summary">استخدم الغلاف المخصص للحلقة في القوائم إن وجد. إذا لم يتم تحديد هذا الاختيار ، فسيستخدم التطبيق صورة غلاف البودكاست.</string>
   <string name="pref_show_remain_time_title">أظهر الوقت المتبقي</string>
-  <string name="pref_show_remain_time_summary">أعرض الوقت المتبقي من الحلقات عند اختيارها. إذا لم يتم اختيارها ، اعرض المدة الإجمالية للحلقات.</string>
   <string name="pref_theme_title_use_system">استخدم نمط نظام التشغيل</string>
   <string name="pref_theme_title_light">فاتح</string>
   <string name="pref_theme_title_dark">داكن</string>
   <string name="pref_theme_title_trueblack">اسود (ِلأجهزة AMOLED)</string>
   <string name="pref_episode_cache_unlimited">غير محدود</string>
   <string name="pref_gpodnet_setlogin_information_title">تغيير بيانات تسجيل الدخول</string>
-  <string name="pref_gpodnet_setlogin_information_sum">قم بتغيير بيانات تسجيل الدخول لحساب gpodder.net الخاص بك.</string>
   <string name="pref_feed_skip">تخطي تلقائي</string>
   <string name="pref_feed_skip_sum">تخطى المقدمة والمؤخرة</string>
   <string name="pref_feed_skip_ending">تخطى الآخر</string>
@@ -431,15 +415,11 @@
   <string name="pref_playback_time_respects_speed_title">عدل بيانات الوسائط مع سرعة التشغيل</string>
   <string name="pref_playback_time_respects_speed_sum">الوقت المنقضي والمتبقي يتناسب مع سرع التشغيل</string>
   <string name="pref_fast_forward">وقت التخطي السريع</string>
-  <string name="pref_fast_forward_sum">قم بتخصيص عدد الثواني للانتقال إلى الأمام عند النقر فوق زر التقديم السريع</string>
   <string name="pref_rewind">وقت التخطى للخلف</string>
-  <string name="pref_rewind_sum">قم بتخصيص عدد الثواني للانتقال للخلف عند النقر فوق زر الإرجاع</string>
   <string name="pref_expandNotify_title">أولوية عالية للإشعار</string>
-  <string name="pref_expandNotify_sum">هذه عادة توسع الإشعار ليظهر أزرار التشغيل.</string>
   <string name="pref_persistNotify_title">تحكم التشغيل ظاهر دوما</string>
   <string name="pref_persistNotify_sum">أبقي تحكم التشغيل في الإشعارات وشاشة القفل عند التوقف.</string>
   <string name="pref_compact_notification_buttons_title">تعيين أزرار الإشعار المضغوط</string>
-  <string name="pref_compact_notification_buttons_sum">غير أزرار التشغيل عند إزالة الإشعار. زري تشغيل/إيقاف سيكونا دوما ظاهران.</string>
   <string name="pref_compact_notification_buttons_dialog_title">حدد كحد أقصى %1$d عنصر</string>
   <string name="pref_compact_notification_buttons_dialog_error">بإمكانك إختيار بحد أقصى %1$dعنصر</string>
   <string name="pref_lockscreen_background_title">تعيين خلفية شاشة القفل</string>
@@ -453,13 +433,10 @@
     <string name="copy_to_clipboard">إنسخ لذاكرة القصاصات</string>
   <string name="copied_to_clipboard">تم النسخ لذاكرة القصاصات</string>
     <string name="pref_media_player_message">حدد مشغل الوسائط الذي تريد استخدامه لتشغيل الملفات</string>
-  <string name="pref_current_value">القيمة الحالية: %1$s</string>
   <string name="pref_proxy_title">خادم بروكسى</string>
-  <string name="pref_proxy_sum">حدد خادم وكيل</string>
   <string name="pref_no_browser_found">لم يتم العثور على متصفح ويب.</string>
     <string name="pref_skip_silence_title">تخطي الصمت في الصوت</string>
   <string name="pref_back_button_behavior_title">سلوك زر الرجوع</string>
-  <string name="pref_back_button_behavior_sum">تغيير سلوك زر الرجوع</string>
   <string name="back_button_default">إفتراضي</string>
   <string name="back_button_open_drawer">أفتح درج التنقل</string>
   <string name="back_button_double_tap">النقر مرتين للخروج</string>
@@ -477,7 +454,6 @@
   <string name="privacy_policy">سياسة الخصوصية</string>
   <!--Search-->
   <string name="search_status_no_results">لم يتم العثور على نتائج</string>
-  <string name="type_to_search">اكتب شيئاً للبحث</string>
   <string name="search_label">البحث</string>
   <string name="no_results_for_query">لا توجد نتائج لـ\"%1$s\"</string>
   <!--Synchronization-->
@@ -492,7 +468,6 @@
   <string name="opml_export_summary">نقل إشتراكاتك لبرنامج بوكاست آخر</string>
   <string name="opml_import_summary">إستيراد اشتراكاتك من برنامج آخر</string>
   <string name="database_export_summary">نقل الاشتراكات والحلقات المسموعة ولائحة الإستماع لـ Yagi على جهاز آخر</string>
-  <string name="database_import_summary">استوراد قاعدة بيانات Yagi من جهاز آخر</string>
   <string name="opml_import_label">استيراد (OPML)</string>
   <string name="opml_add_podcast_label">استورد قائمة بودكاستات (OPML)</string>
   <string name="opml_reader_error">حدث خطأ أثناء قراءة مستند OPML:</string>
@@ -575,7 +550,6 @@
     <string name="choose_data_directory_available_space">%1$sمن %2$sفاضي  </string>
   <string name="pref_pausePlaybackForFocusLoss_sum">توقف التشغيل بدل اخفات الصوت عندما برنامج يشغل صوت</string>
   <string name="pref_pausePlaybackForFocusLoss_title">توقف للمقاطعات</string>
-  <string name="pref_resumeAfterCall_sum">واصل التشغيل عندما تنتهى مكالمة هاتفية</string>
   <string name="pref_resumeAfterCall_title">استكمل التشغيل بعد المكالمة</string>
   <!--Online feed view-->
   <string name="subscribe_label">أشترك</string>
@@ -601,12 +575,10 @@
   <string name="feed_folders_include_root">عرض في القائمة الرئيسية</string>
   <string name="auto_download_settings_label">إعدادات التنزيل التلقائي</string>
   <string name="episode_filters_label">مصفى الحلقات</string>
-  <string name="episode_filters_description">قائمة الكلمات المستخدمة لتحديد ما إذا كان يجب تضمين حلقة أو استبعادها عند التنزيل التلقائي</string>
   <string name="episode_filters_include">تضمين</string>
   <string name="episode_filters_exclude">استبعاد</string>
   <string name="episode_filters_hint">كلمة واحدة  \ "كلمات متعددة \"</string>
   <string name="keep_updated">محدث بإستمرار</string>
-  <string name="keep_updated_summary">قم بإضافة هذا البودكاست عند تحديث (أو التحديث التلقائي) جميع ملفات البودكاستات</string>
   <string name="auto_download_disabled_globally">التنزيل التلقائي معطل في الإعدادات الرئيسية لـ Yagi</string>
     <string name="statistics_space_used">المساحة المستخدمة:</string>
   <string name="statistics_view_all">عرض لجميع البودكاستات »</string>
@@ -668,19 +640,12 @@
   <string name="notification_group_errors">أخطاء</string>
   <string name="notification_group_news">الأخبار</string>
   <string name="notification_channel_user_action">مطلوب اتخاذ إجراء</string>
-  <string name="notification_channel_user_action_description">يظهر إذا كان الإجراء المطلوب منك ، على سبيل المثال إذا كنت بحاجة إلى إدخال كلمة مرور.</string>
   <string name="notification_channel_downloading">تحميل</string>
-  <string name="notification_channel_downloading_description">يظهر عندما يكون التنزيل يحدث.</string>
   <string name="notification_channel_playing">يشغل حاليا</string>
-  <string name="notification_channel_playing_description">تسمح بتحكم التشغيل. هذا الاشعار الرئيسي الذي تراه عند تشغيل البودكاست.</string>
   <string name="notification_channel_download_error">التنزيل فشل</string>
-  <string name="notification_channel_download_error_description">يظهر عند فشل التنزيل أو تحديث القناة.</string>
   <string name="notification_channel_sync_error">فشلت المزامنة</string>
-  <string name="notification_channel_sync_error_description">أظهر عندما تفشل مزامنة gpodder.</string>
   <string name="notification_channel_auto_download">اكتمل التنزيل التلقائي</string>
-  <string name="notification_channel_episode_auto_download">تظهر عندما يتم تنزيل الحلقات تلقائيًا.</string>
   <string name="notification_channel_new_episode">حلقة جديدة</string>
-  <string name="notification_channel_new_episode_description">تظهر عند العثور على حلقة جديدة من بودكاست ، حيث يتم تمكين الإشعارات</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">تم تحديث الإعداد بنجاح.</string>

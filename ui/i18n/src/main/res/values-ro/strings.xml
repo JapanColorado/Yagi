@@ -80,7 +80,6 @@
   <string name="auto_download_label">Include în descărcările automate</string>
   <string name="auto_delete_label">Șterge epidosul automat</string>
   <string name="feed_volume_reduction">Reducerea volumului</string>
-  <string name="feed_volume_reduction_summary">Micșorează volumul pentru episoadele din acest podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Oprește</string>
   <string name="feed_volume_reduction_light">Lumină</string>
   <string name="feed_volume_reduction_heavy">Greu</string>
@@ -114,7 +113,6 @@
   </plurals>
   <string name="loading_more">Se încarcă...</string>
   <string name="episode_notification">Notificări episoade</string>
-  <string name="episode_notification_summary">Arată notificări când un nou episod este disponibil.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s are un episod nou</item>
     <item quantity="few">%2$s are episoade noi</item>
@@ -325,28 +323,22 @@
   <string name="media_player">Media player</string>
   <string name="pref_episode_cleanup_title">Curăță episodul</string>
   <string name="pref_episode_cleanup_summary">Episoadele care ar trebui să fie șterse dacă Descărcările Automate necesită spațiu de stocare</string>
-  <string name="pref_pauseOnDisconnect_sum">Opriți redarea când căștile sau bluetooth sunt deconectate</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Continuați redarea cănd căștile sunt conectate</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Continuați redarea cănd conexiunea bluetooth este stabilită</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Opriți redarea când căștile sau bluetooth sunt deconectate</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Continuați redarea cănd căștile sunt conectate</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Continuați redarea cănd conexiunea bluetooth este stabilită</string>
   <string name="pref_hardware_forward_button_title">Buton înainte</string>
-  <string name="pref_hardware_forward_button_summary">Personalizați comportamentul butonului înainte</string>
   <string name="pref_hardware_previous_button_title">Butonul din urmă</string>
-  <string name="pref_hardware_previous_button_summary">Personalizați comportamentul butonului din urmă</string>
   <string name="button_action_fast_forward">Repede înainte</string>
   <string name="button_action_rewind">Derulează înapoi</string>
   <string name="button_action_skip_episode">Sari peste episod</string>
   <string name="button_action_restart_episode">Repornește episodul</string>
   <string name="pref_auto_delete_sum">Sterge episodul când redarea este completă</string>
   <string name="pref_auto_delete_title">Ștergere automată</string>
-  <string name="pref_smart_mark_as_played_sum">Marchează episoadele ca redate chiar dacă un anumit număr de secunde din episod au rămas</string>
   <string name="pref_smart_mark_as_played_title">Mrchează inteligent ca fiind redate</string>
-  <string name="pref_skip_keeps_episodes_sum">Păstrează episoade când acestea sunt sărite</string>
   <string name="pref_skip_keeps_episodes_title">Păstrează episoadele sărite</string>
-  <string name="pref_favorite_keeps_episodes_sum">Păstrează episoadele când sunt marcate ca Favorite</string>
   <string name="pref_favorite_keeps_episodes_title">Păstrează episoadele favorite</string>
   <string name="playback_pref">Ascultare</string>
   <string name="feed_refresh_title">Reîmprospătează podcasturile</string>
-  <string name="feed_refresh_sum">Specifică un anumit interval sau un timp specific pentru a căuta episoade noi automat</string>
   <string name="feed_refresh_interval">Interval</string>
   <string name="feed_refresh_time">Timp</string>
   <string name="feed_refresh_never">Nicio data</string>
@@ -357,9 +349,6 @@
     <item quantity="other">La fiecare%dde ore</item>
   </plurals>
   <string name="pref_followQueue_title">Ascultare continuă</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Căștile sau Bluetooth sunt deconectate</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Căștile reconectate</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Reconectare Bluetooth</string>
   <string name="pref_mobileUpdate_title">Actualizări mobile</string>
   <string name="pref_mobileUpdate_sum">Selectează ce ar trebui să fie permis să folosească conexiunea de date mobile</string>
   <string name="pref_mobileUpdate_refresh">Reîmprospătare podcast</string>
@@ -374,14 +363,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Schimbă ordinea abonamentelor</string>
   <string name="pref_automatic_download_title">Descărcare automată</string>
   <string name="pref_automatic_download_on_battery_title">Descarcă când nu se incarcă</string>
-  <string name="pref_automatic_download_on_battery_sum">Permite descărcările automate când bateria nu se încarcă</string>
   <string name="pref_parallel_downloads_title">Descărcări paralele</string>
   <string name="pref_episode_cache_title">Cache de episoade</string>
-  <string name="pref_episode_cache_summary">Numărul total de episoade descărcate pe dispozitiv. Dacă acest număr va fii atins atunci descărcările automate vor fii oprite.</string>
   <string name="pref_episode_cover_title">Folosiți coperta episodului</string>
-  <string name="pref_episode_cover_summary">Folosiți coperta specifică episodului în liste când acesta este disponibilă.Dacă opțiunea nu este activată, aplicația va folosi întodeauna coperta podcastului.</string>
   <string name="pref_show_remain_time_title">Arată timpul rămas</string>
-  <string name="pref_show_remain_time_summary">Arată numărul de episoade rămase dacă opțiunea este activată. Dacă opțiunea este dezactivată arată durata totală a episoadelor.</string>
   <string name="pref_theme_title_use_system">Folosește tema sistemului</string>
   <string name="pref_theme_title_light">Deschis</string>
   <string name="pref_theme_title_dark">Întunecat</string>
@@ -390,15 +375,11 @@
   <string name="synchronization_logout">Deconectare</string>
   <string name="pref_synchronization_logout_toast">Deconectarea a reușit</string>
   <string name="pref_gpodnet_setlogin_information_title">Schimbă informațiile de autentificare</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Schimbă informațiile de autentificare pentru contul tău gpodder.net.</string>
   <string name="synchronization_sync_changes_title">Sincronizează acum</string>
   <string name="synchronization_full_sync_title">Forțează sincronizarea completă</string>
   <string name="synchronization_login_status"><![CDATA[Conectat ca <i>%1$s</i> pe <i>%2$s</i>. <br/><br/>Puteți să vă alegeți furnizorul de sincronizare din nou, după ce v-ați deconectat]]></string>
-  <string name="synchronization_summary_unchoosen">Puteți alege dintre furnizori multipli pentru a vă sincroniza abonamentele dumneavoastră și starea episoadelor</string>
     <string name="synchronization_nextcloud_authenticate_browser">Oferă acces folosint web browserul deschis și întorcețivă la Yagi.</string>
   <string name="synchronization_choose_title">Alege furnizorul de sincronizare</string>
-  <string name="synchronization_force_sync_summary">Resincronizează toate abonamentele și starea episoadelor</string>
-  <string name="synchronization_sync_summary">Sincronizează schimbările abonamentelor și starea episoadelor </string>
   <string name="dialog_choose_sync_service_title">Alege furnizorul de sincronizare</string>
   <string name="pref_feed_skip">Ignorare automată</string>
   <string name="pref_feed_skip_sum">Sari peste introducere și genericul de final.</string>
@@ -409,15 +390,11 @@
   <string name="pref_playback_time_respects_speed_title">Ajustarea informațiilor media la viteza de redare</string>
   <string name="pref_playback_time_respects_speed_sum">Pozitiile afișate și durata sunt adaptate la viteza de redare</string>
   <string name="pref_fast_forward">Timp sărit pentru funcția repede înainte</string>
-  <string name="pref_fast_forward_sum">Personalizați numarul de secunde de sărit înainte când butonul de repede înainte este folosit</string>
   <string name="pref_rewind">Timp sărit în timpul derulării</string>
-  <string name="pref_rewind_sum">Personalizați numarul de secunde de sărit înapoi când butonul derulare inapoi este folosit</string>
   <string name="pref_expandNotify_title">Notificări alerte importante</string>
-  <string name="pref_expandNotify_sum">Această funcție extinde alertele pentru a arăta butoanele de control media.</string>
   <string name="pref_persistNotify_title">Control media persistent</string>
   <string name="pref_persistNotify_sum">Păstrați notificările și ecranul de blocare când redarea este oprită.</string>
   <string name="pref_compact_notification_buttons_title">Setează butonul de notificări compact</string>
-  <string name="pref_compact_notification_buttons_sum">Schimbă butonul de redare când notificările sunt restrânse. Butonul de start/pauzâ este mereu inclus.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Selectează un număr de %1$d de obiecte.</string>
   <string name="pref_compact_notification_buttons_dialog_error">Puteți selecta numai un număr maxim de %1$d Obiecte.</string>
   <string name="pref_lockscreen_background_title">Setați fundalul pentru ecranul de blocare </string>
@@ -431,13 +408,10 @@
     <string name="copy_to_clipboard">Copiază</string>
   <string name="copied_to_clipboard">Copiat în clipboard</string>
     <string name="pref_media_player_message">Selectează ce player media va fii folosit pentru a reda fișiere</string>
-  <string name="pref_current_value">aloarea curentă: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Setează un proxy de rețea</string>
   <string name="pref_no_browser_found">Nu a fost găsit niciun web browser.</string>
     <string name="pref_skip_silence_title">Sari peste liniște în fișierul audio</string>
   <string name="pref_back_button_behavior_title">Comportamentul butonului \"înapoi\"</string>
-  <string name="pref_back_button_behavior_sum">Schimbă comportamentul butonului \"înapoi\"</string>
   <string name="back_button_default">Prestabilit</string>
   <string name="back_button_open_drawer">Deschide sertarul de navigație</string>
   <string name="back_button_double_tap">Atinge de două ori pentru a ieși</string>
@@ -456,7 +430,6 @@
   <string name="privacy_policy">Politică de confidențialitate</string>
   <!--Search-->
   <string name="search_status_no_results">Nu s-a găsit nici un rezultat</string>
-  <string name="type_to_search">Introdu o întrebare pentru a începe căutarea </string>
   <string name="search_label">Caută</string>
   <string name="no_results_for_query">Nu au fost găsite rezultate pentru \"%1$s\"</string>
   <!--Synchronization-->
@@ -472,7 +445,6 @@
   <string name="opml_export_summary">Transferă abonamentele tale către o alta aplicație</string>
   <string name="opml_import_summary">Importă abonamentele tale din altă aplicație de podcasturi</string>
   <string name="database_export_summary">Transferă abonamentele, episoadele redate și coada de redare către Yagi de pe alt dispozitiv</string>
-  <string name="database_import_summary">Importă baza de date Yagi din alt dispozitiv</string>
   <string name="opml_import_label">OPML import</string>
   <string name="opml_add_podcast_label">Importă lista de podcasturi (OPML)</string>
   <string name="opml_reader_error">A apărut o eroare în timpul citirii fișierului OPML:</string>
@@ -546,7 +518,6 @@
     <string name="choose_data_directory_available_space">%1$s din %2$s libere</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Oprește redarea în locul micșorării volumului când o altă aplicație dorește sa redea sunete</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pauză pentru întreruperi</string>
-  <string name="pref_resumeAfterCall_sum">Reporneste redare după ce un apel se termină</string>
   <string name="pref_resumeAfterCall_title">Repornește după apel</string>
   <!--Online feed view-->
   <string name="subscribe_label">Abonează-te</string>
@@ -571,17 +542,14 @@
   <string name="authentication_label">Autentificare</string>
   <string name="authentication_descr">Schimbăți numele si parola pentru acest podcast și episoadele sale,</string>
   <string name="feed_tags_label">Etichete</string>
-  <string name="feed_tags_summary">Schimbă etichetele acestui podcast pentru a putea organiza abonamentele dumneavoastră</string>
   <string name="feed_folders_include_root">Arată în lista principală</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} Doar etichetele comune din toate abonamentele selectate sunt arătate. Alte etichete rămân neafectate.</string>
   <string name="auto_download_settings_label">Descarcă automat setările</string>
   <string name="episode_filters_label">Filtru setări</string>
-  <string name="episode_filters_description">Listă de termeni folosită pentru a decide dacă un episod va fi sau nu inclus când descărcarea automată este pornită</string>
   <string name="episode_filters_include">Include</string>
   <string name="episode_filters_exclude">Exclude</string>
   <string name="episode_filters_hint">Un singur cuvânt \"Cuvinte multiple\"</string>
   <string name="keep_updated">Menține actualizat</string>
-  <string name="keep_updated_summary">Include acest podcast când reîmprospătarea automată a podcasturilor este pornită</string>
   <string name="auto_download_disabled_globally">Descărcarea automată este oprită în setările generale ale Yagi</string>
   <string name="statistics_space_used">Spațiu folosit:</string>
     <string name="statistics_view_all">Vizualizare a tuturor podcasturilor »</string>
@@ -647,19 +615,12 @@
   <string name="notification_group_errors">Erori</string>
   <string name="notification_group_news">Știri</string>
   <string name="notification_channel_user_action">Acțiuni necesare</string>
-  <string name="notification_channel_user_action_description">Se indică daca este necesară o acțiune din partea ta, de exemplu dacă ai nevoie să introduci o parolă.</string>
   <string name="notification_channel_downloading">Se descarcă</string>
-  <string name="notification_channel_downloading_description">Se arată în timpul descărcării.</string>
   <string name="notification_channel_playing">Se redă acum</string>
-  <string name="notification_channel_playing_description">Permite controlul redării. Aceasta este notificarea principală afișată în timpul redării unui podcast.</string>
   <string name="notification_channel_download_error">Descărcarea a eșuat</string>
-  <string name="notification_channel_download_error_description">Afișate când descărcarea sau reîmprospătarea fluxului de date a eșuat. </string>
   <string name="notification_channel_sync_error">Sincronizarea a eșuat</string>
-  <string name="notification_channel_sync_error_description">Indicată când sincronizarea cu gpodder eșuează</string>
   <string name="notification_channel_auto_download">Descărcările automate sunt complete</string>
-  <string name="notification_channel_episode_auto_download">Afișată când episoadele au fost descărcate automat.</string>
   <string name="notification_channel_new_episode">Episoade noi</string>
-  <string name="notification_channel_new_episode_description">Afișată când un episod nou a fost găsit, când notificările sunt pornite</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Setarea a fost actualizată cu succes</string>

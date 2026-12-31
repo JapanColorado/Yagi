@@ -9,7 +9,6 @@
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:key="keepUpdated"
         android:layout="@layout/list_item_view_switch"
-        android:summary="@string/keep_updated_summary"
         android:title="@string/keep_updated"
         app:icon="@drawable/ic_refresh" />
 
@@ -18,7 +17,6 @@
         android:dependency="keepUpdated"
         android:key="episodeNotification"
         android:layout="@layout/list_item_view_switch"
-        android:summary="@string/episode_notification_summary"
         android:title="@string/episode_notification"
         app:icon="@drawable/ic_notifications" />
 
@@ -33,7 +31,6 @@
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
         android:key="tags"
         android:layout="@layout/list_item_view_no_title"
-        android:summary="@string/feed_tags_summary"
         android:title="@string/feed_tags_label"
         app:icon="@drawable/ic_tag" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
@@ -78,7 +75,6 @@
             android:entryValues="@array/spnVolumeReductionValues"
             android:key="volumeReduction"
             android:layout="@layout/list_item_view"
-            android:summary="@string/feed_volume_reduction_summary"
             android:title="@string/feed_volume_reduction"
             app:icon="@drawable/ic_volume_down" />
 
@@ -97,7 +93,6 @@
             android:icon="@drawable/ic_filter"
             android:key="episodeFilter"
             android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/episode_filters_description"
             android:title="@string/episode_filters_label" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory

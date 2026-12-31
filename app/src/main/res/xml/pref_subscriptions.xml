@@ -8,7 +8,6 @@
         <dev.russell.yagi.fragment.pref.PodcastSearchEnginePreference
             android:key="pref_podcast_search_engine"
             android:layout="@layout/list_item_view"
-            android:summary="@string/pref_podcast_search_engine_sum"
             android:title="@string/pref_podcast_search_engine_title" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
@@ -18,7 +17,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="pref_auto_refresh_interval"
             android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/feed_refresh_sum"
             android:title="@string/feed_refresh_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
@@ -36,7 +34,6 @@
             android:entryValues="@array/nav_drawer_feed_counter_values"
             android:key="pref_feed_counts"
             android:layout="@layout/list_item_view"
-            android:summary="@string/pref_nav_drawer_episodes_counter_sum"
             android:title="@string/pref_nav_drawer_episodes_counter_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"

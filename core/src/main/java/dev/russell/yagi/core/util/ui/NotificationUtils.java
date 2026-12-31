@@ -47,7 +47,6 @@ public class NotificationUtils {
         return new NotificationChannelCompat.Builder(
                         CHANNEL_ID_USER_ACTION, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(c.getString(R.string.notification_channel_user_action))
-                .setDescription(c.getString(R.string.notification_channel_user_action_description))
                 .setGroup(GROUP_ID_ERRORS)
                 .build();
     }
@@ -56,7 +55,6 @@ public class NotificationUtils {
         return new NotificationChannelCompat.Builder(
                         CHANNEL_ID_DOWNLOADING, NotificationManagerCompat.IMPORTANCE_LOW)
                 .setName(c.getString(R.string.notification_channel_downloading))
-                .setDescription(c.getString(R.string.notification_channel_downloading_description))
                 .setShowBadge(false)
                 .build();
     }
@@ -65,7 +63,6 @@ public class NotificationUtils {
         return new NotificationChannelCompat.Builder(
                         CHANNEL_ID_PLAYING, NotificationManagerCompat.IMPORTANCE_LOW)
                 .setName(c.getString(R.string.notification_channel_playing))
-                .setDescription(c.getString(R.string.notification_channel_playing_description))
                 .setShowBadge(false)
                 .build();
     }
@@ -74,7 +71,6 @@ public class NotificationUtils {
         final NotificationChannelCompat.Builder notificationChannel = new NotificationChannelCompat.Builder(
                         CHANNEL_ID_DOWNLOAD_ERROR, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(c.getString(R.string.notification_channel_download_error))
-                .setDescription(c.getString(R.string.notification_channel_download_error_description))
                 .setGroup(GROUP_ID_ERRORS);
 
         if (!Prefs.getShowDownloadReportRaw()) {
@@ -88,7 +84,6 @@ public class NotificationUtils {
         final NotificationChannelCompat.Builder notificationChannel = new NotificationChannelCompat.Builder(
                         CHANNEL_ID_SYNC_ERROR, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(c.getString(R.string.notification_channel_sync_error))
-                .setDescription(c.getString(R.string.notification_channel_sync_error_description))
                 .setGroup(GROUP_ID_ERRORS);
 
         if (!Prefs.getGpodnetNotificationsEnabledRaw()) {
@@ -102,7 +97,6 @@ public class NotificationUtils {
         final NotificationChannelCompat.Builder notificationChannel = new NotificationChannelCompat.Builder(
                         CHANNEL_ID_AUTO_DOWNLOAD, NotificationManagerCompat.IMPORTANCE_NONE)
                 .setName(c.getString(R.string.notification_channel_auto_download))
-                .setDescription(c.getString(R.string.notification_channel_episode_auto_download))
                 .setGroup(GROUP_ID_NEWS);
 
         if (Prefs.getShowAutoDownloadReportRaw()) {
@@ -116,7 +110,6 @@ public class NotificationUtils {
         return new NotificationChannelCompat.Builder(
                         CHANNEL_ID_EPISODE_NOTIFICATIONS, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                 .setName(c.getString(R.string.notification_channel_new_episode))
-                .setDescription(c.getString(R.string.notification_channel_new_episode_description))
                 .setGroup(GROUP_ID_NEWS)
                 .build();
     }

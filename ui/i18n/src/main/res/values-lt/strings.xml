@@ -80,7 +80,6 @@
   <string name="auto_download_label">Įtraukti į automatinius atsiuntimus</string>
   <string name="auto_delete_label">Automatiškai trinti epizodus</string>
   <string name="feed_volume_reduction">Garsio mažinimas</string>
-  <string name="feed_volume_reduction_summary">Sumažinti garsį šios tinklalaidės epizodams: %1$s</string>
   <string name="feed_volume_reduction_off">Išjungta</string>
   <string name="feed_volume_reduction_light">Švelniai</string>
   <string name="feed_volume_reduction_heavy">Gausiai</string>
@@ -118,7 +117,6 @@
   </plurals>
   <string name="loading_more">Įkeliama daugiau...</string>
   <string name="episode_notification">Epizodų pranešimai</string>
-  <string name="episode_notification_summary">Rodyti pranešimą, kai išleidžiamas naujas epizodas.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s yra naujas epizodas</item>
     <item quantity="few">%2$s yra %1$d nauji epizodai</item>
@@ -339,28 +337,22 @@
   <string name="media_player">Medijos grotuvas</string>
   <string name="pref_episode_cleanup_title">Epizodų valymas</string>
   <string name="pref_episode_cleanup_summary">Epizodai, kurie gali būti ištrinti automatinio atsiuntimo metu pritrūkus laisvos vietos naujiems epizodams </string>
-  <string name="pref_pauseOnDisconnect_sum">Pristabdyti atkūrimą, kai atjungiamos ausinės ar „Bluetooth“</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Pratęsti atkūrimą, kai ausinės pakartotinai prijungiamos</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Pratęsti atkūrimą, kai pakartotinai prisijungiama prie „Bluetooth“</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Pristabdyti atkūrimą, kai atjungiamos ausinės ar „Bluetooth“</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Pratęsti atkūrimą, kai ausinės pakartotinai prijungiamos</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Pratęsti atkūrimą, kai pakartotinai prisijungiama prie „Bluetooth“</string>
   <string name="pref_hardware_forward_button_title">Mygtukas „pirmyn“</string>
-  <string name="pref_hardware_forward_button_summary">Derinkite mygtuko „pirmyn“ elgseną</string>
   <string name="pref_hardware_previous_button_title">Mygtukas „ankstesnis“</string>
-  <string name="pref_hardware_previous_button_summary">Derinkite mygtuko „ankstesnis“ elgseną</string>
   <string name="button_action_fast_forward">Persukti į priekį</string>
   <string name="button_action_rewind">Atsukti</string>
   <string name="button_action_skip_episode">Praleisti epizodą</string>
   <string name="button_action_restart_episode">Paleisti epizodą iš naujo</string>
   <string name="pref_auto_delete_sum">Ištrinti epizodą pasibaigus atkūrimui</string>
   <string name="pref_auto_delete_title">Automatinis ištrynimas</string>
-  <string name="pref_smart_mark_as_played_sum">Žymėti epizodus kaip perklausytus iki pilnos perklausos likus nurodytam sekundžių kiekiui.</string>
   <string name="pref_smart_mark_as_played_title">Išmanus perklausų žymėjimas</string>
-  <string name="pref_skip_keeps_episodes_sum">Palikti epizodus, kai šie praleidžiami</string>
   <string name="pref_skip_keeps_episodes_title">Palikti praleistus epizodus</string>
-  <string name="pref_favorite_keeps_episodes_sum">Palikti epizodus, kurie yra pažymėti kaip mėgstami</string>
   <string name="pref_favorite_keeps_episodes_title">Palikti mėgstamus epizodus</string>
   <string name="playback_pref">Atkūrimas</string>
   <string name="feed_refresh_title">Tinklalaidžių atnaujinimas</string>
-  <string name="feed_refresh_sum">Nurodykite intervalą ar tikslų laiką, kada bus automatiškai ieškoma naujų epizodų</string>
   <string name="feed_refresh_interval">Intervalas</string>
   <string name="feed_refresh_time">Laikas</string>
   <string name="feed_refresh_never">Niekada</string>
@@ -372,9 +364,6 @@
     <item quantity="other">Kas %d valandų</item>
   </plurals>
   <string name="pref_followQueue_title">Nenutrūkstamas atkūrimas</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Atjungiamos ausinės ar „Bluetooth“</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Pakartotinai prijungus ausines</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Pakartotinai prisijungus prie „Bluetooth“</string>
   <string name="pref_mobileUpdate_title">Atnaujinimai mobiliuoju internetu</string>
   <string name="pref_mobileUpdate_sum">Pasirinkite, kas bus leidžiama naudojantis mobiliuoju internetu</string>
   <string name="pref_mobileUpdate_refresh">Tinklalaidžių atnaujinimas</string>
@@ -389,14 +378,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Keiskite prenumeratų tvarką</string>
   <string name="pref_automatic_download_title">Automatinis atsiuntimas</string>
   <string name="pref_automatic_download_on_battery_title">Atsiuntimas ne įkrovimo metu</string>
-  <string name="pref_automatic_download_on_battery_sum">Leisti automatinį atsiuntimą kai baterija nėra įkraunama</string>
   <string name="pref_parallel_downloads_title">Lygiagretūs atsiuntimai</string>
   <string name="pref_episode_cache_title">Epizodų podėlis</string>
-  <string name="pref_episode_cache_summary">Bendras podėlyje atsiųstų epizodų skaičius šiame įrenginyje. Pasiekus šį skaičių automatinis atsiuntimas bus pristabdytas.</string>
   <string name="pref_episode_cover_title">Naudoti epizodo viršelį</string>
-  <string name="pref_episode_cover_summary">Naudoti epizodo viršelį, kai prieinama. Nepažymėjus, programėlė visada naudos tinklalaidės viršelio paveikslėlį.</string>
   <string name="pref_show_remain_time_title">Rodyti likusį laiką</string>
-  <string name="pref_show_remain_time_summary">Kai pažymėta, atvaizduojamas likęs epizodų laikas. Jei nepažymėta, atvaizduojama bendra epizodų trukmė.</string>
   <string name="pref_theme_title_use_system">Naudoti sistemos temą</string>
   <string name="pref_theme_title_light">Šviesi</string>
   <string name="pref_theme_title_dark">Tamsi</string>
@@ -405,15 +390,11 @@
   <string name="synchronization_logout">Atsijungti</string>
   <string name="pref_synchronization_logout_toast">Sėkmingai atsijungta</string>
   <string name="pref_gpodnet_setlogin_information_title">Keisti prisijungimo duomenis</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Keisti prisijungimo prie „gpodder.net“ paskyros duomenis.</string>
   <string name="synchronization_sync_changes_title">Sinchronizuoti dabar</string>
   <string name="synchronization_full_sync_title">Priverstinis pilnas sinchronizavimas</string>
   <string name="synchronization_login_status"><![CDATA[Prisijungta kaip <i>%1$s</i> <i>%2$s</i> serveryje. <br/><br/>Atsijungę vėl galėsite pasirinkti sinchronizavimo teikėją]]></string>
-  <string name="synchronization_summary_unchoosen">Galite pasirinkti iš keleto teikėjų prenumeratų ir epizodų atkūrimo būsenai sinchronizuoti</string>
     <string name="synchronization_nextcloud_authenticate_browser">Suteikite prieigą atsivėrusioje interneto naršyklėje ir sugrįžkite į „Yagi“.</string>
   <string name="synchronization_choose_title">Pasirinkite sinchronizavimo teikėją</string>
-  <string name="synchronization_force_sync_summary">Sinchronizuoti visų prenumeratų ir epizodų būsenas iš naujo</string>
-  <string name="synchronization_sync_summary">Sinchronizuoti prenumeratų ir epizodų būsenų pokyčius</string>
   <string name="dialog_choose_sync_service_title">Pasirinkite sinchronizavimo teikėją</string>
   <string name="pref_feed_skip">Automatinis praleidimas</string>
   <string name="pref_feed_skip_sum">Praleisti įvadą ir pabaigos žodį.</string>
@@ -424,15 +405,11 @@
   <string name="pref_playback_time_respects_speed_title">Derinti medijos informaciją pagal atkūrimo spartą</string>
   <string name="pref_playback_time_respects_speed_sum">Atvaizduojama pozicija ir trukmė yra pritakyta prie atkūrimo spartos</string>
   <string name="pref_fast_forward">Persukimo į priekį trukmė</string>
-  <string name="pref_fast_forward_sum">Derinkite, per kiek sekundžių šoktelėti į priekį kai paspaudžiamas persukimo į priekį mygtukas</string>
   <string name="pref_rewind">Atsukimo atgal trukmė</string>
-  <string name="pref_rewind_sum">Derinkite, per kiek sekundžių šoktelėti atgal kai paspaudžiamas atsukimo atgal mygtukas</string>
   <string name="pref_expandNotify_title">Aukštas pranešimų prioritetas</string>
-  <string name="pref_expandNotify_sum">Tai dažniausiai išskleidžia pranešimą, kad būtų rodomi atkūrimo valdymo mygtukai.</string>
   <string name="pref_persistNotify_title">Pastovūs atkūrimo valdikliai</string>
   <string name="pref_persistNotify_sum">Pristabdžius atkūrimą palikti valdiklius ekrano užrakte bei programų pranešimuose. </string>
   <string name="pref_compact_notification_buttons_title">Nustatyti glaustus pranešimus mygtukus</string>
-  <string name="pref_compact_notification_buttons_sum">Keisti atkūrimo valdymo mygtukus, matomus, kai pranešimas yra suskleistas. Atkūrimo/pristabdymo mygtukas matomas visada.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Pasirinkite daugiausiai %1$d elementus</string>
   <string name="pref_compact_notification_buttons_dialog_error">Galite pasirinkti daugiausiai %1$d elementus.</string>
   <string name="pref_lockscreen_background_title">Nustatyti ekrano užrakto foną</string>
@@ -446,13 +423,10 @@
     <string name="copy_to_clipboard">Kopijuoti į iškarpinę</string>
   <string name="copied_to_clipboard">Nukopijuotas į iškarpinę</string>
     <string name="pref_media_player_message">Pasirinkite medijos grotuvą, kuris bus naudojamas atkūrimui</string>
-  <string name="pref_current_value">Dabartinė reikšmė: %1$s</string>
   <string name="pref_proxy_title">Įgaliotasis serveris</string>
-  <string name="pref_proxy_sum">Nustatyti įgaliotąjį tinklo serverį</string>
   <string name="pref_no_browser_found">Nerasta jokia interneto naršyklė.</string>
     <string name="pref_skip_silence_title">Praleisti tylą</string>
   <string name="pref_back_button_behavior_title">Grįžimo mygtuko elgsena</string>
-  <string name="pref_back_button_behavior_sum">Keisti grįžimo mygtuko elgseną.</string>
   <string name="back_button_default">Numatytoji</string>
   <string name="back_button_open_drawer">Atverti naršymo stalčių</string>
   <string name="back_button_double_tap">Palietus dukart - išeiti</string>
@@ -471,7 +445,6 @@
   <string name="privacy_policy">Privatumo politika</string>
   <!--Search-->
   <string name="search_status_no_results">Nieko nerasta</string>
-  <string name="type_to_search">Įveskite užklausą paieškai pradėti</string>
   <string name="search_label">Paieška</string>
   <string name="no_results_for_query">Rezultatų paieškai \"%1$s\" nėra.</string>
   <!--Synchronization-->
@@ -487,7 +460,6 @@
   <string name="opml_export_summary">Perkelti prenumeratas į kitą tinklalaidžių programėlę</string>
   <string name="opml_import_summary">Importuoti prenumeratas iš kitos tinklalaidžių programėlės</string>
   <string name="database_export_summary">Perkelti prenumeratas, perklausytus epizodus ir eilę į „Yagi“ kitame įrenginyje</string>
-  <string name="database_import_summary">Importuoti „Yagi“ duomenų bazę iš kito įrenginio</string>
   <string name="opml_import_label">OPML importas</string>
   <string name="opml_add_podcast_label">Importuoti tinklalaidžių sąrašą (OPML)</string>
   <string name="opml_reader_error">Skaitant OPML failą įvyko klaida:</string>
@@ -564,7 +536,6 @@
     <string name="choose_data_directory_available_space">%1$s iš %2$s laisva</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Kai kita programėlė nori atkurti garsus, pristabdyti atkūrimą vietoje garsio sumažinimo</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pristabdyti pertraukus</string>
-  <string name="pref_resumeAfterCall_sum">Pratęsti atkūrimą užbaigus pokalbį telefonu</string>
   <string name="pref_resumeAfterCall_title">Pratęsti po skambučio</string>
   <!--Online feed view-->
   <string name="subscribe_label">Prenumeruoti</string>
@@ -589,17 +560,14 @@
   <string name="authentication_label">Tapatumo nustatymas</string>
   <string name="authentication_descr">Keisti vartotojo vardą ir slaptažodį šiai tinklalaidei ir jos epizodams.</string>
   <string name="feed_tags_label">Žymės</string>
-  <string name="feed_tags_summary">Keisti tinklalaidės žymes, kad palengvinti prenumeratų tvarkymą</string>
   <string name="feed_folders_include_root">Rodyti pagrindiniame sąraše</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} Rodomos tik žymės, bendros visoms pažymėtoms prenumeratoms. Kitos žymės liks nepaveiktos.</string>
   <string name="auto_download_settings_label">Automatinio atsiuntimo nustatymai</string>
   <string name="episode_filters_label">Epizodų filtras</string>
-  <string name="episode_filters_description">Žodžių ar frazių sąrašas, kuriuo remiantis sprendžiama, ar epizodas turėtų būti įtrauktas ar išbrauktas iš automatiškai atsiunčiamų epizodų</string>
   <string name="episode_filters_include">Įtraukti</string>
   <string name="episode_filters_exclude">Išbraukti</string>
   <string name="episode_filters_hint">Pavieniai žodžiai \"frazės kabutėse\"</string>
   <string name="keep_updated">Pastoviai atnaujinti</string>
-  <string name="keep_updated_summary">Įtraukti šią tinklalaidę į (automatinį) visų tinklalaidžių atnaujinimą</string>
   <string name="auto_download_disabled_globally">Automatinis atsiuntimas išjungtas pagrindiniuose „Yagi“ nustatymuose</string>
   <string name="statistics_space_used">Naudojama disko vieta:</string>
     <string name="statistics_view_all">Žiūrėti visoms tinklalaidėms »</string>
@@ -665,19 +633,12 @@
   <string name="notification_group_errors">Klaidos</string>
   <string name="notification_group_news">Naujienos</string>
   <string name="notification_channel_user_action">Reikalingas veiksmas</string>
-  <string name="notification_channel_user_action_description">Rodomas, jei reikalingas jūsų veiksmas, pavyzdžiui, reikia įvesti slaptažodį.</string>
   <string name="notification_channel_downloading">Atsiunčiama</string>
-  <string name="notification_channel_downloading_description">Rodomas atsiuntimo metu.</string>
   <string name="notification_channel_playing">Šiuo metu atkuriama</string>
-  <string name="notification_channel_playing_description">Leidžia valdyti atkūrimą. Tai pagrindinis pranešimas matomas tinklalaidės atkūrimo metu.</string>
   <string name="notification_channel_download_error">Nepavykęs atsiuntimas</string>
-  <string name="notification_channel_download_error_description">Rodomas, kai atsiuntimas ar sklaidos kanalo atnaujinimas nepavyksta.</string>
   <string name="notification_channel_sync_error">Nepavykęs sinchronizavimas</string>
-  <string name="notification_channel_sync_error_description">Rodomas nepavykus sinchronizavimui su „gpodder“.</string>
   <string name="notification_channel_auto_download">Automatinis atsiuntimas užbaigtas</string>
-  <string name="notification_channel_episode_auto_download">Rodomas automatiškai atsiuntus epizodus.</string>
   <string name="notification_channel_new_episode">Naujas epizodas</string>
-  <string name="notification_channel_new_episode_description">Rodomas, kai randamas naujas prenumeratos, kuriai įjungti pranešimai, epizodas</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Nustatymas sėkmingai atnaujintas.</string>

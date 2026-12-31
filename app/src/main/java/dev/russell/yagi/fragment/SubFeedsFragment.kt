@@ -230,7 +230,6 @@ class SubFeedsFragment : Fragment(), Toolbar.OnMenuItemClickListener, OnSelectMo
         emptyView = EmptyViewHandler(context)
         emptyView.setIcon(R.drawable.ic_add_subscription)
         emptyView.setTitle(R.string.no_subscriptions_head_label)
-        emptyView.setMessage(R.string.no_subscriptions_label)
         // one action: the same menu as the "+" (discover, search, URL, device, OPML)
         emptyView.addAction(R.string.add_to_library, R.drawable.ic_add) { showAddMenu(it) }
         emptyView.attachToRecyclerView(subscriptionRecycler)

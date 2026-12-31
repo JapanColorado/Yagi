@@ -72,7 +72,6 @@
   <string name="auto_download_label">自動ダウンロードに含む</string>
   <string name="auto_delete_label">エピソードを自動削除</string>
   <string name="feed_volume_reduction">ボリューム削減</string>
-  <string name="feed_volume_reduction_summary">このポッドキャストの音量を下げる: %1$s</string>
   <string name="feed_volume_reduction_off">オフ</string>
   <string name="feed_volume_reduction_light">ライト</string>
   <string name="feed_volume_reduction_heavy">ヘビー</string>
@@ -95,7 +94,6 @@
   </plurals>
   <string name="loading_more">さらに読み込んでいます…</string>
   <string name="episode_notification">エピソードの通知</string>
-  <string name="episode_notification_summary">新しいエピソードを通知する</string>
   <plurals name="new_episode_notification_title">
     <item quantity="other">新エピソード</item>
   </plurals>
@@ -269,21 +267,16 @@
   <string name="searchpreference_clear_history">履歴をクリア</string>
   <string name="media_player">メディアプレーヤー</string>
   <string name="pref_episode_cleanup_title">エピソード クリーンアップ</string>
-  <string name="pref_pauseOnDisconnect_sum">ヘッドフォンまたはBluetoothの接続が切断された時、再生を一時停止します</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">ヘッドフォンが再接続された時に再生を再開します</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Bluetoothが再接続された時に再生を再開します</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">ヘッドフォンまたはBluetoothの接続が切断された時、再生を一時停止します</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">ヘッドフォンが再接続された時に再生を再開します</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Bluetoothが再接続された時に再生を再開します</string>
   <string name="pref_auto_delete_sum">再生が完了した時にエピソードを削除します</string>
   <string name="pref_auto_delete_title">自動削除</string>
-  <string name="pref_smart_mark_as_played_sum">一定の秒数未満の再生時間がまだ残っている場合でも、エピソードを再生済としてマークします</string>
   <string name="pref_smart_mark_as_played_title">再生済としてスマートマーク</string>
-  <string name="pref_skip_keeps_episodes_sum">エピソードをスキップした時に残しておきます</string>
   <string name="pref_skip_keeps_episodes_title">エピソードのスキップ時に残す</string>
-  <string name="pref_favorite_keeps_episodes_sum">エピソードをお気に入りに追加した時に残しておきます</string>
   <string name="pref_favorite_keeps_episodes_title">お気に入りのエピソードを残す</string>
   <string name="playback_pref">再生</string>
   <string name="pref_followQueue_title">連続再生</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">ヘッドフォン再接続</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth再接続</string>
   <string name="pref_mobileUpdate_title">モバイル更新</string>
   <string name="pref_mobileUpdate_sum">モバイルデータ接続時に許可するものを選択します</string>
   <string name="pref_mobileUpdate_refresh">ポッドキャスト更新</string>
@@ -298,10 +291,8 @@
   <string name="pref_nav_drawer_feed_order_sum">購読の注文を変更します</string>
   <string name="pref_automatic_download_title">自動ダウンロード</string>
   <string name="pref_automatic_download_on_battery_title">充電中以外の時にダウンロード</string>
-  <string name="pref_automatic_download_on_battery_sum">バッテリーを充電していない時に自動ダウンロードを許可します</string>
   <string name="pref_parallel_downloads_title">パラレル ダウンロード</string>
   <string name="pref_episode_cache_title">エピソードキャッシュ</string>
-  <string name="pref_episode_cache_summary">デバイスにキャッシュされたダウンロード済エピソードの合計数，この数に達すると自動ダウンロードが抑制されます</string>
   <string name="pref_episode_cover_title">エピソードカバーを使用する</string>
   <string name="pref_theme_title_use_system">システムのテーマを使用する</string>
   <string name="pref_theme_title_light">ライト</string>
@@ -309,15 +300,11 @@
   <string name="pref_theme_title_trueblack">黒 (AMOLED 対応)</string>
   <string name="pref_episode_cache_unlimited">無制限</string>
   <string name="pref_gpodnet_setlogin_information_title">ログイン情報を変更</string>
-  <string name="pref_gpodnet_setlogin_information_sum">gpodder.netアカウントのログイン情報を変更します</string>
   <string name="pref_playback_time_respects_speed_title">メディア情報を再生速度に調整</string>
   <string name="pref_playback_time_respects_speed_sum">表示される位置と時間が再生速度に調整されます</string>
   <string name="pref_fast_forward">早送りのスキップ時間</string>
-  <string name="pref_fast_forward_sum">早送りボタンがクリックされたときにジャンプする秒数をカスタマイズします</string>
   <string name="pref_rewind">巻き戻しスキップ時間</string>
-  <string name="pref_rewind_sum">巻き戻しボタンがクリックされたときに後方にジャンプする秒数をカスタマイズします</string>
   <string name="pref_expandNotify_title">優先度の高い通知</string>
-  <string name="pref_expandNotify_sum">これは通常再生ボタンを表示するように通知を展開します</string>
   <string name="pref_persistNotify_title">永続再生コントロール</string>
   <string name="pref_persistNotify_sum">再生が一時停止された時に、通知およびロック画面のコントロールを保持します</string>
   <string name="pref_compact_notification_buttons_dialog_title">最大 %1$d のアイテムを選択</string>
@@ -333,13 +320,10 @@
     <string name="copy_to_clipboard">クリップボードにコピー</string>
   <string name="copied_to_clipboard">クリップボードにコピーしました</string>
     <string name="pref_media_player_message">ファイルを再生するメディアプレーヤーを選択</string>
-  <string name="pref_current_value">現在の値: %1$s</string>
   <string name="pref_proxy_title">プロキシ</string>
-  <string name="pref_proxy_sum">ネットワーク プロキシの設定</string>
   <string name="pref_no_browser_found">Webブラウザーが見つかりません</string>
   <string name="pref_skip_silence_title">音声の無音をスキップ</string>
   <string name="pref_back_button_behavior_title">戻るボタンの動作</string>
-  <string name="pref_back_button_behavior_sum">戻るボタンの動作を変更します</string>
   <string name="back_button_default">デフォルト</string>
   <string name="back_button_open_drawer">ナビゲーションドロワーを開く</string>
   <string name="back_button_double_tap">ダブルタップすると終了します</string>
@@ -360,7 +344,6 @@
   <string name="opml_export_summary">購読を別のポッドキャストアプリに転送する</string>
   <string name="opml_import_summary">別のポッドキャストアプリから購読をインポートする</string>
   <string name="database_export_summary">購読、再生したエピソード、キューを別のデバイスのYagiに転送する</string>
-  <string name="database_import_summary">Yagi データベースを別のデバイスからインポートする</string>
   <string name="opml_import_label">OPMLインポート</string>
   <string name="opml_reader_error">OPMLドキュメントの読み込み中にエラーが発生しました:</string>
   <string name="opml_import_error_no_file">ファイルが選択されていません!</string>
@@ -417,7 +400,6 @@
     <string name="choose_data_directory_available_space">%1$s / %2$s 空き</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">他のアプリがサウンドを再生したい時に、音量を下げる代わりに再生の一時停止します</string>
   <string name="pref_pausePlaybackForFocusLoss_title">割り込み時に一時停止</string>
-  <string name="pref_resumeAfterCall_sum">着信が完了した後に再生を再開します</string>
   <string name="pref_resumeAfterCall_title">着信後に再開</string>
   <!--Online feed view-->
   <string name="subscribe_label">購読</string>
@@ -434,12 +416,10 @@
   <string name="authentication_descr">このポッドキャストとそのエピソード用のあなたのユーザー名とパスワードを変更します</string>
   <string name="auto_download_settings_label">自動ダウンロード設定</string>
   <string name="episode_filters_label">エピソード フィルター</string>
-  <string name="episode_filters_description">自動ダウンロードのときに、エピソードを含めるか除外する必要があるかを決定するために使用される条件のリスト</string>
   <string name="episode_filters_include">含む</string>
   <string name="episode_filters_exclude">含まない</string>
   <string name="episode_filters_hint">単一の単語 \"複数の 単語\"</string>
   <string name="keep_updated">更新済を保持</string>
-  <string name="keep_updated_summary">すべてのポッドキャストを (自動)更新する時にこのポッドキャストを含めます</string>
   <string name="auto_download_disabled_globally">メインの Yagi 設定で自動ダウンロードが無効になっています</string>
   <!--YagiSP-->
   <string name="sp_apps_importing_feeds_msg">単一目的のアプリから購読をインポート中…</string>
@@ -480,12 +460,8 @@
   <string name="subscription_num_columns">カラムの数</string>
   <!--Notification channels-->
   <string name="notification_channel_user_action">操作が必要</string>
-  <string name="notification_channel_user_action_description">たとえばパスワードを入力する必要がある場合など、操作が必要な場合に表示されます</string>
   <string name="notification_channel_downloading">ダウンロード中</string>
-  <string name="notification_channel_downloading_description">現在のダウンロードが表示されます</string>
   <string name="notification_channel_playing">現在再生中</string>
-  <string name="notification_channel_playing_description">再生をコントロールできます，これはポッドキャスト再生中のメイン通知です</string>
-  <string name="notification_channel_episode_auto_download">エピソードが自動ダウンロードされた時に表示します</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <!-- Ad auto-skip -->

@@ -24,14 +24,6 @@
             android:paddingBottom="4dp"
             android:text="@string/episode_filters_label" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="@dimen/yagi_screen_margin"
-            android:paddingEnd="@dimen/yagi_screen_margin"
-            android:text="@string/episode_filters_description"
-            android:textAppearance="@style/TextAppearance.Yagi.Meta" />
-
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/keywordModeGroup"
             android:layout_width="match_parent"

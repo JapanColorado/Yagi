@@ -80,7 +80,6 @@
   <string name="auto_download_label">شامل بارگیری خودکار شود</string>
   <string name="auto_delete_label">حذف خودکار قسمت</string>
   <string name="feed_volume_reduction">کم کردن صدا</string>
-  <string name="feed_volume_reduction_summary">صدا را برای اپیزودهای این پادکست کاهش بده: %1$s</string>
   <string name="feed_volume_reduction_off">خاموش</string>
   <string name="feed_volume_reduction_light">سبک</string>
   <string name="feed_volume_reduction_heavy">سنگین</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">بارگیری بیشتر…</string>
   <string name="episode_notification">آگاهی‌های قسمت</string>
-  <string name="episode_notification_summary">نمایش آگاهی هنگام انتشار قسمت جدید.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s دارای قسمتی جدید است</item>
     <item quantity="other">%2$s دارای %1$d قسمت جدید است</item>
@@ -302,28 +300,22 @@
   <string name="media_player">پخش‌کننده رسانه</string>
   <string name="pref_episode_cleanup_title">پاک‌سازی قسمت</string>
   <string name="pref_episode_cleanup_summary">اپیزودهای منتخب برای حذف در صورت نیاز به فضا برای بارگیری خودکار  قسمتهای جدید</string>
-  <string name="pref_pauseOnDisconnect_sum">متوقف‌سازی پخش هنگامی که هدفن‌ها یا بلوتوث قطع شود</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">ادامه پخش وقتی که هدفن‌ها دوباره متصل شود</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">ادامه پخش هنگامی که بلوتوث دوباره متصل شود</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">متوقف‌سازی پخش هنگامی که هدفن‌ها یا بلوتوث قطع شود</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">ادامه پخش وقتی که هدفن‌ها دوباره متصل شود</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">ادامه پخش هنگامی که بلوتوث دوباره متصل شود</string>
   <string name="pref_hardware_forward_button_title">دکمه پرش‌های به جلو</string>
-  <string name="pref_hardware_forward_button_summary">سفارشی کردن رفتار دکمه پرش به جلو</string>
   <string name="pref_hardware_previous_button_title">دکمه بازگشت</string>
-  <string name="pref_hardware_previous_button_summary">سفارشی کردن رفتار دکمه بازگشت</string>
   <string name="button_action_fast_forward">حرکت سریع به جلو</string>
   <string name="button_action_rewind">عقب زدن</string>
   <string name="button_action_skip_episode">رد شدن از قسمت</string>
   <string name="button_action_restart_episode">شروع مجدد قسمت</string>
   <string name="pref_auto_delete_sum">با پایان پخش ، قسمت حذف شود</string>
   <string name="pref_auto_delete_title">حذف خودکار</string>
-  <string name="pref_smart_mark_as_played_sum">قسمتها را به عنوان پخش علامت بزنید حتی اگر چندین ثانیه از زمان پخش باقی مانده باشد</string>
   <string name="pref_smart_mark_as_played_title">علامت گذاری هوشمند به عنوان «اجرا شده»</string>
-  <string name="pref_skip_keeps_episodes_sum">اپیزودها را نگه دار وقتی از روی آنها پرش میشود</string>
   <string name="pref_skip_keeps_episodes_title">اپیزودهای پرش شده نگه داشته شده</string>
-  <string name="pref_favorite_keeps_episodes_sum">اپیزودها را نگه دار وقتی به عنوان علاقمندی علامت گذاری میشود</string>
   <string name="pref_favorite_keeps_episodes_title">اپیزودهای مورد علاقه نگه داشته شده</string>
   <string name="playback_pref">پخش</string>
   <string name="feed_refresh_title">پادکست ها را بازخوانی کنید</string>
-  <string name="feed_refresh_sum">یک بازه یا زمان مشخص از روز را برای بروزرسازی خودکار پادکست ها مشخص کنید</string>
   <string name="feed_refresh_interval">تنظیم بازه</string>
   <string name="feed_refresh_time">زمان</string>
   <string name="feed_refresh_never">هرگز</string>
@@ -333,9 +325,6 @@
     <item quantity="other">هر %d ساعت</item>
   </plurals>
   <string name="pref_followQueue_title">پخش مداوم</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">قطع اتصال هدفون یا بلوتوث</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">وصل دوباره هدفون</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">وصل دوباره وصل دوباره</string>
   <string name="pref_mobileUpdate_title">به روزرسانی های موبایل</string>
   <string name="pref_mobileUpdate_sum">آنچه که باید از طریق اتصال داده تلفن همراه مجاز است را انتخاب کنید</string>
   <string name="pref_mobileUpdate_refresh">تازه سازی پادکست</string>
@@ -350,21 +339,16 @@
   <string name="pref_nav_drawer_feed_order_sum">تغییر ترتیب اشتراک هایتان</string>
   <string name="pref_automatic_download_title">بارگیری خودکار</string>
   <string name="pref_automatic_download_on_battery_title">بارگیری زمانی که سیستم شارژ نمیشود مجاز باشد</string>
-  <string name="pref_automatic_download_on_battery_sum">وقتی باتری شارژ نمی شود ، امکان بارگیری خودکار وجود داشته باشد</string>
   <string name="pref_parallel_downloads_title">بارگیری موازی</string>
   <string name="pref_episode_cache_title">قسمت های ذخیره شده</string>
-  <string name="pref_episode_cache_summary">تعداد کل قسمتهای قابل بارگیری در ذخیره گاه دستگاه. در صورت رسیدن به این تعداد بارگیری خودکار به حالت تعلیق در می آید.</string>
   <string name="pref_episode_cover_title">استفاده از عکس قسمت</string>
-  <string name="pref_episode_cover_summary">هر زمان که جلد مخصوص قسمت در دسترس بود از آن استفاده کن. در صورت لغو انتخاب ، برنامه همیشه از تصویر جلد پادکست استفاده می کند.</string>
   <string name="pref_show_remain_time_title">نمایش زمان باقی مانده</string>
-  <string name="pref_show_remain_time_summary">در صورت انتخاب زمان  باقی مانده قسمت ها نمایش داده شود. در صورت عدم انتخاب، مدت کل قسمت ها نمایش داده میشود..</string>
   <string name="pref_theme_title_use_system">از طرح زمینه سیستم استفاده کنید</string>
   <string name="pref_theme_title_light">روشن</string>
   <string name="pref_theme_title_dark">تاریک</string>
   <string name="pref_theme_title_trueblack">سیاه (مناسب AMOLED)</string>
   <string name="pref_episode_cache_unlimited">نامحدود</string>
   <string name="pref_gpodnet_setlogin_information_title">تغییر اطلاعات ورود</string>
-  <string name="pref_gpodnet_setlogin_information_sum">اطلاعات ورود به سیستم حساب gpodder.net خود را تغییر دهید.</string>
   <string name="pref_feed_skip">پرش خودکار</string>
   <string name="pref_feed_skip_sum">از اجرای قسمت معرفی و پایانی صرف نظر کن.</string>
   <string name="pref_feed_skip_ending">پرش به آخر</string>
@@ -374,15 +358,11 @@
   <string name="pref_playback_time_respects_speed_title">اطلاعات رسانه را برای سرعت بازپخش تنظیم کنید</string>
   <string name="pref_playback_time_respects_speed_sum">موقعیت و مدت نمایش داده شده با سرعت پخش سازگار شده</string>
   <string name="pref_fast_forward">زمان پرش برای جلو رفتن سریع</string>
-  <string name="pref_fast_forward_sum">با کلیک بر روی دکمه سریع جلو ، تعداد ثانیه ها را برای پرش به جلو تنظیم کنید</string>
   <string name="pref_rewind">زمان پرش برای عقب رفتن سریع</string>
-  <string name="pref_rewind_sum">با کلیک روی دکمه برگشت تعداد ثانیه ها را برای پرش به عقب تنظیم کنید</string>
   <string name="pref_expandNotify_title">اولویت آگاهی بالا</string>
-  <string name="pref_expandNotify_sum">معمولاً آگاهی را برای نمایش دکمه های پخش می‌گستراند.</string>
   <string name="pref_persistNotify_title">کنترلهای پخش مداوم</string>
   <string name="pref_persistNotify_sum">نگه داشتن آگاهی و واپایش‌های صفحهٔ قفل هنگام مکث پخش.</string>
   <string name="pref_compact_notification_buttons_title">تنظیم دکمه های اطلاع رسانی فشرده</string>
-  <string name="pref_compact_notification_buttons_sum">تغییر دکمه‌های پخش هنگام جمع شدن آگاهی. دکمهٔ پخش و مکث همواره آشکار است.</string>
   <string name="pref_compact_notification_buttons_dialog_title">حداکثر %1$d مورد را انتخاب کنید</string>
   <string name="pref_compact_notification_buttons_dialog_error">شما فقط می توانید حداکثر %1$d مورد را انتخاب کنید.</string>
   <string name="pref_lockscreen_background_title">تنظیم پس‌زمینه صفحهٔ قفل</string>
@@ -396,13 +376,10 @@
     <string name="copy_to_clipboard">کپی به کلیپ بورد</string>
   <string name="copied_to_clipboard">در کلیپ بورد کپی شد</string>
     <string name="pref_media_player_message">انتخاب کنید از کدام دستگاه پخش کننده رسانه برای پخش فایلها استفاده شود</string>
-  <string name="pref_current_value">مقدار فعلی: %1$s</string>
   <string name="pref_proxy_title">پروکسی</string>
-  <string name="pref_proxy_sum">تنظیم پروکسی شبکه</string>
   <string name="pref_no_browser_found">مرورگر وب پیدا نشد.</string>
     <string name="pref_skip_silence_title">رد کردن سکوت در صدا</string>
   <string name="pref_back_button_behavior_title">رفتار دکمه برگشت</string>
-  <string name="pref_back_button_behavior_sum">تغییر رفتار دکمه بازگشت</string>
   <string name="back_button_default">پیش فرض</string>
   <string name="back_button_open_drawer">کشوی ناوبری را باز کنید</string>
   <string name="back_button_double_tap">برای خروج دو ضربه سریع بزنید</string>
@@ -420,7 +397,6 @@
   <string name="privacy_policy">سیاست حریم شخصی</string>
   <!--Search-->
   <string name="search_status_no_results">نتیجه‌ای یافت نشد</string>
-  <string name="type_to_search">برای جستجو عبارت را وارد نمایید</string>
   <string name="search_label">جستجو</string>
   <string name="no_results_for_query">هیچ نتیجه ای برای \"%1$s\" یافت نشد</string>
   <!--Synchronization-->
@@ -435,7 +411,6 @@
   <string name="opml_export_summary">اشتراک های خود را به یک برنامه پادکست دیگر منتقل کنید</string>
   <string name="opml_import_summary">اشتراک های خود را از برنامه پادکست دیگری وارد کنید</string>
   <string name="database_export_summary">اشتراک ها ، قسمت های گوش داده شده و صف را به آنتن پاد در یک دستگاه دیگر منتقل کنید</string>
-  <string name="database_import_summary">پایگاه داده آنتن پاد را از دستگاه دیگری وارد کنید</string>
   <string name="opml_import_label">وارد کردن OPML</string>
   <string name="opml_add_podcast_label">وارد کردن لیست پادکست (OPML)</string>
   <string name="opml_reader_error">هنگام خواندن سند OPML خطایی رخ داده است:</string>
@@ -506,7 +481,6 @@
     <string name="choose_data_directory_available_space">%1$s از %2$s آزاد</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">وقتی برنامه دیگری می خواهد صداها را پخش کند ، به جای کاهش میزان صدا ، پخش را متوقف کن</string>
   <string name="pref_pausePlaybackForFocusLoss_title">مکث برای وقفه ها</string>
-  <string name="pref_resumeAfterCall_sum">پس از اتمام تماس تلفنی ، پخش را از سر بگیرید</string>
   <string name="pref_resumeAfterCall_title">بعد از تماس ادامه بده</string>
   <!--Online feed view-->
   <string name="subscribe_label">اشتراک</string>
@@ -532,12 +506,10 @@
   <string name="feed_folders_include_root">نمایش در لیست اصلی</string>
   <string name="auto_download_settings_label">تنظیمات بارگیری خودکار</string>
   <string name="episode_filters_label">فیلتر قسمت</string>
-  <string name="episode_filters_description">لیست اصطلاحاتی که برای تصمیم گیری در مورد درج یا حذف یک قسمت هنگام بارگیری خودکار استفاده می شود</string>
   <string name="episode_filters_include">شامل </string>
   <string name="episode_filters_exclude">مستثنی</string>
   <string name="episode_filters_hint">تک کلمه \n \"چند کلمه\"</string>
   <string name="keep_updated">به روز باش</string>
-  <string name="keep_updated_summary">هنگام بازخوانی (خودکار) همه پادکست ها ، این پادکست را وارد کنید</string>
   <string name="auto_download_disabled_globally">بارگیری خودکار در تنظیمات اصلی  آنتن پاد غیرفعال است</string>
     <string name="statistics_space_used">فضای مورد استفاده:</string>
   <string name="statistics_view_all">مشاهده همه پادکست ها »</string>
@@ -599,19 +571,12 @@
   <string name="notification_group_errors">خطاها</string>
   <string name="notification_group_news">اخبار</string>
   <string name="notification_channel_user_action">نیاز به انجام کاری</string>
-  <string name="notification_channel_user_action_description">در صورت نیاز به اقدام به عملی ، به عنوان مثال در صورت نیاز به وارد کردن رمز عبور ، نشان داده شود.</string>
   <string name="notification_channel_downloading">درحال بارگیری</string>
-  <string name="notification_channel_downloading_description">هنگام بارگیری نشان داده می شود.</string>
   <string name="notification_channel_playing">در حال اجرا</string>
-  <string name="notification_channel_playing_description">دادن اجازهٔ واپایش پخش. این آگاهی اصلی‌ایست که هنگام پخش یک پادکست می‌بینید.</string>
   <string name="notification_channel_download_error">دانلود ناموفق</string>
-  <string name="notification_channel_download_error_description">نمایش به هنگامی که بارگیری یا بروزرسانی فید با شکست مواجه می شود.</string>
   <string name="notification_channel_sync_error">همگام سازی ناموفقیت آمیز</string>
-  <string name="notification_channel_sync_error_description">هنگامی که همگام سازی gpodder انجام نشد نشان داده می شود.</string>
   <string name="notification_channel_auto_download">بارگیری خودکار انجام شد</string>
-  <string name="notification_channel_episode_auto_download">وقتی قسمتها به طور خودکار بارگیری می شوند ، نشان داده می شوند.</string>
   <string name="notification_channel_new_episode">قسمت‌ جدید</string>
-  <string name="notification_channel_new_episode_description">نمایش داده شده هنگام یافتن قسمت جدیدی از یک پادکست، هنگامی که آگاهی ها به کار افتاده اند</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">تنظیم با موفقیت به روز شد.</string>
