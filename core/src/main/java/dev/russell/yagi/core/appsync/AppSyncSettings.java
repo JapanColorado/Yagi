@@ -19,8 +19,8 @@ import java.util.List;
  * ({@link #FILE}): the server URL and the app token, the time of the last successful sync and the
  * last error, what the last snapshot upload was, and the results of the last
  * {@link #REMEMBERED_RESULTS} changes applied. The file is left out of the settings export
- * ({@code PreferencesBackup}) and of Android Auto Backup ({@code backup_rules.xml},
- * {@code data_extraction_rules.xml}), so the token never leaves the phone.
+ * ({@code PreferencesBackup}), and Android's own backup only saves the subscription list, so the
+ * token never leaves the phone.
  */
 public final class AppSyncSettings {
 

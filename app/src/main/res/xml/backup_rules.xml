@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full backup (Auto Backup, adb backup) up to Android 11. Everything is backed up as before
-     except the user's Anthropic API key, which lives alone in anthropic.xml (see AdSkipPrefs),
-     and the Claude sync server token and state in appsync.xml (see AppSyncSettings).
-     Android 12 and later read data_extraction_rules.xml instead. -->
+<!-- These rules are not in use. The manifest names a backupAgent (OPMLBackupAgent) without
+     fullBackupOnly, so Android backs the app up through that agent alone, and it saves nothing
+     but the subscription list: no positions, history, playlists or settings. Those are saved by
+     "Database export" and the automatic backup (core/backup/FolderBackup). Do not switch to full
+     backup: the downloaded episodes would go over its 25 MB limit.
+     The excludes are here so that full backup, if it were ever switched on, would leave out the
+     user's Anthropic API key (anthropic.xml, see AdSkipPrefs) and the Claude sync server token
+     (appsync.xml, see AppSyncSettings). Android 12 and later would read
+     data_extraction_rules.xml instead. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="anthropic.xml" />
     <exclude domain="sharedpref" path="appsync.xml" />

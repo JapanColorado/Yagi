@@ -288,7 +288,7 @@ the chapter and transcript passes only (enqueued on playback start, and by "Dete
 reading an episode got is remembered in `Prefs.getTranscriptAdMethod` (`claude` / `reader` / `none`;
 `offline` is the phone's reading before `AdReader` existed), so adding a key later re-reads it, and so
 does the first playback after the update that brought the reader. The key lives in its own SharedPreferences file
-`anthropic`, excluded from the settings export and from Auto Backup; `PRIVACY.md` says what is sent.
+`anthropic`, excluded from the settings export; `PRIVACY.md` says what is sent.
 Measured numbers, cost (about 0.75 US cents per hour of audio for the two readings) and the bench
 (`bench/adskip/`, 109 hours of 14 shows) are in `docs/AD_SKIP_TUNING.md`; do not move the fusion factors or the prompt without re-running it.
 
@@ -334,12 +334,20 @@ the next time they are played.
 
 Opt-in sync with the user's own server so that Claude can read the library and queue changes; the protocol (endpoints, snapshot shape, change types) is the app sync protocol of the user's VPS, `APP_SYNC.md` in their claude-setup repo. Nothing in the repo names a real server: the URL and the token are both entered in Settings > Sync & backup > Claude sync, and sync is off until both are set. They live with the sync bookkeeping in their own SharedPreferences file `appsync` (`core/appsync/AppSyncSettings`), excluded from `PreferencesBackup.EXCLUDED_FILES`, `backup_rules.xml` and `data_extraction_rules.xml` like `anthropic`. `AppSyncWorker` runs one cycle of `AppSyncEngine`: `GET /v1/yagi/changes`, apply each change in id order through `ChangeApplier` (argument checks and messages) and `DbLibrary` (DBReader/DBWriter, waiting for each write), `POST .../changes/results`, then `PUT .../snapshot` (gzipped) when its SHA-256 differs from the last upload or that is a day old. The results of the last 200 changes are remembered, so a change the server sends again (because reporting failed) is reported from memory, never applied twice. `subscribe` downloads and parses the feed on the worker thread (`HttpDownloader` + `FeedSyncTask`) instead of through `DownloadService`, so it works in the background and its outcome is known before it is reported. The snapshot (`SnapshotCollector` + `SnapshotBuilder`) holds every feed, every episode of the subscribed feeds plus the episodes of other feeds with state of the listener's own, the queue, every playlist, the bookmarks and the listen log; descriptions are plain-text excerpts of at most 500 characters, included only for episodes with state and the newest 50 per subscribed feed, and transcripts are only referenced by URL, never uploaded. Triggers live in `AppSync`: `MainActivity.onStart` (at most once a minute, network required), a 3-minute debounce after queue/favourite/feed-list/played/bookmark/rating events and after `postPlayback`, a 6-hour periodic job (network required, any network), and "Sync now". `PRIVACY.md` says what is sent.
 
+### Backup
+
+"Database export" and the automatic backup write the same file: a copy of `yagi.db`, taken under a write transaction (the database is in rollback-journal mode, so the one file is everything), plus the settings as an extra table (`PreferencesBackup`; logins, the Anthropic key and the Claude sync token are left out). "Database import" reads both.
+
+The automatic backup (`core/backup/FolderBackup`, Settings > Sync & backup) is off until the user picks a folder with the system picker, then runs daily through `FolderBackupWorker`. It also leaves out podcast passwords (`feeds.password`), because it writes unattended to a folder that may be synced elsewhere. `FolderBackup.run` writes to a `.part` name, renames, checks the folder, and only then deletes: all but the newest 7 files whose names match `BackupNames` exactly, and nothing else. The folder and the last result live in the preferences file `folder_backup`, which is not exported.
+
+Android's own cloud backup saves only the subscription list: the manifest's `OPMLBackupAgent` without `fullBackupOnly` means `backup_rules.xml` and `data_extraction_rules.xml` are not used. Do not enable full backup, downloads would break its 25 MB limit.
+
 ### How the layers talk to each other
 
 - **core → app callbacks via `ClientConfig`.** `MyApp.onCreate` calls `ClientConfig.initialize(context, DownloadServiceCallbacksImpl())`, which also initialises `Db`, `Prefs`, `NetworkUtils` and the sync settings. Receivers and workers that may start in a fresh process call `ClientConfig.ensureInitialized(context)`, which throws if the app never ran. `DownloadServiceCallbacks` (PendingIntents into app Activities) is the only interface core needs from app; if core needs something else only app knows, extend it rather than adding a module dependency.
 - **EventBus (greenrobot) is the main cross-layer channel.** Subscriber indexes are kapt-generated: `dev.russell.yagi.ApEventBusIndex` (arg in `app/build.gradle`) and `dev.russell.yagi.core.ApCoreEventBusIndex` (arg in `core/build.gradle`), both installed in `MyApp.onCreate`. A `@Subscribe` method in a module without an `eventBusIndex` kapt arg will not be indexed.
 - **RxJava2** for DB/network work off the main thread (`subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())`), with a global handler in `app/.../error/RxJavaErrorHandlerSetup`.
-- **Background work:** `DownloadService` is a foreground Service, not WorkManager. WorkManager is used for `FeedUpdateWorker` (scheduled by `core/util/download/AutoUpdateManager.java`) and `WidgetUpdaterWorker`.
+- **Background work:** `DownloadService` is a foreground Service, not WorkManager. WorkManager is used for `FeedUpdateWorker` (scheduled by `core/util/download/AutoUpdateManager.java`), `FolderBackupWorker` and `WidgetUpdaterWorker`.
 
 ## Gotchas
 

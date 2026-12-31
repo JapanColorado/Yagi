@@ -75,6 +75,24 @@
     <string name="ad_skip_delay_3">3 seconds</string>
     <string name="ad_skip_delay_5">5 seconds</string>
 
+    <!-- Settings > Sync & backup > Automatic backup -->
+    <string name="folder_backup_title">Automatic backup</string>
+    <string name="folder_backup_folder_title">Backup folder</string>
+    <string name="folder_backup_off">Off</string>
+    <!-- %1$s: name of the folder -->
+    <string name="folder_backup_on">Daily to %1$s. Podcast passwords are not included.</string>
+    <string name="folder_backup_change_folder">Change folder</string>
+    <string name="folder_backup_turn_off">Turn off</string>
+    <string name="folder_backup_turn_off_message">Backups already in the folder are kept.</string>
+    <string name="folder_backup_now">Back up now</string>
+    <string name="folder_backup_running">Backing up…</string>
+    <string name="folder_backup_last">Last backup: %1$s</string>
+    <string name="folder_backup_never">No backup yet</string>
+    <!-- %1$s: time, %2$s: error message -->
+    <string name="folder_backup_last_error">Failed (%1$s): %2$s</string>
+    <string name="folder_backup_failed">Backup failed</string>
+    <string name="folder_backup_no_access">Yagi can no longer write to the backup folder. Choose it again in Settings &gt; Sync &amp; backup.</string>
+
     <!-- About: opens the licences of the parts other projects made -->
     <string name="third_party_notices">Third-party licenses</string>
 </resources>

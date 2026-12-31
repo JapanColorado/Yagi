@@ -73,10 +73,12 @@ public final class PreferencesBackup {
      * settings search history, usage counters, the last refresh time and the user's Anthropic API
      * key ({@code anthropic}, see {@code AdSkipPrefs}) and the Claude sync server token and state
      * ({@code appsync}, see {@code AppSyncSettings}), which must never end up in an export file.
+     * The backup folder ({@code folder_backup}, see {@code FolderBackupSettings}) stays out because
+     * the permission to write to it belongs to this installation.
      */
     private static final Set<String> EXCLUDED_FILES = new HashSet<>(Arrays.asList(
             "gpodder.net", "synchronization", "app_version", "preferenceSearch",
-            "UsageStatistics", "dbtasks", "anthropic", "appsync"));
+            "UsageStatistics", "dbtasks", "anthropic", "appsync", "folder_backup"));
 
     /** Files written by libraries (WebView, AndroidX, ...) rather than by the app. */
     private static final List<String> EXCLUDED_FILE_PREFIXES = Arrays.asList(

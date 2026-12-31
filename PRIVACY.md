@@ -4,7 +4,7 @@ Yagi does not collect, store or send any personal data to its developer. It has 
 
 ## What stays on your device
 
-Your subscriptions, queue, playback history, bookmarks, downloads, ad-detection results and settings are stored only on your device. Database and OPML exports are written only where you choose to save them. While you stream an MP3 episode with ad skipping on, a temporary copy of it sits in the app's cache so that it can be searched for ads on the device; it is deleted when playback of that episode ends.
+Your subscriptions, queue, playback history, bookmarks, downloads, ad-detection results and settings are stored only on your device. Database and OPML exports, and the daily backup if you turn it on, are written only where you choose to save them. While you stream an MP3 episode with ad skipping on, a temporary copy of it sits in the app's cache so that it can be searched for ads on the device; it is deleted when playback of that episode ends.
 
 ## Who the app talks to
 

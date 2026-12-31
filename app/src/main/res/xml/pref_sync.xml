@@ -53,6 +53,26 @@
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
+        android:title="@string/folder_backup_title">
+
+        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+            android:key="pref_folder_backup_folder"
+            android:layout="@layout/list_item_view_no_title"
+            android:persistent="false"
+            android:summary="@string/folder_backup_off"
+            android:title="@string/folder_backup_folder_title"
+            search:keywords="@string/import_export_search_keywords" />
+
+        <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
+            android:key="pref_folder_backup_now"
+            android:layout="@layout/list_item_view_no_title"
+            android:persistent="false"
+            android:summary="@string/folder_backup_never"
+            android:title="@string/folder_backup_now" />
+    </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
+
+    <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
+        android:layout="@layout/preference_category_title"
         android:title="@string/import_export_pref">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"

@@ -1,5 +1,6 @@
 package dev.russell.yagi.core.storage;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
@@ -32,12 +33,20 @@ public class DatabaseExporter {
     private static final String EXPORT_DB_NAME = Db.DATABASE_NAME + "_export";
 
     public static void exportToDocument(Uri uri, Context context) throws IOException {
+        exportToDocument(uri, context, true);
+    }
+
+    /**
+     * As above; without {@code withPasswords} the passwords of password-protected podcasts are
+     * left out of the copy, for exports that are written unattended (see {@code FolderBackup}).
+     */
+    public static void exportToDocument(Uri uri, Context context, boolean withPasswords) throws IOException {
         ParcelFileDescriptor pfd = null;
         FileOutputStream fileOutputStream = null;
         try {
             pfd = context.getContentResolver().openFileDescriptor(uri, "wt");
             fileOutputStream = new FileOutputStream(pfd.getFileDescriptor());
-            exportToStream(fileOutputStream, context);
+            exportToStream(fileOutputStream, context, withPasswords);
         } catch (IOException e) {
             Log.e(TAG, Log.getStackTraceString(e));
             throw e;
@@ -59,6 +68,12 @@ public class DatabaseExporter {
      * {@link PreferencesBackup}). The settings go into a temporary copy, never the live database.
      */
     public static void exportToStream(FileOutputStream outFileStream, Context context) throws IOException {
+        exportToStream(outFileStream, context, true);
+    }
+
+    /** Synchronized because every export goes through the same temporary copy. */
+    private static synchronized void exportToStream(FileOutputStream outFileStream, Context context,
+                                                    boolean withPasswords) throws IOException {
         File exportDB = new File(context.getCacheDir(), EXPORT_DB_NAME);
         FileChannel src = null;
         FileChannel dst = null;
@@ -76,6 +91,9 @@ public class DatabaseExporter {
                 // everything is in the one file that gets exported.
                 db.disableWriteAheadLogging();
                 PreferencesBackup.writeTo(db, context);
+                if (!withPasswords) {
+                    removePasswords(db);
+                }
             } finally {
                 db.close();
             }
@@ -99,6 +117,16 @@ public class DatabaseExporter {
             IOUtils.closeQuietly(src);
             IOUtils.closeQuietly(dst);
             SQLiteDatabase.deleteDatabase(exportDB);
+        }
+    }
+
+    private static void removePasswords(SQLiteDatabase exportCopy) {
+        ContentValues noPassword = new ContentValues();
+        noPassword.putNull(Db.KEY_PASSWORD);
+        int removed = exportCopy.update(Db.TABLE_NAME_FEEDS, noPassword, Db.KEY_PASSWORD + " <> ''", null);
+        if (removed > 0) {
+            // An update leaves the old text in the file's unused space
+            exportCopy.execSQL("VACUUM");
         }
     }
 

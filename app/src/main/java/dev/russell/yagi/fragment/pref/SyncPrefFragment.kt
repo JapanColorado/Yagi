@@ -14,6 +14,7 @@ import dev.russell.yagi.core.sync.SynchronizationCredentials
 import dev.russell.yagi.core.sync.SynchronizationProviderViewData
 import dev.russell.yagi.core.sync.SynchronizationSettings
 import dev.russell.yagi.dialog.AuthenticationDialog
+import dev.russell.yagi.event.FolderBackupEvent
 import dev.russell.yagi.event.SyncServiceEvent
 import android.app.Activity
 import android.content.DialogInterface
@@ -33,18 +34,20 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 /**
- * Claude sync (see `core/appsync`), episode sync with gpodder.net or Nextcloud, plus database
- * backup and OPML import/export.
+ * Claude sync (see `core/appsync`), episode sync with gpodder.net or Nextcloud, the automatic
+ * backup (see [FolderBackupController]), plus database backup and OPML import/export.
  */
 class SyncPrefFragment : AbsSettingsFragment() {
-    // A field, so its activity-result launchers are registered before the fragment is created.
+    // Fields, so their activity-result launchers are registered before the fragment is created.
     private val importExport = ImportExportController(this)
+    private val folderBackup = FolderBackupController(this)
     private var appSyncDialog: AlertDialog? = null
     private var appSyncRunning = false
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_sync)
         importExport.bind(this)
+        folderBackup.bind()
         setupScreen()
         updateScreen()
     }
@@ -53,12 +56,14 @@ class SyncPrefFragment : AbsSettingsFragment() {
         super.onStart()
         (activity as? SettingsActivity)?.setTitle(R.string.pref_sync_backup_title)
         updateScreen()
+        folderBackup.update()
         EventBus.getDefault().register(this)
     }
 
     override fun onStop() {
         super.onStop()
         importExport.dispose()
+        folderBackup.dispose()
         appSyncDialog?.dismiss()
         appSyncDialog = null
         EventBus.getDefault().unregister(this)
@@ -87,6 +92,11 @@ class SyncPrefFragment : AbsSettingsFragment() {
     fun appSyncStatusChanged(event: AppSyncEvent) {
         appSyncRunning = event.isRunning
         updateAppSyncScreen()
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun folderBackupStatusChanged(event: FolderBackupEvent) {
+        folderBackup.onRunningChanged(event.isRunning)
     }
 
     /** Preferences declared in `pref_sync.xml`; a missing key is a programming error. */

@@ -18,6 +18,7 @@ public class NotificationUtils {
     public static final String CHANNEL_ID_PLAYING = "playing";
     public static final String CHANNEL_ID_DOWNLOAD_ERROR = "error";
     public static final String CHANNEL_ID_SYNC_ERROR = "sync_error";
+    public static final String CHANNEL_ID_BACKUP_ERROR = "backup_error";
     public static final String CHANNEL_ID_AUTO_DOWNLOAD = "auto_download";
     public static final String CHANNEL_ID_EPISODE_NOTIFICATIONS = "episode_notifications";
 
@@ -38,6 +39,7 @@ public class NotificationUtils {
                 createChannelPlaying(context),
                 createChannelError(context),
                 createChannelSyncError(context),
+                createChannelBackupError(context),
                 createChannelAutoDownload(context),
                 createChannelEpisodeNotification(context));
         mNotificationManager.createNotificationChannelsCompat(channels);
@@ -91,6 +93,14 @@ public class NotificationUtils {
             notificationChannel.setImportance(NotificationManagerCompat.IMPORTANCE_NONE);
         }
         return notificationChannel.build();
+    }
+
+    private static NotificationChannelCompat createChannelBackupError(final Context c) {
+        return new NotificationChannelCompat.Builder(
+                        CHANNEL_ID_BACKUP_ERROR, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName(c.getString(R.string.folder_backup_failed))
+                .setGroup(GROUP_ID_ERRORS)
+                .build();
     }
 
     private static NotificationChannelCompat createChannelAutoDownload(final Context c) {
