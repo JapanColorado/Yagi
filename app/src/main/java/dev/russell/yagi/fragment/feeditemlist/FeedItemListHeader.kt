@@ -209,7 +209,7 @@ internal class FeedItemListHeader(
         txtvAuthor.visibility = if (feed.author.isNullOrEmpty()) View.GONE else View.VISIBLE
         setSubscribed(feed.isSubscribed)
         tileSettings.visibility = if (feed.isSubscribed) View.VISIBLE else View.GONE
-        val filtered = isFiltered(feed)
+        val filtered = !feed.itemFilter?.values.isNullOrEmpty()
         tileFilter.isSelected = filtered
         imgFilter.setImageResource(if (filtered) R.drawable.ic_filter_disable else R.drawable.ic_filter)
         refreshBanner(feed)
@@ -226,8 +226,6 @@ internal class FeedItemListHeader(
         )
     }
 
-    private fun isFiltered(feed: Feed): Boolean = !feed.itemFilter?.values.isNullOrEmpty()
-
     /** One notice at a time, the most pressing first. */
     private fun refreshBanner(feed: Feed?) {
         when {
@@ -237,7 +235,6 @@ internal class FeedItemListHeader(
                 R.drawable.ic_round_error_outline_24, R.string.refresh_failed_msg,
                 if (feed.id > 0) R.string.retry_label else 0
             ) { DBTasks.forceRefreshFeed(fragment.requireContext(), feed, true) }
-            isFiltered(feed) -> showBanner(R.drawable.ic_filter, R.string.filtered_label)
             feed.preferences != null && !feed.preferences.keepUpdated -> showBanner(
                 R.drawable.ic_refresh, R.string.updates_disabled_label,
                 if (feed.isSubscribed) R.string.settings_label else 0

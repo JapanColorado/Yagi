@@ -204,7 +204,7 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
-    <!-- One notice at a time: the last refresh failed, the episodes are filtered, updates are off. -->
+    <!-- One notice at a time: the last refresh failed, or updates are off. -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/infoBanner"
         android:layout_width="match_parent"
