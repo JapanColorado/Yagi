@@ -38,7 +38,6 @@
         android:key="feed_effects_reset_to_default"
         android:layout="@layout/list_item_view"
         android:persistent="false"
-        android:summary="@string/reset_effects_to_default_sum"
         android:title="@string/reset_to_default"
         android:visible="false"
         search:ignore="true" />
@@ -46,7 +45,6 @@
         android:key="feed_effects_set_as_default"
         android:layout="@layout/list_item_view"
         android:persistent="false"
-        android:summary="@string/set_effects_as_default_sum"
         android:title="@string/set_as_default"
         android:visible="false"
         search:ignore="true" />

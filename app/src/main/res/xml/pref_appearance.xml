@@ -23,14 +23,12 @@
             android:disableDependentsState="true"
             android:key="material_you"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_wallpaper_colors_sum"
             android:title="@string/pref_wallpaper_colors_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEColorPreference
             android:dependency="material_you"
             android:key="accent_color"
             android:layout="@layout/list_item_color_view"
             android:persistent="false"
-            android:summary="@string/accent_color_desc"
             android:title="@string/accent_color" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
@@ -43,13 +41,11 @@
             android:entryValues="@array/home_page_values"
             android:key="pref_homepage"
             android:layout="@layout/list_item_view"
-            android:summary="@string/pref_homepage_sum"
             android:title="@string/pref_homepage_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
             android:key="toggle_full_screen"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_summary_toggle_full_screen"
             android:title="@string/pref_title_toggle_full_screen" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="true"
@@ -64,7 +60,6 @@
             android:entries="@array/back_button_behavior_options"
             android:key="pref_backbutton_behavior"
             android:title="@string/pref_back_button_behavior_title"
-            android:summary="@string/pref_back_button_behavior_sum"
             android:defaultValue="default" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:defaultValue="auto"
@@ -86,21 +81,18 @@
             android:enabled="true"
             android:key="pref_use_episode_cover"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_episode_cover_summary"
             android:title="@string/pref_episode_cover_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_show_episode_cover_in_feed"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_show_episode_cover_in_feed_summary"
             android:title="@string/pref_show_episode_cover_in_feed_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
             android:enabled="true"
             android:key="pref_show_left_time"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_show_remain_time_summary"
             android:title="@string/pref_show_remain_time_title" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 

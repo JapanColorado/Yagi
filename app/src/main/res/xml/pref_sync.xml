@@ -8,26 +8,22 @@
 
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="preference_synchronization_description"
-            android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/synchronization_summary_unchoosen" />
+            android:layout="@layout/list_item_view_no_title" />
 
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="pref_gpodnet_setlogin_information"
             android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/pref_gpodnet_setlogin_information_sum"
             android:title="@string/pref_gpodnet_setlogin_information_title"
             app:isPreferenceVisible="false" />
 
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="pref_synchronization_sync"
             android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/synchronization_sync_summary"
             android:title="@string/synchronization_sync_changes_title" />
 
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="pref_synchronization_force_full_sync"
             android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/synchronization_force_sync_summary"
             android:title="@string/synchronization_full_sync_title" />
 
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
@@ -68,8 +64,7 @@
             android:layout="@layout/list_item_view_no_title"
             android:key="prefDatabaseImport"
             search:keywords="@string/import_export_search_keywords"
-            android:title="@string/database_import_label"
-            android:summary="@string/database_import_summary"/>
+            android:title="@string/database_import_label"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefOpmlExport"

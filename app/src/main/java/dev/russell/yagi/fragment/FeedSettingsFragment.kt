@@ -305,25 +305,13 @@ class FeedSettingsFragment : Fragment() {
                 }
         }
 
-        /** Selects the stored choice and spells out the effective state in the summary. */
         private fun updateFeedVideoModeSummary(pref: ListPreference, override: Boolean?) {
-            when (override) {
-                null -> {
-                    pref.value = VIDEO_MODE_DEFAULT
-                    pref.setSummary(
-                        if (Prefs.isPlayVideoAsVideo) R.string.feed_video_default_video_sum
-                        else R.string.feed_video_default_audio_sum
-                    )
-                }
-                true -> {
-                    pref.value = VIDEO_MODE_VIDEO
-                    pref.setSummary(R.string.feed_video_video_sum)
-                }
-                false -> {
-                    pref.value = VIDEO_MODE_AUDIO
-                    pref.setSummary(R.string.feed_video_audio_sum)
-                }
+            pref.value = when (override) {
+                null -> VIDEO_MODE_DEFAULT
+                true -> VIDEO_MODE_VIDEO
+                false -> VIDEO_MODE_AUDIO
             }
+            pref.summary = pref.entry
         }
 
         /**
@@ -367,25 +355,13 @@ class FeedSettingsFragment : Fragment() {
             )
         }
 
-        /** Selects the stored choice and spells out the effective state in the summary. */
         private fun updateFeedAdSkipSummary(pref: ListPreference, override: Boolean?) {
-            when (override) {
-                null -> {
-                    pref.value = AD_SKIP_DEFAULT
-                    pref.setSummary(
-                        if (Prefs.isAdSkipEnabled) R.string.feed_ad_skip_default_on_sum
-                        else R.string.feed_ad_skip_default_off_sum
-                    )
-                }
-                true -> {
-                    pref.value = AD_SKIP_ON
-                    pref.setSummary(R.string.feed_ad_skip_on_sum)
-                }
-                false -> {
-                    pref.value = AD_SKIP_OFF
-                    pref.setSummary(R.string.feed_ad_skip_off_sum)
-                }
+            pref.value = when (override) {
+                null -> AD_SKIP_DEFAULT
+                true -> AD_SKIP_ON
+                false -> AD_SKIP_OFF
             }
+            pref.summary = pref.entry
         }
 
         /**

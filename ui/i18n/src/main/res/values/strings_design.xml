@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="MissingTranslation">
     <string name="pref_wallpaper_colors_title">Use wallpaper colors</string>
-    <string name="pref_wallpaper_colors_sum">Take the app\'s colors from your wallpaper. Off: from the accent color below.</string>
     <string name="episode_section_all">All</string>
     <string name="episode_section_history">History</string>
     <string name="discover_tile_by_url">Add by URL</string>
@@ -15,34 +14,29 @@
     <string name="speed_save_preset">Save as preset</string>
     <string name="playback_failed">Couldn\'t play the episode: %1$s</string>
     <string name="ad_detection_waiting">Waiting to start…</string>
-    <string name="ad_detection_reading">Checking the episode, its chapters and its transcript…</string>
-    <string name="ad_detection_listening">Listening to the episode for ad breaks. This can take a few minutes.</string>
-    <string name="ad_detection_transcribing">Transcribing the episode and listening for ad breaks. This can take several minutes.</string>
+    <string name="ad_detection_reading">Checking the episode…</string>
+    <string name="ad_detection_listening">Listening for ad breaks…</string>
+    <string name="ad_detection_transcribing">Transcribing…</string>
     <plurals name="ad_detection_done">
         <item quantity="one">Done: %d ad segment</item>
         <item quantity="other">Done: %d ad segments</item>
     </plurals>
     <string name="ad_detection_done_none">Done: no ads found</string>
     <string name="ad_detection_failed">Detection stopped before it finished. Try again.</string>
-    <string name="ad_detection_chapters_only">Only the chapter titles were checked, because this episode is not downloaded and has no transcript. With ad skipping on, inserted ads are looked for while it plays. Download it for a full check.</string>
+    <string name="ad_detection_chapters_only">Only the chapter titles were checked. Download the episode for a full check.</string>
 
     <!-- The Queue page and the Playlists pages -->
     <string name="queue_label">Queue</string>
     <string name="playlists_label">Playlists</string>
     <string name="queue_empty_title">Nothing in the queue</string>
-    <string name="queue_empty_message">Episodes you add here play next. When the queue is empty, the playlist or podcast you were in goes on.</string>
     <string name="playlist_empty_title">This playlist is empty</string>
-    <string name="playlist_empty_message">Fill it with \"Add to playlist…\" in an episode\'s menu.</string>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_message">Make one for episodes you want to keep together. It plays from top to bottom and remembers where you were.</string>
     <!-- Button of a playlist that was started before -->
     <string name="continue_label">Continue</string>
     <!-- %1$s: name of a playlist -->
     <string name="play_playlist_description">Play %1$s</string>
     <string name="shuffle_label">Shuffle</string>
     <string name="shuffled_label">shuffled</string>
-    <string name="shuffle_on_message">Shuffled. Your own order is kept.</string>
-    <string name="shuffle_off_message">Back in your own order</string>
     <string name="clear_playlist_label">Clear playlist</string>
     <string name="clear_playlist_confirmation_msg">Take every episode out of this playlist? The episodes stay in your library.</string>
     <string name="remove_from_playlist_label">Remove from playlist</string>
@@ -55,13 +49,7 @@
 
     <!-- What plays next, in the player. %1$s: Queue, or the name of a playlist or podcast; %2$d: number of episodes -->
     <string name="up_next_from">%1$s · %2$d</string>
-    <string name="up_next_why_queue">Plays before anything else</string>
-    <string name="up_next_why_queue_shuffled">Plays before anything else, shuffled</string>
-    <string name="up_next_why_playlist">The playlist you were in goes on</string>
-    <string name="up_next_why_playlist_shuffled">The playlist you were in goes on, shuffled</string>
-    <!-- %1$s: the sort of the podcast's page, such as "Oldest first" -->
-    <string name="up_next_why_podcast">The podcast you were in goes on, sorted like its page: %1$s</string>
-    <string name="up_next_off">Playback stops after this episode, because continuous playback is off in Settings.</string>
+    <string name="up_next_off">Continuous playback is off</string>
     <string name="up_next_not_this_one">Not this one</string>
     <!-- %1$s: episode title -->
     <string name="up_next_passed_over">Won\'t play next: %1$s</string>
@@ -78,13 +66,9 @@
     <string name="sort_track_order_reversed">Track order, reversed</string>
 
     <string name="feed_queue_new">Add new episodes to the queue</string>
-    <string name="feed_queue_new_summary">Episodes this podcast publishes from now on join the queue by themselves</string>
 
-    <!-- Settings > Ad skipping. The summary's %1$s is one of the choices below it. -->
+    <!-- Settings > Ad skipping -->
     <string name="pref_ad_skip_delay_title">Wait before skipping</string>
-    <string name="pref_ad_skip_delay_sum">How much of an ad plays before it is skipped, in case the show is still talking: %1$s</string>
-    <string name="pref_ad_skip_how_title">How ads are found</string>
-    <string name="pref_ad_skip_how_sum">Inserted ads: many podcast hosts splice ads into the MP3 file, and the joins show in it. Works for downloads and streams.\n\nAd chapters: chapters titled as ads or sponsors.\n\nAds the hosts read: found in the words of the episode. For most podcasts this needs a download. If a download can\'t be transcribed, the app listens for music under the ads instead, which is less reliable.\n\nA streamed episode is checked while it loads, and an ad is skipped once the ten minutes after its start have loaded. On mobile data the app loads up to 16 minutes ahead for this, and does not look for inserted ads if you resume more than 10 minutes in.\n\nAll of this happens on the phone, unless you add a Claude API key.</string>
     <string name="ad_skip_delay_none">None</string>
     <string name="ad_skip_delay_1">1 second</string>
     <string name="ad_skip_delay_2">2 seconds</string>

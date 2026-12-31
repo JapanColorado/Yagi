@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The audio effects sheet (dialog/PlaybackControlsDialog), opened from the player's Effects tool
-    and the video player: Voice and Volume leveling as rows of chips with a line describing the
-    choice, then Skip silence, Stereo to mono and (for a podcast) Detect ads as switch rows, and
+    and the video player: Voice (with a line describing the choice) and Volume leveling as rows of
+    chips, then Skip silence, Stereo to mono and (for a podcast) Detect ads as switch rows, and
     the podcast's own-settings card.
 -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -93,12 +93,6 @@
             style="@style/Widget.Yagi.SheetSettingTitle"
             android:layout_marginTop="8dp"
             android:text="@string/volume_leveling_label" />
-
-        <!-- describes the selected mode -->
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/volume_leveling_description"
-            style="@style/Widget.Yagi.SheetSettingDescription"
-            tools:text="@string/volume_leveling_gentle_sum" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/volume_leveling_group"

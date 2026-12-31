@@ -32,7 +32,6 @@ import dev.russell.yagi.menuprocess.QueuePlacementUi
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.model.feed.Playlist
 import dev.russell.yagi.util.PlaylistPlayback
-import dev.russell.yagi.util.SortOrderNames
 
 /**
  * The player's Up next page: what plays after this episode, in that order: the rest of the queue,
@@ -54,7 +53,7 @@ class QueuePageFragment : Fragment() {
         class Episode(val item: FeedItem, val listId: Long, val isNext: Boolean) : Row()
 
         /** [listId]: the queue or playlist that can be shuffled here; none for a podcast. */
-        class Header(val title: String, val why: String, val listId: Long, val open: (MainActivity) -> Unit) : Row()
+        class Header(val title: String, val listId: Long, val open: (MainActivity) -> Unit) : Row()
     }
 
     override fun onCreateView(
@@ -117,27 +116,20 @@ class QueuePageFragment : Fragment() {
         adapter.show(rows)
     }
 
-    private fun queueHeader(count: Int): Row.Header {
-        val why = if (PlaybackOrder.isShuffled(Playlist.QUEUE_ID)) R.string.up_next_why_queue_shuffled
-        else R.string.up_next_why_queue
-        return Row.Header(
-            getString(R.string.up_next_from, getString(R.string.queue_label), count),
-            getString(why), Playlist.QUEUE_ID
-        ) { it.loadFragment(QueueFragment.TAG, null) }
-    }
+    private fun queueHeader(count: Int): Row.Header =
+        Row.Header(getString(R.string.up_next_from, getString(R.string.queue_label), count), Playlist.QUEUE_ID) {
+            it.loadFragment(QueueFragment.TAG, null)
+        }
 
     private fun sourceHeader(upNext: UpNext): Row.Header {
         val name = upNext.sourceName.orEmpty()
         val title = getString(R.string.up_next_from, name, upNext.fromSource.size)
         if (upNext.source == UpNext.Source.PODCAST) {
-            val sort = SortOrderNames.of(requireContext(), upNext.sourceSort)
-            return Row.Header(title, getString(R.string.up_next_why_podcast, sort), Playlist.NO_PLAYLIST) {
+            return Row.Header(title, Playlist.NO_PLAYLIST) {
                 it.loadChildFragment(FeedItemlistFragment.newInstance(upNext.sourceId))
             }
         }
-        val why = if (PlaybackOrder.isShuffled(upNext.sourceId)) R.string.up_next_why_playlist_shuffled
-        else R.string.up_next_why_playlist
-        return Row.Header(title, getString(why), upNext.sourceId) {
+        return Row.Header(title, upNext.sourceId) {
             it.loadChildFragment(PlaylistFragment.newInstance(upNext.sourceId, name))
         }
     }
@@ -191,7 +183,6 @@ class QueuePageFragment : Fragment() {
 
         fun bind(row: Row.Header) {
             header.txtvSource.text = row.title
-            header.txtvWhy.text = row.why
             val canShuffle = row.listId != Playlist.NO_PLAYLIST
             header.butShuffleList.visibility = if (canShuffle) View.VISIBLE else View.GONE
             if (canShuffle) {

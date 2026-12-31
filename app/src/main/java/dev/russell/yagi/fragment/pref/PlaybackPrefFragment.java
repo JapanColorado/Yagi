@@ -37,7 +37,6 @@ public class PlaybackPrefFragment extends AbsSettingsFragment implements SharedP
         buildVideoEpisodesPreference();
     }
 
-    /** The summary spells out what the chosen default does. */
     private void buildVideoEpisodesPreference() {
         ListPreference pref = requirePreference(Prefs.PREF_VIDEO_EPISODES_AS);
         updateVideoEpisodesSummary(pref, Prefs.isPlayVideoAsVideo());
@@ -48,7 +47,7 @@ public class PlaybackPrefFragment extends AbsSettingsFragment implements SharedP
     }
 
     private static void updateVideoEpisodesSummary(ListPreference pref, boolean asVideo) {
-        pref.setSummary(asVideo ? R.string.video_episodes_as_video_sum : R.string.video_episodes_as_audio_sum);
+        pref.setSummary(asVideo ? R.string.video_episodes_as_video : R.string.video_episodes_as_audio);
     }
 
     private void buildClearVoicePreference() {
@@ -128,14 +127,14 @@ public class PlaybackPrefFragment extends AbsSettingsFragment implements SharedP
         }
 
         ListPreference pref = requirePreference(Prefs.PREF_ENQUEUE_LOCATION);
-        pref.setSummary(res.getString(R.string.pref_enqueue_location_sum, options.get(pref.getValue())));
+        pref.setSummary(options.get(pref.getValue()));
 
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
             if (!(newValue instanceof String)) {
                 return false;
             }
             String newValStr = (String)newValue;
-            pref.setSummary(res.getString(R.string.pref_enqueue_location_sum, options.get(newValStr)));
+            pref.setSummary(options.get(newValStr));
             return true;
         });
     }

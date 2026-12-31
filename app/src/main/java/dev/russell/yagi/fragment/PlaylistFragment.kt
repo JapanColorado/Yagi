@@ -83,7 +83,6 @@ class PlaylistFragment : OrderedEpisodesFragment() {
     override fun setUpEmptyView(emptyView: EmptyViewHandler) {
         emptyView.setIcon(R.drawable.ic_playlist)
         emptyView.setTitle(R.string.playlist_empty_title)
-        emptyView.setMessage(R.string.playlist_empty_message)
         emptyView.addAction(R.string.browse_episodes_label, R.drawable.ic_episodes) {
             (requireActivity() as MainActivity).loadFragment(EpisodesFragment.TAG, null)
         }

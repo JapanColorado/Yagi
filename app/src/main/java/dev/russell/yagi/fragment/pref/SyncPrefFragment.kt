@@ -157,7 +157,7 @@ class SyncPrefFragment : AbsSettingsFragment() {
             preferenceHeader.onPreferenceClickListener = null
         } else {
             preferenceHeader.setTitle(R.string.synchronization_choose_title)
-            preferenceHeader.setSummary(R.string.synchronization_summary_unchoosen)
+            preferenceHeader.summary = null
             preferenceHeader.setIcon(R.drawable.ic_cloud)
             preferenceHeader.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener { preference: Preference? ->

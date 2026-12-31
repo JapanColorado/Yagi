@@ -64,7 +64,6 @@ class PlaylistsFragment : Fragment(), Toolbar.OnMenuItemClickListener, Playlists
         emptyView = EmptyViewHandler(context)
         emptyView.setIcon(R.drawable.ic_playlist)
         emptyView.setTitle(R.string.playlists_empty_title)
-        emptyView.setMessage(R.string.playlists_empty_message)
         emptyView.addAction(R.string.playlist_new, R.drawable.ic_add) { newPlaylist() }
         emptyView.attachToRecyclerView(binding.playlistList)
         emptyView.hide()

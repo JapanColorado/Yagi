@@ -76,7 +76,6 @@
   <string name="auto_download_label">Zahrnout do automaticky stahovaných</string>
   <string name="auto_delete_label">Automatické mazání epizod</string>
   <string name="feed_volume_reduction">Snížení hlasitosti</string>
-  <string name="feed_volume_reduction_summary">Snížit hlasitost pro tento podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Vypnuto</string>
   <string name="feed_volume_reduction_light">Nízké</string>
   <string name="feed_volume_reduction_heavy">Vysoké</string>
@@ -108,7 +107,6 @@
   </plurals>
   <string name="loading_more">Načítají se další…</string>
   <string name="episode_notification">Upozornění na epizody</string>
-  <string name="episode_notification_summary">Zobrazit oznámení když vyjde nová epizoda.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s má novou epizodu</item>
     <item quantity="few">%2$s má %1$d nové epizody</item>
@@ -308,29 +306,22 @@
   <string name="media_player">Přehrávač médií</string>
   <string name="pref_episode_cleanup_title">Vyčistit epizody</string>
   <string name="pref_episode_cleanup_summary">Epizody, které by mělo být možné smazat, pokud bude funkce automatického stahování potřebovat místo pro nové epizody</string>
-  <string name="pref_pauseOnDisconnect_sum">Při odpojení sluchátek nebo bluetooth připojení pozastavit přehrávání.</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Pokračovat v přehrávání po připojení sluchátek</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Pokračovat v přehrávání po připojení bluetooth</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Při odpojení sluchátek nebo bluetooth připojení pozastavit přehrávání.</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Pokračovat v přehrávání po připojení sluchátek</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Pokračovat v přehrávání po připojení bluetooth</string>
   <string name="pref_hardware_forward_button_title">Tlačítko vpřed</string>
-  <string name="pref_hardware_forward_button_summary">Přizpůsobit tlačítko vpřed</string>
   <string name="pref_hardware_previous_button_title">Tlačítko předchozí</string>
-  <string name="pref_hardware_previous_button_summary">Přizpůsobit tlačítko předchozí</string>
   <string name="button_action_fast_forward">Posunout vpřed</string>
   <string name="button_action_rewind">Posunout zpět</string>
   <string name="button_action_skip_episode">Přeskočit epizodu</string>
   <string name="button_action_restart_episode">Znovu spustit epizodu</string>
-  <string name="pref_followQueue_sum">Po přehrání položky z fronty přejít automaticky na další</string>
   <string name="pref_auto_delete_sum">Smazat díl po jeho přehrání</string>
   <string name="pref_auto_delete_title">Automatické mazání</string>
-  <string name="pref_smart_mark_as_played_sum">Označit epizody jako poslechnuté i pokud ještě zbývá určitý počet sekund přehrávání do jejich konce</string>
   <string name="pref_smart_mark_as_played_title">Chytré označování jako poslechnuté</string>
-  <string name="pref_skip_keeps_episodes_sum">Neodstraňovat epizody při jejich přeskočení</string>
   <string name="pref_skip_keeps_episodes_title">Nemazat přeskočené epizody</string>
-  <string name="pref_favorite_keeps_episodes_sum">Nemazat epizody označené jako oblíbené.</string>
   <string name="pref_favorite_keeps_episodes_title">Nemazat oblíbené epizody</string>
   <string name="playback_pref">Přehrávání</string>
   <string name="feed_refresh_title">Aktualizovat podcasty</string>
-  <string name="feed_refresh_sum">Zvolit interval nebo čas pro automatické hledání nových epizod</string>
   <string name="feed_refresh_interval">Interval</string>
   <string name="feed_refresh_time">Čas</string>
   <string name="feed_refresh_never">Nikdy</string>
@@ -342,9 +333,6 @@
     <item quantity="other">Každých %d hodin</item>
   </plurals>
   <string name="pref_followQueue_title">Kontinuální přehrávání</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Sluchátka nebo Bluetooth odpojeno</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Sluchátka připojena</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth připojeno</string>
   <string name="pref_mobileUpdate_title">Mobilní aktualizace</string>
   <string name="pref_mobileUpdate_sum">Vyberte, co by mělo být povoleno přes mobilní data</string>
   <string name="pref_mobileUpdate_refresh">Obnovit podcast</string>
@@ -359,21 +347,16 @@
   <string name="pref_nav_drawer_feed_order_sum">Upravit pořadí vašich odběrů</string>
   <string name="pref_automatic_download_title">Automatické stahování</string>
   <string name="pref_automatic_download_on_battery_title">Stahovat, pokud neprobíhá nabíjení</string>
-  <string name="pref_automatic_download_on_battery_sum">Povolit automatické stahování i pokud není baterie nabíjena</string>
   <string name="pref_parallel_downloads_title">Souběžné stahování</string>
   <string name="pref_episode_cache_title">Historie epizod</string>
-  <string name="pref_episode_cache_summary">Celkový počet epizod stažených na zařízení. Automatické stahování se zastaví při dosažení této hodnoty.</string>
   <string name="pref_episode_cover_title">Použít obrázek epizody</string>
-  <string name="pref_episode_cover_summary">Použít v seznamu obrázek přímo z epizody, pokud je k dispozici. Není-li tato možnost zaškrtnuta, tak se vždy použije obrázek podcastu.</string>
   <string name="pref_show_remain_time_title">Zobrazit zbývající čas</string>
-  <string name="pref_show_remain_time_summary">Pokud je vybráno, zobrazí se zbývající čas epizody. Jinak se zobrazí celková délka epizody.</string>
   <string name="pref_theme_title_use_system">Použít systémové téma</string>
   <string name="pref_theme_title_light">Světlý</string>
   <string name="pref_theme_title_dark">Tmavý</string>
   <string name="pref_theme_title_trueblack">Černá (vhodná pro AMOLED)</string>
   <string name="pref_episode_cache_unlimited">Bez omezení</string>
   <string name="pref_gpodnet_setlogin_information_title">Změna přihlašovacích údajů</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Změní přihlašovací údaje k vašemu gpodder.net účtu.</string>
   <string name="pref_feed_skip">Automatické přeskočení</string>
   <string name="pref_feed_skip_sum">Přeskočit úvod a závěr.</string>
   <string name="pref_feed_skip_ending">Přeskočit posledních</string>
@@ -383,21 +366,16 @@
   <string name="pref_playback_time_respects_speed_title">Upravit informace o médiu vzhledem k rychlosti přehrávání.</string>
   <string name="pref_playback_time_respects_speed_sum">Zobrazené délka a pozice jsou upravené vzhledem k rychlosti přehrávání</string>
   <string name="pref_fast_forward">Délka času posunu vpřed</string>
-  <string name="pref_fast_forward_sum">Upravit o kolik sekund se přeskočí dopředu při stisku tlačítka rychle vpřed (FF).</string>
   <string name="pref_rewind">Délka času posunu zpět</string>
-  <string name="pref_rewind_sum">Upravit o kolik sekund se přeskočí zpět při stisku tlačítka přetočit zpět (RW).</string>
   <string name="pref_expandNotify_title">Vysoká priorita pro oznámení</string>
-  <string name="pref_expandNotify_sum">Toto obvykle přidá tlačítka ovládání přehrávání do zpráv upozornění</string>
   <string name="pref_persistNotify_title">Pevné ovládání přehrávání</string>
   <string name="pref_persistNotify_sum">Zachovat oznámení a ovládání na obrazovce uzamčení i při pozastaveném přehrávání.</string>
   <string name="pref_compact_notification_buttons_title">Nastavit tlačítka rychlých upozornění</string>
-  <string name="pref_compact_notification_buttons_sum">Změnit tlačítka ovládání po zarolování upozornění. Tlačítka přehrát/pozastavit jsou vždy zobrazena.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Vybrat maximálně %1$d položek</string>
   <string name="pref_compact_notification_buttons_dialog_error">Lze vybrat maximálně %1$d položek.</string>
   <string name="pref_lockscreen_background_title">Nastavit pozadí uzamčené obrazovky</string>
   <string name="pref_lockscreen_background_sum">Nastavit pozadí uzamčené obrazovky na obrázek aktuální epizody. Jako vedlejší efekt zobrazí toto nastavení obrázek i v aplikacích třetích stran. </string>
   <string name="pref_enqueue_location_title">Pozice přidávání do fronty</string>
-  <string name="pref_enqueue_location_sum">Přidávat epizody na: %1$s</string>
   <string name="enqueue_location_back">konec</string>
   <string name="enqueue_location_front">začátek</string>
   <string name="enqueue_location_after_current">za hrající epizodu</string>
@@ -406,13 +384,10 @@
     <string name="copy_to_clipboard">Zkopírovat do schránky</string>
   <string name="copied_to_clipboard">Zkopírováno do schránky</string>
     <string name="pref_media_player_message">Vybrat přehrávač pro přehrávání souborů</string>
-  <string name="pref_current_value">Aktuální hodnota: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Nastavit síťovou proxy</string>
   <string name="pref_no_browser_found">Webový prohlížeč nenalezen.</string>
     <string name="pref_skip_silence_title">Přeskočit ticho v audio souboru</string>
   <string name="pref_back_button_behavior_title">Chování tlačítka zpět</string>
-  <string name="pref_back_button_behavior_sum">Změnit chování tlačítka zpět.</string>
   <string name="back_button_default">Výchozí</string>
   <string name="back_button_open_drawer">Otevřít hamburgrové menu</string>
   <string name="back_button_double_tap">Zavřít aplikaci dvojitým dotykem</string>
@@ -421,7 +396,6 @@
   <string name="double_tap_toast">Znovu se dotkněte tlačítka zpět pro ukončení aplikace</string>
   <string name="pref_delete_removes_from_queue_title">Mazání také odstraňuje epizody z fronty</string>
   <string name="pref_delete_removes_from_queue_sum">Automaticky odstraní epizodu z fronty poté, co je smazána.</string>
-  <string name="pref_filter_feed_sum">Filtrujte svoje odběry v navigačním panelu a na obrazovce odběrů.</string>
   <string name="subscriptions_are_filtered">Odběry jsou filtrovány.</string>
   <string name="kept_updated">Udržováno aktuální</string>
   <string name="pref_feed_settings_dialog_msg">Toto nastavení je specifické pro každý podcast zvlášť. Lze ho měnit otevřením přehledové stránky podcastu.</string>
@@ -445,7 +419,6 @@
   <string name="opml_export_summary">Přenést odběry do jiné podcastové aplikace</string>
   <string name="opml_import_summary">Importovat vaše odběry z jiné podcastové aplikace</string>
   <string name="database_export_summary">Přenést odběry, poslechnuté epizody a frontu do aplikace Yagi na jiném zařízení</string>
-  <string name="database_import_summary">Importovat Yagi databázi z jiného zařízení</string>
   <string name="opml_import_label">OPML import</string>
   <string name="opml_add_podcast_label">Importovat podcasty (OPML)</string>
   <string name="opml_reader_error">Došlo k chybě při čtení OPML dokumentu:</string>
@@ -522,7 +495,6 @@
     <string name="choose_data_directory_available_space">%1$s z %2$s volných</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Místo snížení hlasitosti pozastavit přehrávání v případě, že jiná aplikace přehrává zvuk.</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Automatické pozastavení přehrávání</string>
-  <string name="pref_resumeAfterCall_sum">Pokračovat v přehrávání po ukončení telefonního hovoru</string>
   <string name="pref_resumeAfterCall_title">Pokračovat po telefonátu</string>
   <!--Online feed view-->
   <string name="subscribe_label">Odebírat</string>
@@ -548,12 +520,10 @@
   <string name="feed_folders_include_root">Zobrazit v hlavním seznamu</string>
   <string name="auto_download_settings_label">Nastavení automatického stahování</string>
   <string name="episode_filters_label">Filtr epizod</string>
-  <string name="episode_filters_description">Seznam pravidel použitých při rozhodování, jestli má být epizoda zahrnuta nebo vyřazena při automatickém stahování</string>
   <string name="episode_filters_include">Zahrnout</string>
   <string name="episode_filters_exclude">Vyřadit</string>
   <string name="episode_filters_hint">Jednoslovné \"Víceslovné\"</string>
   <string name="keep_updated">Udržovat aktuální</string>
-  <string name="keep_updated_summary">Zahrnout tento podcast při (automatickém) obnovování všech podcastů</string>
   <string name="auto_download_disabled_globally">Automatické stahování je zakázané v hlavním nastavení Yagiu</string>
     <string name="statistics_space_used">Zabírá místa:</string>
   <string name="statistics_view_all">Náhled všech podcastů »</string>
@@ -615,19 +585,12 @@
   <string name="notification_group_errors">Chyby</string>
   <string name="notification_group_news">Novinky</string>
   <string name="notification_channel_user_action">Je vyžadována činnost z vaší strany</string>
-  <string name="notification_channel_user_action_description">Zobrazuje se, pokud je požadována činnost z vaší strany. Například je-li potřeba zadat heslo.</string>
   <string name="notification_channel_downloading">Stahuji</string>
-  <string name="notification_channel_downloading_description">Zobrazuje se v průběhu stahování.</string>
   <string name="notification_channel_playing">Přehrává se</string>
-  <string name="notification_channel_playing_description">Umožňuje ovládat přehrávání. Toto je to hlavní oznámení, které uvidité při přehrávání podcastu.</string>
   <string name="notification_channel_download_error">Stahování selhalo</string>
-  <string name="notification_channel_download_error_description">Zobrazeno pokud selže stahování či aktualizace odebíraného kanálu.</string>
   <string name="notification_channel_sync_error">Synchronizace selhala</string>
-  <string name="notification_channel_sync_error_description">Zobrazovat chybu synchronizace s gpodder.</string>
   <string name="notification_channel_auto_download">Automatické stahování dokončeno</string>
-  <string name="notification_channel_episode_auto_download">Zobrazuje se po automatickém stažení epizod.</string>
   <string name="notification_channel_new_episode">Nová epizoda</string>
-  <string name="notification_channel_new_episode_description">Zobrazeno pokud bude nalezena nová epizoda podcastu a upozornění jsou zapnuta.</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Nastavení úspěšně aktualizováno</string>

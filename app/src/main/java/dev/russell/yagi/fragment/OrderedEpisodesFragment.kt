@@ -174,12 +174,7 @@ abstract class OrderedEpisodesFragment : Fragment(), Toolbar.OnMenuItemClickList
     private fun toggleShuffle() {
         // the button follows the list, which answers with an event
         shuffleButton.isChecked = isShuffled
-        val shuffle = !isShuffled
-        DBWriter.setShuffled(listId, shuffle)
-        showSnack(
-            activity, if (shuffle) R.string.shuffle_on_message else R.string.shuffle_off_message,
-            Toast.LENGTH_SHORT
-        )
+        DBWriter.setShuffled(listId, !isShuffled)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

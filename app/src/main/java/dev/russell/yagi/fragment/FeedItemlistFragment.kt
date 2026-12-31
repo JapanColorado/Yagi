@@ -30,7 +30,6 @@ import dev.russell.yagi.fragment.feeditemlist.FeedItemListMultiSelect
 import dev.russell.yagi.fragment.feeditemlist.FeedItemListPager
 import dev.russell.yagi.fragment.swipeactions.SwipeActions
 import dev.russell.yagi.menuprocess.FeedItemMenuProcess
-import dev.russell.yagi.menuprocess.FeedMenuProcess
 import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.util.SkeletonRecyclerDelay
 import dev.russell.yagi.view.EmptyViewHandler
@@ -463,7 +462,7 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
 
     /**
      * A stored feed without visible episodes says why: it has none yet, or the episode filter hides
-     * all of them (then with a way out). Feeds still being fetched show no empty state.
+     * all of them (the Filter tile above the list turns it off). Feeds still being fetched show no empty state.
      */
     private fun updateEmptyState(currentFeed: Feed?) {
         val items = currentFeed?.items
@@ -478,9 +477,6 @@ class FeedItemlistFragment() : Fragment(), OnItemClickListener, Toolbar.OnMenuIt
             emptyView.setTitle(
                 resources.getQuantityString(R.plurals.feed_filter_hides_all_episodes, hidden, hidden)
             )
-            emptyView.addAction(R.string.clear_filter_label, R.drawable.ic_filter_disable) {
-                FeedMenuProcess.clearFilter(currentFeed)
-            }
         } else {
             emptyView.setIcon(R.drawable.ic_episodes)
             emptyView.setTitle(R.string.no_all_episodes_head_label)

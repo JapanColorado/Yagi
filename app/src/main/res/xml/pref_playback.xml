@@ -8,17 +8,14 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefPlaybackFastForwardDeltaLauncher"
-            android:summary="@string/pref_fast_forward_sum"
             android:title="@string/pref_fast_forward"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefPlaybackRewindDeltaLauncher"
-            android:summary="@string/pref_rewind_sum"
             android:title="@string/pref_rewind"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefPlaybackSpeedLauncher"
-            android:summary="@string/default_playback_speed_sum"
             android:title="@string/default_playback_speed"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
@@ -39,7 +36,6 @@
          Audio Effects dialog. -->
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
-        android:summary="@string/default_audio_effects_sum"
         android:title="@string/default_audio_effects">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
@@ -75,7 +71,6 @@
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_pause_when_headset_disconnect"
-            android:summary="@string/pref_pauseOnDisconnect_sum"
             android:title="@string/pref_pauseOnHeadsetDisconnect_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
@@ -83,7 +78,6 @@
             android:enabled="true"
             android:dependency="pref_pause_when_headset_disconnect"
             android:key="pref_play_when_headset_reconnect"
-            android:summary="@string/pref_unpauseOnHeadsetReconnect_sum"
             android:title="@string/pref_unpauseOnHeadsetReconnect_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
@@ -91,7 +85,6 @@
             android:enabled="true"
             android:dependency="pref_pause_when_headset_disconnect"
             android:key="pref_play_when_bluetooth_reconnect"
-            android:summary="@string/pref_unpauseOnBluetoothReconnect_sum"
             android:title="@string/pref_unpauseOnBluetoothReconnect_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
@@ -105,7 +98,6 @@
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_replay_after_call"
-            android:summary="@string/pref_resumeAfterCall_sum"
             android:title="@string/pref_resumeAfterCall_title"/>
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
@@ -118,16 +110,14 @@
             android:entries="@array/button_action_options"
             android:entryValues="@array/button_action_values"
             android:key="pref_hardware_forward_button"
-            android:title="@string/pref_hardware_forward_button_title"
-            android:summary="@string/pref_hardware_forward_button_summary"/>
+            android:title="@string/pref_hardware_forward_button_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
             android:defaultValue="@string/keycode_media_rewind"
             android:entries="@array/button_action_options"
             android:entryValues="@array/button_action_values"
             android:key="pref_hardware_previous_button"
-            android:title="@string/pref_hardware_previous_button_title"
-            android:summary="@string/pref_hardware_previous_button_summary"/>
+            android:title="@string/pref_hardware_previous_button_title"/>
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -145,7 +135,6 @@
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_follow_playlist"
-            android:summary="@string/pref_followQueue_sum"
             android:title="@string/pref_followQueue_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
@@ -153,14 +142,12 @@
             android:entries="@array/smart_mark_as_played_values"
             android:entryValues="@array/smart_mark_as_played_values"
             android:key="pref_smart_mark_as_played_secs"
-            android:summary="@string/pref_smart_mark_as_played_sum"
             android:title="@string/pref_smart_mark_as_played_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_keep_episode_when_skip"
-            android:summary="@string/pref_skip_keeps_episodes_sum"
             android:title="@string/pref_skip_keeps_episodes_title"/>
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 </PreferenceScreen>

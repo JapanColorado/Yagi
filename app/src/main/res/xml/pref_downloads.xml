@@ -17,7 +17,6 @@
             android:entries="@array/episode_cache_size_entries"
             android:key="pref_episodes_cache_size"
             android:title="@string/pref_episode_cache_title"
-            android:summary="@string/pref_episode_cache_summary"
             android:entryValues="@array/episode_cache_size_values"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
@@ -31,7 +30,6 @@
             android:layout="@layout/list_item_view_switch"
             android:key="pref_auto_download_enable_on_battery"
             android:title="@string/pref_automatic_download_on_battery_title"
-            android:summary="@string/pref_automatic_download_on_battery_sum"
             android:defaultValue="true"/>
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
 
@@ -67,7 +65,6 @@
             android:enabled="true"
             android:key="pref_keeps_favorite_episodes"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_favorite_keeps_episodes_sum"
             android:title="@string/pref_favorite_keeps_episodes_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
@@ -92,7 +89,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="prefProxy"
             android:layout="@layout/list_item_view_no_title"
-            android:summary="@string/pref_proxy_sum"
             android:title="@string/pref_proxy_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:key="prefChooseDataDir"

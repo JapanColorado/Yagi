@@ -80,7 +80,6 @@
   <string name="auto_download_label">Добавить в автозагрузки</string>
   <string name="auto_delete_label">Автоматическое удаление выпусков</string>
   <string name="feed_volume_reduction">Приглушение</string>
-  <string name="feed_volume_reduction_summary">Приглушать громкость для выпусков подкаста: %1$s</string>
   <string name="feed_volume_reduction_off">Нет</string>
   <string name="feed_volume_reduction_light">Слабо</string>
   <string name="feed_volume_reduction_heavy">Сильно</string>
@@ -118,7 +117,6 @@
   </plurals>
   <string name="loading_more">Загружается…</string>
   <string name="episode_notification">Уведомления о новых выпусках</string>
-  <string name="episode_notification_summary">Показывать уведомление при появлении новых выпусков.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s: новый выпуск</item>
     <item quantity="few">%2$s: %1$d новых выпуска</item>
@@ -339,29 +337,22 @@
   <string name="media_player">Проигрыватель</string>
   <string name="pref_episode_cleanup_title">Удаление выпусков</string>
   <string name="pref_episode_cleanup_summary">Выпуски, подлежащие удалению, если для автозагрузки потребуется место для новых выпусков</string>
-  <string name="pref_pauseOnDisconnect_sum">Поставить на паузу, когда наушники или Bluetooth отключены</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Продолжать воспроизведение после подключения наушников</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Возобновить, когда восстановится Bluetooth-соединение</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Поставить на паузу, когда наушники или Bluetooth отключены</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Продолжать воспроизведение после подключения наушников</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Возобновить, когда восстановится Bluetooth-соединение</string>
   <string name="pref_hardware_forward_button_title">Кнопка Вперед</string>
-  <string name="pref_hardware_forward_button_summary">Настройка поведения кнопки Вперед</string>
   <string name="pref_hardware_previous_button_title">Кнопка Назад</string>
-  <string name="pref_hardware_previous_button_summary">Настройка поведения кнопки Назад</string>
   <string name="button_action_fast_forward">Перемотка вперед</string>
   <string name="button_action_rewind">Перемотка назад</string>
   <string name="button_action_skip_episode">Пропустить выпуск</string>
   <string name="button_action_restart_episode">Повторить выпуск</string>
-  <string name="pref_followQueue_sum">После завершения воспроизведения перейти к следующему в очереди</string>
   <string name="pref_auto_delete_sum">Удалять выпуск по окончании воспроизведения</string>
   <string name="pref_auto_delete_title">Автоматическое удаление</string>
-  <string name="pref_smart_mark_as_played_sum">Отмечать выпуски как прослушанные, даже если до завершения остается некоторое время</string>
   <string name="pref_smart_mark_as_played_title">Отметка «Прослушанное» до окончания</string>
-  <string name="pref_skip_keeps_episodes_sum">Сохранять выпуски, помеченные как пропущенные</string>
   <string name="pref_skip_keeps_episodes_title">Сохранять пропущенные выпуски</string>
-  <string name="pref_favorite_keeps_episodes_sum">Хранить выпуски, помеченные как избранное</string>
   <string name="pref_favorite_keeps_episodes_title">Хранить избранные выпуски</string>
   <string name="playback_pref">Воспроизведение</string>
   <string name="feed_refresh_title">Обновить подкасты</string>
-  <string name="feed_refresh_sum">Укажите интервал или время автоматического обновления выпусков</string>
   <string name="feed_refresh_interval">Интервал</string>
   <string name="feed_refresh_time">Время</string>
   <string name="feed_refresh_never">Никогда</string>
@@ -373,9 +364,6 @@
     <item quantity="other">Каждые %d часов</item>
   </plurals>
   <string name="pref_followQueue_title">Непрерывное воспроизведение</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Отключение наушников или Bluetooth</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">При подключении наушников</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">При подключении Bluetooth</string>
   <string name="pref_mobileUpdate_title">Мобильные обновления</string>
   <string name="pref_mobileUpdate_sum">Выберите, что разрешено загружать через мобильное подключение</string>
   <string name="pref_mobileUpdate_refresh">Обновление подкастов</string>
@@ -390,14 +378,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Выбрать порядок отображения подписок</string>
   <string name="pref_automatic_download_title">Автоматическая загрузка</string>
   <string name="pref_automatic_download_on_battery_title">Загружать без зарядки</string>
-  <string name="pref_automatic_download_on_battery_sum">Разрешать автоматическую загрузку когда батарея не заряжается</string>
   <string name="pref_parallel_downloads_title">Одновременные загрузки</string>
   <string name="pref_episode_cache_title">Кэш выпусков</string>
-  <string name="pref_episode_cache_summary">Общее количество загруженных в кэш выпусков. По достижении этого количества автоматическая загрузка будет приостановлена.</string>
   <string name="pref_episode_cover_title">Использовать обложку выпуска</string>
-  <string name="pref_episode_cover_summary">Если выпуск содержит свою обложку, показывать в списках её. Если не выбрано, всегда используется обложка подкаста.</string>
   <string name="pref_show_remain_time_title">Показывать оставшееся время</string>
-  <string name="pref_show_remain_time_summary">Отображать оставшееся время выпусков. Если не выбрано, будет отображаться общее время.</string>
   <string name="pref_theme_title_use_system">Использовать системное оформление</string>
   <string name="pref_theme_title_light">Светлая</string>
   <string name="pref_theme_title_dark">Темная</string>
@@ -406,15 +390,11 @@
   <string name="synchronization_logout">Выход</string>
   <string name="pref_synchronization_logout_toast">Выход успешно выполнен</string>
   <string name="pref_gpodnet_setlogin_information_title">Изменить информацию авторизации</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Изменить информацию авторизации для аккаунта gpodder.net</string>
   <string name="synchronization_sync_changes_title">Синхронизировать сейчас</string>
   <string name="synchronization_full_sync_title">Выполнить полную синхронизацию</string>
   <string name="synchronization_login_status"><![CDATA[Авторизованы как <i>%1$s</i> на <i>%2$s</i>. <br/><br/>Вы сможете снова выбрать провайдера синхронизации после выхода из системы]]></string>
-  <string name="synchronization_summary_unchoosen">Вы можете выбрать провайдера для сихронизации ваших подписок и состояния воспроизведения выпусков</string>
     <string name="synchronization_nextcloud_authenticate_browser">Предоставить доступ, открыв веб-браузер, и вернуться в Yagi.</string>
   <string name="synchronization_choose_title">Выберите провайдера синхронизации</string>
-  <string name="synchronization_force_sync_summary">Пересихронизировать ваши подписки и состояние выпусков</string>
-  <string name="synchronization_sync_summary">Сихронизировать ваши подписки и изменения состояния выпусков</string>
   <string name="dialog_choose_sync_service_title">Выберите провайдера синхронизации</string>
   <string name="pref_feed_skip">Автоматический пропуск</string>
   <string name="pref_feed_skip_sum">Пропускать вступительную и заключительную часть.</string>
@@ -425,21 +405,16 @@
   <string name="pref_playback_time_respects_speed_title">Подстройка метаданных под скорость воспроизведения</string>
   <string name="pref_playback_time_respects_speed_sum">Значения позиции и длительности зависят от скорости воспроизведения</string>
   <string name="pref_fast_forward">Интервал перемотки вперёд</string>
-  <string name="pref_fast_forward_sum">Настройте длину шага в секундах при нажатии кнопки перемотки вперед</string>
   <string name="pref_rewind">Интервал перемотки назад</string>
-  <string name="pref_rewind_sum">Настройте длину шага в секундах при нажатии кнопки перемотки назад</string>
   <string name="pref_expandNotify_title">Уведомление с высоким приоритетом</string>
-  <string name="pref_expandNotify_sum">Как правило, разворачивает уведомление, показывая кнопки управления воспроизведением.</string>
   <string name="pref_persistNotify_title">Постоянные кнопки воспроизведения</string>
   <string name="pref_persistNotify_sum">Сохранять уведомление и кнопки воспроизведения на экране блокировки во время паузы.</string>
   <string name="pref_compact_notification_buttons_title">Установить компактные кнопки уведомлений</string>
-  <string name="pref_compact_notification_buttons_sum">Сменить кнопки воспроизведения свёрнутого уведомления. Кнопка воспроизведения/паузы присутствует всегда.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Выберите не более %1$d элементов</string>
   <string name="pref_compact_notification_buttons_dialog_error">Нельзя выбрать больше %1$d элементов.</string>
   <string name="pref_lockscreen_background_title">Менять фон экрана блокировки</string>
   <string name="pref_lockscreen_background_sum">Изменяет фон экрана блокировки на обложку выпуска. Кроме того показывает обложку в сторонних приложениях.</string>
   <string name="pref_enqueue_location_title">Размещение в очереди</string>
-  <string name="pref_enqueue_location_sum">Добавлять выпуски %1$s</string>
   <string name="enqueue_location_back">в конец</string>
   <string name="enqueue_location_front">в начало</string>
   <string name="enqueue_location_after_current">за текущим выпуском</string>
@@ -448,13 +423,10 @@
     <string name="copy_to_clipboard">Скопировать в буфер</string>
   <string name="copied_to_clipboard">Скопировано в буфер</string>
     <string name="pref_media_player_message">Выбрать проигрыватель</string>
-  <string name="pref_current_value">Текущее значение: %1$s</string>
   <string name="pref_proxy_title">Прокси</string>
-  <string name="pref_proxy_sum">Настройки прокси</string>
   <string name="pref_no_browser_found">Веб-браузер не обнаружен.</string>
     <string name="pref_skip_silence_title">Пропускать участки тишины</string>
   <string name="pref_back_button_behavior_title">Поведение кнопки «Назад»</string>
-  <string name="pref_back_button_behavior_sum">Изменить поведение кнопки «Назад»</string>
   <string name="back_button_default">По умолчанию</string>
   <string name="back_button_open_drawer">Открыть боковую панель</string>
   <string name="back_button_double_tap">Выход двойным касанием</string>
@@ -463,7 +435,6 @@
   <string name="double_tap_toast">Нажмите кнопку «Назад» еще раз, чтобы выйти</string>
   <string name="pref_delete_removes_from_queue_title">Убирать удаленные из очереди</string>
   <string name="pref_delete_removes_from_queue_sum">Автоматически убирать выпуск из очереди при его удалении.</string>
-  <string name="pref_filter_feed_sum">Фильтруйте свои подписки на панели навигации и экране подписок.</string>
   <string name="subscriptions_are_filtered">Подписки отфильтрованы.</string>
   <string name="kept_updated">Обновляемые</string>
   <string name="pref_feed_settings_dialog_msg">Эта настройка у каждого подкаста своя. Изменить её можно открыв страницу подкаста.</string>
@@ -474,7 +445,6 @@
   <string name="privacy_policy">Политика конфиденциальности</string>
   <!--Search-->
   <string name="search_status_no_results">Ничего не найдено</string>
-  <string name="type_to_search">Введите запрос для поиска</string>
   <string name="search_label">Поиск</string>
   <string name="no_results_for_query">По запросу «%1$s» ничего не найдено</string>
   <!--Synchronization-->
@@ -490,7 +460,6 @@
   <string name="opml_export_summary">Передать подписки в другое приложение</string>
   <string name="opml_import_summary">Импортировать подписки из другого приложения</string>
   <string name="database_export_summary">Передать подписки, список прослушанных и очередь в Yagi на другом устройстве</string>
-  <string name="database_import_summary">Импортировать базу данных Yagi с другого устройства</string>
   <string name="opml_import_label">Импорт OPML</string>
   <string name="opml_add_podcast_label">Импортировать список подкастов (OPML)</string>
   <string name="opml_reader_error">При чтении OPML произошла ошибка:</string>
@@ -567,7 +536,6 @@
   <string name="choose_data_directory_available_space">свободно: %1$s из %2$s</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Пауза вместо уменьшения громкости, когда другое приложение проигрывает звуки</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Пауза при прерывании</string>
-  <string name="pref_resumeAfterCall_sum">Продолжать воспроизведение после завершения звонка</string>
   <string name="pref_resumeAfterCall_title">Продолжать после вызова</string>
   <!--Online feed view-->
   <string name="subscribe_label">Подписаться</string>
@@ -592,17 +560,14 @@
   <string name="authentication_label">Авторизация</string>
   <string name="authentication_descr">Изменить имя пользователя и пароль для этого подкаста и его выпусков.</string>
   <string name="feed_tags_label">Метки</string>
-  <string name="feed_tags_summary">Измените метки для этого подкаста, чтобы помочь организовать ваши подписки</string>
   <string name="feed_folders_include_root">Показывать в основном списке</string>
   <string name="multi_feed_common_tags_info">{fa-info-circle} Отображаются только общие метки для всех выбранных подписок. Другие метки остаются незатронутыми.</string>
   <string name="auto_download_settings_label">Настройки автозагрузки</string>
   <string name="episode_filters_label">Фильтр выпусков</string>
-  <string name="episode_filters_description">Перечень условий по включению или исключению выпуска из списков автоматической загрузки</string>
   <string name="episode_filters_include">Включить</string>
   <string name="episode_filters_exclude">Исключить</string>
   <string name="episode_filters_hint">По одному слову \"По фразе\"</string>
   <string name="keep_updated">Постоянно обновлять</string>
-  <string name="keep_updated_summary">Обновлять подкаст при (авто)обновлении всех подкастов</string>
   <string name="auto_download_disabled_globally">Автоматическая загрузка отключена в основных настройках Yagi</string>
   <string name="statistics_space_used">Используемое пространство:</string>
     <string name="statistics_view_all">Просмотреть все подкасты »</string>
@@ -668,19 +633,12 @@
   <string name="notification_group_errors">Ошибки</string>
   <string name="notification_group_news">Обновления</string>
   <string name="notification_channel_user_action">Требуется действие</string>
-  <string name="notification_channel_user_action_description">Показывается, когда от Вас требуется действие, например, ввести пароль.</string>
   <string name="notification_channel_downloading">Загружается</string>
-  <string name="notification_channel_downloading_description">Показывается во время загрузки.</string>
   <string name="notification_channel_playing">Сейчас воспроизводится</string>
-  <string name="notification_channel_playing_description">Позволяет управлять воспроизведением. Основное уведомление, показывается при воспроизведении подкаста.</string>
   <string name="notification_channel_download_error">Сбой загрузки</string>
-  <string name="notification_channel_download_error_description">Отображается, когда загрузка или обновление канала завершилось с ошибкой</string>
   <string name="notification_channel_sync_error">Сбой синхронизации</string>
-  <string name="notification_channel_sync_error_description">Отображается, если сбоит синхронизация gpodder.</string>
   <string name="notification_channel_auto_download">Автоматическая загрузка завершена</string>
-  <string name="notification_channel_episode_auto_download">Показывается, когда новые выпуски были автоматически загружены</string>
   <string name="notification_channel_new_episode">Новый выпуск</string>
-  <string name="notification_channel_new_episode_description">Отображается, когда появился новый выпуск подкаста, для которого включены уведомления</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Настройки успешно обновлены.</string>

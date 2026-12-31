@@ -103,7 +103,6 @@
     <string name="auto_download_label">Otomatik İndirmeler</string>
     <string name="auto_delete_label">Bölümü Otomatik Sil</string>
     <string name="feed_volume_reduction">Ses Azaltma</string>
-    <string name="feed_volume_reduction_summary">Sesi kıs: %1$s</string>
     <string name="feed_volume_reduction_off">Kapalı</string>
     <string name="feed_volume_reduction_light">Hafif</string>
     <string name="feed_volume_reduction_heavy">Yoğun</string>
@@ -133,7 +132,6 @@
     </plurals>
     <string name="loading_more">Daha fazlası yükleniyor…</string>
     <string name="episode_notification">Bölüm Bildirimleri</string>
-    <string name="episode_notification_summary">Yeni bir bölüm yayınlandığında bildirim gönder</string>
     <plurals name="new_episode_notification_message">
         <item quantity="one">%2$s yeni bir bölüm yayınladı</item>
         <item quantity="other">%2$s %1$d yeni bölüm yayınladı</item>
@@ -329,7 +327,6 @@
     <string name="no_new_episodes_head_label">Yeni bölüm yok</string>
     <string name="no_fav_episodes_head_label">Henüz favori olarak işaretlediğiniz bölüm yok</string>
     <string name="no_subscriptions_head_label">Bazı Podcast\'ler ekleme zamanı</string>
-    <string name="no_subscriptions_label">En sevdiğiniz podcast\'leri cebe indirmek için alttaki Keşfet butonunu deneyin</string>
     <!-- Tercihler -->
     <string name="automation">Otomasyon</string>
     <string name="pref_mobile_network">Mobil Ağ</string>
@@ -346,33 +343,26 @@
     <string name="media_player">Medya oynatıcı</string>
     <string name="pref_episode_cleanup_title">Bölüm Temizliği</string>
     <string name="pref_episode_cleanup_summary">Otomatik indirme yetersiz alan bulduğunda silinmesi gereken eski bölümler</string>
-    <string name="pref_pauseOnDisconnect_sum">Kablolu kulaklık veya bluetooth bağlantısı kesildiğinde oynatmayı duraklat</string>
-    <string name="pref_unpauseOnHeadsetReconnect_sum">Kablolu kulaklık tekrar bağlandığında oynatmayı devam ettir</string>
-    <string name="pref_unpauseOnBluetoothReconnect_sum">Bluetooth tekrar bağlandığında oynatmayı devam ettir</string>
+    <string name="pref_pauseOnHeadsetDisconnect_title">Kablolu kulaklık veya bluetooth bağlantısı kesildiğinde oynatmayı duraklat</string>
+    <string name="pref_unpauseOnHeadsetReconnect_title">Kablolu kulaklık tekrar bağlandığında oynatmayı devam ettir</string>
+    <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth tekrar bağlandığında oynatmayı devam ettir</string>
     <string name="pref_hardware_forward_button_title">İleri Düğmesi</string>
-    <string name="pref_hardware_forward_button_summary">İleri düğmesi davranışını özelleştir</string>
     <string name="pref_hardware_previous_button_title">Önceki Düğmesi</string>
-    <string name="pref_hardware_previous_button_summary">Önceki düğmesi davranışını özelleştir</string>
     <string name="button_action_fast_forward">Hızlı İleri Sar</string>
     <string name="button_action_rewind">Geri Sar</string>
     <string name="button_action_skip_episode">Bölümü Atla</string>
     <string name="button_action_restart_episode">Bölümü Baştan Başlat</string>
-    <string name="pref_followQueue_sum">Bir bölüm tamamlandıktan sonra oynatma listesinde sonraki bölüme devam et</string>
     <string name="pref_audio_play_custom_title">Şimdi Çalıyor Ekranı</string>
     <string name="pref_title_extra_controls">Ekstra kontroller</string>
     <string name="pref_summary_extra_controls">Mini oynatıcı için ekstra kontroller ekle</string>
     <string name="pref_title_circle_button">Dairesel oynat düğmesi</string>
     <string name="pref_auto_delete_sum">Oynatma tamamlandıktan sonra bölümleri sil</string>
     <string name="pref_auto_delete_title">Otomatik Sil</string>
-    <string name="pref_smart_mark_as_played_sum">Kalan oynanmamış süre ayarlanan değerden az olduğunda bir bölümü oynandı olarak işaretle</string>
     <string name="pref_smart_mark_as_played_title">Akıllı Oynandı Olarak İşaretle</string>
-    <string name="pref_skip_keeps_episodes_sum">Atlandığında bölümleri sakla</string>
     <string name="pref_skip_keeps_episodes_title">Atlanan Bölümleri Sakla</string>
-    <string name="pref_favorite_keeps_episodes_sum">Favori olarak işaretlendiğinde bölümleri sakla</string>
     <string name="pref_favorite_keeps_episodes_title">Favori Bölümleri Sakla</string>
     <string name="playback_pref">Oynatma</string>
     <string name="feed_refresh_title">Podcast\'leri Yenile</string>
-    <string name="feed_refresh_sum">Podcast\'leri otomatik olarak yenilemek için bir aralık veya belirli bir zaman belirleyin</string>
     <string name="feed_refresh_interval">Aralık</string>
     <string name="feed_refresh_time">Zaman</string>
     <string name="feed_refresh_never">Asla</string>
@@ -382,9 +372,6 @@
         <item quantity="other">Her %d saatte bir</item>
     </plurals>
     <string name="pref_followQueue_title">Kesintisiz Oynatma</string>
-    <string name="pref_pauseOnHeadsetDisconnect_title">Kablolu Kulaklık veya Bluetooth bağlantısı kesildiğinde</string>
-    <string name="pref_unpauseOnHeadsetReconnect_title">Kablolu Kulaklık Tekrar Bağlandığında</string>
-    <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth Tekrar Bağlandığında</string>
     <string name="pref_mobileUpdate_title">Güncellemeler</string>
     <string name="pref_mobileUpdate_sum">Mobil ağ kullanırken izin verilen işlemler</string>
     <string name="pref_mobileUpdate_refresh">Podcast yenileme</string>
@@ -402,13 +389,11 @@
     <string name="pref_title_desaturated_color">Doygunluğu azaltılmış renk</string>
     <string name="pref_summary_colored_app_shortcuts">Uygulama kısayollarının renklerini vurgu rengi ile renklendirir. Rengi değiştirdiğinizde bu işlevin etkili olması için lütfen tekrar etkinleştirin</string>
     <string name="pref_title_app_shortcuts">Renklendirilmiş uygulama kısayolları</string>
-    <string name="accent_color_desc">Tema vurgu rengi</string>
     <string name="pref_summary_wallpaper_accent">Duvar kağıdından vurgu rengini çıkar</string>
     <string name="pref_title_wallpaper_accent">Duvar Kağıdı Vurgu Rengi</string>
     <string name="pref_set_theme_title">Tema Seç</string>
     <string name="pref_nav_drawer_items_title">Navigasyon Çekmecesi öğelerini ayarla</string>
     <string name="pref_podcast_search_engine_title">Podcast arama motoru seç</string>
-    <string name="pref_podcast_search_engine_sum">Size uygun podcast arama motorunu seçebilirsiniz. Birden fazla motor seçerseniz, daha fazla sonuç arayabilirsiniz, ancak bu arama süresini uzatacaktır</string>
     <string name="pref_custom_launcher_title">Özel Başlatıcı</string>
     <string name="pref_nav_drawer_items_sum">Navigasyon çekmecesinin sırasını ve görünürlüğünü değiştir</string>
     <string name="pref_custom_launcher_summary">Tüm cep telefonları bu özelliği desteklemeyebilir, lütfen kendiniz test edin</string>
@@ -417,22 +402,14 @@
     <string name="pref_nav_drawer_episodes_counter_title">Bölüm Sayacı</string>
     <string name="pref_homepage_title">Özel Ana Sayfa</string>
     <string name="pref_title_toggle_full_screen">Tam Ekran Uygulaması</string>
-    <string name="pref_homepage_sum">Uygulamanın varsayılan ana sayfasını seç</string>
-    <string name="pref_summary_toggle_full_screen">Sürükleyici mod</string>
-    <string name="pref_nav_drawer_episodes_counter_sum">Bölüm sayacının sayım yöntemini değiştir</string>
     <string name="pref_automatic_download_title">Otomatik İndirmeler</string>
     <string name="pref_refresh_on_start_title">Başlangıçta Senkronize Et</string>
     <string name="pref_automatic_download_on_battery_title">Şarjdayken İndir</string>
-    <string name="pref_automatic_download_on_battery_sum">Pil şarj olurken otomatik indirmeye izin ver</string>
     <string name="pref_parallel_downloads_title">Paralel İndirmeler</string>
     <string name="pref_episode_cache_title">Bölüm Önbelleği</string>
-    <string name="pref_episode_cache_summary">Cihazda indirilen toplam bölüm sayısı belirlenen değeri aştığında, otomatik indirme durdurulacaktır</string>
     <string name="pref_episode_cover_title">Bölüm Kapağını Kullan</string>
-    <string name="pref_episode_cover_summary">Podcast kapak görüntüsü yerine bölüm kapağını kullan</string>
     <string name="pref_show_episode_cover_in_feed_title">Podcast bölüm listesinde kapağı göster</string>
-    <string name="pref_show_episode_cover_in_feed_summary">Podcast\'in bölüm listesi ekranında kapağı göster</string>
     <string name="pref_show_remain_time_title">Kalan Zamanı Göster</string>
-    <string name="pref_show_remain_time_summary">Süre yerine kalan zamanı göster</string>
     <string name="pref_theme_title_use_system">Sistem temasını kullan</string>
     <string name="pref_theme_title_light">Açık</string>
     <string name="pref_theme_title_dark">Koyu</string>
@@ -441,17 +418,13 @@
     <string name="synchronization_logout">Çıkış Yap</string>
     <string name="pref_synchronization_logout_toast">Çıkış başarılı</string>
     <string name="pref_gpodnet_setlogin_information_title">Giriş bilgilerini değiştir</string>
-    <string name="pref_gpodnet_setlogin_information_sum">Gpodder.net hesabınızın giriş bilgilerini değiştirin.</string>
     <string name="synchronization_sync_changes_title">Şimdi senkronize et</string>
     <string name="synchronization_full_sync_title">Tam senkronizasyon zorla</string>
     <string name="synchronization_login_status"><![CDATA[<i>%1$s</i> olarak <i>%2$s</i> üzerinde giriş yapıldı. <br/><br/>Çıkış yaptıktan sonra senkronizasyon sağlayıcınızı yeniden seçebilirsiniz]]></string>
     <string name="synchronization_episodes_sync">Abonelikler ve Bölümler Senkronizasyonu</string>
-    <string name="synchronization_summary_unchoosen">Abonelikleri ve bölümleri senkronize etmek için birden fazla sağlayıcıdan seçim yapın</string>
-    <string name="gpodsync_synchronization_sum">Gpoddersync, kendi sunucunuza dağıtmanız gereken açık kaynaklı bir Nextcloud uygulamasıdır, yeterince bilgi sahibiyseniz devam edebilirsiniz</string>
+    <string name="gpodsync_synchronization_sum">Nextcloud</string>
     <string name="synchronization_nextcloud_authenticate_browser">Açılan web tarayıcısını kullanarak erişimi yetkilendirin ve Yagi\'e geri dönün.</string>
     <string name="synchronization_choose_title">Senkronizasyon sağlayıcısını seçin</string>
-    <string name="synchronization_force_sync_summary">Tüm abonelikleri ve bölüm durumlarını yeniden senkronize edin</string>
-    <string name="synchronization_sync_summary">Abonelik ve bölüm durumu değişikliklerini senkronize edin</string>
     <string name="dialog_choose_sync_service_title">Senkronizasyon sağlayıcısını seçin</string>
     <string name="pref_feed_skip">Otomatik Atla</string>
     <string name="pref_feed_skip_sum">Başlangıcı ve sonu atla</string>
@@ -462,21 +435,16 @@
     <string name="pref_playback_time_respects_speed_title">Medya Bilgilerini Oynatma Hızına Göre Ayarla</string>
     <string name="pref_playback_time_respects_speed_sum">Oynatma pozisyonu ve süresi, oynatma hızına göre ayarlanır</string>
     <string name="pref_fast_forward">İleri Sarma Zamanı</string>
-    <string name="pref_fast_forward_sum">İleri sarma düğmesine tıklayınca atlanacak saniye sayısını özelleştirin</string>
     <string name="pref_rewind">Geri Sarma Zamanı</string>
-    <string name="pref_rewind_sum">Geri sarma düğmesine tıklayınca atlanacak saniye sayısını özelleştirin</string>
     <string name="pref_expandNotify_title">Yüksek Bildirim Önceliği</string>
-    <string name="pref_expandNotify_sum">Bu genellikle bildirim düğmelerini göstermek için bildirimi genişletir.</string>
     <string name="pref_persistNotify_title">Kalıcı Oynatma Kontrolleri</string>
     <string name="pref_persistNotify_sum">Oynatma duraklatıldığında bildirim ve kilit ekranı kontrollerini koruyun.</string>
     <string name="pref_compact_notification_buttons_title">Kompakt Bildirim Düğmelerini Ayarla</string>
-    <string name="pref_compact_notification_buttons_sum">Bildirim küçültüldüğünde oynatma düğmelerini değiştirin. Oynat/duraklat düğmesi her zaman dahil edilir</string>
     <string name="pref_compact_notification_buttons_dialog_title">En fazla %1$d öğe seçin</string>
     <string name="pref_compact_notification_buttons_dialog_error">En fazla %1$d öğe seçebilirsiniz</string>
     <string name="pref_lockscreen_background_title">Kilit Ekranı Arka Planını Ayarla</string>
     <string name="pref_lockscreen_background_sum">Kilit ekranı arka planını mevcut bölümün resmi olarak ayarlayın</string>
     <string name="pref_enqueue_location_title">Yeni Bölüm Konumu</string>
-    <string name="pref_enqueue_location_sum">Yeni bölümlerin oynatma listesine ekleneceği yer: %1$s</string>
     <string name="enqueue_location_back">Oynatma listesinin sonu</string>
     <string name="enqueue_location_front">Oynatma listesinin başı</string>
     <string name="enqueue_location_after_current">Mevcut bölümden sonra</string>
@@ -485,13 +453,10 @@
     <string name="copy_to_clipboard">Panoya kopyala</string>
     <string name="copied_to_clipboard">Panoya kopyalandı</string>
     <string name="pref_media_player_message">Dosyaları çalmak için hangi medya oynatıcısını kullanmak istediğinizi seçin</string>
-    <string name="pref_current_value">Mevcut değer: %1$s</string>
     <string name="pref_proxy_title">Proxy</string>
-    <string name="pref_proxy_sum">Ağ proxy\'si ayarla</string>
     <string name="pref_no_browser_found">Web tarayıcısı bulunamadı.</string>
     <string name="pref_skip_silence_title">Sesi Sessizlikleri Atla</string>
     <string name="pref_back_button_behavior_title">Geri Düğmesi Davranışı</string>
-    <string name="pref_back_button_behavior_sum">Geri düğmesinin davranışını değiştirin</string>
     <string name="back_button_default">Varsayılan</string>
     <string name="back_button_open_drawer">Navigasyon çekmecesini aç</string>
     <string name="back_button_double_tap">Çıkmak için iki kez dokun</string>
@@ -500,7 +465,6 @@
     <string name="double_tap_toast">Çıkmak için tekrar geri düğmesine basın</string>
     <string name="pref_delete_removes_from_queue_title">Oynatma Listesinden Kaldır</string>
     <string name="pref_delete_removes_from_queue_sum">Bölüm silindiğinde otomatik olarak kuyruktan kaldır</string>
-    <string name="pref_filter_feed_sum">Navigasyon çekmecesi ve abonelik ekranında aboneliklerinizi filtreleyin.</string>
     <string name="subscriptions_are_filtered">Abonelikler filtrelendi</string>
     <string name="kept_updated">Güncel tutuldu</string>
     <string name="pref_feed_settings_dialog_msg">Bu ayar her podcast\'e özeldir. Podcast sayfasını açarak değiştirebilirsiniz.</string>
@@ -515,7 +479,6 @@
 
     <!-- Arama -->
     <string name="search_status_no_results">Sonuç bulunamadı</string>
-    <string name="type_to_search">Aramak için bir sorgu girin</string>
     <string name="search_label">Arama</string>
     <string name="no_results_for_query">\"%1$s\" için sonuç bulunamadı</string>
 
@@ -532,7 +495,6 @@
     <string name="opml_export_summary">Aboneliklerinizi başka bir podcast uygulamasına aktarın</string>
     <string name="opml_import_summary">Aboneliklerinizi başka bir podcast uygulamasından içe aktarın</string>
     <string name="database_export_summary">Abonelikleri, dinlenilen bölümleri ve kuyruğu başka bir cihazdaki Yagi\'e aktar</string>
-    <string name="database_import_summary">Başka bir cihazdan Yagi veritabanını içe aktar</string>
     <string name="opml_import_label">OPML içe aktarma</string>
     <string name="opml_add_podcast_label">Podcast listesini içe aktar (OPML)</string>
     <string name="opml_reader_error">OPML belgesini okurken bir hata oluştu:</string>
@@ -587,7 +549,7 @@
     <string name="create_account">Hesap oluştur</string>
     <string name="username_label">Kullanıcı Adı</string>
     <string name="password_label">Şifre</string>
-    <string name="gpodnetauth_sum">Gpodder.net, kendi sunucunuzda kurabileceğiniz bir açık kaynak podcast senkronizasyon hizmetidir. Yeterli bilgiye sahipseniz, devam edebilirsiniz.</string>
+    <string name="gpodnetauth_sum">gpodder.net</string>
     <string name="gpodnetauth_server_official">Resmi gpodder.net sunucusu</string>
     <string name="gpodnetauth_server_custom">Özel sunucu</string>
     <string name="gpodnetauth_host">Sunucu Adı</string>
@@ -610,7 +572,6 @@
     <string name="choose_data_directory_available_space">%2$s üzerinden %1$s boş</string>
     <string name="pref_pausePlaybackForFocusLoss_sum">Diğer bir uygulama (örneğin bir alarm, navigasyon talimatları vb.) ses çalmak istediğinde sesi kısmak yerine durdurun</string>
     <string name="pref_pausePlaybackForFocusLoss_title">Diğer uygulama seslerinde oynatmayı durdur</string>
-    <string name="pref_resumeAfterCall_sum">Telefon görüşmesi tamamlandığında oynatmaya devam et</string>
     <string name="pref_resumeAfterCall_title">Görüşmeden Sonra Devam Et</string>
 
     <!-- Çevrimiçi besleme görünümü -->
@@ -637,17 +598,14 @@
     <string name="authentication_label">Kimlik Doğrulama</string>
     <string name="authentication_descr">Sadece podcast kimlik doğrulaması gerektiriyorsa gereklidir</string>
     <string name="feed_tags_label">Etiketler</string>
-    <string name="feed_tags_summary">Aboneliklerinizi özel etiketlerle yönetin</string>
     <string name="feed_folders_include_root">Bu podcast\'i ana listede göster</string>
     <string name="multi_feed_common_tags_info">{fa-info-circle} Yalnızca seçili aboneliklerden ortak etiketler gösterilir. Diğer etiketler etkilenmez.</string>
     <string name="auto_download_settings_label">Otomatik İndirme</string>
     <string name="episode_filters_label">Bölüm Filtresi</string>
-    <string name="episode_filters_description">Bölümleri otomatik indirirken dahil edin veya hariç tutun</string>
     <string name="episode_filters_include">Dahil et</string>
     <string name="episode_filters_exclude">Hariç tut</string>
     <string name="episode_filters_hint">Tek kelimeler "Çok Kelimeler"</string>
     <string name="keep_updated">Güncel Tut</string>
-    <string name="keep_updated_summary">Bu podcast\'i tüm podcast\'leri otomatik yenilerken dahil et</string>
     <string name="auto_download_disabled_globally">Otomatik indirme ana Yagi ayarlarında devre dışı bırakılmıştır</string>
     <string name="statistics_space_used">Kullanılan alan:</string>
     <string name="statistics_view_all">Tüm podcast\'ler için görüntüle »</string>
@@ -726,19 +684,12 @@
     <string name="notification_group_errors">Hatalar</string>
     <string name="notification_group_news">Haberler</string>
     <string name="notification_channel_user_action">Eylem gerekli</string>
-    <string name="notification_channel_user_action_description">Örneğin, şifre girmeniz gerektiğinde gösterilir.</string>
     <string name="notification_channel_downloading">İndiriliyor</string>
-    <string name="notification_channel_downloading_description">Şu anda indirilirken gösterilir.</string>
     <string name="notification_channel_playing">Şu anda oynatılıyor</string>
-    <string name="notification_channel_playing_description">Oynatmayı kontrol etmeyi sağlar. Podcast oynatılırken gördüğünüz ana bildirimdir.</string>
     <string name="notification_channel_download_error">İndirme hatası</string>
-    <string name="notification_channel_download_error_description">İndirme veya akış güncellemesi başarısız olduğunda gösterilir.</string>
     <string name="notification_channel_sync_error">Senkronizasyon hatası</string>
-    <string name="notification_channel_sync_error_description">Gpodder senkronizasyonu başarısız olduğunda gösterilir.</string>
     <string name="notification_channel_auto_download">Otomatik indirme tamamlandı</string>
-    <string name="notification_channel_episode_auto_download">Bölümler otomatik olarak indirildiğinde gösterilir.</string>
     <string name="notification_channel_new_episode">Yeni Bölüm</string>
-    <string name="notification_channel_new_episode_description">Bildirimler etkinleştirildiğinde bir podcast\'in yeni bir bölümü bulunduğunda gösterilir</string>
     <!-- Widget ayarları -->
     <string name="app_widget_classic_name">Klasik</string>
     <string name="app_widget_md_name">MD</string>

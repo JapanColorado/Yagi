@@ -11,13 +11,13 @@ import dev.russell.yagi.model.playback.VolumeLeveling;
 /**
  * Shared bits of the two Volume leveling list preferences (global default and per podcast), like
  * {@link ClearVoicePreferences}: the entries name the modes (Off / Gentle / Strong) and the
- * summary describes the selected one.
+ * summary is the selected one.
  */
 public final class VolumeLevelingPreferences {
     private VolumeLevelingPreferences() {
     }
 
-    /** Shows {@code mode} as the preference's value and describes it in the summary. */
+    /** Shows {@code mode} as the preference's value in the summary too. */
     static void show(@NonNull ListPreference preference, int mode) {
         int sanitized = VolumeLeveling.sanitize(mode);
         preference.setValue(String.valueOf(sanitized));
@@ -26,14 +26,8 @@ public final class VolumeLevelingPreferences {
 
     static void updateSummary(@NonNull ListPreference preference, int mode) {
         Resources res = preference.getContext().getResources();
-        preference.setSummary(description(res, mode));
-    }
-
-    /** The one-line description of a Volume leveling mode, as shown under the selector. */
-    @NonNull
-    public static String description(@NonNull Resources res, int mode) {
-        String[] descriptions = res.getStringArray(R.array.volume_leveling_descriptions);
-        return descriptions[Math.min(VolumeLeveling.sanitize(mode), descriptions.length - 1)];
+        String[] names = res.getStringArray(R.array.volume_leveling_options);
+        preference.setSummary(names[Math.min(VolumeLeveling.sanitize(mode), names.length - 1)]);
     }
 
     /** The mode a ListPreference change listener received, or -1 if it is not one. */

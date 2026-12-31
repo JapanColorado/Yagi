@@ -80,7 +80,6 @@
   <string name="auto_download_label">Hozzáadás az automatikus letöltésekhez</string>
   <string name="auto_delete_label">Epizód automatikus törlése</string>
   <string name="feed_volume_reduction">Hangerőcsökkentés</string>
-  <string name="feed_volume_reduction_summary">Az ebbe a podcastba tartozó epizódok hangerejének csökkentése: %1$s</string>
   <string name="feed_volume_reduction_off">Ki</string>
   <string name="feed_volume_reduction_light">Enyhe</string>
   <string name="feed_volume_reduction_heavy">Erős</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Továbbiak betöltése…</string>
   <string name="episode_notification">Epizódértesítések</string>
-  <string name="episode_notification_summary">Értesítés megjelenítése, ha megjelenik egy új epizód.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">A(z) %2$s új epizódot tartalmaz</item>
     <item quantity="other">A(z) %2$s %1$d új epizódot tartalmaz</item>
@@ -310,29 +308,22 @@
   <string name="media_player">Médialejátszó</string>
   <string name="pref_episode_cleanup_title">Epizódok tisztítása</string>
   <string name="pref_episode_cleanup_summary">Azon epizódok, melyek törölhetők, ha az Automatikus letöltésnek helyre van szüksége az új epizódok miatt.</string>
-  <string name="pref_pauseOnDisconnect_sum">Lejátszás szüneteltetése fejhallgató vagy bluetooth leválasztásakor</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Lejátszás folytatása a fejhallgatók újracsatlakoztatásakor</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Lejátszás folytatása a bluetooth újracsatlakozásakor</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Lejátszás szüneteltetése fejhallgató vagy bluetooth leválasztásakor</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Lejátszás folytatása a fejhallgatók újracsatlakoztatásakor</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Lejátszás folytatása a bluetooth újracsatlakozásakor</string>
   <string name="pref_hardware_forward_button_title">Tovább gomb</string>
-  <string name="pref_hardware_forward_button_summary">A tovább gomb viselkedésének testreszabása</string>
   <string name="pref_hardware_previous_button_title">Előző gomb</string>
-  <string name="pref_hardware_previous_button_summary">Az előző gomb viselkedésének testreszabása</string>
   <string name="button_action_fast_forward">Gyors előretekerés</string>
   <string name="button_action_rewind">Visszatekerés</string>
   <string name="button_action_skip_episode">Epizód kihagyása</string>
   <string name="button_action_restart_episode">Epizód újraindítása</string>
-  <string name="pref_followQueue_sum">A lejátszás befejeztével ugrás a sor következő elemére</string>
   <string name="pref_auto_delete_sum">Az epizód törlése, ha a lejátszás véget ért</string>
   <string name="pref_auto_delete_title">Automatikus törlés</string>
-  <string name="pref_smart_mark_as_played_sum">Az epizód megjelölése lejátszottként, ha legfeljebb már csak adott számú másodperc van hátra</string>
   <string name="pref_smart_mark_as_played_title">Lejátszottnak jelölés intelligensen</string>
-  <string name="pref_skip_keeps_episodes_sum">Epizódok megtartása, ha kihagyásra kerülnek</string>
   <string name="pref_skip_keeps_episodes_title">Kihagyott epizódok megtartása</string>
-  <string name="pref_favorite_keeps_episodes_sum">Epizódok megtartása, ha kedvencnek vannak jelölve</string>
   <string name="pref_favorite_keeps_episodes_title">Kedvenc epizódok megtartása</string>
   <string name="playback_pref">Lejátszás</string>
   <string name="feed_refresh_title">Podcastok frissítése</string>
-  <string name="feed_refresh_sum">Adjon meg egy intervallumot vagy egy adott időpontot az új epizódok automatikus kereséséhez</string>
   <string name="feed_refresh_interval">Intervallum</string>
   <string name="feed_refresh_time">Idő</string>
   <string name="feed_refresh_never">Soha</string>
@@ -342,9 +333,6 @@
     <item quantity="other">%d óránként</item>
   </plurals>
   <string name="pref_followQueue_title">Folyamatos lejátszás</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Fejhallgató vagy Bluetooth leválasztása</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Fejhallgató újracsatlakoztatása</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth újracsatlakoztatás</string>
   <string name="pref_mobileUpdate_title">Frissítések mobil adatkapcsolaton</string>
   <string name="pref_mobileUpdate_sum">Válassza ki, hogy mit engedélyez mobil adatkapcsolaton keresztül</string>
   <string name="pref_mobileUpdate_refresh">Podcast frissítése</string>
@@ -359,14 +347,10 @@
   <string name="pref_nav_drawer_feed_order_sum">A feliratkozásai sorrendjének módosítása</string>
   <string name="pref_automatic_download_title">Automatikus letöltés</string>
   <string name="pref_automatic_download_on_battery_title">Letöltés, ha nincs akkumulátortöltés</string>
-  <string name="pref_automatic_download_on_battery_sum">Automatikus letöltés engedélyezése, ha az akkumulátor nem töltődik</string>
   <string name="pref_parallel_downloads_title">Párhuzamos letöltések</string>
   <string name="pref_episode_cache_title">Epizód tárhely</string>
-  <string name="pref_episode_cache_summary">Az eszközön tárolt letöltött epizódok száma. Az automatikus letöltés felfüggesztésre kerül, ha eléri ezt a számot.</string>
   <string name="pref_episode_cover_title">Epizód borítókép használata</string>
-  <string name="pref_episode_cover_summary">Epizódspecifikus borító használata, ha lehetséges. Ha nincs bekapcsolva, akkor az alkalmazás mindig a podcast borítóját fogja használni.</string>
   <string name="pref_show_remain_time_title">Hátralévő idő megjelenítése</string>
-  <string name="pref_show_remain_time_summary">Ha be van jelölve, akkor megjeleníti az epizódból hátralévő időt. Ha nincs bejelölve, akkor az epizód hosszát jeleníti meg.</string>
   <string name="pref_theme_title_use_system">Rendszertéma használata</string>
   <string name="pref_theme_title_light">Világos</string>
   <string name="pref_theme_title_dark">Sötét</string>
@@ -375,7 +359,6 @@
   <string name="synchronization_logout">Kijelentkezés</string>
   <string name="pref_synchronization_logout_toast">Kijelentkezés sikeres</string>
   <string name="pref_gpodnet_setlogin_information_title">Bejelentkezési adatok módosítása</string>
-  <string name="pref_gpodnet_setlogin_information_sum">A gpodder.net fiókjához használt bejelentkezési adatok módosítása.</string>
   <string name="synchronization_sync_changes_title">Szinkronizálás most</string>
   <string name="synchronization_full_sync_title">Teljes szinkronizáció kényszerítése</string>
   <string name="synchronization_login_status"><![CDATA[Bejelentkezve mint <i>%1$s</i>, ekkor: <i>%2$s</i>. <br/><br/>Ha kijelentkezett, akkor újra kiválaszthatja a szinkronizációs szolgáltatóját]]></string>
@@ -388,21 +371,16 @@
   <string name="pref_playback_time_respects_speed_title">Médiainformáció hozzáigazítása a lejátszási sebességhez</string>
   <string name="pref_playback_time_respects_speed_sum">A megjelenített pozíció és hossz a lejátszási sebességhez lesz igazítva</string>
   <string name="pref_fast_forward">Előretekerés mértéke</string>
-  <string name="pref_fast_forward_sum">Szabja testre, hogy hány másodperccel ugorjon előre az előretekerés gomb megnyomásakor</string>
   <string name="pref_rewind">Visszatekerés mértéke</string>
-  <string name="pref_rewind_sum">Szabja testre, hogy hány másodperccel ugorjon vissza a visszatekerés gomb megnyomásakor</string>
   <string name="pref_expandNotify_title">Magas értesítési prioritás</string>
-  <string name="pref_expandNotify_sum">Ez általában kibontja az értesítést, hogy megjelenítse a lejátszási gombokat.</string>
   <string name="pref_persistNotify_title">Állandó lejátszásvezérlők</string>
   <string name="pref_persistNotify_sum">Az értesítés és a zárképernyőn megjelenő vezérlők megtartása a lejátszás szüneteltetésekor.</string>
   <string name="pref_compact_notification_buttons_title">Kompakt értesítési gombok beállítása</string>
-  <string name="pref_compact_notification_buttons_sum">A lejátszási gombok módosítása az értesítés összecsukása esetén. A lejátszás/szüneteltetés gombok mindig szerepelnek.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Válasszon legfeljebb %1$d elemet</string>
   <string name="pref_compact_notification_buttons_dialog_error">Legfeljebb %1$d elemet választhat.</string>
   <string name="pref_lockscreen_background_title">Képernyőzár háttérképének beállítása</string>
   <string name="pref_lockscreen_background_sum">A képernyőzár háttérképének beállítása a jelenlegi epizód képére. Mellékhatásként, ez a harmadik féltől származó alkalmazásokban is megjeleníti a képet.</string>
   <string name="pref_enqueue_location_title">Hely sorbaállítása</string>
-  <string name="pref_enqueue_location_sum">Epizódok hozzáadása ehhez: %1$s</string>
   <string name="enqueue_location_back">Végére</string>
   <string name="enqueue_location_front">Elejére</string>
   <string name="enqueue_location_after_current">A jelenlegi epizód után</string>
@@ -411,13 +389,10 @@
     <string name="copy_to_clipboard">Másolás vágólapra</string>
   <string name="copied_to_clipboard">Vágólapra másolva</string>
     <string name="pref_media_player_message">Válassza ki a fájlok lejátszásához használt médialejátszót</string>
-  <string name="pref_current_value">Jelenlegi érték: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Hálózati proxy beállítása</string>
   <string name="pref_no_browser_found">Nem található webböngésző.</string>
     <string name="pref_skip_silence_title">Csend kihagyása a hangokban</string>
   <string name="pref_back_button_behavior_title">Vissza gomb viselkedése</string>
-  <string name="pref_back_button_behavior_sum">A vissza gomb viselkedésének módosítása</string>
   <string name="back_button_default">Alapértelmezett</string>
   <string name="back_button_open_drawer">Navigációs fiók megnyitása</string>
   <string name="back_button_double_tap">Dupla koppintás a kilépéshez</string>
@@ -426,7 +401,6 @@
   <string name="double_tap_toast">A kilépéshez érintse meg újra a vissza gombot</string>
   <string name="pref_delete_removes_from_queue_title">A törlés eltávolítja a sorból</string>
   <string name="pref_delete_removes_from_queue_sum">Törléskor az epizód automatikus eltávolítása a sorból.</string>
-  <string name="pref_filter_feed_sum">A feliratkozások szűrése a navigációs fiókban és a feliratkozások képernyőjén.</string>
   <string name="subscriptions_are_filtered">A feliratkozások szűrtek.</string>
   <string name="kept_updated">Frissítse tartva</string>
   <string name="pref_feed_settings_dialog_msg">A beállítás minden podcastnál egyedi. A podcast lapját megnyitva módosíthatja.</string>
@@ -436,7 +410,6 @@
   <string name="privacy_policy">Adatvédelmi nyilatkozat</string>
   <!--Search-->
   <string name="search_status_no_results">Nincsenek találatok</string>
-  <string name="type_to_search">Írjon ide a kereséshez</string>
   <string name="search_label">Keresés</string>
   <string name="no_results_for_query">Nincs találat a következőre: „%1$s”</string>
   <!--Synchronization-->
@@ -452,7 +425,6 @@
   <string name="opml_export_summary">A feliratkozásai átküldése egy másik podcast alkalmazásnak</string>
   <string name="opml_import_summary">Feliratkozások importálása egy másik podcast alkalmazásból</string>
   <string name="database_export_summary">Feliratkozások, meghallgatott epizódok és a lejátszási sor átküldése egy másik eszközök lévő Yaginak</string>
-  <string name="database_import_summary">Yagi adatbázis importálása egy másik eszközről</string>
   <string name="opml_import_label">OPML importálása</string>
   <string name="opml_add_podcast_label">Postcastlista (OPML) importálása</string>
   <string name="opml_reader_error">Hiba történt az OPML-dokumentum olvasásakor:</string>
@@ -523,7 +495,6 @@
     <string name="choose_data_directory_available_space">%1$s / %2$s szabad</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Lejátszás szüneteltetése a hangerő csökkentése helyett, ha egy másik alkalmazás akar hangot lejátszani</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Megszakítások esetén szüneteltetés</string>
-  <string name="pref_resumeAfterCall_sum">Lejátszás folytatása a telefonhívás befejeztekor</string>
   <string name="pref_resumeAfterCall_title">Folytatás hívás után</string>
   <!--Online feed view-->
   <string name="subscribe_label">Feliratkozás</string>
@@ -551,12 +522,10 @@
   <string name="feed_folders_include_root">Megjelenítés a fő listában</string>
   <string name="auto_download_settings_label">Automatikus letöltési beállítások</string>
   <string name="episode_filters_label">Epizódszűrő</string>
-  <string name="episode_filters_description">A kulcsszavak, mely alapján eldől, hogy az automatikus letöltés beleveszi-e az epizódot, vagy sem</string>
   <string name="episode_filters_include">Belevétel</string>
   <string name="episode_filters_exclude">Kihagyás</string>
   <string name="episode_filters_hint">Különálló szavak „Több szó”</string>
   <string name="keep_updated">Frissítse</string>
-  <string name="keep_updated_summary">Vegye bele ezt a podcastot is az összes podcast (automatikus) frissítésébe</string>
   <string name="auto_download_disabled_globally">Az automatikus letöltés ki van kapcsolva a fő Yagi beállításokban</string>
     <string name="statistics_space_used">Használt tárhely: </string>
   <string name="statistics_view_all">Megtekintés az összes podcasthoz »</string>
@@ -622,19 +591,12 @@
   <string name="notification_group_errors">Hibák</string>
   <string name="notification_group_news">Újdonságok</string>
   <string name="notification_channel_user_action">Művelet szükséges</string>
-  <string name="notification_channel_user_action_description">Akkor látszik, ha művelet szükséges, például ha meg kell adnia egy jelszót.</string>
   <string name="notification_channel_downloading">Letöltés</string>
-  <string name="notification_channel_downloading_description">Letöltés közben jelenik meg.</string>
   <string name="notification_channel_playing">Most játszott</string>
-  <string name="notification_channel_playing_description">Lehetővé teszi a lejátszás vezérlését. Ez a fő értesítés, amit a podcast lejátszásakor lát.</string>
   <string name="notification_channel_download_error">Letöltés sikertelen</string>
-  <string name="notification_channel_download_error_description">Megjelenik, ha a letöltés vagy a csatornafrissítés sikertelen.</string>
   <string name="notification_channel_sync_error">Szinkronizálás sikertelen</string>
-  <string name="notification_channel_sync_error_description">Megjelenik, ha a gpodder szinkronizálás sikertelen.</string>
   <string name="notification_channel_auto_download">Elkészült az automatikus letöltés</string>
-  <string name="notification_channel_episode_auto_download">Akkor jelenik meg, ha az epizódok automatikusan letöltésre kerültek.</string>
   <string name="notification_channel_new_episode">Új epizód</string>
-  <string name="notification_channel_new_episode_description">Megjelenik, ha a podcastnak új epizódja van, ha az értesítések engedélyezettek</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Beállítás sikeresen frissítve.</string>

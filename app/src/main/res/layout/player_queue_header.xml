@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     A heading on the player's Up next page (fragment/player/QueuePageFragment): what the episodes
-    under it come from and why they play, the shuffle switch of a queue or playlist, and the way
+    under it come from, the shuffle switch of a queue or playlist, and the way
     to its page.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -15,33 +15,17 @@
     android:paddingTop="8dp"
     android:paddingBottom="4dp">
 
-    <LinearLayout
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/txtvSource"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:orientation="vertical">
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtvSource"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Yagi.Section"
-            tools:ignore="UnusedAttribute"
-            tools:text="Queue · 3" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtvWhy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="@style/TextAppearance.Yagi.Meta"
-            tools:text="Plays before anything else" />
-    </LinearLayout>
+        android:accessibilityHeading="true"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Yagi.Section"
+        tools:ignore="UnusedAttribute"
+        tools:text="Queue · 3" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/butShuffleList"

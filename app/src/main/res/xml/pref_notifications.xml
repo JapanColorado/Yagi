@@ -5,7 +5,6 @@
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
         android:key="prefSystemNotificationSettings"
         android:layout="@layout/list_item_view"
-        android:summary="@string/pref_system_notification_settings_sum"
         android:title="@string/pref_system_notification_settings_title" />
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
@@ -21,7 +20,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="pref_compact_noti_buttons"
-            android:summary="@string/pref_compact_notification_buttons_sum"
             android:title="@string/pref_compact_notification_buttons_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
@@ -34,7 +32,6 @@
             android:defaultValue="false"
             android:enabled="true"
             android:key="pref_expand_notification"
-            android:summary="@string/pref_expandNotify_sum"
             android:title="@string/pref_expandNotify_title"
             search:ignore="true" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
@@ -50,7 +47,6 @@
             android:defaultValue="false"
             android:enabled="true"
             android:key="pref_show_auto_downlod_result"
-            android:summary="@string/notification_channel_episode_auto_download"
             android:title="@string/notification_channel_auto_download"
             search:ignore="true" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>
@@ -64,14 +60,12 @@
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_show_download_sync_failed"
-            android:summary="@string/notification_channel_download_error_description"
             android:title="@string/notification_channel_download_error"
             search:ignore="true" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
             android:defaultValue="true"
             android:key="pref_show_gpod_notifications"
-            android:summary="@string/notification_channel_sync_error_description"
             android:title="@string/notification_channel_sync_error"
             search:ignore="true" />
     </dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory>

@@ -80,7 +80,6 @@
   <string name="auto_download_label">Incluir em downloads automáticos</string>
   <string name="auto_delete_label">Excluir automaticamente o episódio</string>
   <string name="feed_volume_reduction">Redução de Volume</string>
-  <string name="feed_volume_reduction_summary">Diminui o volume dos episódios deste podcast: %1$s</string>
   <string name="feed_volume_reduction_off">Desligar</string>
   <string name="feed_volume_reduction_light">Leve</string>
   <string name="feed_volume_reduction_heavy">Pesado</string>
@@ -110,7 +109,6 @@
   </plurals>
   <string name="loading_more">Carregando...</string>
   <string name="episode_notification">Notificações de episódio</string>
-  <string name="episode_notification_summary">Exibe uma notificação quando um novo episódio for lançado.</string>
   <plurals name="new_episode_notification_message">
     <item quantity="one">%2$s tem um novo episódio</item>
     <item quantity="other">%2$s tem %1$d novos episódios</item>
@@ -307,29 +305,22 @@
   <string name="media_player">Reprodutor de mídia</string>
   <string name="pref_episode_cleanup_title">Limpar Episódio</string>
   <string name="pref_episode_cleanup_summary">Episódios que devem ser elegíveis para remoção, caso o \"Download automático\" necessite de espaço para novos episódios</string>
-  <string name="pref_pauseOnDisconnect_sum">Pausar a reprodução quando o fone de ouvido ou o bluetooth forem desconectados</string>
-  <string name="pref_unpauseOnHeadsetReconnect_sum">Retomar a reprodução quando os fones de ouvido forem reconectados</string>
-  <string name="pref_unpauseOnBluetoothReconnect_sum">Retomar a reprodução quando o bluetooth reconectar</string>
+  <string name="pref_pauseOnHeadsetDisconnect_title">Pausar a reprodução quando o fone de ouvido ou o bluetooth forem desconectados</string>
+  <string name="pref_unpauseOnHeadsetReconnect_title">Retomar a reprodução quando os fones de ouvido forem reconectados</string>
+  <string name="pref_unpauseOnBluetoothReconnect_title">Retomar a reprodução quando o bluetooth reconectar</string>
   <string name="pref_hardware_forward_button_title">Botão avançar</string>
-  <string name="pref_hardware_forward_button_summary">Personaliza o comportamento do botão avançar</string>
   <string name="pref_hardware_previous_button_title">Botão anterior</string>
-  <string name="pref_hardware_previous_button_summary">Personaliza o comportamento do botão anterior</string>
   <string name="button_action_fast_forward">Avanço rápido</string>
   <string name="button_action_rewind">Retroceder</string>
   <string name="button_action_skip_episode">Pular o episódio</string>
   <string name="button_action_restart_episode">Reiniciar o episódio</string>
-  <string name="pref_followQueue_sum">Pular para o próximo item da fila ao completar a reprodução</string>
   <string name="pref_auto_delete_sum">Excluir o episódio ao completar a reprodução</string>
   <string name="pref_auto_delete_title">Excluir automaticamente</string>
-  <string name="pref_smart_mark_as_played_sum">Marcar episódios como reproduzidos mesmo que ainda restem alguns segundos de reprodução</string>
   <string name="pref_smart_mark_as_played_title">Marcar como reproduzido de forma inteligente</string>
-  <string name="pref_skip_keeps_episodes_sum">Mantém os episódios quando eles forem pulados</string>
   <string name="pref_skip_keeps_episodes_title">Manter episódios pulados</string>
-  <string name="pref_favorite_keeps_episodes_sum">Mantém os episódios marcados como Favoritos</string>
   <string name="pref_favorite_keeps_episodes_title">Manter episódios favoritos</string>
   <string name="playback_pref">Reprodução</string>
   <string name="feed_refresh_title">Atualizar podcasts</string>
-  <string name="feed_refresh_sum">Especifique um intervalo ou um horário específico para procurar por novos episódios automaticamente</string>
   <string name="feed_refresh_interval">Intervalo</string>
   <string name="feed_refresh_time">Horário</string>
   <string name="feed_refresh_never">Nunca</string>
@@ -339,9 +330,6 @@
     <item quantity="other">A cada %d horas</item>
   </plurals>
   <string name="pref_followQueue_title">Reprodução contínua</string>
-  <string name="pref_pauseOnHeadsetDisconnect_title">Fones de ouvido ou Bluetooth desconectado</string>
-  <string name="pref_unpauseOnHeadsetReconnect_title">Fones de ouvido reconectados</string>
-  <string name="pref_unpauseOnBluetoothReconnect_title">Bluetooth reconectado</string>
   <string name="pref_mobileUpdate_title">Atualizações via Rede de Dados Celular</string>
   <string name="pref_mobileUpdate_sum">Selecione o que deve ser permitido na conexão de dados móveis</string>
   <string name="pref_mobileUpdate_refresh">Atualizar podcast</string>
@@ -356,14 +344,10 @@
   <string name="pref_nav_drawer_feed_order_sum">Mudar a ordem de suas assinaturas</string>
   <string name="pref_automatic_download_title">Download automático</string>
   <string name="pref_automatic_download_on_battery_title">Baixar enquanto não está carregando</string>
-  <string name="pref_automatic_download_on_battery_sum">Permitir download automático enquanto a bateria não está carregando</string>
   <string name="pref_parallel_downloads_title">Downloads em paralelo</string>
   <string name="pref_episode_cache_title">Cache de episódios</string>
-  <string name="pref_episode_cache_summary">Número total de episódios baixados em cache no dispositivo. O download automático será suspenso se esse número for atingido.</string>
   <string name="pref_episode_cover_title">Usar capa do episódio</string>
-  <string name="pref_episode_cover_summary">Usa a capa específica do episódio em listas, sempre que disponível. Se desmarcada, o aplicativo sempre usará a imagem de capa do podcast.</string>
   <string name="pref_show_remain_time_title">Exibir o tempo restante</string>
-  <string name="pref_show_remain_time_summary">Exibe o tempo restante dos episódios, quando marcado. Se estiver desmarcado, exibe a duração total dos episódios.</string>
   <string name="pref_theme_title_use_system">Usar tema do sistema</string>
   <string name="pref_theme_title_light">Claro</string>
   <string name="pref_theme_title_dark">Escuro</string>
@@ -372,10 +356,8 @@
   <string name="synchronization_logout">Terminar sessão</string>
   <string name="pref_synchronization_logout_toast">Sessão terminada com sucesso</string>
   <string name="pref_gpodnet_setlogin_information_title">Alterar informações de login</string>
-  <string name="pref_gpodnet_setlogin_information_sum">Alterar informações de login da sua conta gpodder.net</string>
   <string name="synchronization_sync_changes_title">Sincronizar agora</string>
   <string name="synchronization_full_sync_title">Forçar sincronização completa</string>
-  <string name="synchronization_summary_unchoosen">Você pode escolher de vários serviços para sincronizar suas assinaturas e o estado de reprodução dos episódios com</string>
     <string name="synchronization_choose_title">Escolher o serviço de sincronização</string>
   <string name="pref_feed_skip">Salto automático</string>
   <string name="pref_feed_skip_sum">Pule as introduções e os créditos finais.</string>
@@ -386,21 +368,16 @@
   <string name="pref_playback_time_respects_speed_title">Ajuste as informações da mídia para a velocidade de reprodução</string>
   <string name="pref_playback_time_respects_speed_sum">A posição e a duração exibidas são adaptadas à velocidade de reprodução</string>
   <string name="pref_fast_forward">Tempo de avanço rápido</string>
-  <string name="pref_fast_forward_sum">Personaliza quantos segundos avançar quando o botão avanço rápido for clicado</string>
   <string name="pref_rewind">Tempo a retroceder</string>
-  <string name="pref_rewind_sum">Personaliza quantos segundos voltar quando o botão retroceder for clicado</string>
   <string name="pref_expandNotify_title">Prioridade de notificação alta</string>
-  <string name="pref_expandNotify_sum">Isso normalmente expande a notificação para exibir os botões de reprodução.</string>
   <string name="pref_persistNotify_title">Controles de reprodução persistentes</string>
   <string name="pref_persistNotify_sum">Manter a notificação e controles na tela de bloqueio enquanto a reprodução está pausada.</string>
   <string name="pref_compact_notification_buttons_title">Definir botões compactos de notificação</string>
-  <string name="pref_compact_notification_buttons_sum">Altere os botões de reprodução quando a notificação for recolhida. O botão play / pause está sempre incluído.</string>
   <string name="pref_compact_notification_buttons_dialog_title">Selecione no máximo %1$d itens</string>
   <string name="pref_compact_notification_buttons_dialog_error">Você pode selecionar, no máximo, %1$d itens.</string>
   <string name="pref_lockscreen_background_title">Definir o fundo da tela de bloqueio</string>
   <string name="pref_lockscreen_background_sum">Define o fundo da tela de bloqueio como a imagem do episódio atual. Como um efeito colateral, isso também exibirá a imagem em aplicativos de terceiros.</string>
   <string name="pref_enqueue_location_title">Local da fila</string>
-  <string name="pref_enqueue_location_sum">Adicionar episódios para: %1$s</string>
   <string name="enqueue_location_back">Final</string>
   <string name="enqueue_location_front">Início</string>
   <string name="enqueue_location_after_current">Depois do episódio atual</string>
@@ -409,13 +386,10 @@
     <string name="copy_to_clipboard">Copiar para clipboard</string>
   <string name="copied_to_clipboard">Copiado para clipboard</string>
     <string name="pref_media_player_message">Selecione o reprodutor de mídia a ser usado para reproduzir os arquivos</string>
-  <string name="pref_current_value">Valor atual: %1$s</string>
   <string name="pref_proxy_title">Proxy</string>
-  <string name="pref_proxy_sum">Configura um proxy da rede</string>
   <string name="pref_no_browser_found">Não foi encontrado nenhum navegador web.</string>
     <string name="pref_skip_silence_title">Pular silêncio no áudio</string>
   <string name="pref_back_button_behavior_title">Comportamento do botão voltar</string>
-  <string name="pref_back_button_behavior_sum">Altera o comportamento do botão voltar</string>
   <string name="back_button_default">Padrão</string>
   <string name="back_button_open_drawer">Abrir o menu de navegação</string>
   <string name="back_button_double_tap">Toque duplo para sair</string>
@@ -424,7 +398,6 @@
   <string name="double_tap_toast">Clique novamente no botão voltar para sair</string>
   <string name="pref_delete_removes_from_queue_title">Excluir remove da fila</string>
   <string name="pref_delete_removes_from_queue_sum">Remove automaticamente um episódio da fila quando ele é excluído.</string>
-  <string name="pref_filter_feed_sum">Filtre suas assinaturas na navegação e na tela de assinaturas.</string>
   <string name="subscriptions_are_filtered">Assinaturas estão filtradas.</string>
   <string name="kept_updated">Mantido atualizado</string>
   <string name="pref_feed_settings_dialog_msg">Essa configuração é única para cada podcast. Você pode alterá-la abrindo a página do podcast.</string>
@@ -434,7 +407,6 @@
   <string name="privacy_policy">Política de privacidade</string>
   <!--Search-->
   <string name="search_status_no_results">Nenhum resultado encontrado</string>
-  <string name="type_to_search">Digite a consulta a ser pesquisada</string>
   <string name="search_label">Pesquisar</string>
   <string name="no_results_for_query">Nenhum resultado para \"%1$s\"</string>
   <!--Synchronization-->
@@ -450,7 +422,6 @@
   <string name="opml_export_summary">Transfere suas assinaturas para outro aplicativo de podcast</string>
   <string name="opml_import_summary">Importa suas assinaturas de outro aplicativo de podcast</string>
   <string name="database_export_summary">Transfere as assinaturas, os episódios ouvidos e a fila para o Yagi em outro dispositivo</string>
-  <string name="database_import_summary">Importa o banco de dados Yagi de outro dispositivo</string>
   <string name="opml_import_label">Importação de OPML</string>
   <string name="opml_add_podcast_label">Importar lista de podcasts (OPML)</string>
   <string name="opml_reader_error">Ocorreu um erro ao ler o documento OPML:</string>
@@ -521,7 +492,6 @@
     <string name="choose_data_directory_available_space">%1$s de %2$s livre(s)</string>
   <string name="pref_pausePlaybackForFocusLoss_sum">Pause a reprodução em vez de abaixar o volume quando outro aplicativo reproduzir sons</string>
   <string name="pref_pausePlaybackForFocusLoss_title">Pausar em interrupções</string>
-  <string name="pref_resumeAfterCall_sum">Continua a reprodução após concluir uma ligação telefônica</string>
   <string name="pref_resumeAfterCall_title">Continuar após telefonema</string>
   <!--Online feed view-->
   <string name="subscribe_label">Assinar</string>
@@ -549,12 +519,10 @@
   <string name="feed_folders_include_root">Exibir na lista principal</string>
   <string name="auto_download_settings_label">Configurações do download automático</string>
   <string name="episode_filters_label">Filtro de episódios</string>
-  <string name="episode_filters_description">Lista de termos utilizados para decidir se um episódio deve ser incluído ou excluído no download automático</string>
   <string name="episode_filters_include">Incluir</string>
   <string name="episode_filters_exclude">Excluir</string>
   <string name="episode_filters_hint">Palavras soltas \"Sequência de palavras\"</string>
   <string name="keep_updated">Manter atualizado</string>
-  <string name="keep_updated_summary">Incluir este podcast ao atualizar (automaticamente) todos os podcasts</string>
   <string name="auto_download_disabled_globally">O download automático está desativado nas configurações principais do Yagi</string>
     <string name="statistics_space_used">Espaço utilizado:</string>
   <string name="statistics_view_all">Visualização para todos os podcasts »</string>
@@ -617,19 +585,12 @@
   <string name="notification_group_errors">Erros</string>
   <string name="notification_group_news">Novidades</string>
   <string name="notification_channel_user_action">Ação necessária</string>
-  <string name="notification_channel_user_action_description">Exibido caso uma ação seja necessária, por exemplo, se você tiver que digitar uma senha.</string>
   <string name="notification_channel_downloading">Baixando</string>
-  <string name="notification_channel_downloading_description">Exibido enquanto estiver baixando.</string>
   <string name="notification_channel_playing">Reproduzindo agora</string>
-  <string name="notification_channel_playing_description">Permite controlar a reprodução. Essa é a principal notificação vista ao reproduzir um podcast.</string>
   <string name="notification_channel_download_error">Não foi possível fazer o download</string>
-  <string name="notification_channel_download_error_description">Exibido quando ocorrerem erros no download ou na atualização do feed.</string>
   <string name="notification_channel_sync_error">Não foi possível sincronizar</string>
-  <string name="notification_channel_sync_error_description">Exibido quando a sincronização com o gpodder falhar.</string>
   <string name="notification_channel_auto_download">O download automático foi concluído</string>
-  <string name="notification_channel_episode_auto_download">Exibido quando os episódios foram baixados automaticamente.</string>
   <string name="notification_channel_new_episode">Novo episódio</string>
-  <string name="notification_channel_new_episode_description">Exibido quando for encontrado um novo episódio de um podcast, quando as notificações estiverem habilitadas</string>
   <!--Widget settings-->
   <!--On-Demand configuration-->
   <string name="on_demand_config_setting_changed">Configuração atualizada com sucesso</string>
