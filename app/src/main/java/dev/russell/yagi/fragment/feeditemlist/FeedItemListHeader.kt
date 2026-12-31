@@ -10,7 +10,6 @@ import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.storage.PlaybackOrder
 import dev.russell.yagi.dialog.RemoveFeedDialog.OnFeedRemovedListener
 import dev.russell.yagi.dialog.RemoveFeedDialog.show
-import dev.russell.yagi.menuprocess.FeedMenuProcess
 import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.model.feed.FeedItem
 import dev.russell.yagi.view.SeriesDetailInfoView
@@ -238,9 +237,7 @@ internal class FeedItemListHeader(
                 R.drawable.ic_round_error_outline_24, R.string.refresh_failed_msg,
                 if (feed.id > 0) R.string.retry_label else 0
             ) { DBTasks.forceRefreshFeed(fragment.requireContext(), feed, true) }
-            isFiltered(feed) -> showBanner(
-                R.drawable.ic_filter, R.string.filtered_label, R.string.clear_filter_label
-            ) { FeedMenuProcess.clearFilter(feed) }
+            isFiltered(feed) -> showBanner(R.drawable.ic_filter, R.string.filtered_label)
             feed.preferences != null && !feed.preferences.keepUpdated -> showBanner(
                 R.drawable.ic_refresh, R.string.updates_disabled_label,
                 if (feed.isSubscribed) R.string.settings_label else 0

@@ -68,10 +68,10 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         addPreferencesFromResource(R.xml.pref_ad_skip);
         showChoiceInSummary(Prefs.PREF_AD_SKIP_SENSITIVITY, R.array.ad_skip_sensitivity_values,
-                R.array.ad_skip_sensitivity_options, R.string.pref_ad_skip_sensitivity_sum);
+                R.array.ad_skip_sensitivity_options);
         // Read by the player every second, so a change needs no event.
         showChoiceInSummary(Prefs.PREF_AD_SKIP_DELAY_SECS, R.array.ad_skip_delay_values,
-                R.array.ad_skip_delay_options, R.string.pref_ad_skip_delay_sum);
+                R.array.ad_skip_delay_options);
         Preference claudeKey = findPreference(PREF_CLAUDE_KEY);
         if (claudeKey != null) {
             claudeKey.setOnPreferenceClickListener(preference -> {
@@ -304,7 +304,7 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
 
     /** The list preference shows the chosen entry in its summary, both on open and after every change. */
     private void showChoiceInSummary(@NonNull String key, @ArrayRes int valuesRes,
-                                     @ArrayRes int optionsRes, @StringRes int summaryRes) {
+                                     @ArrayRes int optionsRes) {
         final Resources res = requireActivity().getResources();
         final Map<String, String> options = new ArrayMap<>();
         String[] keys = res.getStringArray(valuesRes);
@@ -317,12 +317,12 @@ public class AdSkipPrefFragment extends AbsSettingsFragment
         if (pref == null) {
             throw new IllegalArgumentException("Preference with key '" + key + "' is not found");
         }
-        pref.setSummary(res.getString(summaryRes, options.get(pref.getValue())));
+        pref.setSummary(options.get(pref.getValue()));
         pref.setOnPreferenceChangeListener((preference, newValue) -> {
             if (!(newValue instanceof String)) {
                 return false;
             }
-            pref.setSummary(res.getString(summaryRes, options.get((String) newValue)));
+            pref.setSummary(options.get((String) newValue));
             return true;
         });
     }

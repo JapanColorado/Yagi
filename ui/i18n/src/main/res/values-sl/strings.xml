@@ -339,7 +339,6 @@
   <string name="button_action_rewind">Previjanje nazaj</string>
   <string name="button_action_skip_episode">Preskoči epizodo</string>
   <string name="button_action_restart_episode">Znova zaženi predvajanje epizode</string>
-  <string name="pref_followQueue_sum">Ko se predvajanje konča, skoči na naslednji element čakalne vrste</string>
   <string name="pref_auto_delete_sum">Izbrišite epizodo, ko se predvajanje konča</string>
   <string name="pref_auto_delete_title">Samodejno brisanje</string>
   <string name="pref_smart_mark_as_played_sum">Epizode označite kot predvajano, tudi če je ostalo manj kot določeno število sekund časa predvajanja</string>
@@ -417,7 +416,6 @@
   <string name="pref_lockscreen_background_title">Nastavite ozadje zaklenjenega zaslona</string>
   <string name="pref_lockscreen_background_sum">Nastavite ozadje zaklenjenega zaslona na sliko trenutne epizode. Kot stranski učinek bo to prikazano tudi v aplikacijah tretjih oseb.</string>
   <string name="pref_enqueue_location_title">Lokacija v čakalni vrsti</string>
-  <string name="pref_enqueue_location_sum">Dodaj epizode v: %1$s</string>
   <string name="enqueue_location_back">Na koncu</string>
   <string name="enqueue_location_front">Na začetku</string>
   <string name="enqueue_location_after_current">Po trenutni epizodi</string>
@@ -441,7 +439,6 @@
   <string name="double_tap_toast">Za izhod znova tapnite gumb za nazaj</string>
   <string name="pref_delete_removes_from_queue_title">Izbriši odstranjene iz čakalne vrste</string>
   <string name="pref_delete_removes_from_queue_sum">Samodejno odstranite epizodo iz čakalne vrste, ko je izbrisana.</string>
-  <string name="pref_filter_feed_sum">Filtrirajte svoje naročnine v navigacijskem predalu in na zaslonu z naročninami.</string>
   <string name="subscriptions_are_filtered">Naročnine so filtrirane.</string>
   <string name="kept_updated">Naročnine, ki se posodabljajo</string>
   <string name="pref_feed_settings_dialog_msg">Ta nastavitev je unikatna za vsak podcast. Spremenite jo lahko tako, da odprete stran podcasta.</string>

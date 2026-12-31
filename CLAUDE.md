@@ -92,6 +92,7 @@ Every screen is built from one small vocabulary, the one the player sheet introd
 - **Settings** (`SettingsActivity`, `pref_*.xml`, the row layouts `lib/common/res/layout/list_item_view*.xml`): the same top bar (search is its icon on the home page), a flat list of groups with a plain 24dp icon, and sub-pages whose rows carry no icons: accent `Label` category titles, `Item` title, `Meta` summary, trailing `MaterialSwitch`.
 - Empty states go through `view/EmptyViewHandler` (icon, `Section` title, optional `Meta` message, tonal actions); loading placeholders through `util/SkeletonRecyclerDelay` / `util/YagiSkeleton`.
 - New UI strings go in `ui/i18n/src/main/res/values/strings_design.xml`.
+- **UI text is plain labels.** No captions, hints, empty-page messages or setting summaries that explain how the app behaves or repeat the title. A list setting's summary is the chosen value. Add a summary only where the title alone is unclear, in a few words. Errors, what is lost or kept when something is deleted, and what is sent off the phone or costs money still get said.
 
 ### The big classes are split into collaborators
 
@@ -173,8 +174,8 @@ Buttons that do not apply are dimmed, never hidden. `layout-land` puts the dock 
 
 ### Ad auto-skip
 
-Ad skipping is opt-in. When its behaviour changes, change what the user reads too: "How ads are found"
-and the other summaries in Settings > Ad skipping (also in the Japanese and Chinese strings), the table in
+Ad skipping is opt-in. When its behaviour changes, change what the user reads too: the
+summaries in Settings > Ad skipping (also in the Japanese and Chinese strings), the table in
 `README.md` and `PRIVACY.md`. Its one on-device ML runtime is sherpa-onnx, which runs the speech recogniser (see below). It is a per-feed setting whose default is global:
 `Prefs.isAdSkipEnabled` (default off, shown as "Detect ads" in Settings > Ad skipping) is only the default,
 and `FeedPreferences.getAdSkipOverride()` is a tri-state `Boolean` (null = follow the default, TRUE/FALSE
@@ -298,7 +299,7 @@ the transcribing (`docs/AD_SKIP_TUNING.md`). "Detect ads now" and "Skip the show
 go through the words, and `TranscriptAdAnalysis.methodDone` ignores the mark for a stream.
 
 Most podcasts publish no transcript, so the phone makes one ("Transcribe downloads when needed",
-`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Look for ads in the words", `Prefs.isAdSkipUseTranscripts`). It uses sherpa-onnx
+`Prefs.isAdSkipOnDeviceTranscripts`, on by default, needs "Use transcripts", `Prefs.isAdSkipUseTranscripts`). It uses sherpa-onnx
 (JitPack AAR `com.github.k2-fsa.sherpa-onnx:sherpa-onnx`, native `libsherpa-onnx-jni.so` +
 `libonnxruntime.so` for arm64-v8a, armeabi-v7a and x86_64 only, see `abiFilters`; the AAR's C and C++
 API libraries are excluded in `app/build.gradle`, and `proguard.cfg` keeps its classes, whose fields the

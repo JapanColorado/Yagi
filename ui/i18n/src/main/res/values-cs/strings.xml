@@ -319,7 +319,6 @@
   <string name="button_action_rewind">Posunout zpět</string>
   <string name="button_action_skip_episode">Přeskočit epizodu</string>
   <string name="button_action_restart_episode">Znovu spustit epizodu</string>
-  <string name="pref_followQueue_sum">Po přehrání položky z fronty přejít automaticky na další</string>
   <string name="pref_auto_delete_sum">Smazat díl po jeho přehrání</string>
   <string name="pref_auto_delete_title">Automatické mazání</string>
   <string name="pref_smart_mark_as_played_sum">Označit epizody jako poslechnuté i pokud ještě zbývá určitý počet sekund přehrávání do jejich konce</string>
@@ -397,7 +396,6 @@
   <string name="pref_lockscreen_background_title">Nastavit pozadí uzamčené obrazovky</string>
   <string name="pref_lockscreen_background_sum">Nastavit pozadí uzamčené obrazovky na obrázek aktuální epizody. Jako vedlejší efekt zobrazí toto nastavení obrázek i v aplikacích třetích stran. </string>
   <string name="pref_enqueue_location_title">Pozice přidávání do fronty</string>
-  <string name="pref_enqueue_location_sum">Přidávat epizody na: %1$s</string>
   <string name="enqueue_location_back">konec</string>
   <string name="enqueue_location_front">začátek</string>
   <string name="enqueue_location_after_current">za hrající epizodu</string>
@@ -421,7 +419,6 @@
   <string name="double_tap_toast">Znovu se dotkněte tlačítka zpět pro ukončení aplikace</string>
   <string name="pref_delete_removes_from_queue_title">Mazání také odstraňuje epizody z fronty</string>
   <string name="pref_delete_removes_from_queue_sum">Automaticky odstraní epizodu z fronty poté, co je smazána.</string>
-  <string name="pref_filter_feed_sum">Filtrujte svoje odběry v navigačním panelu a na obrazovce odběrů.</string>
   <string name="subscriptions_are_filtered">Odběry jsou filtrovány.</string>
   <string name="kept_updated">Udržováno aktuální</string>
   <string name="pref_feed_settings_dialog_msg">Toto nastavení je specifické pro každý podcast zvlášť. Lze ho měnit otevřením přehledové stránky podcastu.</string>

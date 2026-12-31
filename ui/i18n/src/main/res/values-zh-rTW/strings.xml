@@ -309,7 +309,6 @@
   <string name="pref_title_wallpaper_accent">桌布主題色彩</string>
   <string name="pref_title_extra_controls">額外控制項</string>
   <string name="pref_summary_extra_controls">在迷你播放器增加控制項</string>
-  <string name="pref_followQueue_sum">當播放完畢時自動跳至待播清單中的下一集</string>
   <string name="pref_auto_delete_sum">播放完畢後刪除該集</string>
   <string name="pref_auto_delete_title">自動刪除</string>
   <string name="pref_smart_mark_as_played_sum">若離開時還剩下特定秒數以內，也將該集標記為已播放</string>
@@ -395,7 +394,6 @@
   <string name="pref_lockscreen_background_title">設定鎖定畫面背景</string>
   <string name="pref_lockscreen_background_sum">在鎖定畫面背景採用本單集的圖片</string>
   <string name="pref_enqueue_location_title">待播清單新增位置</string>
-  <string name="pref_enqueue_location_sum">將這幾集加到：%1$s</string>
   <string name="enqueue_location_back">最後</string>
   <string name="enqueue_location_front">最前</string>
   <string name="enqueue_location_after_current">當前這集以後</string>
@@ -419,11 +417,10 @@
   <string name="double_tap_toast">重按返回鍵以離開</string>
   <string name="pref_delete_removes_from_queue_title">从待播清單中移除</string>
   <string name="pref_delete_removes_from_queue_sum">刪除某單集後，自動將其從待播清單中移除</string>
-  <string name="pref_filter_feed_sum">篩選側邊選單及訂閱畫面中顯示的訂閱清單</string>
   <string name="subscriptions_are_filtered">此為篩選過的訂閱清單</string>
   <string name="kept_updated">已設定維持更新</string>
   <string name="pref_column_display_in_landscape_title">橫屏時使用分欄顯示</string>
-  <string name="pref_column_display_in_landscape_sum">當手機橫屏時，顯示兩欄，左側是導覽列，右側是內容</string>
+  <string name="pref_column_display_in_landscape_sum">導覽顯示在側邊</string>
   <string name="synchronization_episodes_sync">劇集和訂閱同步</string>
   <string name="synchronization_choose_title">選擇同步供應商</string>
   <string name="synchronization_force_sync_summary">重新同步所有訂閱和劇集狀態</string>
@@ -725,15 +722,12 @@
 
   <!-- Ad auto-skip -->
   <string name="detect_ads">偵測廣告</string>
-  <string name="pref_ad_skip_enabled_sum">尋找並跳過廣告。這是所有播客的預設值；可在單一播客的設定或播放器的音效調整中個別變更。它可能漏掉廣告，也可能多跳過一點節目內容。</string>
-  <string name="pref_ad_skip_how_title">如何找到廣告</string>
-  <string name="pref_ad_skip_how_sum">插入的廣告：許多播客託管商會把廣告拼接進 MP3 檔案，拼接處會在檔案中留下痕跡。下載與串流播放皆適用。\n\n廣告章節：標題為廣告或贊助商的章節。\n\n主持人口播的廣告：從單集的談話內容中找出。對大多數播客來說，需要先下載單集。如果下載的單集無法轉寫，應用程式會改為辨識廣告下的背景音樂，但準確度較低。\n\n串流播放的單集會邊載入邊檢查，廣告開始後的十分鐘內容載入完畢後即可跳過。使用行動數據時，應用程式會為此最多提前載入 16 分鐘；如果從 10 分鐘之後繼續播放，則不會尋找插入的廣告。\n\n除非你加入 Claude API 金鑰，否則一切都在手機上完成。</string>
   <string name="pref_ad_skip_use_transcripts_title">在談話內容中尋找廣告</string>
-  <string name="pref_ad_skip_use_transcripts_sum">用於找出主持人自己口播的廣告。使用播客公開的逐字稿；對已下載的單集，也可使用手機產生的逐字稿。下面三項都需要開啟此項。</string>
+  <string name="pref_ad_skip_use_transcripts_sum">辨識主持人口播的廣告</string>
   <string name="pref_ad_skip_claude_key_title">Claude API 金鑰</string>
-  <string name="pref_ad_skip_claude_key_sum_unset">未設定：由手機自行在談話內容中尋找廣告。使用你自己的 Anthropic API 金鑰後，將改由 Claude Haiku 尋找，能多找到一些廣告。它讀取的逐字稿會傳送給 Anthropic（每小時音訊約四分之三美分）。不看逐字稿就已找到廣告的下載不會傳送。</string>
-  <string name="pref_ad_skip_claude_key_sum_set">已設定。需要透過談話內容尋找廣告的單集，其逐字稿會傳送給 Anthropic 的 Claude Haiku。</string>
-  <string name="claude_api_key_dialog_message">請貼上你自己 Anthropic 帳戶的 API 金鑰，可在 console.anthropic.com 的 API Keys 頁面建立。金鑰只會儲存在這支手機上，不會包含在備份與匯出中。設定金鑰後，需要透過談話內容尋找廣告的單集，其逐字稿會傳送給 Anthropic，費用約為每小時音訊四分之三美分，由你的帳戶支付。</string>
+  <string name="pref_ad_skip_claude_key_sum_unset">未設定</string>
+  <string name="pref_ad_skip_claude_key_sum_set">已設定</string>
+  <string name="claude_api_key_dialog_message">單集的逐字稿會傳送給 Anthropic，每小時音訊約向你的帳戶收取 0.75 美分。可在 console.anthropic.com 建立金鑰。</string>
   <string name="claude_api_key_hint">API 金鑰</string>
   <string name="claude_api_key_remove">移除</string>
   <string name="claude_api_key_checking">正在驗證金鑰\u2026</string>
@@ -742,24 +736,20 @@
   <string name="claude_api_key_saved_unchecked">已儲存 API 金鑰，但無法驗證。請檢查網路連線。</string>
   <string name="claude_api_key_removed">已移除 API 金鑰</string>
   <string name="pref_ad_skip_on_device_title">需要時轉寫已下載的單集</string>
-  <string name="pref_ad_skip_on_device_sum">如果下載的單集中沒有找到插入的廣告或廣告章節，或無法確定開頭是不是廣告，手機會把語音轉成文字並在其中尋找廣告。僅限英語播客。首次需下載 74 MB 的語音模型。轉寫一小時音訊可能需要數分鐘或更久。</string>
+  <string name="pref_ad_skip_on_device_sum">僅限英語。需下載一次 74 MB 的語音模型。</string>
   <string name="pref_ad_skip_on_device_downloading">正在下載語音模型\u2026 %1$d%%</string>
-  <string name="pref_ad_skip_on_device_waiting">正在等待網路（未在此處開啟時為 Wi-Fi）以下載語音模型</string>
-  <string name="pref_ad_skip_on_device_ready">已開啟。英語單集下載後，如果沒有找到插入的廣告或廣告章節，或無法確定開頭是不是廣告，就會轉寫。</string>
+  <string name="pref_ad_skip_on_device_waiting">正在等待網路以下載語音模型</string>
+  <string name="pref_ad_skip_on_device_ready">僅限英語</string>
   <string name="pref_ad_skip_on_device_failed">無法下載語音模型，請稍後再試。</string>
   <string name="pref_ad_skip_self_promo_title">跳過節目自身的宣傳</string>
-  <string name="pref_ad_skip_self_promo_sum">同時跳過節目為自己尋求支持的部分：會員、Patreon、周邊商品、電子報。這些只能從談話內容中看出，因此所有英語下載都會轉寫。有些內容與廣告非常相似，即使關閉此項也可能被跳過。</string>
+  <string name="pref_ad_skip_self_promo_sum">會員、周邊、電子報。會轉寫所有英語下載。</string>
   <string name="ad_segment_source_transcript_confidence">逐字稿 %1$d%%</string>
   <string name="ad_segment_source_self_promo_confidence">節目宣傳 %1$d%%</string>
-  <string name="ad_segments_empty">尚未找到廣告。開啟跳過廣告後，已下載的單集會在下載完成或首次播放時檢查，串流播放的 MP3 會在載入時檢查。</string>
+  <string name="ad_segments_empty">尚未找到廣告</string>
   <string name="feed_ad_skip_default_on">使用預設值（開啟）</string>
   <string name="feed_ad_skip_default_off">使用預設值（關閉）</string>
   <string name="feed_ad_skip_on">開啟</string>
   <string name="feed_ad_skip_off">關閉</string>
-  <string name="feed_ad_skip_default_on_sum">依照「跳過廣告」設定中的預設值，目前為開啟</string>
-  <string name="feed_ad_skip_default_off_sum">依照「跳過廣告」設定中的預設值，目前為關閉</string>
-  <string name="feed_ad_skip_on_sum">此播客一律開啟，不受預設值影響</string>
-  <string name="feed_ad_skip_off_sum">此播客一律關閉，不受預設值影響</string>
   <string name="reset_to_default">恢復預設</string>
   <string name="podcast_own_settings_applied">正在使用此播客的專屬設定</string>
   <string name="use_default">使用預設值</string>
@@ -770,24 +760,17 @@
   <string name="voice_clear_plus">清晰+</string>
   <string name="voice_warm">溫暖</string>
   <string name="voice_original_sum">不做處理</string>
-  <string name="voice_clear_sum">降低背景噪音、平衡音量、柔化齒音</string>
-  <string name="voice_clear_plus_sum">更強的清理，適合粗糙的錄音</string>
-  <string name="voice_warm_sum">音色更飽滿、柔化齒音，適合單薄或刺耳的麥克風</string>
+  <string name="voice_clear_sum">降噪，音量均衡</string>
+  <string name="voice_clear_plus_sum">更強的降噪</string>
+  <string name="voice_warm_sum">音色更飽滿</string>
   <string name="volume_leveling_label">音量均衡</string>
   <string name="volume_leveling_off">關閉</string>
   <string name="volume_leveling_gentle">柔和</string>
   <string name="volume_leveling_strong">強</string>
-  <string name="volume_leveling_off_sum">每個播客保持各自的音量</string>
-  <string name="volume_leveling_gentle_sum">讓所有播客的音量大致相同</string>
-  <string name="volume_leveling_strong_sum">同時拉平不同說話者和突然變大的聲音，適合吵雜環境</string>
   <string name="default_audio_effects">預設音效</string>
-  <string name="default_audio_effects_sum">播客會一直使用這些設定，直到你為某個播客單獨變更</string>
-  <string name="default_playback_speed_sum">播客會一直使用此速度，直到你為某個播客單獨變更</string>
   <string name="set_as_default">設為預設</string>
-  <string name="default_updated">預設設定已更新。有專屬設定的播客保持不變。</string>
+  <string name="default_updated">預設值已更新</string>
   <string name="podcast_own_speed_applied">正在使用此播客的專屬速度</string>
-  <string name="reset_effects_to_default_sum">重新使用預設音效</string>
-  <string name="set_effects_as_default_sum">將此播客的音效設為預設</string>
   <string name="feed_speed_default_sum">%1$s（預設）</string>
   <string name="feed_speed_own_sum">%1$s（此播客專屬）</string>
   <string name="add_podcast_by_url_label">透過網址新增播客</string>
@@ -797,7 +780,7 @@
   <string name="browse_episodes_label">瀏覽單集</string>
   <string name="clear_filter_label">清除篩選</string>
   <string name="notification_rationale_title">允許通知？</string>
-  <string name="notification_rationale_message">Yagi 透過通知顯示下載進度，並提醒你新單集和下載失敗。</string>
+  <string name="notification_rationale_message">用於新單集和下載</string>
   <string name="allow_label">允許</string>
   <string name="not_now_label">稍後再說</string>
   <plurals name="feed_filter_hides_all_episodes">
@@ -805,23 +788,14 @@
   </plurals>
   <string name="pref_playback_notification_category">播放通知</string>
   <string name="pref_system_notification_settings_title">系統通知設定</string>
-  <string name="pref_system_notification_settings_sum">選擇 Yagi 顯示哪些類型的通知</string>
   <string name="pref_subscriptions_updates_title">訂閱與更新</string>
-  <string name="pref_subscriptions_updates_sum">播客搜尋、重新整理排程、訂閱列表</string>
   <string name="pref_layout_navigation_category">版面與導覽</string>
   <string name="pref_episode_lists_category">單集列表</string>
-  <string name="pref_appearance_sum">主題、顏色、版面、播放畫面、滑動操作</string>
   <string name="pref_ad_skip_category">跳過廣告</string>
-  <string name="pref_ad_skip_sum">在已下載與串流播放的單集中尋找並跳過廣告</string>
   <string name="pref_sync_backup_title">同步與備份</string>
-  <string name="pref_sync_backup_sum">gpodder.net 或 Nextcloud 同步、資料庫備份、OPML 匯入和匯出</string>
   <string name="pref_downloads_storage_title">下載與儲存</string>
-  <string name="pref_downloads_storage_sum">自動下載、行動數據、刪除單集、儲存資料夾</string>
   <string name="pref_deleting_episodes_category">刪除單集</string>
   <string name="pref_about_support_title">關於與支援</string>
-  <string name="pref_about_support_sum">文件、意見回饋、更新日誌、錯誤回報</string>
-  <string name="pref_playback_sum">快轉倒轉間隔、播放速度、音效、中斷、播放清單</string>
-  <string name="pref_notifications_sum">播放通知以及顯示哪些通知</string>
   <string name="downloads_activity_label">動態</string>
   <string name="downloads_section_in_progress">進行中 (%1$d)</string>
   <string name="downloads_section_problems">問題 (%1$d)</string>
@@ -829,10 +803,9 @@
   <string name="delete_played_label">刪除已播放</string>
   <string name="delete_played_confirm_msg">收藏的單集和播放器中的單集會被保留。</string>
   <string name="warning_dont_show_again">不再顯示</string>
-  <string name="warning_dismissed">此播客將不再顯示此警告</string>
+  <string name="warning_dismissed">警告已隱藏</string>
   <string name="reset_dismissed_warnings_title">重設已忽略的警告 (%1$d)</string>
-  <string name="reset_dismissed_warnings_sum">從下次重新整理開始，重新顯示你為此播客隱藏的警告</string>
-  <string name="reset_dismissed_warnings_done">已忽略的警告將在下次重新整理後重新顯示</string>
+  <string name="reset_dismissed_warnings_done">警告已重設</string>
   <plurals name="delete_played_confirm">
     <item quantity="other">刪除 %1$d 個已播放的單集 (%2$s)？</item>
   </plurals>
@@ -888,7 +861,7 @@
   <string name="search_no_results_filtered">在目前的篩選條件下找不到「%1$s」</string>
   <string name="sort_and_filter_active">排序與篩選（已套用篩選）</string>
   <string name="pref_custom_notification_buttons_title">額外播放按鈕</string>
-  <string name="pref_custom_notification_buttons_sum">在通知、鎖定畫面和車用控制中最多加入兩個按鈕</string>
+  <string name="pref_custom_notification_buttons_sum">最多兩個</string>
   <string name="custom_action_next_chapter">下一章</string>
   <string name="custom_action_cycle_speed">切換播放速度</string>
   <string name="custom_action_speed_label">速度 %1$s</string>
@@ -904,7 +877,7 @@
   <string name="transcript_speaker_line">%1$s：%2$s</string>
   <string name="transcript_available">有逐字稿</string>
   <string name="search_in_transcript">逐字稿</string>
-  <string name="search_in_transcript_hint">只能搜尋已取得的逐字稿：下載單集或開啟其逐字稿時會取得。</string>
+  <string name="search_in_transcript_hint">僅限已儲存的逐字稿</string>
   <string name="bookmarks_label">書籤</string>
   <string name="bookmark_add">新增書籤</string>
   <string name="bookmark_added">已新增書籤</string>
@@ -929,7 +902,6 @@
   <string name="bookmark_share_headline">%1$s — %2$s，%3$s 處</string>
   <string name="bookmark_row_description">%1$s，%2$s</string>
   <string name="no_bookmarks_head_label">沒有書籤</string>
-  <string name="no_bookmarks_label">在播放器中輕觸書籤按鈕即可標記目前時刻，長按還可以新增備註。</string>
   <string name="no_bookmarks_episode">這一集還沒有書籤</string>
     <string name="storage_usage_title">儲存空間使用情況</string>
     <string name="storage_usage_summary">已用 %1$s · 可用 %2$s</string>
@@ -954,6 +926,5 @@
     <string name="storage_delete_all_confirm_msg">這包括收藏的單集。播放器中的單集會保留。</string>
     <string name="storage_player_episode_kept">播放器中的單集不會在此刪除。</string>
     <string name="storage_player_episode_kept_titled">播放器中的單集不會在此刪除（%1$s）。</string>
-    <string name="storage_cleanup_link_sum">選擇何時自動刪除已播放的單集</string>
   <string name="app_tagline">Podcast</string>
 </resources>

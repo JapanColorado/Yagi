@@ -350,7 +350,6 @@
   <string name="button_action_rewind">חזרה לאחור</string>
   <string name="button_action_skip_episode">דילוג על פרק</string>
   <string name="button_action_restart_episode">התחלת הפרק מחדש</string>
-  <string name="pref_followQueue_sum">לעבור לפריט הבא בתור כאשר הניגון מסתיים</string>
   <string name="pref_auto_delete_sum">מחיקת פרק כשהניגון מסתיים</string>
   <string name="pref_auto_delete_title">מחיקה אוטומטית</string>
   <string name="pref_smart_mark_as_played_sum">סימון פרקים כנוגנו אפילו אם נשארו כמה שניות לנגינה</string>
@@ -439,7 +438,6 @@
   <string name="pref_lockscreen_background_title">הגדרת רקע מסך הנעילה</string>
   <string name="pref_lockscreen_background_sum">הגדרת רקע מסך הנעילה לתמונה של הפרק שמתנגן כעת. כתופעת לוואי, התמונה תופיע גם ביישומי צד שלישי.</string>
   <string name="pref_enqueue_location_title">הוספת המיקום לתור</string>
-  <string name="pref_enqueue_location_sum">הוספת פרקים אל: %1$s</string>
   <string name="enqueue_location_back">גב</string>
   <string name="enqueue_location_front">חזית</string>
   <string name="enqueue_location_after_current">לאחר הפרק הנוכחי</string>
@@ -463,7 +461,6 @@
   <string name="double_tap_toast">יש לגעת בכפתור החזרה שוב כדי לצאת</string>
   <string name="pref_delete_removes_from_queue_title">מחיקה מסירה מהתור</string>
   <string name="pref_delete_removes_from_queue_sum">הסרת פרק מהתור אוטומטית עם מחיקתו.</string>
-  <string name="pref_filter_feed_sum">סינון המינויים שלך במגירת הניווט ובמסך המינויים.</string>
   <string name="subscriptions_are_filtered">המינויים מסוננים.</string>
   <string name="kept_updated">נשאר עדכני</string>
   <string name="pref_feed_settings_dialog_msg">הגדרה זו היא ייחודית לפי פודקאסט. ניתן לשנות אותה על ידי פתיחת עמוד הפודקאסט.</string>

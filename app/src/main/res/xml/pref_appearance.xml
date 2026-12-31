@@ -23,7 +23,6 @@
             android:disableDependentsState="true"
             android:key="material_you"
             android:layout="@layout/list_item_view_switch"
-            android:summary="@string/pref_wallpaper_colors_sum"
             android:title="@string/pref_wallpaper_colors_title" />
         <dev.russell.yagi.common.common.prefs.supportv7.ATEColorPreference
             android:dependency="material_you"

@@ -315,7 +315,6 @@
   <string name="button_action_rewind">Zurückspulen</string>
   <string name="button_action_skip_episode">Episode überspringen</string>
   <string name="button_action_restart_episode">Episode erneut wiedergeben</string>
-  <string name="pref_followQueue_sum">Springe zur nächsten Episode in der Warteschlange, wenn die Wiedergabe endet</string>
   <string name="pref_auto_delete_sum">Episode löschen, wenn die Wiedergabe endet</string>
   <string name="pref_auto_delete_title">Automatisches Löschen</string>
   <string name="pref_smart_mark_as_played_sum">Episoden werden bereits als gespielt markiert, wenn weniger als eine bestimmte Anzahl Sekunden Restspielzeit übrig sind</string>
@@ -391,7 +390,6 @@
   <string name="pref_lockscreen_background_title">Lockscreen-Hintergrund einstellen</string>
   <string name="pref_lockscreen_background_sum">Verwende das aktuelle Episodenbild als Lockscreen-Hintergrund. Es wird als Nebeneffekt auch in anderen Apps gezeigt.</string>
   <string name="pref_enqueue_location_title">Position beim Einreihen</string>
-  <string name="pref_enqueue_location_sum">Füge Episoden %1$s hinzu</string>
   <string name="enqueue_location_back">Hinten</string>
   <string name="enqueue_location_front">Vorne</string>
   <string name="enqueue_location_after_current">Hinter der aktuell gespielten Episode</string>
@@ -415,7 +413,6 @@
   <string name="double_tap_toast">Zurück-Button erneut tippen zum Verlassen</string>
   <string name="pref_delete_removes_from_queue_title">Löschen entfernt aus Warteschlange</string>
   <string name="pref_delete_removes_from_queue_sum">Entferne Episoden automatisch aus der Warteschlange, wenn sie gelöscht werden.</string>
-  <string name="pref_filter_feed_sum">Filtere deine Abonnements in der Navigation und auf der Abonnement-Übersicht. </string>
   <string name="subscriptions_are_filtered">Abonnements sind gefiltert</string>
   <string name="kept_updated">Aktuell gehalten</string>
   <string name="pref_feed_settings_dialog_msg">Diese Einstellung wird pro Podcast festgelegt. Du kannst sie ändern, indem du die Podcast-Seite öffnest.</string>

@@ -313,7 +313,6 @@
   <string name="button_action_rewind">عقب زدن</string>
   <string name="button_action_skip_episode">رد شدن از قسمت</string>
   <string name="button_action_restart_episode">شروع مجدد قسمت</string>
-  <string name="pref_followQueue_sum">پس از پایان پخش ، به مورد صف بعدی بروید</string>
   <string name="pref_auto_delete_sum">با پایان پخش ، قسمت حذف شود</string>
   <string name="pref_auto_delete_title">حذف خودکار</string>
   <string name="pref_smart_mark_as_played_sum">قسمتها را به عنوان پخش علامت بزنید حتی اگر چندین ثانیه از زمان پخش باقی مانده باشد</string>
@@ -389,7 +388,6 @@
   <string name="pref_lockscreen_background_title">تنظیم پس‌زمینه صفحهٔ قفل</string>
   <string name="pref_lockscreen_background_sum">پس زمینه صفحه قفل را روی تصویر جلد قسمت فعلی تنظیم کن. به عنوان اثر جانبی ، این تصویر در برنامه های شخص ثالث نیز نشان داده خواهد شد.</string>
   <string name="pref_enqueue_location_title">مکان را از صف در آور</string>
-  <string name="pref_enqueue_location_sum">قسمتها را به اضافه کنید به : %1$s</string>
   <string name="enqueue_location_back">عقب</string>
   <string name="enqueue_location_front">جلو</string>
   <string name="enqueue_location_after_current">بعد از اپیزود فعلی</string>
@@ -413,7 +411,6 @@
   <string name="double_tap_toast">برای خروج دوباره روی دکمه برگشت ضربه بزنید</string>
   <string name="pref_delete_removes_from_queue_title">حذف باعث پاک شدن از صف شود</string>
   <string name="pref_delete_removes_from_queue_sum">وقتی اپیزود حذف شد ، به طور خودکار از صف حذف شود.</string>
-  <string name="pref_filter_feed_sum">اشتراک های خود را در کشوی ناوبری و صفحه اشتراک ها فیلتر کنید.</string>
   <string name="subscriptions_are_filtered">اشتراک ها فیلتر می شوند.</string>
   <string name="kept_updated">بروز نگهداری شد</string>
   <string name="pref_feed_settings_dialog_msg">این تنظیم برای هر پادکست منحصر به فرد است. با باز کردن صفحه پادکست می توانید آن را تغییر دهید.</string>

@@ -30,7 +30,6 @@ class QueueFragment : OrderedEpisodesFragment() {
     override fun setUpEmptyView(emptyView: EmptyViewHandler) {
         emptyView.setIcon(R.drawable.ic_queue)
         emptyView.setTitle(R.string.queue_empty_title)
-        emptyView.setMessage(R.string.queue_empty_message)
         // The queue is filled from episodes the user already has, so browsing them comes first;
         // searching covers the user who has no subscriptions yet.
         emptyView.addAction(R.string.browse_episodes_label, R.drawable.ic_episodes) {

@@ -5,7 +5,6 @@
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
         android:key="prefSystemNotificationSettings"
         android:layout="@layout/list_item_view"
-        android:summary="@string/pref_system_notification_settings_sum"
         android:title="@string/pref_system_notification_settings_title" />
 
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory

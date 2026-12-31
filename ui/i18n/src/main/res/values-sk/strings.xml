@@ -350,7 +350,6 @@
   <string name="button_action_rewind">Posunúť spät</string>
   <string name="button_action_skip_episode">Preskočiť epizódu</string>
   <string name="button_action_restart_episode">Znovu spustiť epizódu</string>
-  <string name="pref_followQueue_sum">Po prehraní položky z poradia automaticky prejsť na dalšiu</string>
   <string name="pref_auto_delete_sum">Odstrániť epizódu po dokončení prehrávania</string>
   <string name="pref_auto_delete_title">Automatické mazanie</string>
   <string name="pref_smart_mark_as_played_sum">Označiť epizódy ako vypočuté aj pokiaľ ešte zostáva určitý počet sekúnd prehrávania do ich konca</string>
@@ -439,7 +438,6 @@
   <string name="pref_lockscreen_background_title">Nastaviť pozadie uzamknutej obrazovky</string>
   <string name="pref_lockscreen_background_sum">Nastaviť pozadie uzamknutej obrazovky na obrázok aktuálnej epizódy. Ako vedľajší efekt zobrazí toto nastavenie obrázok aj v aplikáciách tretích strán. </string>
   <string name="pref_enqueue_location_title">Pozícia pridávania do poradia</string>
-  <string name="pref_enqueue_location_sum">Pridávať epizódy na: %1$s</string>
   <string name="enqueue_location_back">Koniec</string>
   <string name="enqueue_location_front">Začiatok</string>
   <string name="enqueue_location_after_current">Za hrajúcu epizódu</string>
@@ -463,7 +461,6 @@
   <string name="double_tap_toast">Pre ukončenie aplikácie sa opäť dotknite tlačidla späť</string>
   <string name="pref_delete_removes_from_queue_title">Mazanie tiež odstraňuje epizódy z poradia</string>
   <string name="pref_delete_removes_from_queue_sum">Po zmazaní automaticky odstráni epizódu z poradia.</string>
-  <string name="pref_filter_feed_sum">Filtrujte svoje odbery v navigačnom paneli a na obrazovke odberov.</string>
   <string name="subscriptions_are_filtered">Odbery sú filtrované.</string>
   <string name="kept_updated">Udržované aktuálne</string>
   <string name="pref_feed_settings_dialog_msg">Toto nastavenie je špecifické pre každý podcast zvlášť. Je možné ho meniť po otvorení prehľadovej stránky podcastu.</string>

@@ -313,7 +313,6 @@
   <string name="button_action_rewind">Atzera egin</string>
   <string name="button_action_skip_episode">Baztertu saioa</string>
   <string name="button_action_restart_episode">Berrekarri saioa</string>
-  <string name="pref_followQueue_sum">Erreprodukzioa amaitzean ilarako hurrengo elementura  jauzi</string>
   <string name="pref_auto_delete_sum">Saioa ezabatu erreprodukzioa amaitzean</string>
   <string name="pref_auto_delete_title">Automatikoki ezabatu</string>
   <string name="pref_smart_mark_as_played_sum">Erreproduzitutako saioak markatu nahiz bukatzeko segundo batzuk falta</string>
@@ -391,7 +390,6 @@
   <string name="pref_lockscreen_background_title">Ezarri blokeo pantailaren atzealdea</string>
   <string name="pref_lockscreen_background_sum">Ezarri saioaren irudia blokeo pantailarako atzealdea moduan. Horren eraginez, hirugarrenen aplikazio irudiak ere azalduko dira.</string>
   <string name="pref_enqueue_location_title">Ilaran gehitu kokalekuan</string>
-  <string name="pref_enqueue_location_sum">Saioak hemen gehitu: %1$s</string>
   <string name="enqueue_location_back">Bukaera</string>
   <string name="enqueue_location_front">Hasiera</string>
   <string name="enqueue_location_after_current">Oraingo saioaren ondoren</string>
@@ -415,7 +413,6 @@
   <string name="double_tap_toast">Sakatu botoia berriz irteteko</string>
   <string name="pref_delete_removes_from_queue_title">Ezabatu ilaratik kendutakoak</string>
   <string name="pref_delete_removes_from_queue_sum">Kendu saio bat automatikoki ilaratik ezabatzean.</string>
-  <string name="pref_filter_feed_sum">Iragazi harpidetzak nabigazio-kutxan eta harpidetza-pantailetan.</string>
   <string name="subscriptions_are_filtered">Harpidetzak iragazita daude.</string>
   <string name="kept_updated">Eguneratuta dago</string>
   <string name="pref_feed_settings_dialog_msg">Ezarpen hau podcast bakoitzeko bakarra da. Podcast orria irekiz alda dezakezu.</string>

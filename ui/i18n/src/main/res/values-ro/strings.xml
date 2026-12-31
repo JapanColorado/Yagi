@@ -336,7 +336,6 @@
   <string name="button_action_rewind">Derulează înapoi</string>
   <string name="button_action_skip_episode">Sari peste episod</string>
   <string name="button_action_restart_episode">Repornește episodul</string>
-  <string name="pref_followQueue_sum">Sari la următorul element din coadă cand se termină ascultarea</string>
   <string name="pref_auto_delete_sum">Sterge episodul când redarea este completă</string>
   <string name="pref_auto_delete_title">Ștergere automată</string>
   <string name="pref_smart_mark_as_played_sum">Marchează episoadele ca redate chiar dacă un anumit număr de secunde din episod au rămas</string>
@@ -424,7 +423,6 @@
   <string name="pref_lockscreen_background_title">Setați fundalul pentru ecranul de blocare </string>
   <string name="pref_lockscreen_background_sum">Setează fundalul pentru ecranul de blocare ca fiind imaginea episodului curent. Ca un efect secundar această opțiune va arăta imaginea în aplicații terțe.</string>
   <string name="pref_enqueue_location_title">La finalul cozii de redare</string>
-  <string name="pref_enqueue_location_sum">Adaugă episoade la: %1$s</string>
   <string name="enqueue_location_back">Înapoi</string>
   <string name="enqueue_location_front">În față</string>
   <string name="enqueue_location_after_current">După episodul curent</string>
@@ -448,7 +446,6 @@
   <string name="double_tap_toast">Apasă pe butonul \"înapoi\" din nou pentru a ieși</string>
   <string name="pref_delete_removes_from_queue_title">Șterge fișierele scoase din coadă</string>
   <string name="pref_delete_removes_from_queue_sum">Șterge automat episoadele din coadă când acestea sunt șterse</string>
-  <string name="pref_filter_feed_sum">Filtrează abonamentele în sertarul de navigare și ecranul cu abonamente</string>
   <string name="subscriptions_are_filtered">Abonamentele sunt filtrate</string>
   <string name="kept_updated">Actualizate</string>
   <string name="pref_feed_settings_dialog_msg">Această setare este unică pentru fiecare podcast. Poți schimba această setare dacă deschizi pagina podcastului.</string>

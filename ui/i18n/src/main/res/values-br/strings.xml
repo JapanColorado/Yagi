@@ -361,7 +361,6 @@
   <string name="button_action_rewind">Lamm war-gil</string>
   <string name="button_action_skip_episode">Tremen ar rann</string>
   <string name="button_action_restart_episode">Adkregiñ ar rann</string>
-  <string name="pref_followQueue_sum">Tremen d\'ar rann goude ur wech echuet gant unan</string>
   <string name="pref_auto_delete_sum">Dilemel ar rann p\'eo echuet gant al lenn</string>
   <string name="pref_auto_delete_title">Dilemel ent emgefreek</string>
   <string name="pref_smart_mark_as_played_sum">Merket e vo ar rannoù evel lennet zoken ma chom un nebeud eilennoù da echuiñ</string>
@@ -446,7 +445,6 @@
   <string name="pref_lockscreen_background_title">Kemmañ skramm-prennañ an drekleur</string>
   <string name="pref_lockscreen_background_sum">Lakaat skeudenn ar rann e plas skeudenn drekleur ar skramm-prennañ. Diskouez a raio ivez ar skeudenn en arloadoù all.</string>
   <string name="pref_enqueue_location_title">Lec\'hiadur ar rannoù el lost</string>
-  <string name="pref_enqueue_location_sum">Ouzhpennañ ar rannoù da: %1$s</string>
   <string name="enqueue_location_back">E dibenn ar roll</string>
   <string name="enqueue_location_front">E penn ar roll</string>
   <string name="enqueue_location_after_current">Goude ar rann bremanel</string>
@@ -470,7 +468,6 @@
   <string name="double_tap_toast">Stokañ ur wech ouzhpenn evit kuitaa</string>
   <string name="pref_delete_removes_from_queue_title">Dilemel a denn eus al lost</string>
   <string name="pref_delete_removes_from_queue_sum">Tennañ ur rann eus al lost ent emgefreek pa vez dilamet.</string>
-  <string name="pref_filter_feed_sum">Silañ ho koumanantoù war ar stalaf merdeiñ ha war skramm ar c\'houmanantoù.</string>
   <string name="subscriptions_are_filtered">Silet eo ar c\'houmanantoù.</string>
   <string name="kept_updated">Lezet hizivaet</string>
   <string name="pref_feed_settings_dialog_msg">An dibarzh-mañ a zo dibar evit pep podskignad. Gallout a rit kemmañ anezhañ e pajenn ar podskignad.</string>

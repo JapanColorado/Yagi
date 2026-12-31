@@ -357,7 +357,6 @@
     <string name="button_action_rewind">Geri Sar</string>
     <string name="button_action_skip_episode">Bölümü Atla</string>
     <string name="button_action_restart_episode">Bölümü Baştan Başlat</string>
-    <string name="pref_followQueue_sum">Bir bölüm tamamlandıktan sonra oynatma listesinde sonraki bölüme devam et</string>
     <string name="pref_audio_play_custom_title">Şimdi Çalıyor Ekranı</string>
     <string name="pref_title_extra_controls">Ekstra kontroller</string>
     <string name="pref_summary_extra_controls">Mini oynatıcı için ekstra kontroller ekle</string>
@@ -476,7 +475,6 @@
     <string name="pref_lockscreen_background_title">Kilit Ekranı Arka Planını Ayarla</string>
     <string name="pref_lockscreen_background_sum">Kilit ekranı arka planını mevcut bölümün resmi olarak ayarlayın</string>
     <string name="pref_enqueue_location_title">Yeni Bölüm Konumu</string>
-    <string name="pref_enqueue_location_sum">Yeni bölümlerin oynatma listesine ekleneceği yer: %1$s</string>
     <string name="enqueue_location_back">Oynatma listesinin sonu</string>
     <string name="enqueue_location_front">Oynatma listesinin başı</string>
     <string name="enqueue_location_after_current">Mevcut bölümden sonra</string>
@@ -500,7 +498,6 @@
     <string name="double_tap_toast">Çıkmak için tekrar geri düğmesine basın</string>
     <string name="pref_delete_removes_from_queue_title">Oynatma Listesinden Kaldır</string>
     <string name="pref_delete_removes_from_queue_sum">Bölüm silindiğinde otomatik olarak kuyruktan kaldır</string>
-    <string name="pref_filter_feed_sum">Navigasyon çekmecesi ve abonelik ekranında aboneliklerinizi filtreleyin.</string>
     <string name="subscriptions_are_filtered">Abonelikler filtrelendi</string>
     <string name="kept_updated">Güncel tutuldu</string>
     <string name="pref_feed_settings_dialog_msg">Bu ayar her podcast\'e özeldir. Podcast sayfasını açarak değiştirebilirsiniz.</string>

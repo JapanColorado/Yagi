@@ -110,8 +110,7 @@ class EpisodeFilterSheet : FilterSheet() {
             ),
             FilterSection(
                 SECTION_HIDDEN, context.getString(R.string.filter_section_hidden),
-                listOf(FilterOption(YES, context.getString(R.string.filter_hidden))),
-                hint = context.getString(R.string.filter_hidden_hint)
+                listOf(FilterOption(YES, context.getString(R.string.filter_hidden)))
             )
         )
 

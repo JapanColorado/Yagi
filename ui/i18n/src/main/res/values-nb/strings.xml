@@ -293,7 +293,6 @@
   <string name="button_action_rewind">Spol tilbake</string>
   <string name="button_action_skip_episode">Skip episode</string>
   <string name="button_action_restart_episode">Omstart episode</string>
-  <string name="pref_followQueue_sum">Hopp til neste element i køen når avspillingen er ferdig</string>
   <string name="pref_auto_delete_sum">Slett episode når avspillingen er ferdig</string>
   <string name="pref_auto_delete_title">Automatisk sletting</string>
   <string name="pref_smart_mark_as_played_sum">Marker episoder som avspilt selv om det er X antall sekunder igjen av avspillingen</string>
@@ -365,7 +364,6 @@
   <string name="pref_lockscreen_background_title">Angi som bakgrunn på låseskjermen</string>
   <string name="pref_lockscreen_background_sum">Angir låseskjermbakgrunnsbildet til å være den nåværende episodens bilde. Som en sideeffekt vil dette også vise bildet i tredjepartsapper.</string>
   <string name="pref_enqueue_location_title">Plassering i køen</string>
-  <string name="pref_enqueue_location_sum">Legg episoder til på: %1$s</string>
   <string name="enqueue_location_back">Tilbake</string>
   <string name="enqueue_location_front">Begynnelsen</string>
   <string name="enqueue_location_after_current">Etter episoden som spilles</string>
@@ -389,7 +387,6 @@
   <string name="double_tap_toast">Trykk tilbake-knappen igjen for å lukke</string>
   <string name="pref_delete_removes_from_queue_title">Sletting fjerner fra køen</string>
   <string name="pref_delete_removes_from_queue_sum">Å slette en episode fjerner den automatisk også fra køen.</string>
-  <string name="pref_filter_feed_sum">Filtrer dine abonnementer i navigasjonslinjen og på abonnementer skjermen.</string>
   <string name="subscriptions_are_filtered">Abonnementer er filtrert.</string>
   <string name="kept_updated">Hold oppdatert</string>
   <string name="pref_feed_settings_dialog_msg">Den innstillingen er unik til hver podkast. Du kan endre den med å åpne siden til podkasten.</string>

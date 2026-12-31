@@ -322,7 +322,6 @@
   <string name="button_action_rewind">Terugspoelen</string>
   <string name="button_action_skip_episode">Aflevering overslaan</string>
   <string name="button_action_restart_episode">Afleveringen herstarten</string>
-  <string name="pref_followQueue_sum">Volgende item in de wachtrij afspelen als de aflevering voltooid is</string>
   <string name="pref_auto_delete_sum">Afleveringen verwijderen als ze zijn afgespeeld</string>
   <string name="pref_auto_delete_title">Automatisch verwijderen</string>
   <string name="pref_smart_mark_as_played_sum">Afleveringen als afgespeeld markeren als deze nog maar een bepaald aantal seconden duren</string>
@@ -409,7 +408,6 @@
   <string name="pref_lockscreen_background_title">Achtergrondafbeelding vergrendelscherm</string>
   <string name="pref_lockscreen_background_sum">Toon de afbeelding van de huidige aflevering op het vergrendelscherm. Hierdoor is de afbeelding ook beschikbaar voor andere apps.</string>
   <string name="pref_enqueue_location_title">Wachtrijlocatie</string>
-  <string name="pref_enqueue_location_sum">Afleveringen toevoegen aan: %1$s</string>
   <string name="enqueue_location_back">Einde</string>
   <string name="enqueue_location_front">Begin</string>
   <string name="enqueue_location_after_current">Na huidige aflevering</string>
@@ -433,7 +431,6 @@
   <string name="double_tap_toast">Tik nogmaals op de terugknop om af te sluiten</string>
   <string name="pref_delete_removes_from_queue_title">Afleveringen verwijderen uit wachtrij na wissen</string>
   <string name="pref_delete_removes_from_queue_sum">Verwijder een aflevering uit de wachtrij als de aflevering in kwestie is verwijderd.</string>
-  <string name="pref_filter_feed_sum">Filter je abonnementen in de navigatielade en op het abonnementenscherm.</string>
   <string name="subscriptions_are_filtered">De abonnementen zijn gefilterd.</string>
   <string name="kept_updated">Bijgehouden</string>
   <string name="pref_feed_settings_dialog_msg">Deze instelling wordt per podcast in- of uitgeschakeld. Daarvoor de podcastpagina openen.</string>

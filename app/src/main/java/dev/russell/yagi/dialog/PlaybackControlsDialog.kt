@@ -10,7 +10,6 @@ import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.AudioControlsBinding
 import dev.russell.yagi.event.settings.AudioEffectsChangedEvent
 import dev.russell.yagi.fragment.pref.ClearVoicePreferences
-import dev.russell.yagi.fragment.pref.VolumeLevelingPreferences
 import dev.russell.yagi.model.feed.Feed
 import dev.russell.yagi.model.feed.FeedPreferences
 import dev.russell.yagi.model.playback.ClearVoiceLevel
@@ -183,7 +182,6 @@ class PlaybackControlsDialog : PlayerSheetDialogFragment() {
                 else -> R.id.leveling_off
             }
         )
-        binding.volumeLevelingDescription.text = VolumeLevelingPreferences.description(resources, mode)
         group.setOnCheckedStateChangeListener { _: ChipGroup, checkedIds: List<Int> ->
             val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
             val chosen = when (checkedId) {
@@ -191,7 +189,6 @@ class PlaybackControlsDialog : PlayerSheetDialogFragment() {
                 R.id.leveling_gentle -> VolumeLeveling.GENTLE
                 else -> VolumeLeveling.OFF
             }
-            binding.volumeLevelingDescription.text = VolumeLevelingPreferences.description(resources, chosen)
             changeEffect({ it.volumeLeveling = chosen }, { Prefs.setVolumeLeveling(chosen) })
         }
     }

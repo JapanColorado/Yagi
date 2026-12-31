@@ -321,7 +321,6 @@
   <string name="button_action_rewind">Visszatekerés</string>
   <string name="button_action_skip_episode">Epizód kihagyása</string>
   <string name="button_action_restart_episode">Epizód újraindítása</string>
-  <string name="pref_followQueue_sum">A lejátszás befejeztével ugrás a sor következő elemére</string>
   <string name="pref_auto_delete_sum">Az epizód törlése, ha a lejátszás véget ért</string>
   <string name="pref_auto_delete_title">Automatikus törlés</string>
   <string name="pref_smart_mark_as_played_sum">Az epizód megjelölése lejátszottként, ha legfeljebb már csak adott számú másodperc van hátra</string>
@@ -402,7 +401,6 @@
   <string name="pref_lockscreen_background_title">Képernyőzár háttérképének beállítása</string>
   <string name="pref_lockscreen_background_sum">A képernyőzár háttérképének beállítása a jelenlegi epizód képére. Mellékhatásként, ez a harmadik féltől származó alkalmazásokban is megjeleníti a képet.</string>
   <string name="pref_enqueue_location_title">Hely sorbaállítása</string>
-  <string name="pref_enqueue_location_sum">Epizódok hozzáadása ehhez: %1$s</string>
   <string name="enqueue_location_back">Végére</string>
   <string name="enqueue_location_front">Elejére</string>
   <string name="enqueue_location_after_current">A jelenlegi epizód után</string>
@@ -426,7 +424,6 @@
   <string name="double_tap_toast">A kilépéshez érintse meg újra a vissza gombot</string>
   <string name="pref_delete_removes_from_queue_title">A törlés eltávolítja a sorból</string>
   <string name="pref_delete_removes_from_queue_sum">Törléskor az epizód automatikus eltávolítása a sorból.</string>
-  <string name="pref_filter_feed_sum">A feliratkozások szűrése a navigációs fiókban és a feliratkozások képernyőjén.</string>
   <string name="subscriptions_are_filtered">A feliratkozások szűrtek.</string>
   <string name="kept_updated">Frissítse tartva</string>
   <string name="pref_feed_settings_dialog_msg">A beállítás minden podcastnál egyedi. A podcast lapját megnyitva módosíthatja.</string>

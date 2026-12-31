@@ -6,7 +6,6 @@
         android:layout="@layout/list_item_view_switch"
         android:defaultValue="false"
         android:key="pref_ad_skip_enabled"
-        android:summary="@string/pref_ad_skip_enabled_sum"
         android:title="@string/detect_ads" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
         android:layout="@layout/list_item_view"
@@ -14,7 +13,6 @@
         android:entries="@array/ad_skip_sensitivity_options"
         android:entryValues="@array/ad_skip_sensitivity_values"
         android:key="pref_ad_skip_sensitivity"
-        android:summary="@string/pref_ad_skip_sensitivity_sum"
         android:title="@string/pref_ad_skip_sensitivity_title" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
         android:layout="@layout/list_item_view"
@@ -22,7 +20,6 @@
         android:entries="@array/ad_skip_delay_options"
         android:entryValues="@array/ad_skip_delay_values"
         android:key="pref_ad_skip_delay_secs"
-        android:summary="@string/pref_ad_skip_delay_sum"
         android:title="@string/pref_ad_skip_delay_title" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:layout="@layout/list_item_view_switch"
@@ -55,19 +52,10 @@
         android:layout="@layout/list_item_view_switch"
         android:defaultValue="true"
         android:key="pref_ad_skip_analyze_on_download"
-        android:summary="@string/pref_ad_skip_analyze_on_download_sum"
         android:title="@string/pref_ad_skip_analyze_on_download_title" />
     <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
         android:layout="@layout/list_item_view_switch"
         android:defaultValue="true"
         android:key="pref_ad_skip_show_snackbar"
-        android:summary="@string/pref_ad_skip_show_snackbar_sum"
         android:title="@string/pref_ad_skip_show_snackbar_title" />
-    <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
-        android:layout="@layout/list_item_view"
-        android:key="pref_ad_skip_how"
-        android:persistent="false"
-        android:selectable="false"
-        android:summary="@string/pref_ad_skip_how_sum"
-        android:title="@string/pref_ad_skip_how_title" />
 </PreferenceScreen>

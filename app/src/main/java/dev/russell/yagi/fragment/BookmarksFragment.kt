@@ -66,7 +66,6 @@ class BookmarksFragment : Fragment(), BookmarkAdapter.Listener,
         emptyView = EmptyViewHandler(context)
         emptyView.setIcon(R.drawable.ic_bookmark)
         emptyView.setTitle(R.string.no_bookmarks_head_label)
-        emptyView.setMessage(R.string.no_bookmarks_label)
         emptyView.attachToRecyclerView(binding.bookmarkList)
         emptyView.hide()
         return binding.root

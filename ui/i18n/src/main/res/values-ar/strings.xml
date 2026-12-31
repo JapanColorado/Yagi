@@ -366,7 +366,6 @@
   <string name="button_action_rewind">التخطى للخلف</string>
   <string name="button_action_skip_episode">تخطي حلقة</string>
   <string name="button_action_restart_episode">إعادة تشغيل حلقة</string>
-  <string name="pref_followQueue_sum">أذهب الى الحلقة التالية في لائحة الاستماع عندما ينتهي استماع السابقة. </string>
   <string name="pref_auto_delete_sum">أمسح الحلقة عندما ينتهي تشغيلها</string>
   <string name="pref_auto_delete_title">مسح تلقائي</string>
   <string name="pref_smart_mark_as_played_sum">علم على الحلقات على أنها إنتهت حتى لو بقي أقل من مقدار ثوانٍ معين من وقت التشغيل</string>
@@ -446,7 +445,6 @@
   <string name="pref_lockscreen_background_title">تعيين خلفية شاشة القفل</string>
   <string name="pref_lockscreen_background_sum">اضبط خلفية شاشة القفل على صورة الحلقة الحالية. كأثر جانبي ، سيعرض هذا أيضًا الصورة في تطبيقات الطرف الثالث.</string>
   <string name="pref_enqueue_location_title">مكان الـ Enqueue</string>
-  <string name="pref_enqueue_location_sum">أضف حلقات إلى: %1$s</string>
   <string name="enqueue_location_back">خلف</string>
   <string name="enqueue_location_front">أمام</string>
   <string name="enqueue_location_after_current">بعد الحلقة الحالية</string>
@@ -470,7 +468,6 @@
   <string name="double_tap_toast">انقر زر الرجوع للخروج</string>
   <string name="pref_delete_removes_from_queue_title">المسح يزيل الحلقة من لائحة الاستماع</string>
   <string name="pref_delete_removes_from_queue_sum">أزل الحلقة من لائحة الاستماع آليا عند مسحها.</string>
-  <string name="pref_filter_feed_sum">صفي إشتراكاتك في درج التنقل وشاشة الإشتراكات.</string>
   <string name="subscriptions_are_filtered">الإشتراكات مصففاة</string>
   <string name="kept_updated">محدث بإستمرار</string>
   <string name="pref_feed_settings_dialog_msg">هذا الإعداد فريد لكل بودكاست. يمكنك تغييره بفتح صفحة البودكاست.</string>

@@ -318,7 +318,6 @@
   <string name="button_action_rewind">Retroceder</string>
   <string name="button_action_skip_episode">Pular o episódio</string>
   <string name="button_action_restart_episode">Reiniciar o episódio</string>
-  <string name="pref_followQueue_sum">Pular para o próximo item da fila ao completar a reprodução</string>
   <string name="pref_auto_delete_sum">Excluir o episódio ao completar a reprodução</string>
   <string name="pref_auto_delete_title">Excluir automaticamente</string>
   <string name="pref_smart_mark_as_played_sum">Marcar episódios como reproduzidos mesmo que ainda restem alguns segundos de reprodução</string>
@@ -400,7 +399,6 @@
   <string name="pref_lockscreen_background_title">Definir o fundo da tela de bloqueio</string>
   <string name="pref_lockscreen_background_sum">Define o fundo da tela de bloqueio como a imagem do episódio atual. Como um efeito colateral, isso também exibirá a imagem em aplicativos de terceiros.</string>
   <string name="pref_enqueue_location_title">Local da fila</string>
-  <string name="pref_enqueue_location_sum">Adicionar episódios para: %1$s</string>
   <string name="enqueue_location_back">Final</string>
   <string name="enqueue_location_front">Início</string>
   <string name="enqueue_location_after_current">Depois do episódio atual</string>
@@ -424,7 +422,6 @@
   <string name="double_tap_toast">Clique novamente no botão voltar para sair</string>
   <string name="pref_delete_removes_from_queue_title">Excluir remove da fila</string>
   <string name="pref_delete_removes_from_queue_sum">Remove automaticamente um episódio da fila quando ele é excluído.</string>
-  <string name="pref_filter_feed_sum">Filtre suas assinaturas na navegação e na tela de assinaturas.</string>
   <string name="subscriptions_are_filtered">Assinaturas estão filtradas.</string>
   <string name="kept_updated">Mantido atualizado</string>
   <string name="pref_feed_settings_dialog_msg">Essa configuração é única para cada podcast. Você pode alterá-la abrindo a página do podcast.</string>

@@ -322,7 +322,6 @@
   <string name="button_action_rewind">Backa</string>
   <string name="button_action_skip_episode">Hoppa över episod</string>
   <string name="button_action_restart_episode">Starta om episod</string>
-  <string name="pref_followQueue_sum">Hoppa till nästa i kön när uppspelningen är klar</string>
   <string name="pref_auto_delete_sum">Ta bort episoden när uppspelningen är klar</string>
   <string name="pref_auto_delete_title">Automatisk borttagning</string>
   <string name="pref_smart_mark_as_played_sum">Markera episoder som spelade även om mindre än ett visst antal sekunder är kvar</string>
@@ -409,7 +408,6 @@
   <string name="pref_lockscreen_background_title">Välj låsskärmens bakgrund</string>
   <string name="pref_lockscreen_background_sum">Sätt låsskärmens bakgrund till den spelade episodens bild. En bieffekt är att även tredjepartsappar kan visa bilden.</string>
   <string name="pref_enqueue_location_title">Köplats</string>
-  <string name="pref_enqueue_location_sum">Lägg till episoder i: %1$s</string>
   <string name="enqueue_location_back">Slutet</string>
   <string name="enqueue_location_front">Början</string>
   <string name="enqueue_location_after_current">Efter nuvarande episod</string>
@@ -433,7 +431,6 @@
   <string name="double_tap_toast">Tryck på tillbakaknappen igen för att avsluta</string>
   <string name="pref_delete_removes_from_queue_title">Radering tar bort från kön</string>
   <string name="pref_delete_removes_from_queue_sum">Ta automatiskt bort episoder från kön när de raderas.</string>
-  <string name="pref_filter_feed_sum">Filtrera dina prenumerationer i navigeringsmenyn och på prenumerationsskärmen.</string>
   <string name="subscriptions_are_filtered">Prenumerationer är filtrerade.</string>
   <string name="kept_updated">Hålls uppdaterad</string>
   <string name="pref_feed_settings_dialog_msg">Denna inställning är unik för var podcast. Du kan ändra den genom att öppna podcastsidan.</string>

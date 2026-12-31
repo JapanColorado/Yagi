@@ -12,7 +12,6 @@ import androidx.fragment.app.FragmentManager;
 
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Collections;
 
 import dev.russell.yagi.R;
 import dev.russell.yagi.core.dialog.ConfirmationDialog;
@@ -106,15 +105,6 @@ public class FeedMenuProcess {
         }
         EpisodeFilterSheet.newFeedInstance(selectedFeed.getId(), selectedFeed.getItemFilter())
                 .show(fragmentManager, EpisodeFilterSheet.TAG);
-    }
-
-
-    /**
-     * Removes the feed's episode filter; the FILTER_CHANGED event this posts reloads the list.
-     */
-    public static void clearFilter(Feed selectedFeed) {
-        selectedFeed.setItemFilter(new String[0]);
-        DBWriter.setFeedItemsFilter(selectedFeed.getId(), Collections.emptySet());
     }
 
     public static void showSortDialog(Context context, Feed selectedFeed) {

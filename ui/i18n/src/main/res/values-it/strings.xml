@@ -322,7 +322,6 @@
   <string name="button_action_rewind">Riavvolgi</string>
   <string name="button_action_skip_episode">Salta episodio</string>
   <string name="button_action_restart_episode">Riavvia episodio</string>
-  <string name="pref_followQueue_sum">Passa al successivo episodio della coda quando viene completata la riproduzione</string>
   <string name="pref_auto_delete_sum">Elimina l\'episodio quando viene completata la riproduzione</string>
   <string name="pref_auto_delete_title">Elimina automaticamente</string>
   <string name="pref_smart_mark_as_played_sum">Contrassegna gli episodi come riprodotti anche se rimangono alcuni secondi da riprodurre</string>
@@ -409,7 +408,6 @@
   <string name="pref_lockscreen_background_title">Cambia sfondo della schermata di blocco</string>
   <string name="pref_lockscreen_background_sum">Sostituisce l\'immagine della schermata di blocco con quella dell\'episodio in riproduzione. Mostrerà l\'immagine anche in app di terze parti.</string>
   <string name="pref_enqueue_location_title">Posizione in coda</string>
-  <string name="pref_enqueue_location_sum">Posizione nuovi episodi: %1$s</string>
   <string name="enqueue_location_back">Alla fine</string>
   <string name="enqueue_location_front">All\'inizio</string>
   <string name="enqueue_location_after_current">Dopo l\'episodio attuale</string>
@@ -433,7 +431,6 @@
   <string name="double_tap_toast">Premi nuovamente il tasto Indietro per uscire</string>
   <string name="pref_delete_removes_from_queue_title">Rimuovi dalla coda gli eliminati</string>
   <string name="pref_delete_removes_from_queue_sum">Quando un episodio viene eliminato lo rimuove automaticamente dalla coda.</string>
-  <string name="pref_filter_feed_sum">Filtra le iscrizioni nella barra laterale e nella schermata Iscrizioni.</string>
   <string name="subscriptions_are_filtered">Iscrizioni filtrate.</string>
   <string name="kept_updated">Mantenute aggiornate</string>
   <string name="pref_feed_settings_dialog_msg">Questa impostazione è univoca per ogni podcast. Puoi modificarla aprendo la pagina del podcast.</string>

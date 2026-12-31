@@ -322,7 +322,6 @@
   <string name="button_action_rewind">Rebobinar</string>
   <string name="button_action_skip_episode">Omitir episodio</string>
   <string name="button_action_restart_episode">Reiniciar episodio</string>
-  <string name="pref_followQueue_sum">Saltar ao seguinte elemento na cola cando remata o episodio</string>
   <string name="pref_auto_delete_sum">Eliminar o episodio cando remata a súa reprodución</string>
   <string name="pref_auto_delete_title">Borrado automático</string>
   <string name="pref_smart_mark_as_played_sum">Marcar episodios como reproducidos si aínda quedan un determinado número de segundos por reproducir</string>
@@ -409,7 +408,6 @@
   <string name="pref_lockscreen_background_title">Establecer fondo da pantalla de bloqueo</string>
   <string name="pref_lockscreen_background_sum">Establecer o fondo de pantalla de bloqueo coa imaxe do episodio actual. Como consecuencia, esto tamén mostrará a imaxe en aplicacións de terceiros.</string>
   <string name="pref_enqueue_location_title">Situación na cola</string>
-  <string name="pref_enqueue_location_sum">Engadir episodios a: %1$s</string>
   <string name="enqueue_location_back">Atrás</string>
   <string name="enqueue_location_front">Diante</string>
   <string name="enqueue_location_after_current">Tras o episodio actual</string>
@@ -433,7 +431,6 @@
   <string name="double_tap_toast">Tocar o botón Atrás outra vez para saír</string>
   <string name="pref_delete_removes_from_queue_title">Eliminar quita da Cola</string>
   <string name="pref_delete_removes_from_queue_sum">Eliminar automáticamente un episodio da cola cando se elimina.</string>
-  <string name="pref_filter_feed_sum">Filtra as subscricións no panel de navegación e pantalla de subscricións.</string>
   <string name="subscriptions_are_filtered">As subscricións están filtradas.</string>
   <string name="kept_updated">Manter actualizado</string>
   <string name="pref_feed_settings_dialog_msg">Este axuste é único para cada podcast. Podes cambialo abrindo a páxina do podcast.</string>

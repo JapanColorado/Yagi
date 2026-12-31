@@ -18,7 +18,6 @@
         <dev.russell.yagi.common.common.prefs.supportv7.ATEPreference
             android:layout="@layout/list_item_view_no_title"
             android:key="prefPlaybackSpeedLauncher"
-            android:summary="@string/default_playback_speed_sum"
             android:title="@string/default_playback_speed"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATESwitchPreference
             android:layout="@layout/list_item_view_switch"
@@ -39,7 +38,6 @@
          Audio Effects dialog. -->
     <dev.russell.yagi.common.common.prefs.supportv7.ATEPreferenceCategory
         android:layout="@layout/preference_category_title"
-        android:summary="@string/default_audio_effects_sum"
         android:title="@string/default_audio_effects">
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"
@@ -145,7 +143,6 @@
             android:defaultValue="true"
             android:enabled="true"
             android:key="pref_follow_playlist"
-            android:summary="@string/pref_followQueue_sum"
             android:title="@string/pref_followQueue_title"/>
         <dev.russell.yagi.common.common.prefs.supportv7.ATEListPreference
             android:layout="@layout/list_item_view"

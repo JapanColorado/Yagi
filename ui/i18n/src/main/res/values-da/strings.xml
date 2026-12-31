@@ -322,7 +322,6 @@
   <string name="button_action_rewind">Spol tilbage</string>
   <string name="button_action_skip_episode">Spring afsnit over</string>
   <string name="button_action_restart_episode">Genstart afsnit</string>
-  <string name="pref_followQueue_sum">Gå til næste element i køen når afspilningen er færdig</string>
   <string name="pref_auto_delete_sum">Slet afsnit når afspilningen er færdig</string>
   <string name="pref_auto_delete_title">Slet automatisk</string>
   <string name="pref_smart_mark_as_played_sum">Marker afsnit som værende afspillet, selv om op til et angivet antal sekunders spilletid stadig mangler</string>
@@ -409,7 +408,6 @@
   <string name="pref_lockscreen_background_title">Indstil baggrund på låseskærmen</string>
   <string name="pref_lockscreen_background_sum">Sæt baggrunden på låseskærmen til billedet for den aktuelle afsnit. Som en sidevirkning vil det også vise billedet i tredjepartsapps.</string>
   <string name="pref_enqueue_location_title">Placering i kø</string>
-  <string name="pref_enqueue_location_sum">Føj afsnit til: %1$s</string>
   <string name="enqueue_location_back">Slutningen</string>
   <string name="enqueue_location_front">Starten</string>
   <string name="enqueue_location_after_current">Efter aktuelt afsnit</string>
@@ -433,7 +431,6 @@
   <string name="double_tap_toast">Tryk på tilbageknappen igen for at afslutte</string>
   <string name="pref_delete_removes_from_queue_title">Slet fjerner fra kø</string>
   <string name="pref_delete_removes_from_queue_sum">Fjern automatisk afsnit fra køen, når det slettes.</string>
-  <string name="pref_filter_feed_sum">Filtrer dine abonnementer i navigationspanelet og på abonnementsoversigten.</string>
   <string name="subscriptions_are_filtered">Abonnementer er filtreret.</string>
   <string name="kept_updated">Holdt opdateret</string>
   <string name="pref_feed_settings_dialog_msg">Denne indstilling er unik for hver podcast. Du kan ændre den ved at åbne podcast-siden.</string>

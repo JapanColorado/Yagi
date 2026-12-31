@@ -308,7 +308,6 @@
   <string name="button_action_rewind">Keri tagasi</string>
   <string name="button_action_skip_episode">Jäta saade vahele</string>
   <string name="button_action_restart_episode">Alusta saadet algusest</string>
-  <string name="pref_followQueue_sum">Kui saade lõpeb, siis esita kohe järgmine järjekorras olev saade.</string>
   <string name="pref_auto_delete_sum">Kustuta saated, kui need on kuulatud</string>
   <string name="pref_auto_delete_title">Automaatne kustutamine</string>
   <string name="pref_smart_mark_as_played_sum">Märgi saated kuulatuks ka siis, kui vähem kui määratud arv sekundeid on jäänud saate lõpuni</string>
@@ -379,7 +378,6 @@
   <string name="pref_lockscreen_background_title">Määra lukustusekraani taustapilt</string>
   <string name="pref_lockscreen_background_sum">Määra lukuekraani taustaks selle saate pilt. Kõrvalmõjuna kuvab see pilti ka teistes rakendustes.</string>
   <string name="pref_enqueue_location_title">Järjekorra asukoht</string>
-  <string name="pref_enqueue_location_sum">Saated lisatakse: %1$s</string>
   <string name="enqueue_location_back">Algusesse</string>
   <string name="enqueue_location_front">Lõppu</string>
   <string name="enqueue_location_after_current">Pärast praegust saadet</string>
@@ -403,7 +401,6 @@
   <string name="double_tap_toast">Koputa nuppu väljumiseks uuesti</string>
   <string name="pref_delete_removes_from_queue_title">Kustutamine eemaldab järjekorrast</string>
   <string name="pref_delete_removes_from_queue_sum">Saade eemaldatakse järjekorrast pärast kustutamist automaatselt.</string>
-  <string name="pref_filter_feed_sum">Filtreeri oma tellimusi navigeerimisribal ja tellimuste lehel.</string>
   <string name="subscriptions_are_filtered">Tellimused on filtreeritud.</string>
   <string name="kept_updated">Hoitakse uuendatuna</string>
   <!--About screen-->

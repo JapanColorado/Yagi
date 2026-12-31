@@ -243,7 +243,6 @@
   <string name="button_action_rewind">Rebobinar</string>
   <string name="button_action_skip_episode">Saltar l\'episodiu</string>
   <string name="button_action_restart_episode">Reaniciar l\'episodiu</string>
-  <string name="pref_followQueue_sum">Salta al elementu siguiente de la cola cuando se completa la reproducción</string>
   <string name="pref_auto_delete_sum">Desanicia los episodios al reproducilos dafechu</string>
   <string name="pref_auto_delete_title">Desaniciu automáticu</string>
   <string name="pref_skip_keeps_episodes_sum">Caltién los episodios cuando se salten</string>
@@ -304,7 +303,6 @@
   <string name="pref_compact_notification_buttons_dialog_error">Namás pues esbillar un máximu de %1$d elementos.</string>
   <string name="pref_lockscreen_background_title">Fondu de la pantalla de bloquéu</string>
   <string name="pref_enqueue_location_title">Posición na cola</string>
-  <string name="pref_enqueue_location_sum">Los episodios amiéstense: %1$s</string>
   <string name="enqueue_location_back">A lo cabero</string>
   <string name="enqueue_location_front">Al comienzu</string>
   <string name="enqueue_location_after_current">Darréu del episodiu actual</string>
@@ -326,7 +324,6 @@
   <string name="double_tap_toast">Volvi tocar el botón Atrás pa colar</string>
     <string name="pref_delete_removes_from_queue_title">«Desaniciar» quita de la cola</string>
   <string name="pref_delete_removes_from_queue_sum">Quita automáticamente los episodios de la cola al desanicialos.</string>
-  <string name="pref_filter_feed_sum">Peñera les soscripciones del caxón de navegación y de la pantalla de soscripciones.</string>
   <string name="pref_contribute">Collaborar</string>
   <!--About screen-->
   <string name="about_pref">Tocante a</string>

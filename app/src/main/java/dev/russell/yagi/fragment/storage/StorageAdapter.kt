@@ -70,8 +70,7 @@ class StorageAdapter(
             is FeedHolder -> bindFeed(holder, feeds[position - 1], current.overview.bytes)
             is TextHolder -> if (getItemViewType(position) == TYPE_CLEANUP) {
                 holder.title.setText(R.string.pref_episode_cleanup_title)
-                holder.summary.setText(R.string.storage_cleanup_link_sum)
-                holder.summary.visibility = View.VISIBLE
+                holder.summary.visibility = View.GONE
                 holder.itemView.isClickable = true
                 holder.itemView.setOnClickListener { listener.onCleanupClicked() }
             } else {
