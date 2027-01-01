@@ -710,7 +710,9 @@ class VideoPlayerActivity : ToolbarBaseActivity(), OnSeekBarChangeListener, Vide
         if (!Prefs.isAdSkipShowSnackbar) {
             return
         }
-        val skipped = Converter.getDurationStringShort(event.skippedMs.toInt(), false)
+        val shownMs = TimeSpeedConverter(controller?.currentPlaybackSpeedMultiplier ?: 1f)
+            .convert(event.skippedMs.toInt())
+        val skipped = Converter.getDurationStringShort(shownMs, false)
         adSkippedSnackbar = Snackbar.make(binding.root, getString(R.string.ad_skipped_snackbar, skipped),
             PlayerTools.AD_SKIPPED_SNACKBAR_MS)
             .setAction(R.string.undo) {

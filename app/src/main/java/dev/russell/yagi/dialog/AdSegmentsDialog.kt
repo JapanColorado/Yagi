@@ -1,13 +1,16 @@
 package dev.russell.yagi.dialog
 
 import dev.russell.yagi.R
+import dev.russell.yagi.core.feed.util.AdSkipUtils
 import dev.russell.yagi.core.storage.DBReader
 import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.util.Converter
+import dev.russell.yagi.core.util.TimeSpeedConverter
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.AdSegmentListItemBinding
 import dev.russell.yagi.databinding.AdSegmentsDialogBinding
 import dev.russell.yagi.event.adskip.AdSegmentsChangedEvent
+import dev.russell.yagi.event.playback.SpeedChangedEvent
 import dev.russell.yagi.model.feed.AdSegment
 import dev.russell.yagi.model.feed.FeedMedia
 import dev.russell.yagi.util.DetectAdsNow
@@ -32,9 +35,13 @@ import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.roundToInt
 
 /**
- * Lists the ad segments stored for one episode and lets the user curate them: each row can be
+ * Lists one episode's ad segments and lets the user curate them: each row can be
  * switched off (it is then kept but never skipped) or deleted outright, and tapping a row seeks
  * the player to the start of that segment when the episode in question is the one playing.
+ *
+ * The list holds what the position bar marks: the segments that clear the sensitivity setting
+ * ([AdSkipUtils.segmentsMeetingThreshold]). Weaker guesses are stored too, but are never skipped.
+ * Times follow the playback speed like the position bar's ([TimeSpeedConverter]).
  *
  * "Detect ads now" starts detection for the episode ([DetectAdsNow]) and leaves the sheet open,
  * so the segments it finds appear as they are stored. A status line under the title follows the
@@ -53,6 +60,7 @@ class AdSegmentsDialog : PlayerSheetDialogFragment() {
     private var feedItemId: Long = 0
     private var mediaDisposable: Disposable? = null
     private var segmentCount = 0
+    private var speed = 1f
     /** The latest state of this episode's analysis job, null while there is none. */
     private var workInfo: WorkInfo? = null
     /**
@@ -176,7 +184,7 @@ class AdSegmentsDialog : PlayerSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         val playbackController = object : PlaybackController(requireActivity()) {
-            override fun loadMediaInfo() {}
+            override fun loadMediaInfo() = showSpeed(currentPlaybackSpeedMultiplier)
         }
         controller = playbackController
         playbackController.init()
@@ -207,10 +215,23 @@ class AdSegmentsDialog : PlayerSheetDialogFragment() {
         }
     }
 
+    /** The event comes before the player has the new speed, so the speed is taken from it. */
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onSpeedChanged(event: SpeedChangedEvent) = showSpeed(event.newSpeed)
+
+    private fun showSpeed(newSpeed: Float) {
+        if (newSpeed != speed) {
+            speed = newSpeed
+            adapter.notifyDataSetChanged()
+        }
+    }
+
     private fun loadSegments() {
         val itemId = feedItemId
         disposable?.dispose()
-        disposable = Maybe.fromCallable { DBReader.loadAdSegmentsOfFeedItem(itemId) }
+        disposable = Maybe.fromCallable {
+            AdSkipUtils.segmentsMeetingThreshold(DBReader.loadAdSegmentsOfFeedItem(itemId))
+        }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
@@ -220,6 +241,7 @@ class AdSegmentsDialog : PlayerSheetDialogFragment() {
     }
 
     private fun showSegments(segments: List<AdSegment>) {
+        speed = controller?.currentPlaybackSpeedMultiplier ?: speed
         adapter.submit(segments)
         segmentCount = segments.size
         showStatus()
@@ -278,14 +300,15 @@ class AdSegmentsDialog : PlayerSheetDialogFragment() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val segment = segments[position]
+            val times = TimeSpeedConverter(speed)
             holder.binding.rangeLabel.text = getString(
                 R.string.ad_segment_range,
-                Converter.getDurationStringLong(segment.startMs.toInt()),
-                Converter.getDurationStringLong(segment.endMs.toInt())
+                Converter.getDurationStringLong(times.convert(segment.startMs.toInt())),
+                Converter.getDurationStringLong(times.convert(segment.endMs.toInt()))
             )
             holder.binding.detailLabel.text = getString(
                 R.string.ad_segment_summary,
-                Converter.getDurationStringShort(segment.durationMs.toInt(), false),
+                Converter.getDurationStringShort(times.convert(segment.durationMs.toInt()), false),
                 sourceLabel(segment)
             )
             // rebinding a recycled row must not fire the listener of the row it used to show
