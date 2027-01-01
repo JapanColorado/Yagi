@@ -1,0 +1,17 @@
+# Temporary: reruns the nightly tests in nitro's time zone. Never merge; the branch gets deleted.
+name: Repro
+on:
+  push:
+    branches: [claude/repro-nightly]
+permissions:
+  contents: read
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/Denver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.9.0
+      - run: mkdir -p ~/.android && ln -sfn "$ANDROID_HOME" ~/.android/sdk && date
+      - run: pixi run check
