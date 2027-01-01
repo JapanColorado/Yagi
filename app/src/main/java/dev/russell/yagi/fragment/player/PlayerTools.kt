@@ -17,6 +17,7 @@ import dev.russell.yagi.common.util.TopSnackbarUtil
 import dev.russell.yagi.core.feed.util.PlaybackSpeedUtils
 import dev.russell.yagi.core.storage.DBWriter
 import dev.russell.yagi.core.util.Converter
+import dev.russell.yagi.core.util.TimeSpeedConverter
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.PlayerDockBinding
 import dev.russell.yagi.dialog.AdSegmentsDialog
@@ -218,10 +219,10 @@ internal class PlayerTools(
         val item = shownItem() ?: return
         if (!isAdMarkPending) {
             pendingAdStartMs = controller.position.toLong()
+            val shownStart = TimeSpeedConverter(controller.currentPlaybackSpeedMultiplier)
+                .convert(pendingAdStartMs.toInt())
             showShortMessage(
-                fragment.getString(
-                    R.string.ad_mark_start_set, Converter.getDurationStringLong(pendingAdStartMs.toInt())
-                )
+                fragment.getString(R.string.ad_mark_start_set, Converter.getDurationStringLong(shownStart))
             )
         } else {
             finishAdMark(item, controller.position.toLong())

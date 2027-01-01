@@ -32,6 +32,7 @@ import dev.russell.yagi.core.pref.Prefs
 import dev.russell.yagi.core.service.playback.PlaybackService
 import dev.russell.yagi.core.util.ChapterUtils
 import dev.russell.yagi.core.util.Converter
+import dev.russell.yagi.core.util.TimeSpeedConverter
 import dev.russell.yagi.core.util.playback.PlaybackController
 import dev.russell.yagi.databinding.AudioplayerFragmentBinding
 import dev.russell.yagi.databinding.PlayerDockBinding
@@ -509,7 +510,9 @@ class AudioPlayerFragment : Fragment(), Toolbar.OnMenuItemClickListener {
         if (!Prefs.isAdSkipShowSnackbar) {
             return
         }
-        val skipped = Converter.getDurationStringShort(event.skippedMs.toInt(), false)
+        val shownMs = TimeSpeedConverter(controller?.currentPlaybackSpeedMultiplier ?: 1f)
+            .convert(event.skippedMs.toInt())
+        val skipped = Converter.getDurationStringShort(shownMs, false)
         val snackbar = PlayerTools.showPlayerSnackbar(this, getString(R.string.ad_skipped_snackbar, skipped),
             PlayerTools.AD_SKIPPED_SNACKBAR_MS) ?: return
         snackbar.setAction(getString(R.string.undo)) {
